@@ -12,6 +12,8 @@ GitHub Actions generates this page from release assets. If the page has not been
 
 [Release notes and checksums](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.2.0)
 
+**Public Preview.** Check the [validation scope](/en/Reference/COMPATIBILITY.md) before installing.
+
 Install the public preview from [PyPI](https://pypi.org/project/ueagentdevkit/).
 
 ```powershell

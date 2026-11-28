@@ -12,6 +12,8 @@
 
 [查看 Release 说明与校验和](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.2.0)
 
+**公开预览版。** 安装前查看[支持范围](/Reference/COMPATIBILITY.md)。
+
 通过 [PyPI](https://pypi.org/project/ueagentdevkit/) 安装公开版。
 
 ```powershell
