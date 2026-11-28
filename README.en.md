@@ -1,6 +1,6 @@
 # UEAgentDevKit
 
-Connect Codex and other agents to Unreal Editor on Windows to edit Blueprints, run tests, and capture gameplay for review. The CLI also runs native tests and checks project storage on its own.
+Connect agents to Unreal Editor on Windows over MCP to edit Blueprints, run tests, and record gameplay. The CLI also runs native tests and checks project storage on its own.
 
 [简体中文](README.md) · [Docs](https://redtidev1918.github.io/UEAgentDevKit/en/) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest)
 

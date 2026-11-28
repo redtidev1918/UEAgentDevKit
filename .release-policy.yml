@@ -30,10 +30,10 @@
     }
   },
   "retention": {
-    "stable": 3,
-    "prerelease": 2,
+    "stable": 1,
+    "prerelease": 0,
     "failed_draft": 2,
-    "pruneStable": false
+    "pruneStable": true
   },
   "checksums": true,
   "sbom": false,

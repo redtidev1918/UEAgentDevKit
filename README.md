@@ -1,6 +1,6 @@
 # UEAgentDevKit
 
-在 Windows 上把 Codex 等 Agent 接入 Unreal Editor，读写蓝图、运行测试，并录下可复查的试玩结果。命令行工具也能独立运行原生测试和检查工程存储。
+在 Windows 上通过 MCP 把 Agent 接入 Unreal Editor，读写蓝图、运行测试并录制试玩。命令行工具也能独立运行原生测试和检查工程存储。
 
 [English](README.en.md) · [文档](https://redtidev1918.github.io/UEAgentDevKit/) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [最新版本](https://github.com/redtidev1918/UEAgentDevKit/releases/latest)
 
