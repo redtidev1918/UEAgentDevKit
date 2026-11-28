@@ -4,7 +4,7 @@
 
 **公开预览版 · Windows x64 · Python 3.11+ · MIT**
 
-[文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Release](https://github.com/redtidev1918/UEAgentDevKit/releases) · [English](README.en.md)
+[文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Release](https://github.com/redtidev1918/UEAgentDevKit/releases) · [English](https://github.com/redtidev1918/UEAgentDevKit/blob/main/README.en.md)
 
 ## 安装并诊断工程
 
@@ -32,4 +32,4 @@ ueagent doctor --project .\MyGame.uproject
 
 真实 UE 验证在一台 Windows x64 工作站完成。NullRHI 覆盖测试断言。独立工作站、其他引擎版本、渲染、真实输入和音频另见[支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)。
 
-[参与贡献](CONTRIBUTING.md) · [安全](SECURITY.md) · [MIT](LICENSE) · [第三方声明](THIRD_PARTY.md)
+[参与贡献](https://github.com/redtidev1918/UEAgentDevKit/blob/main/CONTRIBUTING.md) · [安全](https://github.com/redtidev1918/UEAgentDevKit/blob/main/SECURITY.md) · [MIT](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE) · [第三方声明](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md)
