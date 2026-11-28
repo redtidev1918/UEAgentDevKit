@@ -1,6 +1,7 @@
 {
   "engine": "5.8.4 CL 58902052",
   "platform": "Windows x64",
+  "release":{"version":"0.3.0","github_run":46179692927,"pypi_hashes_match":true,"wheel_sha256":"251b68acfcfea5bb072e6ac0cbbbf77c9ee1bb61c32f0b6ee23b2c9d1bba5ccb","sdist_sha256":"df499a9cd58eb48275f54ebed7146614ee3c646c1393571eca824f348d99138e","pypi_install":"New tool directory on the same workstation; setup detected all requested extras and check-report returned PASS."},
   "consumer_validation": {
     "private_devkit":"8b2fd94",
     "private_mcp":"9485796",

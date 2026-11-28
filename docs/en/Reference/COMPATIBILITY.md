@@ -5,7 +5,7 @@
 | One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | Named native Automation tests in four projects |
 | GitHub Windows runner, Python 3.11 | Python checks and wheel/sdist, without UE |
 
-## Feature parity candidate
+## v0.3.0 feature parity
 
 The two public repositories own the reusable implementation. The game owns its scenarios, asset paths and assertions. ReleaseGraph checks the [acceptance record](../../Reference/parity-evidence.json) before building the next release or repairing its PyPI publication. The [source comparison](../../Reference/COMPATIBILITY.md) identifies the private implementation, public entry point and verification method for each capability.
 
@@ -20,5 +20,7 @@ The two public repositories own the reusable implementation. The game owns its s
 On UE 5.4.4 the adapter enabled PinWright and cold-started the project. An authenticated SDK client created and saved a Blueprint. A separate Codex app-server used its registered bearer variable to read back BeginPlay and ConstructionScript. The wheel and Windows file picker were exercised in an isolated tool installation on the same workstation. Fresh Windows acceptance is pending. Commercial editor plugins are installed separately.
 
 ### Downstream migration
+
+The v0.3.0 wheel and sdist matched the published GitHub and PyPI SHA-256 digests. A new tool directory on the same workstation was populated from PyPI. Setup found all four dependencies, and the installed CLI verified a passing native Automation report. [Release run](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/46179692927)
 
 The private CLI, launcher and game recording scenario call the public CLI. The private MCP submodule pins public commit `1e1f19a`. RingCraft uses the public disk preflight. RingCraft and HexKingdom own their timeline profiles under `Tools/UEAgent`. The installed CLI indexed 71 frames and seven screenshots for the first project and seven event-labelled screenshots for the second, whose source contains no frame numbers. Private DevKit `8b2fd94` retired duplicate helpers, capture plugin and generic tests. Private MCP `9485796` forwards its historical entry points to public MCP. A fresh private checkout initialized both public dependencies and ran disk preflight. A new isolated real-game run produced 334 frames over 10.496 s with 48 kHz stereo audio and passed six project assertions. An independent Windows installation with only UE remains unverified. The maintainer removed that specific v0.3.0 release gate.

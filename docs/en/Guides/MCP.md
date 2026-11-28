@@ -1,6 +1,6 @@
 # Connect to a project and read assets
 
-The candidate includes the public MCP adapter. Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Install a compatible provider from its publisher when missing. Save and close the target project before enabling its plugin with `--auto-enable`. [Provider matrix](https://redtidev1918.github.io/unreal-editor-mcp/en/Reference/PROVIDERS.html)
+The v0.3.0 package includes the public MCP adapter. Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Install a compatible provider from its publisher when missing. Save and close the target project before enabling its plugin with `--auto-enable`. [Provider matrix](https://redtidev1918.github.io/unreal-editor-mcp/en/Reference/PROVIDERS.html)
 
 For UMG stdio, run `ueagent setup --umg-plugin "PluginDir\UmgMcp.uplugin"` once. Setup uses the installed plugin's lock file and registers its Python frontend in Codex. If the alias is occupied, specify the same new `--umg-alias` at setup and connection. Run `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu` with an existing widget path. Verify the returned root and a known child.
 

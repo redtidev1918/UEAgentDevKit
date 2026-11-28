@@ -1,6 +1,6 @@
 # 连接工程与读取编辑器资产
 
-v0.3.0 候选包内含公开 MCP 连接适配器。先运行 `ueagent connect MyGame.uproject --dry-run`。编辑普通蓝图时选择 `--capability blueprint`，编辑动画图时选择 `--capability animgraph`。提供方由实际引擎补丁版本和本机插件决定。若报告插件缺失，通过提供方的发行渠道安装对应 UE 版本，再用 `--auto-enable` 启用。源码、二进制和授权由插件供应商提供。[提供方矩阵](https://redtidev1918.github.io/unreal-editor-mcp/Reference/PROVIDERS.html)
+v0.3.0 安装包内含公开 MCP 连接适配器。先运行 `ueagent connect MyGame.uproject --dry-run`。编辑普通蓝图时选择 `--capability blueprint`，编辑动画图时选择 `--capability animgraph`。提供方由实际引擎补丁版本和本机插件决定。若报告插件缺失，通过提供方的发行渠道安装对应 UE 版本，再用 `--auto-enable` 启用。源码、二进制和授权由插件供应商提供。[提供方矩阵](https://redtidev1918.github.io/unreal-editor-mcp/Reference/PROVIDERS.html)
 
 使用 UMG 的 stdio 提供方时，首次配置运行 `ueagent setup --umg-plugin "插件目录\UmgMcp.uplugin"`。它使用插件自带锁文件安装 Python 前端依赖，并将启动命令登记到 Codex。别名冲突时可在 setup 和 connect 两处使用相同的 `--umg-alias`。再运行 `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu`，把路径换成已有控件蓝图。读回结果应包含已知根控件与子控件。
 
