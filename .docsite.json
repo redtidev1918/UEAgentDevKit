@@ -1,0 +1,11 @@
+{
+  "repo": "redtidev1918/UEAgentDevKit",
+  "name": "UEAgentDevKit",
+  "emoji": "📘",
+  "description": "Unreal Engine automation, diagnostics, and project hygiene",
+  "branch": "main",
+  "engine": "vitepress",
+  "engineVersion": "1.6.4",
+  "version": 2,
+  "themeKey": "ueagentdevkit-theme"
+}

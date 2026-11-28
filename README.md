@@ -1,39 +1,35 @@
 # UEAgentDevKit
 
-Windows tools for Unreal Engine developers and agents. Inspect an installed engine and a project, run a named UE Automation test, read the resulting report, and audit project storage.
+面向开发者和 AI Agent 的虚幻引擎工具链。先确认工程和引擎，再运行明确的测试、核对报告和管理产物。
 
-[中文说明](README.zh-CN.md)
+**公开预览版 · Windows x64 · Python 3.11+ · MIT**
 
-## Install and run
+[文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Release](https://github.com/redtidev1918/UEAgentDevKit/releases) · [English](README.en.md)
 
-Use Windows, Python 3.11 or newer, and an installed Unreal Editor. C++ projects need the toolchain configured for their engine. Install the reviewed source into a virtual environment.
+## 安装并诊断工程
+
+在已有 UE 工程目录运行下面的命令。将 `MyGame.uproject` 换成实际文件名。
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install .
-$agent = '.\.venv\Scripts\ueagent.exe'
-& $agent doctor --profile Examples/BlankBlueprint/profile.json
-& $agent run --native --profile Examples/BlankBlueprint/profile.json
-& $agent hygiene audit Examples/BlankBlueprint
+uv tool install ueagentdevkit
+ueagent doctor --project .\MyGame.uproject
 ```
 
-The included Blueprint-only fixture runs a built-in engine Automation test on UE 5.8. For your own game, pass `--project` and the exact dotted `--test`, or supply a JSON profile. A profile names the project and optionally its engine root, Editor target and test. Paths are relative to the file. CLI options take precedence. An explicit Editor target requests a build, including when a Blueprint project needs native plugins compiled.
+核对 JSON 中的 `project`、`engine` 和 `missing`。[第一次原生测试](https://redtidev1918.github.io/UEAgentDevKit/Tutorials/FIRST_AUTOMATION.html)介绍如何另取空白蓝图示例、运行引擎用例和验证报告。
 
-Read the printed run directory for the editor log and Automation report. A PASS requires an exact matching test and a successful editor exit. NullRHI validates test assertions. Rendering, real input and audio need a separate test.
-
-Use `Manage-Projects.cmd` from the source checkout for the storage menu. Use `ueagent association` for read-only Windows association diagnosis. For an already running MCP provider, install the `mcp` extra and pass `doctor --project Game.uproject --mcp-url http://127.0.0.1:PORT/mcp`. Endpoint discovery lists tools and records its identity scope. The owner of the editor process and the active project must be established before issuing editor operations.
-
-Upgrade by installing a new reviewed build in the virtual environment. Uninstall with `python -m pip uninstall ueagentdevkit` from that environment. Project files and generated reports have their own lifecycle. `UEAGENT_ARTIFACTS` overrides the report directory. Installed builds default to local application data. Set `UEAGENT_RESERVE_GIB` and `UEAGENT_TARGET_GIB` to configure storage thresholds.
-
-## Preview scope
-
-Windows x64 and UE 5.8 are the initial validation target. The preview focuses on diagnostics, UE Automation, report validation, association diagnosis, and read-only project auditing. Provider-specific editor operations and the legacy game capture workflows remain experimental and are outside this source candidate. See [contributing](CONTRIBUTING.md), [security](SECURITY.md), and [third-party notices](THIRD_PARTY.md).
-
-## Public Preview support matrix
-
-| Environment | Verified scope |
+| 能力 | 用途 |
 | --- | --- |
-| One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | UE Automation named tests in four projects |
-| Hosted Windows CI, Python 3.11, without Unreal Engine | Python checks and Python wheel and source distribution checks |
+| 环境诊断 | 识别工程、引擎、编译工具及 Editor |
+| 原生测试 | 执行完整名称匹配的 UE Automation 测试 |
+| 证据 | 保存日志、退出码和 Automation JSON，可独立复核 |
+| 工程治理 | 检查磁盘预算、工程占用及本地 Git LFS |
 
-Rendering, PIE, audio, capture, other engine versions, and independent UE workstations have not been validated.
+[架构与源码导读](https://redtidev1918.github.io/UEAgentDevKit/Architecture/OVERVIEW.html)解释了从 CLI 到 UE 的调用链。[Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/)另行负责发现 Editor、路由能力与验证连接。需要让 Agent 运行测试或处理证据时，从 [Agent 指南](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html)开始。
+
+## 实际验证
+
+用 PyPI 安装的 `0.2.0` 运行空白蓝图示例，UE 5.8.4 返回 `PASS`，Editor 退出码为 `0`。随后 `check-report` 读回同一用例并确认 `PASS`。[脱敏实测结果](https://redtidev1918.github.io/UEAgentDevKit/Tutorials/FIRST_AUTOMATION.html#实测结果)
+
+真实 UE 验证在一台 Windows x64 工作站完成。NullRHI 覆盖测试断言。独立工作站、其他引擎版本、渲染、真实输入和音频另见[支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)。
+
+[参与贡献](CONTRIBUTING.md) · [安全](SECURITY.md) · [MIT](LICENSE) · [第三方声明](THIRD_PARTY.md)

@@ -1,0 +1,8 @@
+{
+  "displayName": "UEAgentDevKit",
+  "previewFiles": {
+    "zh": ".github/scripts/download-zh.md",
+    "en": ".github/scripts/download-en.md"
+  },
+  "trackPrerelease": true
+}

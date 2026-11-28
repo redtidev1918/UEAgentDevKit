@@ -10,3 +10,7 @@ dist/
 **/Intermediate/
 **/Saved/
 Examples/BlankBlueprint/Config/
+
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/

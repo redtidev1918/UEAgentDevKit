@@ -1,0 +1,28 @@
+<!-- docsite-release-repo: redtidev1918/UEAgentDevKit -->
+<!-- docsite-release-tag: v0.2.0 -->
+# Download UEAgentDevKit
+
+**Language / 语言:** [中文](/download.md) · English
+
+<!-- docsite: generated from redtidev1918/UEAgentDevKit release v0.2.0; do not edit by hand -->
+
+GitHub Actions generates this page from release assets. If the page has not been updated yet, check Releases for the latest version. [Releases](https://github.com/redtidev1918/UEAgentDevKit/releases)
+
+## Latest version: `v0.2.0` (2026-11-28)
+
+[Release notes and checksums](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.2.0)
+
+Install the public preview from [PyPI](https://pypi.org/project/ueagentdevkit/).
+
+```powershell
+uv tool install ueagentdevkit
+```
+
+For a manual download, compare `Get-FileHash -Algorithm SHA256 <file>` with `SHA256SUMS` from the same GitHub Release.
+
+| Platform | File | Size | Download |
+|---|---|---|---|
+| All platforms | `RELEASE-METADATA.json` | 2 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.2.0/RELEASE-METADATA.json) |
+| All platforms | `SHA256SUMS` | 0 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.2.0/SHA256SUMS) |
+| All platforms | `ueagentdevkit-0.2.0-py3-none-any.whl` | 36 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.2.0/ueagentdevkit-0.2.0-py3-none-any.whl) |
+| All platforms | `ueagentdevkit-0.2.0.tar.gz` | 38 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.2.0/ueagentdevkit-0.2.0.tar.gz) |
