@@ -1,0 +1,6 @@
+{
+  "project": "BlankBlueprint.uproject",
+  "automation": {
+    "test": "System.Core.Serialization.CbField.None"
+  }
+}

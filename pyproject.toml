@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ueagentdevkit"
+version = "0.2.0rc1"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+ueagent = "ueagent:main"
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.17,<2"]
+media = ["imageio-ffmpeg>=0.6,<1", "obsws-python>=1.7,<2"]
+windows = ["pywinauto==0.6.9"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["Tests"]
+pythonpath = ["."]
+
+[tool.setuptools]
+py-modules = ["ueagent"]
+
+[tool.setuptools.packages.find]
+include = ["Tools", "Tools.Hygiene"]
+
+[tool.setuptools.data-files]
+"share/ueagentdevkit/association" = [
+    "External/unreal-association-doctor/LICENSE",
+    "External/unreal-association-doctor/Repair-UnrealAssociation.ps1",
+    "External/unreal-association-doctor/Start-Doctor.ps1",
+]

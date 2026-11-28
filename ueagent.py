@@ -1,0 +1,240 @@
+"""Win64 UE project inspection, isolated Automation, and offline report validation."""
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+import shutil
+from pathlib import Path
+import re
+import socket
+import subprocess
+import sys
+import time
+import uuid
+
+from Tools.environment import inspect, read_json
+from Tools.report import verdict
+
+ROOT = Path(__file__).resolve().parent
+HOST = ROOT / "TestHost/AgentDevTestHost.uproject"
+
+
+def write(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def execute(args):
+    project = args.project.resolve()
+    from Tools.Hygiene.recovery import ART
+    folder = ART / "Runs" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:8])
+    folder.mkdir(parents=True)
+    from Tools.Hygiene.lifecycle import begin, finish, budget
+    begin(folder, project, "automation", {"argv":sys.argv[1:],"engine":str(args.engine) if args.engine else None})
+    print(folder, flush=True)
+    test = args.test
+    result = dict(status="ERROR", test=test, scope="Editor Automation / NullRHI")
+    write(folder / "manifest.json", dict(project=str(project), expected=test, seed=None,
+          utc=datetime.now(timezone.utc).isoformat(), invocation=sys.argv[1:]))
+    commands = folder / "commands.jsonl"
+
+    def start(argv, output):
+        with commands.open("a", encoding="utf-8") as log:
+            log.write(json.dumps(argv) + "\n")
+        return subprocess.Popen(argv, stdout=output, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
+
+    try:
+        budget(folder, 2 * 1024**3)
+        env = inspect(project, args.engine)
+        write(folder / "environment.json", env)
+        build_required = not args.native or bool(env["modules"] or args.target)
+        required = ("editor", "build", "ubt") if build_required else ("editor",)
+        missing = [env["paths"][key] for key in required if env["paths"][key] in env["missing"]]
+        if missing:
+            raise ValueError(f"Missing engine tools: {missing}")
+        if any(not Path(p["project"]).is_absolute() or Path(p["project"]).resolve() == project for p in env["editors"]):
+            raise ValueError("An editor has this project name or its project identity is unknown")
+        target = args.target or project.stem + "Editor"
+        if not re.fullmatch(r"[A-Za-z0-9_]+", target) or not re.fullmatch(r"[A-Za-z0-9_.]+", test):
+            raise ValueError("Supply an Editor target and one exact dotted Automation test path")
+        if any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
+            raise ValueError("Unsupported Windows batch path character")
+        result["build"] = "required" if build_required else "not needed for a project without native modules"
+        if build_required:
+            build = [env["paths"]["build"], target, "Win64", "Development", f"-Project={project}", "-WaitMutex"]
+            if args.native or (project == HOST and (Path(env["engine"]) / "Engine/Build/InstalledBuild.txt").exists()):
+                build.append("-NoHotReloadFromIDE")
+            with (folder / "build.log").open("wb") as log:
+                build_proc = start(build, log)
+                try:
+                    result["build_exit"] = build_proc.wait(args.timeout)
+                except subprocess.TimeoutExpired:
+                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(build_proc.pid)], capture_output=True)
+                    raise
+            if result["build_exit"]:
+                raise ValueError("Build failed; inspect build.log")
+        engine_log = folder / "editor.log"
+        report_dir = folder / "Automation"
+        argv = [env["paths"]["editor"], str(project), "/Engine/Maps/Entry", "-unattended", "-NullRHI",
+                "-nosound", "-nosplash", "-NoMessaging", "-FORCELOGFLUSH",
+                f"-ExecCmds=Automation RunTests {test};Quit", f"-ReportExportPath={report_dir}", f"-AbsLog={engine_log}"]
+        if not args.native:
+            if not (ROOT / "External/unreal-editor-mcp/scripts/connect.py").is_file():
+                raise ValueError("Initialize the optional MCP integration with Setup.ps1, or use run --native")
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", 0))
+                port = sock.getsockname()[1]
+            argv.extend(["-EnablePlugins=ModelContextProtocol", "-ModelContextProtocolStartServer", f"-ModelContextProtocolPort={port}"])
+        with (folder / "console.log").open("wb") as output:
+            proc = start(argv, output)
+            deadline = time.monotonic() + args.timeout
+            try:
+                while not args.native and proc.poll() is None and time.monotonic() < deadline:
+                    if engine_log.exists() and f"Starting MCP server on port {port}" in engine_log.read_text(errors="replace"):
+                        listeners = subprocess.check_output(["netstat", "-ano", "-p", "tcp"], text=True)
+                        if re.search(rf"127\.0\.0\.1:{port}\s+\S+\s+\S+\s+{proc.pid}\s*$", listeners, re.M):
+                            scripts = ROOT / "External/unreal-editor-mcp/scripts"
+                            if not (scripts / "connect.py").is_file():
+                                raise ValueError("Initialize the pinned MCP dependency with Setup.ps1")
+                            sys.path.insert(0, str(scripts))
+                            from connect import ConnectError, handshake
+                            try:
+                                discovery = handshake({"url": f"http://127.0.0.1:{port}/mcp"}, scripts,
+                                                      timeout=max(1, deadline - time.monotonic()))
+                            except ConnectError as exc:
+                                write(folder / "mcp-error.json", dict(port=port,pid=proc.pid,error=str(exc),
+                                                                     details=getattr(exc,"details",{})))
+                                time.sleep(.25)
+                                continue
+                            if not discovery["tool_count"]:
+                                raise ValueError("MCP discovery returned zero tools")
+                            write(folder / "mcp.json", dict(port=port, pid=proc.pid, **discovery))
+                            break
+                    time.sleep(.25)
+                result["editor_exit"] = proc.wait(max(.01, deadline - time.monotonic()))
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait()
+        index = report_dir / "index.json"
+        if index.is_file():
+            result["status"] = verdict(read_json(index), test)
+        elif engine_log.exists() and "No automation tests matched" in engine_log.read_text(errors="replace"):
+            result["status"] = "NOT_RUN"
+        if result["status"] == "PASS" and (result["editor_exit"] or (not args.native and not (folder / "mcp.json").exists())):
+            result.update(status="ERROR", error="Editor exit or MCP discovery failed")
+        if not index.exists():
+            result["detail"] = "No Automation/index.json; inspect editor.log"
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        result.update(status="ERROR", error=str(error))
+    write(folder / "result.json", result)
+    (folder / "report.md").write_text(f"# {test}\n\n{result['status']} · {result['scope']}\n\n"
+        + json.dumps(result, ensure_ascii=False, indent=2) + "\n\nSee commands.jsonl, environment.json, build.log, editor.log, mcp.json and Automation/index.json for completed stages.\n", encoding="utf-8")
+    print(json.dumps(result))
+    finish(folder, result["status"], environment="environment.json", report="report.md")
+    return 0 if result["status"] == "PASS" else 1
+
+
+def main():
+    action = sys.argv[1:2]
+    if action == ["hygiene"]:
+        from Tools.Hygiene.cli import main as hygiene
+        return hygiene(sys.argv[2:])
+    if action in (["inspector"], ["windows"], ["media"]):
+        del sys.argv[1]
+        try:
+            if action == ["media"]:
+                from Tools.media import main as media
+                return media()
+            from Tools.optional_diagnostics import main as diagnostics
+            return diagnostics(action[0])
+        except (ImportError, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            print(json.dumps({"status": "ERROR", "error": str(exc)}))
+            return 1
+    if sys.argv[1:2] == ["uap-lab"]:
+        from Tools.uap_lab import main as uap_lab
+        del sys.argv[1]
+        return uap_lab()
+    if sys.argv[1:2] == ["pie"]:
+        scripts = ROOT / "External/unreal-editor-mcp/scripts"
+        if not (scripts / "connect.py").is_file():
+            print("Run Setup.ps1 to initialize the MCP dependency", file=sys.stderr)
+            return 1
+        sys.path.insert(0, str(scripts))
+        from connect import probe_command
+        return subprocess.call([*probe_command(), str(ROOT / "Tools/pie_behavior.py"), *sys.argv[2:]])
+    parser = argparse.ArgumentParser(description=__doc__)
+    subs = parser.add_subparsers(dest="action", required=True)
+    association = subs.add_parser("association", help="Inspect the Windows .uproject file association as JSON")
+    modes = association.add_mutually_exclusive_group()
+    modes.add_argument("--wizard", action="store_true", help="Open the interactive diagnosis and repair wizard")
+    modes.add_argument("--launcher-reports-error", action="store_true",
+                             help="Record that Epic still shows the file association warning")
+    subs.add_parser("uap-lab", help="Build the pinned UnrealAgentPlayer and exercise a disposable rendered host")
+    for action in ("inspector", "windows", "media", "hygiene"):
+        subs.add_parser(action)
+    subs.add_parser("pie", help="Run rendered PIE movement and evidence capture in a dedicated test host")
+    for name in ("doctor", "run"):
+        sub = subs.add_parser(name)
+        sub.add_argument("--project", type=Path)
+        sub.add_argument("--profile", type=Path, help="Read project, engine and Automation defaults from JSON")
+        sub.add_argument("--engine", type=Path)
+        if name == "doctor":
+            discovery = sub.add_mutually_exclusive_group()
+            discovery.add_argument("--mcp", action="store_true", help="Include read-only upstream plugin and listener inventory")
+            discovery.add_argument("--mcp-url", help="List tools at an explicit loopback endpoint")
+        if name == "run":
+            sub.add_argument("--test")
+            sub.add_argument("--target")
+            sub.add_argument("--native", action="store_true", help="Use UE Automation without the optional MCP provider")
+            sub.add_argument("--timeout", type=int, default=300, help="Seconds per stage")
+    check = subs.add_parser("check-report")
+    check.add_argument("index", type=Path)
+    check.add_argument("--test", required=True)
+    args = parser.parse_args()
+    try:
+        if args.action == "association":
+            windows = Path(os.environ["SystemRoot"])
+            system = windows / ("Sysnative" if (windows / "Sysnative").is_dir() else "System32")
+            shell = shutil.which("pwsh.exe") or system / "WindowsPowerShell/v1.0/powershell.exe"
+            folder = ROOT / "External/unreal-association-doctor"
+            if not (folder / "Repair-UnrealAssociation.ps1").is_file():
+                folder = Path(sys.prefix) / "share/ueagentdevkit/association"
+            host = [str(shell), "-NoLogo", "-NoProfile", "-ExecutionPolicy", "RemoteSigned"]
+            if args.wizard:
+                return subprocess.call([*host, "-File", str(folder / "Start-Doctor.ps1")])
+            script = folder / "Repair-UnrealAssociation.ps1"
+            command = ("[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); "
+                       "& $env:UEAGENT_ASSOCIATION_SCRIPT -Mode Diagnose")
+            if args.launcher_reports_error:
+                command += " -LauncherReportsError"
+            return subprocess.call([*host, "-NonInteractive", "-Command", command],
+                                   env=dict(os.environ, UEAGENT_ASSOCIATION_SCRIPT=str(script)))
+        if args.action in ("doctor", "run"):
+            from Tools.project_profile import apply_project_defaults
+            apply_project_defaults(args, HOST)
+        if args.action == "run":
+            return execute(args)
+        if args.action == "check-report":
+            state = verdict(read_json(args.index), args.test)
+            print(json.dumps({"status":state,"test":args.test}))
+            return int(state != "PASS")
+        env = inspect(args.project.resolve(), args.engine)
+        if args.mcp:
+            script = ROOT / "External/unreal-editor-mcp/scripts/discover.py"
+            if not script.is_file():
+                raise ValueError("Run Setup.ps1 to initialize the MCP dependency")
+            inventory = subprocess.check_output([sys.executable, "-X", "utf8", str(script),
+                "--project", env["project"], "--engine", env["engine"]], timeout=90)
+            env["mcp_inventory"] = json.loads(inventory)
+        if args.mcp_url:
+            from Tools.mcp_endpoint import probe
+            env["mcp_endpoint"] = probe(args.mcp_url)
+        print(json.dumps(env, ensure_ascii=False, indent=2))
+        return int(bool(env["missing"] or env.get("mcp_inventory", {}).get("errors")))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        print(json.dumps({"status":"ERROR","error":str(error)}))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
