@@ -1,3 +1,5 @@
+**Public Preview.** Check the [validation scope](/en/Reference/COMPATIBILITY.md) before installing.
+
 Install the public preview from [PyPI](https://pypi.org/project/ueagentdevkit/).
 
 ```powershell

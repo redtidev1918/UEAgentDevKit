@@ -1,3 +1,5 @@
+**公开预览版。** 安装前查看[支持范围](/Reference/COMPATIBILITY.md)。
+
 通过 [PyPI](https://pypi.org/project/ueagentdevkit/) 安装公开版。
 
 ```powershell
