@@ -3,9 +3,9 @@ layout: home
 pageClass: command-home-page
 landing:
   name: "UEAgentDevKit"
-  status: "Public Preview / v0.2.0"
+  status: "v0.3.0"
   title: "Unreal Engine development tools"
-  description: "Inspect projects, run native tests, and audit project storage from the terminal."
+  description: "Connect the editor, edit Blueprints, run tests and record gameplay."
   start: "Quick start"
   startUrl: "/en/QUICKSTART.html"
   repository: "https://github.com/redtidev1918/UEAgentDevKit"

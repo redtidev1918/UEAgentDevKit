@@ -30,10 +30,10 @@ ueagent hygiene audit .
 - 检查磁盘预算、缓存和 Git LFS
 - [为 Agent 安装 Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html)
 
-v0.3.0 功能对齐分支可以从源码运行 `uv run ueagent setup`，再将工程拖入 `Connect-UE.cmd`，或运行 `uv run ueagent connect MyGame.uproject`。安装插件后，普通蓝图、动画图和 UMG 共用这个入口。[逐项验收记录](docs/Reference/COMPATIBILITY.md)
+运行 `ueagent setup`，再将工程拖入 `Connect-UE.cmd`，或运行 `ueagent connect MyGame.uproject`。普通蓝图、动画图和 UMG 按已安装的提供方连接。[逐项验收记录](docs/Reference/COMPATIBILITY.md)
 
 ## 兼容性
 
 **Windows x64 · Python 3.11+ · MIT**
 
-公开预览版已在单台工作站验证 UE 5.8.4。其他引擎版本和独立 UE 工作站仍待验证。[支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [MIT 许可证](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE)
+已在同一工作站验证 UE 5.8.4，并在 UE 5.4.4 验证 PinWright 蓝图读写。仅预装 UE 的独立 Windows 环境尚未实测。[支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [MIT 许可证](LICENSE)

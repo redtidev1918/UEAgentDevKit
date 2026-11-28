@@ -22,12 +22,12 @@ python -m venv .venv
 
 接下来运行[第一次原生测试](/Tutorials/FIRST_AUTOMATION.md)。
 
-## 从 v0.3.0 候选源码连接编辑器
+## 连接编辑器
 
-上面的 PyPI 命令安装已发布版本。体验本页的功能对齐实现时，在含有 `pyproject.toml` 的候选源码目录运行以下命令。项目需要与已安装的引擎版本一致。
+以下命令安装媒体与窗口诊断依赖。将工程路径换成与本机引擎版本匹配的 `.uproject`。
 
 ```powershell
-uv tool install ".[media,windows]"
+uv tool install "ueagentdevkit[media,windows]"
 ueagent setup
 ueagent connect .\MyGame.uproject --dry-run
 ```

@@ -3,9 +3,9 @@ layout: home
 pageClass: command-home-page
 landing:
   name: "UEAgentDevKit"
-  status: "公开预览版 / v0.2.0"
+  status: "v0.3.0"
   title: "Unreal Engine 开发工具链"
-  description: "在终端中检查工程、运行原生测试和管理磁盘占用。"
+  description: "连接编辑器、读写蓝图、运行测试并采集试玩录像。"
   start: "快速开始"
   startUrl: "/QUICKSTART.html"
   repository: "https://github.com/redtidev1918/UEAgentDevKit"

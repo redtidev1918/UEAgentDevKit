@@ -1,6 +1,15 @@
 {
   "engine": "5.8.4 CL 58902052",
   "platform": "Windows x64",
+  "consumer_validation": {
+    "private_devkit":"8b2fd94",
+    "private_mcp":"9485796",
+    "public_mcp":"1e1f19a",
+    "fresh_consumer_checkout":"Both pinned public repositories initialized; the installed public CLI passed disk preflight.",
+    "archived_reencode_sha256":"968d554e3d998ee01bf9282c18abe73ed74c34c324e4a9f0269a97760527972f",
+    "live_capture":{"run":"ringcraft-1795892662997031200","frames":334,"seconds":10.496,"source_fps":31.85688,"channels":2,"audio_hz":48000,"game_seconds_per_second":1.000087,"passed_project_assertions":6,"sha256":"d8d86d5257883c9aef12c67c4137449beb593a164ca2b66eee323f26a3be22d6"},
+    "earlier_attempts":["A checkout-local interpreter could not open the UE build lock.","A second attempt built successfully but failed the MCP handshake. The successful run used a new tool environment with loopback proxy bypass."]
+  },
   "pinwright_54": {
     "engine": "5.4.4",
     "plugin_activation": "applied",

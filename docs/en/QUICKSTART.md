@@ -22,12 +22,12 @@ Use `uv tool upgrade ueagentdevkit` to upgrade and `uv tool uninstall ueagentdev
 
 Next, run [your first native test](/en/Tutorials/FIRST_AUTOMATION.md).
 
-## Connect from the v0.3.0 candidate
+## Connect to the editor
 
-The PyPI command above installs the published release. To try the candidate, open a terminal in its source directory and run:
+Install the media and Windows diagnostics extras, then select a project that matches your installed engine.
 
 ```powershell
-uv tool install ".[media,windows]"
+uv tool install "ueagentdevkit[media,windows]"
 ueagent setup
 ueagent connect .\MyGame.uproject --dry-run
 ```
