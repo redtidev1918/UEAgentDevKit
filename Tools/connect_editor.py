@@ -296,7 +296,14 @@ def auto(args):
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
                 flags = [*connect.LAUNCH_ARGS["epic-mcp"], f"-ModelContextProtocolPort={sock.getsockname()[1]}"]
-        launched = launch_editor.prepare(project, engine, flags, timeout=90)
+        try:
+            launched = launch_editor.prepare(project, engine, flags, timeout=90)
+        except launch_editor.LaunchError as exc:
+            startup = {key: exc.details[key] for key in (
+                "pid", "launch_log", "editor_log", "turnkey_sdk_exit_code", "hint", "cache_hint"
+            ) if key in exc.details}
+            result.update(ok=False, stage=exc.stage, error=str(exc), startup=startup)
+            return result
         snapshot = launched["discover"]
         result["editor_pids"] = snapshot["editor_pids"]
         deadline = time.monotonic() + 15
