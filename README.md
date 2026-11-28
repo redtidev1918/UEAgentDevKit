@@ -1,15 +1,23 @@
 # UEAgentDevKit
 
-在 Windows 上通过 MCP 把 Agent 接入 Unreal Editor，读写蓝图、运行测试并录制试玩。命令行工具也能独立运行原生测试和检查工程存储。
+面向使用 AI Agent 辅助开发的 Unreal Engine 开发者。支持工程诊断、MCP 服务探测、原生自动化测试、缓存管理和 Git LFS 审计。Agent 连接编辑器后，还可读写蓝图、执行自动试玩并采集录像。
 
 [English](README.en.md) · [文档](https://redtidev1918.github.io/UEAgentDevKit/) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [最新版本](https://github.com/redtidev1918/UEAgentDevKit/releases/latest)
 
-## 安装并连接工程
+## 安装与快速诊断
 
 需要 Windows x64、Python 3.11+ 和与工程匹配的 Unreal Engine。
 
 ```powershell
-uv tool install ueagentdevkit
+pip install ueagentdevkit
+ueagent doctor --project .\MyGame.uproject --mcp
+```
+
+也可用 `uv tool install ueagentdevkit` 安装。把示例路径换成你的 `.uproject`。诊断结果包含引擎、构建环境、MCP 插件和监听服务。
+
+## 连接编辑器
+
+```powershell
 ueagent setup
 ueagent connect .\MyGame.uproject --dry-run
 ueagent connect .\MyGame.uproject
@@ -24,13 +32,16 @@ ueagent connect .\MyGame.uproject
 | 任务 | 入口 |
 | --- | --- |
 | 编辑器自动化 | 用 `connect` 连接提供方，在 Agent 中读取、修改、编译并保存蓝图。动画图和 UMG 按相应提供方连接。 |
-| 工程诊断与原生测试 | 用 `doctor` 检查引擎和构建环境，用 `run --native` 执行指定的 Automation 用例，用 `check-report` 复核报告。 |
+| 工程诊断与 MCP 探测 | 用 `doctor` 检查引擎和构建环境，加 `--mcp` 查看插件和监听服务，或用 `--mcp-url` 探测指定的本地端点。 |
+| 原生自动化测试 | 用 `run --native` 执行指定的 UE Automation 用例，用 `check-report` 复核报告。 |
 | 重现游戏行为 | 用 `pie` 按场景注入输入并检查游戏状态，用 `compare` 比较相同输入下修改前后的行为。 |
 | 采集与分析 | 安装媒体依赖后用 `record` 采集 PIE 画面和声音，或用 `media` 操作已配置的 OBS 场景和本地录像。用 `timeline` 对齐事件与截图。 |
-| 工程维护 | 用 `hygiene` 检查磁盘预算、缓存和 Git LFS，归档与恢复实验产物。 |
+| 缓存管理与 Git LFS 审计 | 用 `hygiene audit` 检查工程占用，用 `hygiene cache-review` 查找可重建缓存，用 `hygiene lfs-audit` 审计 LFS 指针和对象。 |
 
 使用录制和窗口诊断时，安装 `ueagentdevkit[media,windows]`。更多示例见 [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html) · [行为验收指南](https://redtidev1918.github.io/UEAgentDevKit/Agent/VERIFICATION.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html)。
 
 ## 兼容性
 
 **Windows x64 · Python 3.11+ · MIT** · [支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [许可证](LICENSE)
+
+欢迎通过 [GitHub Issues](https://github.com/redtidev1918/UEAgentDevKit/issues) 反馈使用问题或提出建议。

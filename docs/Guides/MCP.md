@@ -8,6 +8,7 @@ v0.3.0 安装包内含公开 MCP 连接适配器。先运行 `ueagent connect My
 | --- | --- |
 | disabled | 保存并退出该工程，用指定能力及 `--auto-enable` 重连 |
 | endpoint-missing 或 PID 不符 | 核对完整工程路径与编辑器进程；从运行编辑器的同一 Windows 会话重试 |
+| 等待监听超时 | 查看 `startup.editor_log` 和 `startup.launch_log`。如有非零 `turnkey_sdk_exit_code`，先检查 AutomationTool 日志及当前用户能否写共享 Build.bat 锁。在仓库的虚拟环境中启动失败时，可用 `uv tool install ueagentdevkit` 独立安装后再试。 |
 | transport-only | 在已登记的客户端读取具体资产，核对事件连线、Output Pose 或控件树 |
 | 配置已登记，当前 Agent 仍无工具 | 重载客户端配置，用该客户端实际发起查询 |
 

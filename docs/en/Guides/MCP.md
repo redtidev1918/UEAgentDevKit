@@ -6,6 +6,8 @@ For UMG stdio, run `ueagent setup --umg-plugin "PluginDir\UmgMcp.uplugin"` once.
 
 If the listener owner differs from the project PID, check the exact project path and run the connection from the editor's Windows session. After registration, reload the client and read a graph edge, the Output Pose or a widget tree. A transport-only result still needs that asset check.
 
+If startup times out, consult `startup.editor_log` and `startup.launch_log`. A nonzero `turnkey_sdk_exit_code` points to the AutomationTool log and the launching user's access to the shared Build.bat lock. If startup fails from a checkout-local virtual environment, retry with a separate installation using `uv tool install ueagentdevkit`.
+
 ## Probe a known HTTP endpoint
 
 On UE 5.4.4 PinWright issues a project-specific bearer token. Start the editor with `--auto-enable --no-register`. From the project root in PowerShell, set `$env:PINWRIGHT_TOKEN = (Get-Content .\Saved\PinWright\gateway-token -Raw).Trim()`, rerun `ueagent connect .\MyGame.uproject --capability blueprint`, and start Codex in that shell. Only the variable name is registered. Set `UEAGENT_PINWRIGHT_TOKEN_ENV` to use a separate variable per concurrent project. Reload the variable and restart the client when the editor rotates the token.

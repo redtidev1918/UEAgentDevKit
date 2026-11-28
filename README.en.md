@@ -1,15 +1,23 @@
 # UEAgentDevKit
 
-Connect agents to Unreal Editor on Windows over MCP to edit Blueprints, run tests, and record gameplay. The CLI also runs native tests and checks project storage on its own.
+Tools for Unreal Engine developers working with AI agents. Diagnose projects, discover MCP services, run native Automation tests, manage caches, and audit Git LFS. Connect an agent to the editor to edit Blueprints, drive scripted playtests, and record gameplay.
 
 [简体中文](README.md) · [Docs](https://redtidev1918.github.io/UEAgentDevKit/en/) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest)
 
-## Install and connect to a project
+## Install and diagnose a project
 
 Requires Windows x64, Python 3.11+, and an Unreal Engine installation that matches your project.
 
 ```powershell
-uv tool install ueagentdevkit
+pip install ueagentdevkit
+ueagent doctor --project .\MyGame.uproject --mcp
+```
+
+You can also use `uv tool install ueagentdevkit`. Replace the sample path with your `.uproject`. The report includes the engine, build environment, MCP plugins, and listening services.
+
+## Connect to the editor
+
+```powershell
 ueagent setup
 ueagent connect .\MyGame.uproject --dry-run
 ueagent connect .\MyGame.uproject
@@ -24,13 +32,16 @@ Blueprint, Animation Blueprint, and UMG operations depend on the installed MCP p
 | Task | Entry point |
 | --- | --- |
 | Editor automation | Use `connect` to attach a provider, then have your agent read, edit, compile, and save Blueprints. Connect to the appropriate provider for AnimGraph or UMG. |
-| Diagnostics and native tests | Use `doctor` to inspect the engine and build environment, `run --native` to run a named Automation test, and `check-report` to verify a report. |
+| Project diagnostics and MCP discovery | Use `doctor` to inspect the engine and build environment. Add `--mcp` to list plugins and listening services, or use `--mcp-url` to probe a specific local endpoint. |
+| Native Automation tests | Use `run --native` to run a named UE Automation test and `check-report` to verify its report. |
 | Reproduce gameplay | Use `pie` to drive scenario input and check game state. Use `compare` to measure behavior before and after a change with the same input. |
 | Capture and analyze | With the media extra installed, use `record` to capture the PIE viewport and audio, or `media` to work with a configured OBS scene and local recordings. Use `timeline` to align events and screenshots. |
-| Maintain a project | Use `hygiene` to check disk budgets, caches, and Git LFS and to archive and restore experiment artifacts. |
+| Cache management and Git LFS audits | Use `hygiene audit` to inspect disk usage, `hygiene cache-review` to find rebuildable caches, and `hygiene lfs-audit` to audit LFS pointers and objects. |
 
 Install `ueagentdevkit[media,windows]` for recording and window diagnostics. [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Behavior verification](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)
 
 ## Compatibility
 
 **Windows x64 · Python 3.11+ · MIT** · [Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [License](LICENSE)
+
+Report problems or share suggestions through [GitHub Issues](https://github.com/redtidev1918/UEAgentDevKit/issues).
