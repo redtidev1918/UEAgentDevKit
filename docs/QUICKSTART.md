@@ -1,6 +1,6 @@
 # 快速开始
 
-UEAgentDevKit 将工程诊断、原生测试和报告核对串成可重复的工作流。准备 Windows、Python 3.11+ 和项目对应的 UE。将示例文件名换成已有工程的 `.uproject`。
+准备 Windows、Python 3.11+ 和项目所需的 Unreal Engine。安装工具后，将示例中的工程路径替换为你的 .uproject 文件。
 
 ```powershell
 uv tool install ueagentdevkit

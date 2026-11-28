@@ -1,35 +1,21 @@
 ---
 layout: home
-hero:
+pageClass: command-home-page
+landing:
   name: "UEAgentDevKit"
-  text: "Unreal Engine tooling for developers and AI agents"
-  tagline: "Public Preview · Windows x64 · MIT. Diagnose projects, run native tests and keep verifiable evidence."
-  actions:
-    - theme: brand
-      text: "Quick start"
-      link:  /en/QUICKSTART
-    - theme: alt
-      text: GitHub
-      link: https://github.com/redtidev1918/UEAgentDevKit
-features:
-  - title: "Environment"
-    details: "Inspect the project and engine toolchain."
-    link: /en/Guides/ENVIRONMENT
-  - title: "MCP"
-    details: "Probe a running loopback service."
-    link: /en/Guides/MCP
-  - title: "Automation"
-    details: "Run an exact test and read its report."
-    link: /en/Tutorials/FIRST_AUTOMATION
-  - title: "Hygiene"
-    details: "Audit disk space and Git LFS."
-    link: /en/Guides/HYGIENE
+  status: "Public Preview / v0.2.0"
+  title: "Unreal Engine development tools"
+  description: "Inspect projects, run native tests, and audit project storage from the terminal."
+  start: "Quick start"
+  startUrl: "/en/QUICKSTART.html"
+  repository: "https://github.com/redtidev1918/UEAgentDevKit"
+  copy: "Copy install command"
+  copied: "Copied"
+  copyCommand: "uv tool install ueagentdevkit"
+  terminal: [{"command":"uv tool install ueagentdevkit"},{"command":"ueagent --help","output":"Win64 UE project inspection, isolated Automation, and offline report validation."}]
+  commands: [{"name":"Inspect","description":"Check the engine, project, and toolchain.","command":"ueagent doctor","link":"/en/Guides/ENVIRONMENT.html"},{"name":"Test","description":"Run a named Unreal Automation test.","command":"ueagent run --native","link":"/en/Tutorials/FIRST_AUTOMATION.html"},{"name":"Audit","description":"Review disk usage, caches, and Git LFS.","command":"ueagent hygiene audit","link":"/en/Guides/HYGIENE.html"}]
+  platform: "Windows x64 · Python 3.11+ · MIT"
+  related: {"name":"Unreal Editor MCP","link":"https://redtidev1918.github.io/unreal-editor-mcp/en/"}
 ---
 
-
-```powershell
-uv tool install ueagentdevkit
-ueagent --help
-```
-
-[Environment](/en/Guides/ENVIRONMENT.md) · [CLI](/en/Reference/CLI.md) · [Downloads](/en/download.md) · [Agent guide](/en/Agent/GETTING_STARTED.md) · [Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/en/)
+<CommandHome />

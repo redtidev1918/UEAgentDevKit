@@ -1,6 +1,6 @@
 # Quick start
 
-UEAgentDevKit makes project diagnosis, native testing and report validation repeatable. Use Windows, Python 3.11+ and the UE version your project expects. Replace the example filename with the path to your existing `.uproject`.
+Install the CLI on Windows with Python 3.11+ and the Unreal Engine version your project uses. Replace the example path with your own .uproject.
 
 ```powershell
 uv tool install ueagentdevkit

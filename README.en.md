@@ -1,35 +1,39 @@
 # UEAgentDevKit
 
-Unreal Engine tooling for developers and AI agents. Confirm the project and engine, run a named test, verify its report and manage artifacts.
+Unreal Engine tools for development, testing, and project maintenance.
 
-**Public Preview · Windows x64 · Python 3.11+ · MIT**
+[Docs](https://redtidev1918.github.io/UEAgentDevKit/en/) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Downloads](https://github.com/redtidev1918/UEAgentDevKit/releases) · [简体中文](README.md)
 
-[Docs](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Releases](https://github.com/redtidev1918/UEAgentDevKit/releases) · [简体中文](README.md)
-
-## Install and inspect a project
-
-Run from an existing UE project directory. Replace `MyGame.uproject` with its filename.
+## Install
 
 ```powershell
 uv tool install ueagentdevkit
-ueagent doctor --project .\MyGame.uproject
 ```
 
-Check `project`, `engine` and `missing` in the JSON. [Your first native test](https://redtidev1918.github.io/UEAgentDevKit/en/Tutorials/FIRST_AUTOMATION.html) shows how to get the separate Blueprint fixture, run an engine test and verify its report.
+You can also run `pip install ueagentdevkit` in a Python virtual environment.
 
-| Capability | Use |
-| --- | --- |
-| Environment | Inspect the project, engine, toolchain and editor |
-| Native tests | Run an exact, named UE Automation test |
-| Evidence | Keep logs, exit status and Automation JSON for later verification |
-| Hygiene | Check disk budgets, project storage and local Git LFS |
+## Usage
 
-See [architecture and source guide](https://redtidev1918.github.io/UEAgentDevKit/en/Architecture/OVERVIEW.html) for the path from CLI to Unreal. [Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/en/) discovers editors, routes capabilities and verifies connections. For agents running tests or validating evidence, start with the [Agent guide](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html).
+```powershell
+ueagent doctor --project .\MyGame.uproject
+ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke
+ueagent hygiene audit .
+```
 
-## Verified on a workstation
+Replace the project path and test name with your own. [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html)
 
-The PyPI installation of `0.2.0` ran the blank Blueprint fixture on UE 5.8.4. The test and independent `check-report` both returned `PASS`, with editor exit code `0`. [Recorded result](https://redtidev1918.github.io/UEAgentDevKit/en/Tutorials/FIRST_AUTOMATION.html#recorded-result)
+## Features
 
-Real UE testing covers one Windows x64 workstation. NullRHI covers test assertions. See the [support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) for independent workstations, other engine versions, rendering, real input and audio.
+- Inspect Unreal projects, engines, and toolchains
+- Run native Automation tests and check reports
+- Diagnose `.uproject` file associations and probe local MCP services
+- Check disk budgets, caches, and Git LFS
+- [Install Skills for your agent](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY.md)
+[Unreal Editor MCP](https://github.com/redtidev1918/unreal-editor-mcp) handles editor discovery, provider selection, and connections.
+
+## Compatibility
+
+**Windows x64 · Python 3.11+ · MIT**
+
+The public preview was tested on one workstation running UE 5.8.4. Other engine versions and independent UE workstations are still unverified. [Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [MIT license](LICENSE)

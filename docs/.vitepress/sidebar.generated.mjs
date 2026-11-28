@@ -3,10 +3,10 @@
 export default {
   "/": [
     {
-      "text": "学习教程",
+      "text": "快速开始",
       "items": [
         {
-          "text": "快速开始",
+          "text": "安装与首个工程",
           "link": "/QUICKSTART"
         },
         {
@@ -16,7 +16,7 @@ export default {
       ]
     },
     {
-      "text": "操作指南",
+      "text": "使用指南",
       "items": [
         {
           "text": "环境诊断与文件关联",
@@ -33,8 +33,12 @@ export default {
       ]
     },
     {
-      "text": "技术参考",
+      "text": "CLI 与配置",
       "items": [
+        {
+          "text": "命令与结果格式",
+          "link": "/Reference/CLI"
+        },
         {
           "text": "工程配置与环境变量",
           "link": "/Reference/PROJECT_PROFILE"
@@ -46,14 +50,14 @@ export default {
       ]
     },
     {
-      "text": "技术原理",
+      "text": "开发与原理",
       "items": [
         {
-          "text": "运行调用链与源码导读",
+          "text": "运行流程与源码导读",
           "link": "/Architecture/OVERVIEW"
         },
         {
-          "text": "自动化证据与恢复",
+          "text": "测试报告与文件恢复",
           "link": "/Architecture/ARTIFACTS"
         }
       ]
@@ -62,17 +66,17 @@ export default {
       "text": "Agent",
       "items": [
         {
-          "text": "Agent 接入与 Skills",
+          "text": "安装 Skills",
           "link": "/Agent/GETTING_STARTED"
         },
         {
-          "text": "工具副作用与验收契约",
+          "text": "命令副作用与结果检查",
           "link": "/Agent/VERIFICATION"
         }
       ]
     },
     {
-      "text": "项目",
+      "text": "下载与贡献",
       "items": [
         {
           "text": "下载",
@@ -81,20 +85,16 @@ export default {
         {
           "text": "参与贡献",
           "link": "/CONTRIBUTING"
-        },
-        {
-          "text": "GitHub",
-          "link": "https://github.com/redtidev1918/UEAgentDevKit"
         }
       ]
     }
   ],
   "/en/": [
     {
-      "text": "Tutorials",
+      "text": "Getting started",
       "items": [
         {
-          "text": "Quick start",
+          "text": "Installation and first project",
           "link": "/en/QUICKSTART"
         },
         {
@@ -115,14 +115,18 @@ export default {
           "link": "/en/Guides/MCP"
         },
         {
-          "text": "Storage budgets, caches and Git LFS",
+          "text": "Storage, caches, and Git LFS",
           "link": "/en/Guides/HYGIENE"
         }
       ]
     },
     {
-      "text": "Reference",
+      "text": "CLI and configuration",
       "items": [
+        {
+          "text": "Commands and results",
+          "link": "/en/Reference/CLI"
+        },
         {
           "text": "Profiles and environment variables",
           "link": "/en/Reference/PROJECT_PROFILE"
@@ -134,14 +138,14 @@ export default {
       ]
     },
     {
-      "text": "Architecture",
+      "text": "Development",
       "items": [
         {
-          "text": "Execution and source guide",
+          "text": "How it runs",
           "link": "/en/Architecture/OVERVIEW"
         },
         {
-          "text": "Automation evidence and recovery",
+          "text": "Test reports and file recovery",
           "link": "/en/Architecture/ARTIFACTS"
         }
       ]
@@ -150,17 +154,17 @@ export default {
       "text": "Agent",
       "items": [
         {
-          "text": "Agent workflow and Skills",
+          "text": "Install Skills",
           "link": "/en/Agent/GETTING_STARTED"
         },
         {
-          "text": "Tool side effects and verification",
+          "text": "Side effects and verification",
           "link": "/en/Agent/VERIFICATION"
         }
       ]
     },
     {
-      "text": "Project",
+      "text": "Downloads and contributing",
       "items": [
         {
           "text": "Downloads",
@@ -169,10 +173,6 @@ export default {
         {
           "text": "Contributing",
           "link": "/en/CONTRIBUTING"
-        },
-        {
-          "text": "GitHub",
-          "link": "https://github.com/redtidev1918/UEAgentDevKit"
         }
       ]
     }
