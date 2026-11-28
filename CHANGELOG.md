@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.3.0...v0.3.1) (2026-11-28)
+
+
+### Documentation
+
+* keep release notes concise and retain the latest public release ([7a00393](https://github.com/redtidev1918/UEAgentDevKit/commit/7a003934459cac941d0013b3fcf004eb49e15035))
+* put editor connection first in both READMEs ([4eeae08](https://github.com/redtidev1918/UEAgentDevKit/commit/4eeae0846315a43219ab854de8fcb80d5ad4e549))
+* record published 0.3.0 package and downstream verification ([ef81385](https://github.com/redtidev1918/UEAgentDevKit/commit/ef813850e6e8ff9dc53ec0dfad6222b222b5aa61))
+* refresh download page (v0.3.0) ([eb45205](https://github.com/redtidev1918/UEAgentDevKit/commit/eb452053805b970e044e61d14076351286957ec1))
+
 ## [0.3.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.2.0...v0.3.0) (2026-11-28)
 
 
