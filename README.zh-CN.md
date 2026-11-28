@@ -22,3 +22,12 @@ $agent = '.\.venv\Scripts\ueagent.exe'
 源码目录可双击 `Manage-Projects.cmd` 使用治理菜单。`ueagent association` 只读诊断文件关联。接入已经启动的 MCP 服务时安装 `mcp` 可选依赖，再给 `doctor` 传入明确的回环地址 `--mcp-url`。该探测只列出工具，进行编辑器操作前另行核实进程和工程身份。
 
 使用新候选版本覆装即可升级。用虚拟环境的 `python -m pip uninstall ueagentdevkit` 卸载 CLI。通过 `UEAGENT_ARTIFACTS` 选择输出目录，通过 `UEAGENT_RESERVE_GIB`、`UEAGENT_TARGET_GIB` 设定磁盘策略。首版验证目标是 Windows x64 和 UE 5.8，专项录制及编辑器提供方适配在此候选范围之外。
+
+## 公开预览版支持矩阵
+
+| 环境 | 已验证范围 |
+| --- | --- |
+| 单台 Windows x64 工作站，UE 5.8.4，Python 3.14.7 | 四个工程的 UE Automation 指定用例 |
+| Windows 托管 CI，Python 3.11，未安装 Unreal Engine | Python 检查和分发包检查 |
+
+尚未验证渲染、PIE、音频、录制、其他引擎版本或独立 UE 工作站。

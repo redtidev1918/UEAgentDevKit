@@ -28,3 +28,12 @@ Upgrade by installing a new reviewed build in the virtual environment. Uninstall
 ## Preview scope
 
 Windows x64 and UE 5.8 are the initial validation target. The preview focuses on diagnostics, UE Automation, report validation, association diagnosis, and read-only project auditing. Provider-specific editor operations and the legacy game capture workflows remain experimental and are outside this source candidate. See [contributing](CONTRIBUTING.md), [security](SECURITY.md), and [third-party notices](THIRD_PARTY.md).
+
+## Public Preview support matrix
+
+| Environment | Verified scope |
+| --- | --- |
+| One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | UE Automation named tests in four projects |
+| Hosted Windows CI, Python 3.11, without Unreal Engine | Python checks and Python wheel and source distribution checks |
+
+Rendering, PIE, audio, capture, other engine versions, and independent UE workstations have not been validated.
