@@ -1,5 +1,6 @@
 include Association-Doctor.cmd Manage-Projects.cmd README.zh-CN.md THIRD_PARTY.md
 include CONTRIBUTING.md SECURITY.md CHANGELOG.md
-recursive-include Examples *.uproject profile.json
+include Connect-UE.cmd Connect-UE.ps1 Test-Play.cmd Install-Shortcut.ps1
+recursive-include Examples *.uproject *.json
 recursive-include Hooks *.py pre-commit
 recursive-include Skills SKILL.md

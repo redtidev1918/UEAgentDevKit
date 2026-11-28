@@ -1,4 +1,19 @@
-# 探测 MCP 服务
+# 连接工程与读取编辑器资产
+
+v0.3.0 候选包内含公开 MCP 连接适配器。先运行 `ueagent connect MyGame.uproject --dry-run`。编辑普通蓝图时选择 `--capability blueprint`，编辑动画图时选择 `--capability animgraph`。提供方由实际引擎补丁版本和本机插件决定。若报告插件缺失，通过提供方的发行渠道安装对应 UE 版本，再用 `--auto-enable` 启用。源码、二进制和授权由插件供应商提供。[提供方矩阵](https://redtidev1918.github.io/unreal-editor-mcp/Reference/PROVIDERS.html)
+
+使用 UMG 的 stdio 提供方时，首次配置运行 `ueagent setup --umg-plugin "插件目录\UmgMcp.uplugin"`。它使用插件自带锁文件安装 Python 前端依赖，并将启动命令登记到 Codex。别名冲突时可在 setup 和 connect 两处使用相同的 `--umg-alias`。再运行 `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu`，把路径换成已有控件蓝图。读回结果应包含已知根控件与子控件。
+
+| 报告或现象 | 怎么处理 |
+| --- | --- |
+| disabled | 保存并退出该工程，用指定能力及 `--auto-enable` 重连 |
+| endpoint-missing 或 PID 不符 | 核对完整工程路径与编辑器进程；从运行编辑器的同一 Windows 会话重试 |
+| transport-only | 在已登记的客户端读取具体资产，核对事件连线、Output Pose 或控件树 |
+| 配置已登记，当前 Agent 仍无工具 | 重载客户端配置，用该客户端实际发起查询 |
+
+## 检查已知 HTTP 端点
+
+UE 5.4.4 上的 PinWright 使用工程自己的 bearer token。首次启用时先用 `--auto-enable --no-register` 启动编辑器。在同一 PowerShell 窗口设置 `$env:PINWRIGHT_TOKEN = (Get-Content .\Saved\PinWright\gateway-token -Raw).Trim()`（从工程根目录执行），再运行 `ueagent connect .\MyGame.uproject --capability blueprint` 并从该窗口启动 Codex。登记项仅保存环境变量名称。多个工程同时运行时，可用 `UEAGENT_PINWRIGHT_TOKEN_ENV` 指定不同变量名。编辑器重新签发令牌后，重新载入并启动客户端。
 
 准备由 UE 提供方启动的本地 HTTP MCP 服务，再把示例端口替换为实时端口。
 
@@ -8,4 +23,4 @@ $endpoint = 'http://127.0.0.1:8765/mcp'
 ueagent doctor --project .\MyGame.uproject --mcp-url $endpoint
 ```
 
-`mcp_endpoint` 提供服务器名、首页工具名称和 `more_tools`。探测只建立端点范围的证据。需要绑定工程、进程和监听端口或为客户端登记时，使用 [Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/)。该入口仅接受带显式端口的 HTTP 回环地址。
+`mcp_endpoint` 提供服务器名、首页工具名称和 `more_tools`。该入口接受带显式端口的 HTTP 回环地址。连接工程和登记客户端使用上面的 `connect`。

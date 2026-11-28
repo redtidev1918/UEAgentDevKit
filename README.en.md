@@ -30,10 +30,10 @@ Replace the project path and test name with your own. [Quick start](https://redt
 - Check disk budgets, caches, and Git LFS
 - [Install Skills for your agent](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)
 
-[Unreal Editor MCP](https://github.com/redtidev1918/unreal-editor-mcp) handles editor discovery, provider selection, and connections.
+Run `ueagent setup`, then drop the project onto `Connect-UE.cmd` or run `ueagent connect MyGame.uproject`. Install the providers needed for Blueprint, AnimGraph and UMG work. [Acceptance matrix](docs/en/Reference/COMPATIBILITY.md)
 
 ## Compatibility
 
 **Windows x64 · Python 3.11+ · MIT**
 
-The public preview was tested on one workstation running UE 5.8.4. Other engine versions and independent UE workstations are still unverified. [Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [MIT license](LICENSE)
+UE 5.8.4 and the UE 5.4.4 PinWright Blueprint path were tested on one workstation. Installation on a separate Windows system with only UE is unverified. [Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [MIT license](LICENSE)

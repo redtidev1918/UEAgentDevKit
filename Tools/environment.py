@@ -27,14 +27,18 @@ def find_engine(association, explicit):
     ]:
         try:
             with winreg.OpenKey(hive, key) as reg:
-                return Path(winreg.QueryValueEx(reg, value)[0])
+                candidate = Path(winreg.QueryValueEx(reg, value)[0])
+                if (candidate / "Engine/Build/Build.version").is_file():
+                    return candidate
         except OSError:
             pass
     launcher = Path(os.environ["ProgramData"]) / "Epic/UnrealEngineLauncher/LauncherInstalled.dat"
     if launcher.is_file():
         for entry in read_json(launcher)["InstallationList"]:
             if entry["AppName"] == "UE_" + association:
-                return Path(entry["InstallLocation"])
+                candidate = Path(entry["InstallLocation"])
+                if (candidate / "Engine/Build/Build.version").is_file():
+                    return candidate
     raise ValueError("Supply --engine or set UE5_ROOT for this EngineAssociation")
 
 

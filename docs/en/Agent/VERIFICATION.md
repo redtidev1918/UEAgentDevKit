@@ -8,3 +8,23 @@
 | `hygiene release`, association wizard | May delete files or alter system settings. Confirm authorization and recovery first |
 
 Record failures and untested paths separately from passes. Use an explicit input and reproducible scene for visible behavior. If MCP evidence only covers the endpoint, verify the editor project and PID before relying on tool output.
+
+## Reproduce a Blueprint behavior change
+
+On UE 5.8.4 with Monolith installed, run `ueagent pie-lab --monolith "PluginDir\Monolith.uplugin" --movement-fixture`. Set `$project` to the printed project path.
+
+```powershell
+ueagent pie --project $project --fixture-bindings off
+ueagent pie --project $project --fixture-bindings on
+ueagent compare "first run directory" "second run directory"
+```
+
+Each run saves the fixture Pawn, injects the same W input and samples its world position. Expect a completed FAIL at 0 cm followed by PASS above 5 cm. Inspect `events.jsonl`, `capture.json` and the frame images. Store game-specific maps and input sequences in the game's scenario JSON and pass it with `--profile`.
+
+## Record gameplay
+
+- Use `ueagent uap-lab --audio --standalone-trace` for the disposable host. Install the C++ toolchain, Git and media extra. The first run fetches and builds the pinned UnrealAgentPlayer.
+- To capture your own game, run `ueagent setup --capture-project MyGame.uproject` with the editor closed. Build its Editor target, start audible PIE, then run `ueagent record MyGame.uproject --seconds 10`. This uses Monolith's editor Python interface. Inspect the MP4, WAV and the game-time and wall-clock fields in `capture.json`.
+- With an idle, preconfigured OBS scene, use `ueagent media record --scene "scene name" --seconds 10 --run "existing run directory"`. The scene selects the audio sources. Use `ueagent media extract video.mp4 --seconds 1 --audio --run "run directory"` to extract a frame and audio track.
+
+For a silent WAV, check the scene's audio source and the editor's background audio setting. Disable background CPU throttling if only a few frames per second are captured. Pass `--min-fps 20` to fail below a required source rate. Inspect `source_fps` and `max_frame_gap` separately from the MP4's encoded 30 fps.

@@ -1,0 +1,18 @@
+{
+  "events": "events.jsonl",
+  "frame_field": "frame",
+  "type_field": "type",
+  "time_field": "elapsed_seconds",
+  "sample_kind": "sample",
+  "sample_stride": 1,
+  "include": [
+    "input",
+    "line",
+    "camera",
+    "elapsed_seconds",
+    "phase"
+  ],
+  "image_glob": "Frame-*.png",
+  "image_pattern": "Frame-(?P<frame>\\d+)-Line-(?P<line>\\d+)\\.png",
+  "basis": "Screenshot request frame and script line; rendered presentation time and capture delay are unknown."
+}

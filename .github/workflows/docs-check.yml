@@ -12,7 +12,8 @@ on:
       - '.github/scripts/**'
       - '.github/workflows/docs-check.yml'
       - 'ueagent.py'
-      - 'Tools/Hygiene/cli.py'
+      - 'Tools/**'
+      - 'pyproject.toml'
 
 permissions:
   contents: read
@@ -41,7 +42,9 @@ jobs:
           diff -u <(cd docs && find . -path ./en -prune -o -name '*.md' -print | sort) \
             <(cd docs/en && find . -name '*.md' -print | sort)
       - name: Verify generated CLI reference
-        run: python .github/scripts/generate_cli_reference.py --check
+        run: |
+          python -m pip install .
+          python .github/scripts/generate_cli_reference.py --check
       - uses: actions/setup-node@v7
         with:
           node-version: 22

@@ -5,4 +5,20 @@
 | One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | Named native Automation tests in four projects |
 | GitHub Windows runner, Python 3.11 | Python checks and wheel/sdist, without UE |
 
-Other UE versions, independent UE workstations, rendered PIE, capture and full automated playtesting remain outside this preview’s validation. Windows file associations can be diagnosed read-only. See [MCP provider documentation](https://redtidev1918.github.io/unreal-editor-mcp/en/) for editor capabilities.
+## Feature parity candidate
+
+The two public repositories own the reusable implementation. The game owns its scenarios, asset paths and assertions. ReleaseGraph checks the [acceptance record](../../Reference/parity-evidence.json) before building the next release or repairing its PyPI publication. The [source comparison](../../Reference/COMPATIBILITY.md) identifies the private implementation, public entry point and verification method for each capability.
+
+| Surface | Runtime evidence on UE 5.8.4 |
+| --- | --- |
+| Editor connection | Cold-started a generated project, read the Epic camera, an ordinary Blueprint and an AnimGraph. Registered HTTP endpoints and a separately installed stdio bridge in an isolated Codex configuration. |
+| Asset edits | Created and connected a Blueprint event, compiled and saved it, then read back the edge. Added a state machine and Slot, changed a Blend Space axis and read back the changes. Codex created a widget tree and read the edited text after compiling and saving. |
+| Play and Automation | A public fixture passed native Automation. The same rendered input produced 0 cm before the Blueprint edit and 1600 cm after it. |
+| Real project and media | Codex read a real game widget tree. A new 10.005 s recording yielded 265 frames and a 48 kHz stereo mix, with 1.00017 game seconds per wall-clock second. The installed CLI extracted a frame and the audio. The encoder separately reconstructed a 10.496 s archived clip. A separate portable OBS instance recorded 3.80 s from a named fixture scene, with a decodable frame and audio. |
+| Hygiene and diagnostics | Verified archive, approved release and byte-identical restore on Windows. Queried the target editor's native window and Epic toolsets through MCP Inspector. |
+
+On UE 5.4.4 the adapter enabled PinWright and cold-started the project. An authenticated SDK client created and saved a Blueprint. A separate Codex app-server used its registered bearer variable to read back BeginPlay and ConstructionScript. The wheel and Windows file picker were exercised in an isolated tool installation on the same workstation. Fresh Windows acceptance is pending. Commercial editor plugins are installed separately.
+
+### Downstream migration
+
+The private CLI, launcher and game recording scenario call the public CLI. The private MCP submodule pins public commit `1e1f19a`. RingCraft uses the public disk preflight. RingCraft and HexKingdom own their timeline profiles under `Tools/UEAgent`. The installed CLI indexed 71 frames and seven screenshots for the first project and seven event-labelled screenshots for the second, whose source contains no frame numbers. Private DevKit `8b2fd94` retired duplicate helpers, capture plugin and generic tests. Private MCP `9485796` forwards its historical entry points to public MCP. A fresh private checkout initialized both public dependencies and ran disk preflight. A new isolated real-game run produced 334 frames over 10.496 s with 48 kHz stereo audio and passed six project assertions. An independent Windows installation with only UE remains unverified. The maintainer removed that specific v0.3.0 release gate.

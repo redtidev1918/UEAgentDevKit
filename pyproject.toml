@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ueagentdevkit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Unreal Engine project diagnostics, native Automation, evidence, and storage tools for Windows"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = []
+dependencies = ["mcp>=1.17,<2"]
 
 [project.scripts]
 ueagent = "ueagent:main"
@@ -37,9 +37,19 @@ pythonpath = ["."]
 py-modules = ["ueagent"]
 
 [tool.setuptools.packages.find]
-include = ["Tools", "Tools.Hygiene"]
+include = ["Tools", "Tools.Hygiene", "Tools.AssetInspector"]
+
+[tool.setuptools.package-data]
+Tools = ["provider/LICENSE", "provider/capabilities.json", "provider/scripts/*.py", "TestHost/*.py",
+         "Capture/session.py", "Capture/ViewportCapture/*.uplugin", "Capture/ViewportCapture/Source/ViewportCapture/*.cs",
+         "Capture/ViewportCapture/Source/ViewportCapture/Private/*.cpp", "Capture/ViewportCapture/Source/ViewportCapture/Public/*.h",
+         "TestHost/*.json", "TestHost/*.uproject", "TestHost/Source/*.cs", "TestHost/Source/AgentDevTestHost/*"]
 
 [tool.setuptools.data-files]
+"Scripts" = ["Connect-UE.cmd", "Connect-UE.ps1", "Test-Play.cmd", "Install-Shortcut.ps1"]
+"share/ueagentdevkit/skills/ue-editor-connection" = ["Skills/ue-editor-connection/SKILL.md"]
+"share/ueagentdevkit/skills/ue-automation-evidence" = ["Skills/ue-automation-evidence/SKILL.md"]
+"share/ueagentdevkit/skills/ue-project-hygiene" = ["Skills/ue-project-hygiene/SKILL.md"]
 "share/ueagentdevkit/association" = [
     "External/unreal-association-doctor/LICENSE",
     "External/unreal-association-doctor/Repair-UnrealAssociation.ps1",

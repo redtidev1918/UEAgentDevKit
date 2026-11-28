@@ -1,0 +1,42 @@
+{
+  "map": "/Engine/Maps/Templates/Template_Default",
+  "ready_timeout": 8,
+  "duration": 9,
+  "capture_interval": 0.5,
+  "min_cm": 5,
+  "steps": [
+    {
+      "op": "marker",
+      "label": "begin"
+    },
+    {
+      "op": "axis",
+      "key": "MouseX",
+      "value": 0.5
+    },
+    {
+      "op": "down",
+      "key": "LeftMouseButton"
+    },
+    {
+      "op": "up",
+      "key": "LeftMouseButton"
+    },
+    {
+      "op": "down",
+      "key": "W"
+    },
+    {
+      "op": "wait",
+      "seconds": 0.7
+    },
+    {
+      "op": "sample",
+      "label": "moving"
+    },
+    {
+      "op": "up",
+      "key": "W"
+    }
+  ]
+}

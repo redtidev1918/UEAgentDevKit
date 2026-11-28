@@ -2,4 +2,4 @@
 
 The included Unreal Association Doctor scripts are covered by the adjacent upstream MIT license. Preserve that license and its copyright notice when distributing those scripts.
 
-Unreal Engine is installed separately under the user's Epic terms. The candidate includes neither engine binaries nor commercial plugins. The optional `mcp` Python SDK is installed independently and retains its own upstream license. The private editor-provider implementation and its submodule are outside the candidate. The MIT license at the candidate root covers the maintainer's own source.
+Tools/provider includes the public unreal-editor-mcp router and transport scripts from commit 1e1f19a734607fe0f5eeb81f4c8d25c849dbb55f, under its adjacent MIT license. Unreal Engine and commercial editor plugins are installed separately. The MCP Python SDK retains its upstream license. The optional UAP lab fetches UnrealAgentPlayer at the revision pinned in Tools/uap_lab.py and retains its license in the lab.

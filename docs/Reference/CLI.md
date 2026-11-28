@@ -2,10 +2,8 @@
 
 ## 公开入口
 
-使用 `doctor`、`run --native`、`check-report`、`association` 和 `hygiene`。
-`doctor --mcp-url` 需要安装 MCP 可选依赖。
-帮助还列出历史入口 `pie`、`uap-lab`、`media`、`inspector`、`windows`。
-公开分发包缺少这些入口需要的模块。旧 `doctor --mcp` 和未指定 `--native` 的运行流程依赖未分发的集成源码。使用 [公开 MCP 探测](/Guides/MCP.md) 和 [原生测试](/Tutorials/FIRST_AUTOMATION.md)。
+功能对齐分支使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
+录制与媒体导出使用 `ueagentdevkit[media]`，窗口清单使用 `ueagentdevkit[windows]`。
 
 ## Automation 结果
 
@@ -20,14 +18,15 @@
 
 ```text
 usage: ueagent [-h]
-                  {association,uap-lab,inspector,windows,media,hygiene,pie,doctor,run,check-report}
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,doctor,run,check-report}
                   ...
 
 Win64 UE project inspection, isolated Automation, and offline report
 validation.
 
 positional arguments:
-  {association,uap-lab,inspector,windows,media,hygiene,pie,doctor,run,check-report}
+  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,doctor,run,check-report}
+    setup               Inspect dependencies and configure local providers
     association         Inspect the Windows .uproject file association as JSON
     uap-lab             Build the pinned UnrealAgentPlayer and exercise a
                         disposable rendered host
@@ -36,6 +35,56 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+```
+
+### `ueagent setup --help`
+
+```text
+usage: ueagent setup [-h] [--umg-plugin UMG_PLUGIN] [--umg-alias UMG_ALIAS]
+                        [--skills-dir SKILLS_DIR]
+                        [--capture-project CAPTURE_PROJECT]
+
+options:
+  -h, --help            show this help message and exit
+  --umg-plugin UMG_PLUGIN
+                        Locally installed UmgMcp.uplugin
+  --umg-alias UMG_ALIAS
+  --skills-dir SKILLS_DIR
+                        Install DevKit agent skills into this directory
+  --capture-project CAPTURE_PROJECT
+                        Install and enable the source viewport capture plugin
+```
+
+### `ueagent connect --help`
+
+```text
+usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
+                         [--widget WIDGET] [--client CLIENT]
+                         [--capability CAPABILITY] [--engine ENGINE]
+                         [--umg-alias UMG_ALIAS] [--dry-run] [--no-register]
+                         [--auto-enable]
+                         [target]
+
+Use the pinned upstream capability router and register an exact Codex
+endpoint.
+
+positional arguments:
+  target                Unreal project descriptor
+
+options:
+  -h, --help            show this help message and exit
+  --project PROJECT
+  --provider PROVIDER
+  --widget WIDGET       Read a known /Game widget tree from the matched UMG
+                        instance
+  --client CLIENT
+  --capability CAPABILITY
+  --engine ENGINE
+  --umg-alias UMG_ALIAS
+                        Existing Codex stdio registration for UMG
+  --dry-run
+  --no-register
+  --auto-enable
 ```
 
 ### `ueagent association --help`
@@ -95,6 +144,193 @@ positional arguments:
 options:
   -h, --help   show this help message and exit
   --test TEST
+```
+
+### `ueagent pie-lab --help`
+
+```text
+usage: make_pie_lab.py [-h] --monolith MONOLITH [--name NAME]
+                       [--graph-providers] [--movement-fixture]
+
+Create an isolated content-only test host using a locally available Monolith
+installation.
+
+options:
+  -h, --help           show this help message and exit
+  --monolith MONOLITH  Path to the locally licensed Monolith.uplugin
+  --name NAME          New directory and uproject name under Artifacts/Labs
+  --graph-providers    Also enable locally installed Nwiro and UmgMcp
+  --movement-fixture   Use the editable input-binding regression blueprint
+```
+
+### `ueagent pie --help`
+
+```text
+usage: pie_behavior.py [-h] --project PROJECT [--profile PROFILE]
+                       [--min-cm MIN_CM] [--ready-timeout READY_TIMEOUT]
+                       [--fixture-bindings {on,off}]
+
+Drive one Monolith PIE capture in an explicitly selected isolated test
+project.
+
+options:
+  -h, --help            show this help message and exit
+  --project PROJECT     Dedicated lab project; may launch an editor and load a
+                        map
+  --profile PROFILE
+  --min-cm MIN_CM
+  --ready-timeout READY_TIMEOUT
+  --fixture-bindings {on,off}
+                        Set and compile the generated lab pawn's movement
+                        binding
+```
+
+### `ueagent uap-lab --help`
+
+```text
+usage: ueagent [-h] [--engine ENGINE] [--min-cm MIN_CM] [--video] [--audio]
+                  [--standalone-trace]
+
+Build and exercise a pinned UnrealAgentPlayer in a private disposable
+TestHost.
+
+options:
+  -h, --help          show this help message and exit
+  --engine ENGINE
+  --min-cm MIN_CM     Required Pawn displacement
+  --video             Encode a timestamped clip of the PIE game's viewport
+  --audio             Record the PIE master submix and mux it with the game
+                      viewport
+  --standalone-trace  Launch a bounded -game session and collect a CPU/frame
+                      trace
+```
+
+### `ueagent record --help`
+
+```text
+usage: record.py [-h] [--seconds SECONDS] [--min-fps MIN_FPS] project
+
+Record the selected project's live PIE viewport and master mix at wall-clock
+speed.
+
+positional arguments:
+  project
+
+options:
+  -h, --help         show this help message and exit
+  --seconds SECONDS
+  --min-fps MIN_FPS  Fail the run if actual captured frames fall below this
+                     rate
+```
+
+### `ueagent mux --help`
+
+```text
+usage: mux.py [-h] capture audio output
+
+Mux timestamped PIE viewport frames and the output of the game's master
+submix.
+
+positional arguments:
+  capture     Folder containing frames.csv and video.bgra
+  audio       Matching stereo PCM master mix
+  output
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### `ueagent media --help`
+
+```text
+usage: ueagent [-h] {record,extract} ...
+
+Capture a named, preconfigured OBS scene or extract evidence from a local
+clip.
+
+positional arguments:
+  {record,extract}
+
+options:
+  -h, --help        show this help message and exit
+```
+
+### `ueagent timeline --help`
+
+```text
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
+                   OUTPUT
+
+Index the observations and images actually present in one saved run.
+
+options:
+  -h, --help         show this help message and exit
+  --profile PROFILE
+  --root ROOT
+  --run-id RUN_ID
+  --output OUTPUT
+```
+
+### `ueagent compare --help`
+
+```text
+usage: compare_behavior.py [-h] before after
+
+Compare two completed movement runs with identical project, profile and input
+path.
+
+positional arguments:
+  before
+  after
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### `ueagent inspector --help`
+
+```text
+usage: ueagent [-h] --project PROJECT --report REPORT [--role ROLE]
+                  --snapshot SNAPSHOT [--baseline BASELINE] [--read]
+
+options:
+  -h, --help           show this help message and exit
+  --project PROJECT
+  --report REPORT
+  --role ROLE
+  --snapshot SNAPSHOT
+  --baseline BASELINE
+  --read
+```
+
+### `ueagent windows --help`
+
+```text
+usage: ueagent [-h] --project PROJECT
+
+options:
+  -h, --help         show this help message and exit
+  --project PROJECT
+```
+
+### `ueagent pck --help`
+
+```text
+usage: godot_pck.py [-h] {summary,list,extract} ...
+
+Generic read-only Godot PCK (v2/v3/v4) indexer and selective extractor.
+Strictly read-only on source .pck files. Enforces path-traversal guards,
+extraction byte budgets, and records SHA-256 digests for every read or
+extracted entry. Contains zero game-specific hardcoding.
+
+positional arguments:
+  {summary,list,extract}
+    summary             Print JSON summary of a Godot PCK
+    list                List entry paths matching an optional prefix or suffix
+    extract             Selectively extract entries under a byte budget
+
+options:
+  -h, --help            show this help message and exit
 ```
 
 ### `ueagent hygiene --help`

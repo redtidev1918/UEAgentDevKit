@@ -38,7 +38,7 @@
   "checksums": true,
   "sbom": false,
   "release": {
-    "prerelease": true,
+    "prerelease": false,
     "notes": {
       "language": "en"
     },

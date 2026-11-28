@@ -1,0 +1,272 @@
+{
+  "engine": "5.8.4 CL 58902052",
+  "platform": "Windows x64",
+  "consumer_validation": {
+    "private_devkit":"8b2fd94",
+    "private_mcp":"9485796",
+    "public_mcp":"1e1f19a",
+    "fresh_consumer_checkout":"Both pinned public repositories initialized; the installed public CLI passed disk preflight.",
+    "archived_reencode_sha256":"968d554e3d998ee01bf9282c18abe73ed74c34c324e4a9f0269a97760527972f",
+    "live_capture":{"run":"ringcraft-1795892662997031200","frames":334,"seconds":10.496,"source_fps":31.85688,"channels":2,"audio_hz":48000,"game_seconds_per_second":1.000087,"passed_project_assertions":6,"sha256":"d8d86d5257883c9aef12c67c4137449beb593a164ca2b66eee323f26a3be22d6"},
+    "earlier_attempts":["A checkout-local interpreter could not open the UE build lock.","A second attempt built successfully but failed the MCP handshake. The successful run used a new tool environment with loopback proxy bypass."]
+  },
+  "pinwright_54": {
+    "engine": "5.4.4",
+    "plugin_activation": "applied",
+    "provider": "PinWright 1.0.0",
+    "client": {"name":"Codex app-server","method":"mcpServer/tool/call","tool":"call","action":"blueprint.decompile","observed":["BeginPlay","ConstructionScript"]},
+    "create": {"assetPath":"/Game/Parity/BP_Parity54.BP_Parity54","saved":true,"existsOnDisk":true},
+    "decompile": {"success":true,"entries":["BeginPlay","ActorBeginOverlap","Tick","ConstructionScript"],"warnings":[]}
+  },
+  "connection": {
+    "editor": {
+      "provider": "epic-mcp",
+      "state": "verified"
+    },
+    "blueprint": {
+      "provider": "nwiro",
+      "state": "verified"
+    },
+    "animgraph": {
+      "provider": "monolith",
+      "state": "verified"
+    },
+    "umg": {
+      "provider": "umgmcp",
+      "state": "verified"
+    }
+  },
+  "client": {
+    "client": "Codex desktop",
+    "tool": "query_widget_properties",
+    "widget": "ProbeText",
+    "property": "Text",
+    "value": "Feature parity"
+  },
+  "blueprint": [
+    {
+      "asset_path": "/Game/Parity/BP_Proof",
+      "graph": "EventGraph",
+      "success": true,
+      "summary": {
+        "variables_created": 0,
+        "components_created": 0,
+        "nodes_created": 2,
+        "connections_made": 1,
+        "pin_defaults_set": 0,
+        "errors": 0
+      },
+      "id_map": {
+        "event": "K2Node_CustomEvent_0",
+        "print": "K2Node_CallFunction_0"
+      },
+      "compiled": true,
+      "compile_success": true,
+      "compile_result": {
+        "asset_path": "/Game/Parity/BP_Proof",
+        "success": true,
+        "status": "UpToDate",
+        "errors": [],
+        "warnings": [],
+        "error_count": 0,
+        "warning_count": 0
+      }
+    },
+    {
+      "asset_path": "/Game/Parity/BP_Proof",
+      "saved": true,
+      "was_dirty": true
+    }
+  ],
+  "animation": [
+    {
+      "asset_path": "/Game/Parity/ABP_Proof",
+      "graph_name": "AnimGraph",
+      "root_node": "AnimGraphNode_Root_0",
+      "source_node": "AnimGraphNode_Slot_0",
+      "source_pin": "Pose",
+      "unchanged": false,
+      "saved": false
+    },
+    {
+      "asset_path": "/Game/Parity/ABP_Proof",
+      "success": true,
+      "status": "UpToDate",
+      "errors": [],
+      "warnings": [],
+      "error_count": 0,
+      "warning_count": 0
+    },
+    {
+      "asset_path": "/Game/Parity/ABP_Proof",
+      "saved": true,
+      "was_dirty": true
+    },
+    {
+      "abp_path": "/Game/Parity/ABP_Proof",
+      "graph_name": "AnimGraph",
+      "root_node": "AnimGraphNode_Root_0",
+      "output_connected": true,
+      "source_node": "AnimGraphNode_Slot_0",
+      "source_pin": "Pose"
+    }
+  ],
+  "cold_readback": [
+    {
+      "graph_name": "EventGraph",
+      "nodes": [
+        {
+          "id": "K2Node_Event_0",
+          "class": "K2Node_Event",
+          "title": "事件BeginPlay",
+          "comment": "此节点被禁用，将不会被调用。\n从引脚连出引线来编译功能。"
+        },
+        {
+          "id": "K2Node_Event_1",
+          "class": "K2Node_Event",
+          "title": "事件ActorBeginOverlap",
+          "comment": "此节点被禁用，将不会被调用。\n从引脚连出引线来编译功能。"
+        },
+        {
+          "id": "K2Node_Event_2",
+          "class": "K2Node_Event",
+          "title": "事件Tick",
+          "comment": "此节点被禁用，将不会被调用。\n从引脚连出引线来编译功能。"
+        },
+        {
+          "id": "K2Node_CustomEvent_0",
+          "class": "K2Node_CustomEvent",
+          "title": "ParityEvent",
+          "exec_targets": [
+            "K2Node_CallFunction_0"
+          ]
+        },
+        {
+          "id": "K2Node_CallFunction_0",
+          "class": "K2Node_CallFunction",
+          "title": "PrintString"
+        }
+      ],
+      "node_count": 5
+    },
+    {
+      "abp_path": "/Game/Parity/ABP_Proof",
+      "graph_name": "AnimGraph",
+      "root_node": "AnimGraphNode_Root_0",
+      "output_connected": true,
+      "source_node": "AnimGraphNode_Slot_0",
+      "source_pin": "Pose"
+    },
+    {
+      "asset_path": "/Game/Parity/ABP_Proof",
+      "state_machines": [
+        {
+          "name": "ParityMachine",
+          "graph": "AnimGraph",
+          "entry_state": "Idle",
+          "states": [
+            {
+              "name": "Idle",
+              "position": [
+                0,
+                0
+              ]
+            }
+          ],
+          "transitions": [],
+          "state_count": 1,
+          "transition_count": 0
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "blend_space_axis": {
+    "axis": "X",
+    "name": "ParitySpeed",
+    "min": 0,
+    "max": 700,
+    "grid_divisions": 4,
+    "snap_to_grid": false,
+    "wrap_input": false,
+    "baked": true
+  },
+  "widget_tree": "WBP_Proof [WidgetBlueprint]\n  RootPanel [VerticalBox]\n    - ProbeText [TextBlock]\n",
+  "native": {
+    "status": "PASS",
+    "test": "System.Core.Serialization.CbField.None",
+    "scope": "Editor Automation / NullRHI",
+    "build": "not needed for a project without native modules",
+    "editor_exit": 0
+  },
+  "comparison": {
+    "before": "pie-1fbdbb80d5844d20acea17f2f04fa3d4",
+    "after": "pie-e161ebc755af487189b6be7fbc67be75",
+    "status": [
+      "FAIL",
+      "PASS"
+    ],
+    "delta_cm": 1600.0004410743713,
+    "displacement_cm": [
+      0.0,
+      1600.0004410743713
+    ],
+    "threshold_cm": 5,
+    "input": {
+      "map": "/Engine/Maps/Templates/Template_Default",
+      "key": "W",
+      "hold_seconds": 0.7,
+      "ready_timeout": 8,
+      "duration": 6,
+      "capture_interval": 0.4,
+      "min_cm": 5
+    },
+    "rendered_frames": [
+      9,
+      10
+    ]
+  },
+  "standalone": {
+    "clean": true,
+    "ownerPort": true,
+    "world": true,
+    "bytes": 1688772,
+    "exit": 0
+  },
+  "input_fixture_av": {
+    "status": "PASS",
+    "video": "gameplay.mp4",
+    "seconds": 10.176,
+    "frames": 152,
+    "audio_hz": 48000,
+    "rms": 1162.557044158626,
+    "channels": 2,
+    "sha256": "641fb95ab3deba89327f12f49ad6cc7e84b65c1da7925b8ec35ba0188c9c54cd"
+  },
+  "project_record": {
+    "status": "PASS",
+    "video": "gameplay.mp4",
+    "seconds": 10.005333333333333,
+    "frames": 265,
+    "source_fps": 26.47808652497079,
+    "max_frame_gap": 0.04788099999999984,
+    "audio_hz": 48000,
+    "rms": 4213.410804879627,
+    "channels": 2,
+    "sha256": "309cee6aeea580d1d46bddc79757e0ac9d347e3e4b95423819c4a9a38b99305c",
+    "wall_seconds": 10.001779199999874,
+    "game_seconds": 10.003480900079012,
+    "game_seconds_per_second": 1.0001701397366518
+  },
+  "obs": {"version":"33.0.3","scene":"ParityFixture","source":"public PIE clip","seconds":3.80,"mean_db":-18.8,"sha256":"fc017b336e47742ad8a70f77209aab17a7519e8a1b900b30d0a80a640514a027"},
+  "inspector": {
+    "pid": 36232,
+    "tools": 3,
+    "changed": false
+  },
+  "timeline": {
+    "frames": 71,
+    "images": 7,
+    "warnings": 0
+  }
+}

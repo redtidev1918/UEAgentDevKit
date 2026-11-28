@@ -1,0 +1,16 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Plugins": [
+    { "Name": "ModelContextProtocol", "Enabled": true, "TargetAllowList": ["Editor"] },
+    { "Name": "EditorToolset", "Enabled": true, "TargetAllowList": ["Editor"] },
+    { "Name": "AndroidFileServer", "Enabled": false }
+  ],
+  "Modules": [
+    {
+      "Name": "AgentDevTestHost",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
