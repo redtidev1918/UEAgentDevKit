@@ -27,7 +27,7 @@ jobs:
   release:
     if: >-
       (inputs.dry_run == true ||
-       (github.repository_visibility == 'public' && github.ref == 'refs/heads/main' && vars.RELEASEGRAPH_PUBLISH_ENABLED == 'true'))
+       (github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' && vars.RELEASEGRAPH_PUBLISH_ENABLED == 'true'))
       && inputs.stage != 'pypi'
     uses: redtidev1918/releasegraph/.github/workflows/reusable-release.yml@5936e83b80044e4ce8d644b68b0388e201a99e39
     with:
@@ -40,7 +40,7 @@ jobs:
   publish-pypi:
     needs: release
     if: >-
-      always() && inputs.dry_run != true && github.repository_visibility == 'public'
+      always() && inputs.dry_run != true && github.event.repository.visibility == 'public'
       && github.ref == 'refs/heads/main' && vars.RELEASEGRAPH_PUBLISH_ENABLED == 'true'
       && ((needs.release.result == 'success' && needs.release.outputs.should_publish_pypi == '1')
           || (inputs.repair == true && inputs.stage == 'pypi' && inputs.version != ''))
