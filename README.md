@@ -30,7 +30,7 @@ ueagent hygiene audit .
 - 检查磁盘预算、缓存和 Git LFS
 - [为 Agent 安装 Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html)
 
-[Unreal Editor MCP](https://github.com/redtidev1918/unreal-editor-mcp)负责发现编辑器、选择提供方和连接工程。
+v0.3.0 功能对齐分支可以从源码运行 `uv run ueagent setup`，再将工程拖入 `Connect-UE.cmd`，或运行 `uv run ueagent connect MyGame.uproject`。安装插件后，普通蓝图、动画图和 UMG 共用这个入口。[逐项验收记录](docs/Reference/COMPATIBILITY.md)
 
 ## 兼容性
 

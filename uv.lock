@@ -890,8 +890,11 @@ wheels = [
 
 [[package]]
 name = "ueagentdevkit"
-version = "0.2.0"
+version = "0.3.0.dev0"
 source = { editable = "." }
+dependencies = [
+    { name = "mcp" },
+]
 
 [package.optional-dependencies]
 mcp = [
@@ -913,6 +916,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "imageio-ffmpeg", marker = "extra == 'media'", specifier = ">=0.6,<1" },
+    { name = "mcp", specifier = ">=1.17,<2" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.17,<2" },
     { name = "obsws-python", marker = "extra == 'media'", specifier = ">=1.7,<2" },
     { name = "pywinauto", marker = "extra == 'windows'", specifier = "==0.6.9" },

@@ -17,6 +17,7 @@ from Tools.report import verdict
 
 ROOT = Path(__file__).resolve().parent
 HOST = ROOT / "TestHost/AgentDevTestHost.uproject"
+PROVIDER = ROOT / "Tools/provider/scripts"
 
 
 def write(path, data):
@@ -78,8 +79,6 @@ def execute(args):
                 "-nosound", "-nosplash", "-NoMessaging", "-FORCELOGFLUSH",
                 f"-ExecCmds=Automation RunTests {test};Quit", f"-ReportExportPath={report_dir}", f"-AbsLog={engine_log}"]
         if not args.native:
-            if not (ROOT / "External/unreal-editor-mcp/scripts/connect.py").is_file():
-                raise ValueError("Initialize the optional MCP integration with Setup.ps1, or use run --native")
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
                 port = sock.getsockname()[1]
@@ -92,9 +91,7 @@ def execute(args):
                     if engine_log.exists() and f"Starting MCP server on port {port}" in engine_log.read_text(errors="replace"):
                         listeners = subprocess.check_output(["netstat", "-ano", "-p", "tcp"], text=True)
                         if re.search(rf"127\.0\.0\.1:{port}\s+\S+\s+\S+\s+{proc.pid}\s*$", listeners, re.M):
-                            scripts = ROOT / "External/unreal-editor-mcp/scripts"
-                            if not (scripts / "connect.py").is_file():
-                                raise ValueError("Initialize the pinned MCP dependency with Setup.ps1")
+                            scripts = PROVIDER
                             sys.path.insert(0, str(scripts))
                             from connect import ConnectError, handshake
                             try:
@@ -136,6 +133,12 @@ def execute(args):
 
 def main():
     action = sys.argv[1:2]
+    commands = {"connect": "connect_editor", "pie": "pie_behavior", "pie-lab": "make_pie_lab",
+                "timeline": "timeline", "compare": "compare_behavior", "mux": "mux", "record": "record",
+                "pck": "AssetInspector/godot_pck"}
+    if action and action[0] in commands:
+        return subprocess.call([sys.executable, "-X", "utf8",
+                                str(ROOT / "Tools" / (commands[action[0]] + ".py")), *sys.argv[2:]])
     if action == ["hygiene"]:
         from Tools.Hygiene.cli import main as hygiene
         return hygiene(sys.argv[2:])
@@ -154,16 +157,15 @@ def main():
         from Tools.uap_lab import main as uap_lab
         del sys.argv[1]
         return uap_lab()
-    if sys.argv[1:2] == ["pie"]:
-        scripts = ROOT / "External/unreal-editor-mcp/scripts"
-        if not (scripts / "connect.py").is_file():
-            print("Run Setup.ps1 to initialize the MCP dependency", file=sys.stderr)
-            return 1
-        sys.path.insert(0, str(scripts))
-        from connect import probe_command
-        return subprocess.call([*probe_command(), str(ROOT / "Tools/pie_behavior.py"), *sys.argv[2:]])
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
+    setup = subs.add_parser("setup", help="Inspect dependencies and configure local providers")
+    setup.add_argument("--umg-plugin", type=Path, help="Locally installed UmgMcp.uplugin")
+    setup.add_argument("--umg-alias", default="umg58")
+    setup.add_argument("--skills-dir", type=Path, help="Install DevKit agent skills into this directory")
+    setup.add_argument("--capture-project", type=Path, help="Install and enable the source viewport capture plugin")
+    for name in ("connect", "timeline", "compare", "pie-lab", "mux", "record", "pck"):
+        subs.add_parser(name)
     association = subs.add_parser("association", help="Inspect the Windows .uproject file association as JSON")
     modes = association.add_mutually_exclusive_group()
     modes.add_argument("--wizard", action="store_true", help="Open the interactive diagnosis and repair wizard")
@@ -192,6 +194,17 @@ def main():
     check.add_argument("--test", required=True)
     args = parser.parse_args()
     try:
+        if args.action == "setup":
+            from importlib.util import find_spec
+            packages = {name: bool(find_spec(name)) for name in ("mcp", "imageio_ffmpeg", "obsws_python", "pywinauto")}
+            from Tools.setup import umg_bridge, install_skills, install_capture
+            print(json.dumps(dict(provider_scripts=str(PROVIDER), packages=packages,
+                                  umg=umg_bridge(args.umg_plugin, args.umg_alias) if args.umg_plugin else None,
+                                  skills=install_skills(args.skills_dir) if args.skills_dir else None,
+                                  capture=install_capture(args.capture_project) if args.capture_project else None,
+                                  clients={name: shutil.which(name) for name in ("codex", "dsh")},
+                                  next="ueagent connect PROJECT.uproject --dry-run"), indent=2))
+            return int(not packages["mcp"] or not (PROVIDER / "connect.py").is_file())
         if args.action == "association":
             windows = Path(os.environ["SystemRoot"])
             system = windows / ("Sysnative" if (windows / "Sysnative").is_dir() else "System32")
@@ -220,9 +233,7 @@ def main():
             return int(state != "PASS")
         env = inspect(args.project.resolve(), args.engine)
         if args.mcp:
-            script = ROOT / "External/unreal-editor-mcp/scripts/discover.py"
-            if not script.is_file():
-                raise ValueError("Run Setup.ps1 to initialize the MCP dependency")
+            script = PROVIDER / "discover.py"
             inventory = subprocess.check_output([sys.executable, "-X", "utf8", str(script),
                 "--project", env["project"], "--engine", env["engine"]], timeout=90)
             env["mcp_inventory"] = json.loads(inventory)

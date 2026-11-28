@@ -21,3 +21,17 @@ python -m venv .venv
 用 `uv tool upgrade ueagentdevkit` 升级，用 `uv tool uninstall ueagentdevkit` 卸载。使用虚拟环境时，以该环境的 Python 执行 `-m pip install -U ueagentdevkit` 或 `-m pip uninstall ueagentdevkit`。
 
 接下来运行[第一次原生测试](/Tutorials/FIRST_AUTOMATION.md)。
+
+## 从 v0.3.0 候选源码连接编辑器
+
+上面的 PyPI 命令安装已发布版本。体验本页的功能对齐实现时，在含有 `pyproject.toml` 的候选源码目录运行以下命令。项目需要与已安装的引擎版本一致。
+
+```powershell
+uv tool install ".[media,windows]"
+ueagent setup
+ueagent connect .\MyGame.uproject --dry-run
+```
+
+将工程拖入 `Connect-UE.cmd` 即可连接；双击可打开工程选择框。终端中的等价入口是 `ueagent connect .\MyGame.uproject`。检查 `project`、`editor_pids` 和各项 `roles`。首次启用已安装的插件时，先保存并退出目标编辑器，再对所需能力运行 `ueagent connect .\MyGame.uproject --capability blueprint --auto-enable`。
+
+在 Agent 中重载 MCP 配置，指定一个已知蓝图，请它读出事件和连接的下一个节点。需要动画图或控件树时，按[提供方配置与读回](./Guides/MCP.md)选择插件。要重复输入并比较修改效果，请看[行为验收](./Agent/VERIFICATION.md)。

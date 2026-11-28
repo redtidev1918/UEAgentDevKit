@@ -1,4 +1,14 @@
-# Probe an MCP service
+# Connect to a project and read assets
+
+The candidate includes the public MCP adapter. Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Install a compatible provider from its publisher when missing. Save and close the target project before enabling its plugin with `--auto-enable`. [Provider matrix](https://redtidev1918.github.io/unreal-editor-mcp/en/Reference/PROVIDERS.html)
+
+For UMG stdio, run `ueagent setup --umg-plugin "PluginDir\UmgMcp.uplugin"` once. Setup uses the installed plugin's lock file and registers its Python frontend in Codex. If the alias is occupied, specify the same new `--umg-alias` at setup and connection. Run `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu` with an existing widget path. Verify the returned root and a known child.
+
+If the listener owner differs from the project PID, check the exact project path and run the connection from the editor's Windows session. After registration, reload the client and read a graph edge, the Output Pose or a widget tree. A transport-only result still needs that asset check.
+
+## Probe a known HTTP endpoint
+
+On UE 5.4.4 PinWright issues a project-specific bearer token. Start the editor with `--auto-enable --no-register`. From the project root in PowerShell, set `$env:PINWRIGHT_TOKEN = (Get-Content .\Saved\PinWright\gateway-token -Raw).Trim()`, rerun `ueagent connect .\MyGame.uproject --capability blueprint`, and start Codex in that shell. Only the variable name is registered. Set `UEAGENT_PINWRIGHT_TOKEN_ENV` to use a separate variable per concurrent project. Reload the variable and restart the client when the editor rotates the token.
 
 Start an HTTP MCP provider in Unreal and use its current port in the example.
 
@@ -8,4 +18,4 @@ $endpoint = 'http://127.0.0.1:8765/mcp'
 ueagent doctor --project .\MyGame.uproject --mcp-url $endpoint
 ```
 
-`mcp_endpoint` reports the server name, first page of tool names and `more_tools`. The result establishes endpoint-only evidence. For project, process and listener attribution or client registration, use [Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/en/). This DevKit entry accepts HTTP loopback URLs with an explicit port.
+`mcp_endpoint` reports the server name, first page of tool names and `more_tools`. It accepts HTTP loopback URLs with explicit ports. Use `connect` for project attribution and registration.

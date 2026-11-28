@@ -30,7 +30,7 @@ Replace the project path and test name with your own. [Quick start](https://redt
 - Check disk budgets, caches, and Git LFS
 - [Install Skills for your agent](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)
 
-[Unreal Editor MCP](https://github.com/redtidev1918/unreal-editor-mcp) handles editor discovery, provider selection, and connections.
+On the v0.3.0 feature parity branch, run `uv run ueagent setup`, then drop the project onto `Connect-UE.cmd` or run `uv run ueagent connect MyGame.uproject`. Install the editor plugins needed for your Blueprint, AnimGraph and UMG work. [Acceptance matrix](docs/en/Reference/COMPATIBILITY.md)
 
 ## Compatibility
 

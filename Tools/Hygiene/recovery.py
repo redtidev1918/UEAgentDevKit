@@ -35,11 +35,25 @@ def guarded(path):
 
 
 def checked_run(run):
-    try:
-        from Tools.Hygiene.legacy_recording import check
-    except ModuleNotFoundError as error:
-        raise ValueError("Recording scratch recovery requires the legacy recording adapter") from error
-    return check(guarded(run), ART / "Runs", guarded)
+    run = guarded(run)
+    if run.parent != ART / "Runs" or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*-\d+", run.name):
+        raise ValueError("Expected an owned recording run")
+    meta = json.loads(guarded(run / "lifecycle.json").read_text(encoding="utf8"))
+    result = json.loads(guarded(run / "result.json").read_text(encoding="utf8"))
+    if "video" in result:
+        video = Path(result["video"])
+    else:
+        # Older recorders identified their output only by its digest.
+        candidates = list(run.glob("*.mp4"))
+        if len(candidates) != 1:
+            raise ValueError("Cannot identify the recording output")
+        video = Path(candidates[0].name)
+    if (meta["id"] != run.name or meta["kind"] != run.name.split("-")[0]
+            or meta["state"] != "PASS" or result["status"] != "PASS"
+            or video.name != str(video) or video.suffix.lower() != ".mp4"
+            or digest(guarded(run / video)) != result["sha256"]):
+        raise ValueError("Active, failed or unverified recording")
+    return run
 
 
 def scratch(run, rel):
@@ -49,8 +63,8 @@ def scratch(run, rel):
     relative = p.relative_to(run)
     if any((a / ".git").exists() for a in p.parents if a.is_relative_to(run)):
         raise ValueError("Nested Git workspace is protected")
-    from Tools.Hygiene.legacy_recording import raw_capture_path
-    allowed = relative == raw_capture_path(run) or (
+    raw = Path("copy/Saved/LiveCapture") / run.name.split("-")[1] / "video.bgra"
+    allowed = relative == raw or (
         relative.is_relative_to("copy/Intermediate/Build")
         and p.suffix.lower() in {".pch", ".obj"}
     )
@@ -60,12 +74,17 @@ def scratch(run, rel):
 
 
 def check_git_protection(p):
-    root = ART.parent
-    if (
-        Path(os.fsdecode(git(root, "rev-parse", "--show-toplevel").strip())).resolve()
-        != root
-    ):
-        raise ValueError("DevKit Git root could not be verified")
+    # A tool installation normally owns an artifact directory outside Git.
+    probe = subprocess.run(["git", "-C", str(p.parent), "rev-parse", "--show-toplevel"],
+                           env=dict(os.environ, LC_ALL="C"), capture_output=True)
+    if probe.returncode:
+        if b"not a git repository" in probe.stderr and not any(
+                (folder / ".git").exists() for folder in p.parents):
+            return
+        raise ValueError("Cannot establish Git ownership of recording scratch")
+    root = Path(os.fsdecode(probe.stdout.strip())).resolve()
+    if not p.is_relative_to(root):
+        raise ValueError("Git working tree identity changed")
     name = p.relative_to(root).as_posix()
     if git(root, "ls-files", "-z", "--", name) or not git(
         root, "check-ignore", "--", name

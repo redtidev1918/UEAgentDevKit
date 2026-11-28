@@ -1,0 +1,9 @@
+{
+  "map": "/Engine/Maps/Templates/Template_Default",
+  "key": "W",
+  "hold_seconds": 0.7,
+  "ready_timeout": 8,
+  "duration": 6,
+  "capture_interval": 0.4,
+  "min_cm": 5
+}

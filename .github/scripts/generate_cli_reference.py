@@ -7,7 +7,9 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
-COMMANDS = ((), ("association",), ("doctor",), ("run",), ("check-report",), ("hygiene",))
+COMMANDS = ((), *((name,) for name in ("setup", "connect", "association", "doctor", "run",
+    "check-report", "pie-lab", "pie", "uap-lab", "record", "mux", "media", "timeline", "compare",
+    "inspector", "windows", "pck", "hygiene")))
 HYGIENE = (
     "preflight", "volumes", "menu", "discover", "audit", "lfs-audit", "dedup",
     "plan", "archive", "verify", "restore", "release", "migration", "cache-review",
@@ -18,10 +20,8 @@ INTRO = {
 
 ## 公开入口
 
-使用 `doctor`、`run --native`、`check-report`、`association` 和 `hygiene`。
-`doctor --mcp-url` 需要安装 MCP 可选依赖。
-帮助还列出历史入口 `pie`、`uap-lab`、`media`、`inspector`、`windows`。
-公开分发包缺少这些入口需要的模块。旧 `doctor --mcp` 和未指定 `--native` 的运行流程依赖未分发的集成源码。使用 [公开 MCP 探测](/Guides/MCP.md) 和 [原生测试](/Tutorials/FIRST_AUTOMATION.md)。
+功能对齐分支使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
+录制与媒体导出使用 `ueagentdevkit[media]`，窗口清单使用 `ueagentdevkit[windows]`。
 
 ## Automation 结果
 
@@ -36,10 +36,8 @@ INTRO = {
 
 ## Public entry points
 
-Use `doctor`, `run --native`, `check-report`, `association` and `hygiene`.
-`doctor --mcp-url` needs the MCP extra.
-Help also lists legacy `pie`, `uap-lab`, `media`, `inspector` and `windows` entries whose runtime modules are absent from the public distribution.
-Legacy `doctor --mcp` and runs without `--native` depend on integration source outside the distribution. Use [public MCP probing](/en/Guides/MCP.md) and [native Automation](/en/Tutorials/FIRST_AUTOMATION.md).
+On the feature parity branch, use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
+Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
 
 ## Automation results
 
