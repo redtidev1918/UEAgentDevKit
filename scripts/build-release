@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Build and verify the two artifacts consumed by ReleaseGraph."""
+
+import argparse
+from email.parser import BytesParser
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.error
+import urllib.request
+import venv
+import zipfile
+
+from packaging.utils import parse_sdist_filename, parse_wheel_filename
+from packaging.version import Version
+
+NAME = "ueagentdevkit"
+ROOT = Path(__file__).resolve().parents[1]
+PRIVATE = re.compile(
+    rb"(?i)-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{24,}|"
+    rb"github_pat_[A-Za-z0-9_]{24,}|AKIA[A-Z0-9]{16}|unrealprojects|uegovernance|x-oauth-token"
+)
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def run(*command, cwd=ROOT):
+    subprocess.run(command, cwd=cwd, check=True)
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def check(folder, version):
+    wheels = list(folder.glob("*.whl"))
+    sources = list(folder.glob("*.tar.gz"))
+    require(len(wheels) == len(sources) == 1, "Expected one wheel and one sdist")
+    for path, parser in ((wheels[0], parse_wheel_filename), (sources[0], parse_sdist_filename)):
+        name, parsed, *_ = parser(path.name)
+        require(name == NAME and parsed == version, f"Filename does not match {NAME} {version}")
+    with zipfile.ZipFile(wheels[0]) as wheel:
+        names = wheel.namelist()
+        require("ueagent.py" in names and "Tools/project_profile.py" in names, "Missing CLI code")
+        require(any(n.endswith("/association/Repair-UnrealAssociation.ps1") for n in names), "Missing PowerShell resource")
+        require(any(n.endswith(".dist-info/licenses/LICENSE") for n in names), "Missing wheel license")
+        entry = next(n for n in names if n.endswith(".dist-info/entry_points.txt"))
+        require(b"ueagent = ueagent:main" in wheel.read(entry), "Missing console entry point")
+        meta = next(n for n in names if n.endswith(".dist-info/METADATA"))
+        require(Version(BytesParser().parsebytes(wheel.read(meta))["Version"]) == version, "Wheel metadata mismatch")
+        for name in names:
+            require(not PRIVATE.search(wheel.read(name)), f"Private material in wheel member {name}")
+            require("legacy_recording" not in name and "unreal-editor-mcp/" not in name, f"Private adapter in wheel: {name}")
+    with tarfile.open(sources[0], "r:gz") as sdist:
+        files = {m.name.split("/", 1)[-1]: m for m in sdist if m.isfile()}
+        require({"LICENSE", "pyproject.toml", "Examples/BlankBlueprint/profile.json"}.issubset(files), "Missing sdist resources")
+        metadata = BytesParser().parsebytes(sdist.extractfile(files["PKG-INFO"]).read())
+        require(Version(metadata["Version"]) == version, "Sdist metadata mismatch")
+        for name, member in files.items():
+            require(not PRIVATE.search(sdist.extractfile(member).read()), f"Private material in sdist member {name}")
+            require("legacy_recording" not in name and "unreal-editor-mcp/" not in name, f"Private adapter in sdist: {name}")
+    return wheels[0], sources[0]
+
+
+def registry(folder, version):
+    paths = check(folder, version)
+    sums = {}
+    for line in (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        checksum, name = line.split(maxsplit=1)
+        name = name.strip().lstrip("*")
+        require(name not in sums, "Duplicate entry in canonical checksums")
+        sums[name] = checksum
+    require(all(sums.get(p.name) == digest(p) for p in paths), "Canonical GitHub assets failed SHA-256 check")
+    try:
+        with urllib.request.urlopen(f"https://pypi.org/pypi/{NAME}/{version}/json", timeout=20) as response:
+            remote = {item["filename"]: item["digests"]["sha256"] for item in json.load(response)["urls"]}
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        remote = None
+    if remote is None:
+        dest = ROOT / "dist/pypi"
+        dest.mkdir(parents=True, exist_ok=True)
+        require(not any(dest.iterdir()), "Publication directory must be empty")
+        for path in paths:
+            shutil.copy2(path, dest)
+        print("publish=true")
+    else:
+        require(remote == {p.name: digest(p) for p in paths}, "Existing PyPI version differs from canonical artifacts")
+        print("publish=false")
+
+
+def build(version):
+    require(not (ROOT / ".gitmodules").exists(), "Build the reviewed release tree, without private submodules")
+    pypi = ROOT / "dist/pypi"
+    release = ROOT / "dist/release"
+    for path in (pypi, release):
+        path.mkdir(parents=True, exist_ok=True)
+        require(not any(path.iterdir()), f"Expected an empty output directory: {path}")
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")
+    os.environ.setdefault("SOURCE_DATE_EPOCH", subprocess.check_output(
+        ["git", "show", "-s", "--format=%ct", "HEAD"], cwd=ROOT, text=True
+    ).strip())
+    with tempfile.TemporaryDirectory() as temp:
+        sandbox = Path(temp)
+        source = sandbox / "source"
+        for name in filter(None, tracked):
+            path = ROOT / name
+            require(path.is_file() and not path.is_symlink(), f"Unexpected tracked path {name}")
+            dest = source / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, dest)
+        config = source / "pyproject.toml"
+        data, count = re.subn(r'^version = "[^"]+"$', f'version = "{version}"', config.read_text(encoding="utf-8"), flags=re.M)
+        require(count == 1, "Expected one project version to stamp")
+        config.write_text(data, encoding="utf-8")
+        run(sys.executable, "-m", "build", "--outdir", str(pypi), cwd=source)
+        artifacts = check(pypi, version)
+        run(sys.executable, "-m", "twine", "check", *(str(p) for p in artifacts))
+        venv.EnvBuilder(with_pip=True).create(sandbox / "venv")
+        bin_dir = sandbox / "venv" / ("Scripts" if os.name == "nt" else "bin")
+        python = bin_dir / ("python.exe" if os.name == "nt" else "python")
+        cli = bin_dir / ("ueagent.exe" if os.name == "nt" else "ueagent")
+        run(str(python), "-m", "pip", "install", "--no-deps", str(artifacts[0]), cwd=sandbox)
+        run(str(cli), "--help", cwd=sandbox)
+        if os.name == "nt":
+            run(str(cli), "association", cwd=sandbox)
+        for path in artifacts:
+            shutil.copy2(path, release)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", type=Path)
+    parser.add_argument("--registry", action="store_true")
+    args = parser.parse_args()
+    version = Version(os.environ["RELEASE_VERSION"])
+    if args.registry:
+        require(args.check is not None, "--registry requires canonical --check directory")
+        registry(args.check, version)
+    elif args.check:
+        check(args.check, version)
+    else:
+        build(version)
