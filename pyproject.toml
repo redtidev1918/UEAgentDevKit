@@ -5,6 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ueagentdevkit"
 version = "0.2.0"
+description = "Unreal Engine project diagnostics, native Automation, evidence, and storage tools for Windows"
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -12,6 +14,12 @@ dependencies = []
 
 [project.scripts]
 ueagent = "ueagent:main"
+
+[project.urls]
+Documentation = "https://redtidev1918.github.io/UEAgentDevKit/"
+Repository = "https://github.com/redtidev1918/UEAgentDevKit"
+Issues = "https://github.com/redtidev1918/UEAgentDevKit/issues"
+Releases = "https://github.com/redtidev1918/UEAgentDevKit/releases"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.17,<2"]
