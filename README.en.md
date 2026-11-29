@@ -41,8 +41,4 @@ Scenario writes assertion and capture results and an artifact manifest. Video co
 | Behavior comparison, timelines, and window diagnostics | `ueagent compare`, `ueagent timeline`, `ueagent windows` |
 | Disk usage, rebuildable caches, and Git LFS audits | `ueagent hygiene audit`, `ueagent hygiene cache-review`, `ueagent hygiene lfs-audit` |
 
-## Runtime evidence
-
-IronVolley passed scripted Scenario input and movement assertions with capture at 23 FPS. The run produced a WAV file with a silent audio track. A separate animation fixture verified three Layered Blend weights, state transitions in both directions, and recovery after a Montage ended. [Support matrix and evidence](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html)
-
-[Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html) · [Report an issue](https://github.com/redtidev1918/UEAgentDevKit/issues)
+[Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html) · [Report an issue](https://github.com/redtidev1918/UEAgentDevKit/issues)

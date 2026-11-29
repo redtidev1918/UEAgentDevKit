@@ -41,8 +41,4 @@ Scenario 输出断言、采集结果和产物清单。双视频对照可以为�
 | 行为对比、时间线与窗口诊断 | `ueagent compare`、`ueagent timeline`、`ueagent windows` |
 | 工程体积、可重建缓存和 Git LFS 审计 | `ueagent hygiene audit`、`ueagent hygiene cache-review`、`ueagent hygiene lfs-audit` |
 
-## 实测范围
-
-IronVolley 已实测 Scenario 输入、位移断言和 23 FPS 画面采集。该录像生成了 WAV，采集到的场景音轨为静音。独立动画夹具验证了 Layered Blend 三档权重、状态机双向转换和 Montage 结束恢复。[支持矩阵与证据](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)
-
-[Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html) · [问题反馈](https://github.com/redtidev1918/UEAgentDevKit/issues)
+[支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html) · [问题反馈](https://github.com/redtidev1918/UEAgentDevKit/issues)
