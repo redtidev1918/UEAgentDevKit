@@ -38,4 +38,4 @@ ueagent connect .\MyGame.uproject --dry-run
 
 ## 试玩与录制
 
-安装媒体依赖，按 [Scenario](./Reference/PROJECT_PROFILE.md#scenario) 准备 ViewportCapture，再用 `ueagent scenario .\MyGame.uproject --profile Tools/UEAgent/playtest.json` 启动 PIE、执行输入和断言。命令会输出录制与报告所在的目录。
+使用 UEAgentDevKit 0.4.0 或更新版本。安装媒体依赖，按 [Scenario](./Reference/PROJECT_PROFILE.md#scenario) 准备 ViewportCapture，再用 `ueagent scenario .\MyGame.uproject --profile Tools/UEAgent/playtest.json` 启动 PIE、执行输入和断言。命令会输出录制与报告所在的目录。

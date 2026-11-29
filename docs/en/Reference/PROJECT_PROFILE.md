@@ -23,7 +23,7 @@ See [CLI reference](/en/Reference/CLI.md) and [profile parsing](https://github.c
 
 ## Playtest Scenario {#scenario}
 
-Install `ueagentdevkit[media]` on Windows. To prepare a project for recording, close its editor, run `ueagent setup --capture-project MyGame.uproject`, and build its Editor target. Each run uses one command to connect to Monolith, start rendered PIE, replay input, check assertions, and collect the recording.
+Scenario requires UEAgentDevKit 0.4.0 or later. Install `ueagentdevkit[media]` on Windows. To prepare a project for recording, close its editor, run `ueagent setup --capture-project MyGame.uproject`, and build its Editor target. Each run uses one command to connect to Monolith, start rendered PIE, replay input, check assertions, and collect the recording.
 
 ```powershell
 ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
