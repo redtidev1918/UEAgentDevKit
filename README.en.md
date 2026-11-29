@@ -1,49 +1,44 @@
 # UEAgentDevKit
 
-Tools for Unreal Engine developers working with AI agents. Diagnose projects, discover MCP services, run native Automation tests, manage caches, and audit Git LFS. Connect an agent to the editor to edit Blueprints, drive scripted playtests, and record gameplay.
+UEAgentDevKit is an Unreal Engine toolkit for working with coding agents. Connect to the editor, inspect and edit Blueprints, run native UE tests, and record gameplay with scripted inputs. Audit project caches and Git LFS from the same CLI.
 
-[简体中文](README.md) · [Docs](https://redtidev1918.github.io/UEAgentDevKit/en/) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest)
+[简体中文](README.md) · [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [MIT](LICENSE)
 
-## Install and diagnose a project
+## Install and connect to the editor
 
-Requires Windows x64, Python 3.11+, and an Unreal Engine installation that matches your project.
+Use Windows x64, Python 3.11+, and an Unreal Engine installation that matches your project. Replace the sample path with your `.uproject` in PowerShell.
 
-```powershell
-pip install ueagentdevkit
-ueagent doctor --project .\MyGame.uproject --mcp
-```
-
-You can also use `uv tool install ueagentdevkit`. Replace the sample path with your `.uproject`. The report includes the engine, build environment, MCP plugins, and listening services.
-
-## Connect to the editor
-
-```powershell
+~~~powershell
+pip install ueagentdevkit==0.4.0
 ueagent setup
-ueagent connect .\MyGame.uproject --dry-run
-ueagent connect .\MyGame.uproject
-```
+ueagent doctor --project .\MyGame.uproject --mcp
+ueagent connect .\MyGame.uproject --capability blueprint --dry-run
+ueagent connect .\MyGame.uproject --capability blueprint
+~~~
 
-Replace the sample path with your `.uproject`. Use `--dry-run` to preview provider routing. After connecting, reload the agent's MCP configuration and ask it to read a known Blueprint event and the next node connected to it. You can also drop the project file onto the installed `Connect-UE.cmd` launcher or double-click it to choose a project.
+You can also install with `uv tool install ueagentdevkit==0.4.0` or drop your project file onto the installed `Connect-UE.cmd` launcher. After connecting, reload your agent's MCP configuration and read back a known Blueprint node and its connections to confirm the target project.
 
-Blueprint, Animation Blueprint, and UMG operations depend on the installed MCP provider. See the [provider guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html) for setup, UMG registration, and plugin activation. See [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) for pip installation and upgrades.
+`connect` routes by requested capability and can verify and install compatible open-source plugins. To enable plugins on first use, save and close the target editor before adding `--auto-enable` to the connect command. Request `--capability animgraph` for animation graphs. UMG setup varies by provider. Install closed-source plugins separately so the DevKit can detect and connect to them. [MCP installation and connection](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html)
 
-## Common workflows
+## v0.4.0 · Playtest, record, and compare
 
-| Task | Entry point |
+Keep the input sequence, state assertions, and capture settings in your project's Scenario JSON. One command connects to Monolith, starts PIE, replays inputs, and collects the recording and results. Before your first recording, run `pip install "ueagentdevkit[media]==0.4.0"` if you installed with pip, close the target editor, run `ueagent setup --capture-project .\MyGame.uproject`, and build the project's Editor target.
+
+~~~powershell
+ueagent scenario .\MyGame.uproject --profile .\playtest.json
+ueagent media compare .\before.mp4 .\after.mp4 --seconds 1 2 3 --run .
+~~~
+
+Scenario writes assertion and capture results and an artifact manifest. Video comparison supports per-clip time offsets and produces side-by-side PNGs and an HTML index. [Scenario configuration](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html)
+
+## Other workflows
+
+| Task | Command |
 | --- | --- |
-| Editor automation | Use `connect` to attach a provider, then have your agent read, edit, compile, and save Blueprints. Connect to the appropriate provider for AnimGraph or UMG. |
-| Project diagnostics and MCP discovery | Use `doctor` to inspect the engine and build environment. Add `--mcp` to list plugins and listening services, or use `--mcp-url` to probe a specific local endpoint. |
-| Native Automation tests | Use `run --native` to run a named UE Automation test and `check-report` to verify its report. |
-| Reproduce gameplay | Use `pie` to drive scenario input and check game state. Use `compare` to measure behavior before and after a change with the same input. |
-| Playtest and capture | Use `scenario` to start PIE, replay project-defined inputs and assertions, and collect the recording and report. Use `media` for OBS and local recordings and `timeline` to align events with screenshots. |
-| Cache management and Git LFS audits | Use `hygiene audit` to inspect disk usage, `hygiene cache-review` to find rebuildable caches, and `hygiene lfs-audit` to audit LFS pointers and objects. |
+| Project diagnostics and MCP discovery | `ueagent doctor --mcp` |
+| Native Automation tests and report verification | `ueagent run --native`, `ueagent check-report` |
+| Runtime animation checks | `ueagent verify-animation` |
+| Behavior comparison, timelines, and window diagnostics | `ueagent compare`, `ueagent timeline`, `ueagent windows` |
+| Disk usage, rebuildable caches, and Git LFS audits | `ueagent hygiene audit`, `ueagent hygiene cache-review`, `ueagent hygiene lfs-audit` |
 
-Install `ueagentdevkit[media,windows]` for recording and window diagnostics. [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Behavior verification](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)
-
-Use `ueagent connect` to install supported open-source MCP providers and verify a requested capability. Use `ueagent media compare` for side-by-side frames from two clips at matching timestamps.
-
-## Compatibility
-
-**Windows x64 · Python 3.11+ · MIT** · [Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [License](LICENSE)
-
-Report problems or share suggestions through [GitHub Issues](https://github.com/redtidev1918/UEAgentDevKit/issues).
+[Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html) · [Report an issue](https://github.com/redtidev1918/UEAgentDevKit/issues)
