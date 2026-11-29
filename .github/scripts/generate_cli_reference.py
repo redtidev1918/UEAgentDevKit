@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 COMMANDS = ((), *((name,) for name in ("setup", "connect", "association", "doctor", "run",
     "check-report", "pie-lab", "pie", "uap-lab", "record", "mux", "media", "timeline", "compare",
-    "inspector", "windows", "pck", "hygiene")))
+    "inspector", "windows", "pck", "hygiene")), ("media", "compare"))
 HYGIENE = (
     "preflight", "volumes", "menu", "discover", "audit", "lfs-audit", "dedup",
     "plan", "archive", "verify", "restore", "release", "migration", "cache-review",
@@ -22,6 +22,16 @@ INTRO = {
 
 功能对齐分支使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
 录制与媒体导出使用 `ueagentdevkit[media]`，窗口清单使用 `ueagentdevkit[windows]`。
+
+Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（UE 5.7/5.8）和 UmgMcp 1.0.12（UE 5.8）。目标编辑器应关闭，下载的插件包需通过哈希和 Build ID 校验。`--build-source` 允许 UAT 编译固定版本的 BlueprintMCP（UE 5.4）。用 `--no-install` 只使用本机安装。
+
+请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。只有实际读回通过才返回零。提供方状态见 [支持矩阵](./COMPATIBILITY.md)。
+
+```powershell
+ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
+```
+
+`--run` 指向已有输出目录。可以指定 `--seconds 0.5 1.0 2.5` 代替范围。偏移量加到各自视频的时间，输出包括原始帧、并排 PNG、`index.html` 和 `media.json`。
 
 ## Automation 结果
 
@@ -38,6 +48,16 @@ INTRO = {
 
 On the feature parity branch, use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
+
+The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Installation requires the target editor to be closed and checks the package hash and Build ID. Use `--build-source` to authorize a pinned BlueprintMCP UAT build for UE 5.4 or `--no-install` to use existing installs only.
+
+For `blueprint` or `animgraph`, use `--asset` to select a readback target. A capability request exits with zero only after readback passes. See the [support matrix](./COMPATIBILITY.md).
+
+```powershell
+ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
+```
+
+`--run` points to an existing output directory. Use `--seconds 0.5 1.0 2.5` for explicit points. Independent offsets are added to each clip's time. Output includes original frames, side-by-side PNGs, `index.html`, and `media.json`.
 
 ## Automation results
 

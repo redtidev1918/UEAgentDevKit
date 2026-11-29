@@ -86,9 +86,12 @@ async def blueprint_bridge(command, asset):
         if not isinstance(ping, dict) or ping.get("ok") is not True:
             raise ValueError("BlueprintMCP could not confirm its editor backend")
         data = await call(session, "get_blueprint", {"name": asset})
-    verified = isinstance(data, dict) and data.get("ok") is True and data.get("path") == asset
-    verified = verified and bool(data.get("anchors") or data.get("connections"))
-    return dict(provider="blueprintmcp", asset=asset, verified=verified, data=data)
+    nodes = []
+    if isinstance(data, dict) and data.get("ok") is True and data.get("path") == asset:
+        graphs = [data, *(data.get("functions") or {}).values()]
+        nodes = [node for graph in graphs for node in (graph.get("anchors") or {}).values()
+                 if str(node.get("k2_node_class", "")).startswith("K2Node_")]
+    return dict(provider="blueprintmcp", asset=asset, verified=bool(nodes), nodes=len(nodes), data=data)
 
 
 if __name__ == "__main__":

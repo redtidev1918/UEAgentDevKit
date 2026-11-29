@@ -5,6 +5,16 @@
 功能对齐分支使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
 录制与媒体导出使用 `ueagentdevkit[media]`，窗口清单使用 `ueagentdevkit[windows]`。
 
+Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（UE 5.7/5.8）和 UmgMcp 1.0.12（UE 5.8）。目标编辑器应关闭，下载的插件包需通过哈希和 Build ID 校验。`--build-source` 允许 UAT 编译固定版本的 BlueprintMCP（UE 5.4）。用 `--no-install` 只使用本机安装。
+
+请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。只有实际读回通过才返回零。提供方状态见 [支持矩阵](./COMPATIBILITY.md)。
+
+```powershell
+ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
+```
+
+`--run` 指向已有输出目录。可以指定 `--seconds 0.5 1.0 2.5` 代替范围。偏移量加到各自视频的时间，输出包括原始帧、并排 PNG、`index.html` 和 `media.json`。
+
 ## Automation 结果
 
 `run`、`check-report` 在 `PASS` 时退出 0，其他结果退出 1。参数解析错误通常为 2。报告匹配精确 `fullTestPath`。`NOT_RUN` 表示未匹配到用例，`FAIL` 表示报告中有失败，`ERROR` 表示结果不明确或运行出错。仅有报告还需核对正常 Editor 退出。
@@ -57,8 +67,6 @@ options:
 
 ### `ueagent connect --help`
 
-`connect` 按 UE 版本和能力尝试提供方。首选插件缺失或握手失败时，会尝试已验证的备选。Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（UE 5.7/5.8）和 UmgMcp 1.0.12（UE 5.8）。`--build-source` 允许使用 UAT 编译固定版本的 BlueprintMCP（UE 5.4）。请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。实际读回通过时才返回零。安装前要求目标编辑器关闭，并核对下载哈希和引擎 Build ID。商业插件从本机发现，已有插件可用 `--auto-enable` 启用。`--dry-run` 仅预检，`--no-install` 可关闭自动安装。
-
 ```text
 usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
                          [--widget WIDGET] [--asset ASSET] [--client CLIENT]
@@ -79,6 +87,7 @@ options:
   --provider PROVIDER
   --widget WIDGET       Read a known /Game widget tree from the matched UMG
                         instance
+  --asset ASSET         Asset to read for --capability blueprint or animgraph
   --client CLIENT
   --capability CAPABILITY
   --engine ENGINE
@@ -246,12 +255,6 @@ options:
 
 ### `ueagent media --help`
 
-按同一组视频时间点批量抽帧，左边是修改前，右边是修改后。`--run` 指向已有的输出目录。生成的 `media-*` 文件夹包含并排 PNG、可直接打开的 `index.html` 和时间点清单 `media.json`。时间从各自视频开头计算。也可用 `--start 0 --end 10 --interval 0.5` 取样。用 `--before-offset` 和 `--after-offset` 调整各自视频的取帧时间。每个时间点还会输出两张原始 PNG。
-
-```powershell
-ueagent media compare before.mp4 after.mp4 --seconds 0.5 1.0 2.5 --run .
-```
-
 ```text
 usage: ueagent [-h] {record,extract,compare} ...
 
@@ -262,7 +265,7 @@ positional arguments:
     compare             Compare two clips at matching video time offsets
 
 options:
-  -h, --help        show this help message and exit
+  -h, --help            show this help message and exit
 ```
 
 ### `ueagent timeline --help`
@@ -361,6 +364,33 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+```
+
+### `ueagent media compare --help`
+
+```text
+usage: ueagent compare [-h] [--seconds SECONDS [SECONDS ...]]
+                          [--start START] [--end END] [--interval INTERVAL]
+                          [--before-offset BEFORE_OFFSET]
+                          [--after-offset AFTER_OFFSET] --run RUN
+                          before after
+
+positional arguments:
+  before                Clip for the left panel
+  after                 Clip for the right panel
+
+options:
+  -h, --help            show this help message and exit
+  --seconds SECONDS [SECONDS ...]
+                        Video time offsets in seconds, in output order
+  --start START         Time in seconds for the comparison range
+  --end END             Time in seconds for the comparison range
+  --interval INTERVAL   Time in seconds for the comparison range
+  --before-offset BEFORE_OFFSET
+                        Seconds to add to the left video
+  --after-offset AFTER_OFFSET
+                        Seconds to add to the right video
+  --run RUN
 ```
 
 ### `ueagent hygiene preflight --help`

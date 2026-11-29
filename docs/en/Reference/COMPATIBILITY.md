@@ -26,11 +26,13 @@ The v0.3.0 wheel and sdist matched the published GitHub and PyPI SHA-256 digests
 The private CLI, launcher and game recording scenario call the public CLI. The private MCP submodule pins public commit `1e1f19a`. RingCraft uses the public disk preflight. RingCraft and HexKingdom own their timeline profiles under `Tools/UEAgent`. The installed CLI indexed 71 frames and seven screenshots for the first project and seven event-labelled screenshots for the second, whose source contains no frame numbers. Private DevKit `8b2fd94` retired duplicate helpers, capture plugin and generic tests. Private MCP `9485796` forwards its historical entry points to public MCP. A fresh private checkout initialized both public dependencies and ran disk preflight. A new isolated real-game run produced 334 frames over 10.496 s with 48 kHz stereo audio and passed six project assertions. An independent Windows installation with only UE remains unverified. The maintainer removed that specific v0.3.0 release gate.
 ## MCP provider installation and readback
 
+The source audit compared DevKit `2088079`, private DevKit `c60ed06`, Editor MCP `cc38be1` and private Editor MCP `9485796`, including the routing matrix, launcher and activation scripts, animation acceptance criteria and recording evidence.
+
 | Provider | License and upstream | Install path |
 | --- | --- | --- |
 | PinWright | [MIT](https://github.com/PinWright/pinwright-ue/blob/v1.0.0/LICENSE) | Pinned Win64 1.0.0 for UE 5.4. Package hash and Build ID checked. |
 | Monolith | [MIT](https://github.com/tumourlove/monolith/blob/v0.25.0/LICENSE) | Pinned [0.25.0](https://github.com/tumourlove/monolith/releases/tag/v0.25.0). Automated install, activation and readback exercised on UE 5.8.4. UE 5.7 has an upstream package and awaits local runtime verification. |
-| BlueprintMCP | [MIT, pinned revision](https://github.com/Hal-cell/unreal-blueprint-mcp/tree/84ed184e8db3116e167dc6c3d2b1e9a1a52ddcd9) | Opt-in UAT source build for UE 5.4 with a locked uv stdio environment and a loopback-only TCP listener. |
+| BlueprintMCP | [MIT, pinned revision](https://github.com/Hal-cell/unreal-blueprint-mcp/tree/84ed184e8db3116e167dc6c3d2b1e9a1a52ddcd9) | Opt-in UAT source build for UE 5.4 with locked uv stdio dependencies. Verified loopback connection and 122 K2 nodes. |
 | UmgMcp | [MIT](https://github.com/winyunq/UnrealMotionGraphicsMCP) | Pinned Win64 1.0.12 for UE 5.8. Package hash and Build ID checked. |
 | Epic MCP | Unreal Engine terms | Discover and enable the bundled module. Confirm editor capability with a viewport query. |
 | Nwiro Integration Kit | [Paid vendor distribution](https://nwiro.ai/integration-kit) | Detect the user's install, check compatibility and connect to its running endpoint. |

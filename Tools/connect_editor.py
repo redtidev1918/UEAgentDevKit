@@ -167,7 +167,8 @@ def verify_and_register(args, report, env, check_identity=None):
                                role=args.capability, classes=[n.get("class", n.get("nodeType")) for n in nodes[:8]])
     if check_identity:
         check_identity()
-    if report.get("ok") and args.client == "codex" and not (args.dry_run or args.no_register):
+    if (report.get("ok") and args.client == "codex" and not (args.dry_run or args.no_register)
+            and capability_verified(args.capability, report)):
         try:
             report["registration"] = register_codex(report)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
@@ -467,7 +468,8 @@ def auto(args):
             evidence = json.loads(subprocess.check_output(cmd, timeout=50))
             verify_bridge_owner()
             report = dict(ok=True, provider=name, identity=dict(verified=True, pid=pid),
-                          graph=dict(verified=evidence["verified"], asset=evidence["asset"], role=role))
+                          graph=dict(verified=evidence["verified"], asset=evidence["asset"],
+                                     nodes=evidence["nodes"], role=role))
             if evidence["verified"] and not args.no_register:
                 report["registration"] = register_blueprint_bridge(project, executable, args.client)
                 verify_bridge_owner()
@@ -476,10 +478,15 @@ def auto(args):
         if len(matches) != 1:
             raise ValueError("Provider endpoint missing or ambiguous for this editor")
         candidate = matches[0]
+        url = urlsplit(candidate["url"])
+        if url.hostname not in {"127.0.0.1", "localhost", "::1"}:
+            raise ValueError("Provider did not advertise a loopback URL")
+        if name == "monolith" and any(
+            listener["LocalAddress"] not in {"127.0.0.1", "::1"}
+            for listener in snapshot["target_listeners"] if int(listener["LocalPort"]) == url.port
+        ):
+            raise ValueError("Monolith must listen on loopback only")
         if args.client == "codex":
-            url = urlsplit(candidate["url"])
-            if url.hostname not in {"127.0.0.1","localhost","::1"}:
-                raise ValueError("Provider did not advertise a loopback URL")
             pid = result["editor_pids"][0]
             def identity():
                 live = discover.snapshot()
