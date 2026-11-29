@@ -40,6 +40,8 @@ ueagent connect .\MyGame.uproject
 
 使用录制和窗口诊断时，安装 `ueagentdevkit[media,windows]`。更多示例见 [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html) · [行为验收指南](https://redtidev1918.github.io/UEAgentDevKit/Agent/VERIFICATION.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html)。
 
+`ueagent connect` 可校验并安装受支持的开源 MCP。指定 `--capability animgraph` 时，以实际图读回作为验收。两段录像可用 `ueagent media compare` 按同一组时间点并排抽帧。
+
 ## 兼容性
 
 **Windows x64 · Python 3.11+ · MIT** · [支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [许可证](LICENSE)

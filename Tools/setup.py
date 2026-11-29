@@ -68,6 +68,23 @@ def install_skills(destination):
     return installed
 
 
+def blueprint_bridge(descriptor):
+    bridge = descriptor.resolve(strict=True).parent / "Resources/BlueprintMCPServer"
+    lock = (bridge / "uv.lock").read_bytes()
+    key = hashlib.sha256(os.fsencode(bridge) + lock).hexdigest()[:16]
+    env = Path(os.environ["LOCALAPPDATA"]) / "UEAgentDevKit/bridges" / key
+    executable = env / "Scripts/unreal-blueprint-mcp.exe"
+    uv = shutil.which("uv")
+    if not uv:
+        raise ValueError("BlueprintMCP bridge setup requires uv on PATH")
+    subprocess.run([uv, "sync", "--frozen", "--no-dev", "--project", str(bridge)],
+                   env=dict(os.environ, UV_PROJECT_ENVIRONMENT=str(env)), capture_output=True,
+                   check=True, timeout=600)
+    if not executable.is_file():
+        raise ValueError("BlueprintMCP stdio executable is missing after setup")
+    return executable
+
+
 def install_capture(project):
     from Tools.environment import editors, find_engine, read_json
     project = project.resolve(strict=True)

@@ -5,6 +5,16 @@
 On the feature parity branch, use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
 
+The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Installation requires the target editor to be closed and checks the package hash and Build ID. Use `--build-source` to authorize a pinned BlueprintMCP UAT build for UE 5.4 or `--no-install` to use existing installs only.
+
+For `blueprint` or `animgraph`, use `--asset` to select a readback target. A capability request exits with zero only after readback passes. See the [support matrix](./COMPATIBILITY.md).
+
+```powershell
+ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
+```
+
+`--run` points to an existing output directory. Use `--seconds 0.5 1.0 2.5` for explicit points. Independent offsets are added to each clip's time. Output includes original frames, side-by-side PNGs, `index.html`, and `media.json`.
+
 ## Automation results
 
 `run` and `check-report` return 0 on `PASS` and 1 otherwise. Argument parsing normally returns 2. Reports match the exact `fullTestPath`. `NOT_RUN` signals no matching test, `FAIL` a failed case in the report, and `ERROR` ambiguous output or execution failure. Check normal editor exit as well as the report.
@@ -59,10 +69,10 @@ options:
 
 ```text
 usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
-                         [--widget WIDGET] [--client CLIENT]
+                         [--widget WIDGET] [--asset ASSET] [--client CLIENT]
                          [--capability CAPABILITY] [--engine ENGINE]
                          [--umg-alias UMG_ALIAS] [--dry-run] [--no-register]
-                         [--auto-enable]
+                         [--auto-enable] [--no-install] [--build-source]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -77,6 +87,7 @@ options:
   --provider PROVIDER
   --widget WIDGET       Read a known /Game widget tree from the matched UMG
                         instance
+  --asset ASSET         Asset to read for --capability blueprint or animgraph
   --client CLIENT
   --capability CAPABILITY
   --engine ENGINE
@@ -85,6 +96,8 @@ options:
   --dry-run
   --no-register
   --auto-enable
+  --no-install
+  --build-source
 ```
 
 ### `ueagent association --help`
@@ -243,16 +256,16 @@ options:
 ### `ueagent media --help`
 
 ```text
-usage: ueagent [-h] {record,extract} ...
+usage: ueagent [-h] {record,extract,compare} ...
 
-Capture a named, preconfigured OBS scene or extract evidence from a local
-clip.
+Record, extract, or compare local video evidence.
 
 positional arguments:
-  {record,extract}
+  {record,extract,compare}
+    compare             Compare two clips at matching video time offsets
 
 options:
-  -h, --help        show this help message and exit
+  -h, --help            show this help message and exit
 ```
 
 ### `ueagent timeline --help`
@@ -351,6 +364,33 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+```
+
+### `ueagent media compare --help`
+
+```text
+usage: ueagent compare [-h] [--seconds SECONDS [SECONDS ...]]
+                          [--start START] [--end END] [--interval INTERVAL]
+                          [--before-offset BEFORE_OFFSET]
+                          [--after-offset AFTER_OFFSET] --run RUN
+                          before after
+
+positional arguments:
+  before                Clip for the left panel
+  after                 Clip for the right panel
+
+options:
+  -h, --help            show this help message and exit
+  --seconds SECONDS [SECONDS ...]
+                        Video time offsets in seconds, in output order
+  --start START         Time in seconds for the comparison range
+  --end END             Time in seconds for the comparison range
+  --interval INTERVAL   Time in seconds for the comparison range
+  --before-offset BEFORE_OFFSET
+                        Seconds to add to the left video
+  --after-offset AFTER_OFFSET
+                        Seconds to add to the right video
+  --run RUN
 ```
 
 ### `ueagent hygiene preflight --help`

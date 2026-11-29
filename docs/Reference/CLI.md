@@ -5,6 +5,16 @@
 功能对齐分支使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
 录制与媒体导出使用 `ueagentdevkit[media]`，窗口清单使用 `ueagentdevkit[windows]`。
 
+Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（UE 5.7/5.8）和 UmgMcp 1.0.12（UE 5.8）。目标编辑器应关闭，下载的插件包需通过哈希和 Build ID 校验。`--build-source` 允许 UAT 编译固定版本的 BlueprintMCP（UE 5.4）。用 `--no-install` 只使用本机安装。
+
+请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。只有实际读回通过才返回零。提供方状态见 [支持矩阵](./COMPATIBILITY.md)。
+
+```powershell
+ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
+```
+
+`--run` 指向已有输出目录。可以指定 `--seconds 0.5 1.0 2.5` 代替范围。偏移量加到各自视频的时间，输出包括原始帧、并排 PNG、`index.html` 和 `media.json`。
+
 ## Automation 结果
 
 `run`、`check-report` 在 `PASS` 时退出 0，其他结果退出 1。参数解析错误通常为 2。报告匹配精确 `fullTestPath`。`NOT_RUN` 表示未匹配到用例，`FAIL` 表示报告中有失败，`ERROR` 表示结果不明确或运行出错。仅有报告还需核对正常 Editor 退出。
@@ -59,10 +69,10 @@ options:
 
 ```text
 usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
-                         [--widget WIDGET] [--client CLIENT]
+                         [--widget WIDGET] [--asset ASSET] [--client CLIENT]
                          [--capability CAPABILITY] [--engine ENGINE]
                          [--umg-alias UMG_ALIAS] [--dry-run] [--no-register]
-                         [--auto-enable]
+                         [--auto-enable] [--no-install] [--build-source]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -77,6 +87,7 @@ options:
   --provider PROVIDER
   --widget WIDGET       Read a known /Game widget tree from the matched UMG
                         instance
+  --asset ASSET         Asset to read for --capability blueprint or animgraph
   --client CLIENT
   --capability CAPABILITY
   --engine ENGINE
@@ -85,6 +96,8 @@ options:
   --dry-run
   --no-register
   --auto-enable
+  --no-install
+  --build-source
 ```
 
 ### `ueagent association --help`
@@ -243,16 +256,16 @@ options:
 ### `ueagent media --help`
 
 ```text
-usage: ueagent [-h] {record,extract} ...
+usage: ueagent [-h] {record,extract,compare} ...
 
-Capture a named, preconfigured OBS scene or extract evidence from a local
-clip.
+Record, extract, or compare local video evidence.
 
 positional arguments:
-  {record,extract}
+  {record,extract,compare}
+    compare             Compare two clips at matching video time offsets
 
 options:
-  -h, --help        show this help message and exit
+  -h, --help            show this help message and exit
 ```
 
 ### `ueagent timeline --help`
@@ -351,6 +364,33 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+```
+
+### `ueagent media compare --help`
+
+```text
+usage: ueagent compare [-h] [--seconds SECONDS [SECONDS ...]]
+                          [--start START] [--end END] [--interval INTERVAL]
+                          [--before-offset BEFORE_OFFSET]
+                          [--after-offset AFTER_OFFSET] --run RUN
+                          before after
+
+positional arguments:
+  before                Clip for the left panel
+  after                 Clip for the right panel
+
+options:
+  -h, --help            show this help message and exit
+  --seconds SECONDS [SECONDS ...]
+                        Video time offsets in seconds, in output order
+  --start START         Time in seconds for the comparison range
+  --end END             Time in seconds for the comparison range
+  --interval INTERVAL   Time in seconds for the comparison range
+  --before-offset BEFORE_OFFSET
+                        Seconds to add to the left video
+  --after-offset AFTER_OFFSET
+                        Seconds to add to the right video
+  --run RUN
 ```
 
 ### `ueagent hygiene preflight --help`

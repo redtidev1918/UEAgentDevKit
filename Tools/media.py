@@ -1,11 +1,96 @@
-"""Capture a named, preconfigured OBS scene or extract evidence from a local clip."""
+"""Record, extract, or compare local video evidence."""
 import argparse
+from decimal import Decimal, InvalidOperation
+from html import escape
 import json
+from math import isfinite
 import os
 from pathlib import Path
 import subprocess
 import time
 import uuid
+
+
+def compare_frames(ffmpeg, before, after, offsets, dest, info, before_offset=0, after_offset=0):
+    panels = (
+        "scale=w='max(2,trunc(min(960,540*dar)/2)*2)':"
+        "h='max(2,trunc(min(540,960/dar)/2)*2)',setsar=1,"
+        "pad=960:540:(ow-iw)/2:(oh-ih)/2,format=rgb24"
+    )
+    filters = (
+        "[0:v:0]trim=end_frame=1,setpts=PTS-STARTPTS,split[left_source][left_panel];"
+        "[1:v:0]trim=end_frame=1,setpts=PTS-STARTPTS,split[right_source][right_panel];"
+        f"[left_panel]{panels}[left];[right_panel]{panels}[right];"
+        "[left][right]hstack=shortest=1[out]"
+    )
+    frames = []
+    info.update(before=str(before), after=str(after), requested_seconds=offsets,
+                before_offset=before_offset, after_offset=after_offset, frames=frames)
+    for number, offset in enumerate(offsets, 1):
+        before_seconds = float(Decimal(str(offset)) + Decimal(str(before_offset)))
+        after_seconds = float(Decimal(str(offset)) + Decimal(str(after_offset)))
+        name = f"pair-{number:04d}.png"
+        left = f"before-{number:04d}.png"
+        right = f"after-{number:04d}.png"
+        targets = [(left, "[left_source]"), (right, "[right_source]"), (name, "[out]")]
+        outputs = []
+        for filename, stream in targets:
+            outputs.extend(["-map", stream, "-frames:v", "1", "-update", "1", str(dest / filename)])
+        result = subprocess.run(
+            [ffmpeg, "-v", "error", "-nostdin", "-n", "-filter_complex_threads", "1",
+             "-ss", f"{before_seconds:.9f}", "-i", str(before),
+             "-ss", f"{after_seconds:.9f}", "-i", str(after), "-filter_complex", filters, *outputs],
+            capture_output=True, text=True, errors="replace"
+        )
+        if result.returncode or any(not (dest / filename).is_file() or not (dest / filename).stat().st_size
+                                    for filename, _ in targets):
+            detail = result.stderr.strip()
+            raise ValueError(f"No frame pair at {offset:g}s in both videos" + (f" ({detail})" if detail else ""))
+        frames.append({"video_seconds": offset, "before_seconds": before_seconds,
+                       "after_seconds": after_seconds, "before_image": left,
+                       "after_image": right, "image": name})
+
+    pairs = "\n".join(
+        f'<figure><figcaption>{frame["video_seconds"]:g} s '
+        f'(before {frame["before_seconds"]:g} s, after {frame["after_seconds"]:g} s)</figcaption>'
+        f'<img loading="lazy" src="{frame["image"]}" alt="Before and after at {frame["video_seconds"]:g} seconds">'
+        '</figure>' for frame in frames
+    )
+    (dest / "index.html").write_text(
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>Video frame comparison</title>'
+        '<style>body{font:1rem system-ui;margin:2rem auto;padding:0 1rem;max-width:1200px}'
+        'header{display:grid;grid-template-columns:1fr 1fr;gap:1rem;overflow-wrap:anywhere}'
+        'figure{margin:1rem 0 2rem}img{display:block;width:100%;height:auto}</style>'
+        '<h1>Video frame comparison</h1>'
+        f'<header><div><b>Before</b><br>{escape(before.name)}</div>'
+        f'<div><b>After</b><br>{escape(after.name)}</div></header>{pairs}</html>',
+        encoding="utf-8",
+    )
+    info["index"] = "index.html"
+
+
+def comparison_offsets(args, parser):
+    interval_options = (args.start, args.end, args.interval)
+    if args.seconds:
+        if any(value is not None for value in interval_options):
+            parser.error("Use --seconds or --start/--end/--interval")
+        return args.seconds
+    if any(value is None for value in interval_options):
+        parser.error("Supply --seconds or all of --start, --end and --interval")
+    try:
+        start, end, step = map(Decimal, interval_options)
+        if not (all(value.is_finite() for value in (start, end, step))
+                and 0 <= start <= end and step > 0):
+            raise ValueError
+        count = (end - start) // step + 1
+    except (ArithmeticError, ValueError, InvalidOperation):
+        parser.error("Expected finite times with 0 <= start <= end and a positive interval")
+    if count > 10_000:
+        parser.error("A single comparison can contain up to 10,000 time points")
+    return [float(start + step * i) for i in range(int(count))]
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -18,11 +103,27 @@ def main():
     extract.add_argument("video", type=Path)
     extract.add_argument("--seconds", type=float, required=True, help="Video PTS offset for key frame")
     extract.add_argument("--audio", action="store_true")
-    for s in (clip, extract):
+    compare = opts.add_parser("compare", help="Compare two clips at matching video time offsets")
+    compare.add_argument("before", type=Path, help="Clip for the left panel")
+    compare.add_argument("after", type=Path, help="Clip for the right panel")
+    compare.add_argument("--seconds", nargs="+", action="extend", type=float,
+                         help="Video time offsets in seconds, in output order")
+    for flag in ("start", "end", "interval"):
+        compare.add_argument("--" + flag, help="Time in seconds for the comparison range")
+    compare.add_argument("--before-offset", type=float, default=0, help="Seconds to add to the left video")
+    compare.add_argument("--after-offset", type=float, default=0, help="Seconds to add to the right video")
+    for s in (clip, extract, compare):
         s.add_argument("--run", type=Path, required=True)
     a = p.parse_args()
-    if not a.run.is_dir() or a.seconds < 0 or (a.action == "record" and not 0 < a.seconds <= 3600):
+    offsets = comparison_offsets(a, p) if a.action == "compare" else [a.seconds]
+    if (not a.run.is_dir() or any(not isfinite(t) or t < 0 for t in offsets)
+            or (a.action == "record" and not 0 < a.seconds <= 3600)):
         p.error("Expected existing run and a valid duration")
+    if a.action == "compare" and (
+            any(not isfinite(v) for v in (a.before_offset, a.after_offset))
+            or any(not isfinite(t + v) or t + v < 0 for t in offsets for v in (a.before_offset, a.after_offset))
+    ):
+        p.error("Adjusted video times must be finite and nonnegative")
     dest = a.run / ("media-"+uuid.uuid4().hex)
     dest.mkdir()
     info = {"run":a.run.resolve().name, "operation":a.action, "utc_start_ns":time.time_ns(),
@@ -42,13 +143,17 @@ def main():
         else:
             import imageio_ffmpeg
             ff = imageio_ffmpeg.get_ffmpeg_exe()
-            prefix = [ff,"-v","error","-nostdin","-n","-i",str(a.video.resolve(strict=True))]
-            subprocess.run([*prefix,"-ss",str(a.seconds),"-frames:v","1",str(dest/"key.png")],check=True)
-            if not (dest/"key.png").is_file():
-                raise ValueError("No video frame at requested time")
-            if a.audio:
-                subprocess.run([*prefix,"-map","0:a:0","-vn",str(dest/"audio.wav")],check=True)
-            info.update(video=str(a.video.resolve()),video_seconds=a.seconds)
+            if a.action == "compare":
+                compare_frames(ff, a.before.resolve(strict=True), a.after.resolve(strict=True),
+                               offsets, dest, info, a.before_offset, a.after_offset)
+            else:
+                prefix = [ff,"-v","error","-nostdin","-n","-i",str(a.video.resolve(strict=True))]
+                subprocess.run([*prefix,"-ss",str(a.seconds),"-frames:v","1",str(dest/"key.png")],check=True)
+                if not (dest/"key.png").is_file():
+                    raise ValueError("No video frame at requested time")
+                if a.audio:
+                    subprocess.run([*prefix,"-map","0:a:0","-vn",str(dest/"audio.wav")],check=True)
+                info.update(video=str(a.video.resolve()),video_seconds=a.seconds)
         info["status"] = "PASS"
     except Exception as exc:
         info.update(status="ERROR",error=str(exc))
