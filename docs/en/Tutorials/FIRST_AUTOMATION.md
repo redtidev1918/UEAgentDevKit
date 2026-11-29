@@ -20,6 +20,16 @@ Use the actual project, target and test names. A Blueprint-only project can use 
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke --target MyGameEditor --timeout 600
 ```
 
+## Record and compare playtests
+
+Prepare capture and project inputs as described in [Scenario](../Reference/PROJECT_PROFILE.md#scenario). Record the same scenario before and after a change, then compare matching timestamps.
+
+```powershell
+ueagent media compare before.mp4 after.mp4 --seconds 1 2 3 --run .
+```
+
+Open `index.html` to review the paired frames. `media.json` records the source times.
+
 ## Recorded result
 
 The fixture was run on UE 5.8.4 with PyPI package 0.2.0. This excerpt comes from result.json. The independent check-report command also returned PASS.

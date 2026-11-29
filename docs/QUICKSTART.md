@@ -35,3 +35,7 @@ ueagent connect .\MyGame.uproject --dry-run
 将工程拖入 `Connect-UE.cmd` 即可连接；双击可打开工程选择框。终端中的等价入口是 `ueagent connect .\MyGame.uproject`。检查 `project`、`editor_pids` 和各项 `roles`。首次启用已安装的插件时，先保存并退出目标编辑器，再对所需能力运行 `ueagent connect .\MyGame.uproject --capability blueprint --auto-enable`。
 
 在 Agent 中重载 MCP 配置，指定一个已知蓝图，请它读出事件和连接的下一个节点。需要动画图或控件树时，按[提供方配置与读回](./Guides/MCP.md)选择插件。要重复输入并比较修改效果，请看[行为验收](./Agent/VERIFICATION.md)。
+
+## 试玩与录制
+
+安装媒体依赖，按 [Scenario](./Reference/PROJECT_PROFILE.md#scenario) 准备 ViewportCapture，再用 `ueagent scenario .\MyGame.uproject --profile Tools/UEAgent/playtest.json` 启动 PIE、执行输入和断言。命令会输出录制与报告所在的目录。

@@ -35,3 +35,7 @@ ueagent connect .\MyGame.uproject --dry-run
 Drop the project onto `Connect-UE.cmd`, double-click to choose a project, or run `ueagent connect .\MyGame.uproject`. Check the project, editor PID and role results. To activate an installed Blueprint provider, save and close the target editor, then run `ueagent connect .\MyGame.uproject --capability blueprint --auto-enable`.
 
 Reload the MCP configuration in your Agent. Ask it to read a known Blueprint event and its next connected node. Continue with [provider configuration](./Guides/MCP.md) or [input and behavior verification](./Agent/VERIFICATION.md).
+
+## Play and record
+
+Install the media extra and prepare ViewportCapture as described in [Scenario](./Reference/PROJECT_PROFILE.md#scenario). Run `ueagent scenario .\MyGame.uproject --profile Tools/UEAgent/playtest.json` to start PIE and replay inputs and assertions. The command prints the directory containing the recording and report.

@@ -1,6 +1,6 @@
 # 连接工程与读取编辑器资产
 
-v0.3.0 安装包内含公开 MCP 连接适配器。先运行 `ueagent connect MyGame.uproject --dry-run`。编辑普通蓝图时选择 `--capability blueprint`，编辑动画图时选择 `--capability animgraph`。提供方由实际引擎补丁版本和本机插件决定。若报告插件缺失，通过提供方的发行渠道安装对应 UE 版本，再用 `--auto-enable` 启用。源码、二进制和授权由插件供应商提供。[提供方矩阵](https://redtidev1918.github.io/unreal-editor-mcp/Reference/PROVIDERS.html)
+先运行 `ueagent connect MyGame.uproject --dry-run` 查看连接方案。普通蓝图选 `--capability blueprint`，动画图选 `--capability animgraph`。连接可自动安装目录中兼容的开源包，校验哈希和 Build ID。使用 `--build-source` 授权编译受支持的源码版，`--no-install` 仅使用已装插件。关闭目标编辑器后可授权 `--auto-enable` 启用插件。商业插件由厂商提供。[安装与兼容性](../Reference/COMPATIBILITY.md)
 
 使用 UMG 的 stdio 提供方时，首次配置运行 `ueagent setup --umg-plugin "插件目录\UmgMcp.uplugin"`。它使用插件自带锁文件安装 Python 前端依赖，并将启动命令登记到 Codex。别名冲突时可在 setup 和 connect 两处使用相同的 `--umg-alias`。再运行 `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu`，把路径换成已有控件蓝图。读回结果应包含已知根控件与子控件。
 
@@ -9,6 +9,7 @@ v0.3.0 安装包内含公开 MCP 连接适配器。先运行 `ueagent connect My
 | disabled | 保存并退出该工程，用指定能力及 `--auto-enable` 重连 |
 | endpoint-missing 或 PID 不符 | 核对完整工程路径与编辑器进程；从运行编辑器的同一 Windows 会话重试 |
 | 等待监听超时 | 查看 `startup.editor_log` 和 `startup.launch_log`。如有非零 `turnkey_sdk_exit_code`，先检查 AutomationTool 日志及当前用户能否写共享 Build.bat 锁。在仓库的虚拟环境中启动失败时，可用 `uv tool install ueagentdevkit` 独立安装后再试。 |
+| Zen 数据路径无效 | 查看日志中的缓存目录。用 `--local-ddc <现有可写目录>` 为本次冷启动选择文件系统缓存。 |
 | transport-only | 在已登记的客户端读取具体资产，核对事件连线、Output Pose 或控件树 |
 | 配置已登记，当前 Agent 仍无工具 | 重载客户端配置，用该客户端实际发起查询 |
 
