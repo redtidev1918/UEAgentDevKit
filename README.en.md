@@ -9,20 +9,20 @@ UEAgentDevKit is an Unreal Engine toolkit for working with coding agents. Connec
 Use Windows x64, Python 3.11+, and an Unreal Engine installation that matches your project. Replace the sample path with your `.uproject` in PowerShell.
 
 ~~~powershell
-pip install ueagentdevkit==0.4.0
+pip install ueagentdevkit
 ueagent setup
 ueagent doctor --project .\MyGame.uproject --mcp
 ueagent connect .\MyGame.uproject --capability blueprint --dry-run
 ueagent connect .\MyGame.uproject --capability blueprint
 ~~~
 
-You can also install with `uv tool install ueagentdevkit==0.4.0` or drop your project file onto the installed `Connect-UE.cmd` launcher. After connecting, reload your agent's MCP configuration and read back a known Blueprint node and its connections to confirm the target project.
+You can also install with `uv tool install ueagentdevkit` or drop your project file onto the installed `Connect-UE.cmd` launcher. After connecting, reload your agent's MCP configuration and read back a known Blueprint node and its connections to confirm the target project.
 
 `connect` routes by requested capability and can verify and install compatible open-source plugins. To enable plugins on first use, save and close the target editor before adding `--auto-enable` to the connect command. Request `--capability animgraph` for animation graphs. UMG setup varies by provider. Install closed-source plugins separately so the DevKit can detect and connect to them. [MCP installation and connection](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html)
 
-## v0.4.0 · Playtest, record, and compare
+## Playtest, record, and compare
 
-Keep the input sequence, state assertions, and capture settings in your project's Scenario JSON. One command connects to Monolith, starts PIE, replays inputs, and collects the recording and results. Before your first recording, run `pip install "ueagentdevkit[media]==0.4.0"` if you installed with pip, close the target editor, run `ueagent setup --capture-project .\MyGame.uproject`, and build the project's Editor target.
+Keep the input sequence, state assertions, and capture settings in your project's Scenario JSON. One command connects to Monolith, starts PIE, replays inputs, and collects the recording and results. Recording requires `ueagentdevkit[media]`. Before your first recording, close the target editor, run `ueagent setup --capture-project .\MyGame.uproject`, and build the project's Editor target.
 
 ~~~powershell
 ueagent scenario .\MyGame.uproject --profile .\playtest.json

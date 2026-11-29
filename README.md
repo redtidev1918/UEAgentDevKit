@@ -9,20 +9,20 @@ UEAgentDevKit 是面向 Unreal Engine 开发者的 Agent 工具链。用它连�
 需要 Windows x64、Python 3.11+，以及与工程匹配的 Unreal Engine。在 PowerShell 中将示例路径换成你的 `.uproject`。
 
 ~~~powershell
-pip install ueagentdevkit==0.4.0
+pip install ueagentdevkit
 ueagent setup
 ueagent doctor --project .\MyGame.uproject --mcp
 ueagent connect .\MyGame.uproject --capability blueprint --dry-run
 ueagent connect .\MyGame.uproject --capability blueprint
 ~~~
 
-也可以用 `uv tool install ueagentdevkit==0.4.0` 安装，或把工程文件拖到已安装的 `Connect-UE.cmd`。连接后重新加载 Agent 的 MCP 配置，读回一个已知蓝图节点和它的连线，确认连的是目标工程。
+也可以用 `uv tool install ueagentdevkit` 安装，或把工程文件拖到已安装的 `Connect-UE.cmd`。连接后重新加载 Agent 的 MCP 配置，读回一个已知蓝图节点和它的连线，确认连的是目标工程。
 
 `connect` 会按所需能力选择提供方，并可校验、安装兼容的开源插件。首次启用插件时先保存并退出目标编辑器，再为连接命令加 `--auto-enable`。动画图用 `--capability animgraph`，UMG 的连接方式取决于提供方。闭源插件由用户安装，DevKit 检测后可连接。[MCP 安装与连接](https://redtidev1918.github.io/UEAgentDevKit/Guides/MCP.html)
 
-## v0.4.0 · 试玩、录制与对照
+## 试玩、录制与对照
 
-把输入序列、状态断言和采集参数写入工程自己的 Scenario JSON。一条命令连接 Monolith、启动 PIE、执行输入，并收集录像和结果。使用 pip 安装时，首次录制前运行 `pip install "ueagentdevkit[media]==0.4.0"`，关闭目标编辑器，运行 `ueagent setup --capture-project .\MyGame.uproject`，再构建工程的 Editor target。
+把输入序列、状态断言和采集参数写入工程自己的 Scenario JSON。一条命令连接 Monolith、启动 PIE、执行输入，并收集录像和结果。录制需要 `ueagentdevkit[media]`。首次使用时，关闭目标编辑器，运行 `ueagent setup --capture-project .\MyGame.uproject`，再构建工程的 Editor target。
 
 ~~~powershell
 ueagent scenario .\MyGame.uproject --profile .\playtest.json
