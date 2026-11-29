@@ -23,7 +23,7 @@
 
 ## 试玩 Scenario {#scenario}
 
-在 Windows 上安装 `ueagentdevkit[media]`。首次在工程中采集时，关闭目标编辑器并运行 `ueagent setup --capture-project MyGame.uproject`，然后构建工程的 Editor target。每次试玩只需一条命令，DevKit 会连接 Monolith、启动渲染 PIE、执行输入、核对断言并收集录像。
+Scenario 需要 UEAgentDevKit 0.4.0 或更新版本。在 Windows 上安装 `ueagentdevkit[media]`。首次在工程中采集时，关闭目标编辑器并运行 `ueagent setup --capture-project MyGame.uproject`，然后构建工程的 Editor target。每次试玩只需一条命令，DevKit 会连接 Monolith、启动渲染 PIE、执行输入、核对断言并收集录像。
 
 ```powershell
 ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json

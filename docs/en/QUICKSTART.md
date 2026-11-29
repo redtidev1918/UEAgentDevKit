@@ -38,4 +38,4 @@ Reload the MCP configuration in your Agent. Ask it to read a known Blueprint eve
 
 ## Play and record
 
-Install the media extra and prepare ViewportCapture as described in [Scenario](./Reference/PROJECT_PROFILE.md#scenario). Run `ueagent scenario .\MyGame.uproject --profile Tools/UEAgent/playtest.json` to start PIE and replay inputs and assertions. The command prints the directory containing the recording and report.
+Use UEAgentDevKit 0.4.0 or later. Install the media extra and prepare ViewportCapture as described in [Scenario](./Reference/PROJECT_PROFILE.md#scenario). Run `ueagent scenario .\MyGame.uproject --profile Tools/UEAgent/playtest.json` to start PIE and replay inputs and assertions. The command prints the directory containing the recording and report.
