@@ -30,7 +30,7 @@
     }
   },
   "retention": {
-    "stable": 2,
+    "stable": 1,
     "prerelease": 0,
     "failed_draft": 2,
     "pruneStable": true
