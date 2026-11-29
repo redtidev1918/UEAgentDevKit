@@ -40,6 +40,28 @@ The source audit compared DevKit `2088079`, private DevKit `c60ed06`, Editor MCP
 
 On IronVolley with UE 5.8.4, Monolith returned 8 nodes from an engine Blueprint and 42 EventGraph nodes plus 6 connected AnimGraph nodes from the project's animation Blueprint. A direct request to verify AnimGraph through Epic MCP alone exited with code 1 and retained the base editor connection evidence. See the [CLI reference](CLI.md) and the [full animation acceptance checklist](../../Reference/COMPATIBILITY.md).
 
-Historical UE 5.8.4 / Monolith tests sampled Layered Blend weights of 0, 0.5 and 1 in PIE. The sampled lower-body bones stayed fixed while the upper limb interpolated. They also verified Cached Pose references, Apply Additive evaluation and cold readback after graph edits. Reverse transitions, two-point runtime Blend Space sampling and Montage recovery still need dedicated checks.
+Historical UE 5.8.4 / Monolith tests covered three Layered Blend weights, the forward state transition, Cached Pose references, Apply Additive evaluation, and readback after restarting the editor. Runtime Blend Space sampling at two points still awaits verification.
+
+### PIE animation rechecks
+
+Windows, UE 5.8.4 and Monolith 0.25.0. In a separate IronVolley copy, the test built an AnimBP from the engine's tutorial skeleton and clips. It compiled without errors, was saved, and was sampled in PIE through Monolith. All three checks used the new fixture AnimBP.
+
+| Check | Observed result |
+| --- | --- |
+| Layered Blend Per Bone | At weights `0 → 0.5 → 1`, the right hand moved `0 / 4.26 / 8.68 cm` from baseline. The pelvis and left foot each stayed within `0 cm` of baseline. |
+| Bidirectional state transition | Sampled `Idle → Move → Move → Idle`. Clearing the forward condition kept Move active. Triggering the return condition restored Idle. |
+| Montage playback and recovery | A 1.833-second asset played through `DefaultSlot` with 0.18-second blend-in and 0.20-second blend-out settings. Ten active samples showed up to 15.99 cm of right-hand displacement. After natural completion, the montage cleared and all three sampled bones returned to baseline with 0 cm maximum error. |
+
+Monolith's `create_montage_from_sections` produced a zero-duration asset on the initial run. The passing test used UE's native `AnimMontageFactory` to create the asset and Monolith to configure the blend timings and sample runtime state.
 
 Historical UE 5.4.4 / PinWright tests covered BPIR incremental edits and rollback, AGIR round trips, UMG event binding, DataTable changes and level readback after restart. The UMG binding reached compile and save. A runtime click awaits verification.
+
+## Project scenarios and recording
+
+The [Scenario command](./PROJECT_PROFILE.md#scenario) was exercised in a separate copy of IronVolley at `ea0544f` on Windows with UE 5.8.4 and Monolith 0.25.0. It launched battlefield PIE in the initialized editor, injected W through PlayerController, and stopped its PIE session afterward. See the [run evidence](../../Reference/scenario-evidence.json).
+
+| Check | Observed result |
+| --- | --- |
+| Pawn and input | The pawn class matched, idle displacement was 0 cm, and holding W moved it 263.55 cm. All three assertions passed. |
+| Recording and audio | 8.00 seconds, 184 source frames, 23.05 source FPS, and 1.019 game seconds per wall-clock second. Both MP4 and 48 kHz stereo WAV were generated. The battlefield sample had an audio RMS of 0. |
+| Artifacts and failure reporting | The run collected raw frames, assertions, events, video, and audio with an artifact manifest. A background recording at roughly 3 FPS failed the scenario's 8 FPS gate. |

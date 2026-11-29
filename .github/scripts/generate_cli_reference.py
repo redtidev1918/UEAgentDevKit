@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMANDS = ((), *((name,) for name in ("setup", "connect", "association", "doctor", "run",
-    "check-report", "pie-lab", "pie", "uap-lab", "record", "mux", "media", "timeline", "compare",
+    "check-report", "pie-lab", "pie", "scenario", "verify-animation", "uap-lab", "record", "mux", "media", "timeline", "compare",
     "inspector", "windows", "pck", "hygiene")), ("media", "compare"))
 HYGIENE = (
     "preflight", "volumes", "menu", "discover", "audit", "lfs-audit", "dedup",
@@ -26,6 +26,8 @@ INTRO = {
 Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（UE 5.7/5.8）和 UmgMcp 1.0.12（UE 5.8）。目标编辑器应关闭，下载的插件包需通过哈希和 Build ID 校验。`--build-source` 允许 UAT 编译固定版本的 BlueprintMCP（UE 5.4）。用 `--no-install` 只使用本机安装。
 
 请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。只有实际读回通过才返回零。提供方状态见 [支持矩阵](./COMPATIBILITY.md)。
+
+使用 `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` 启动渲染 PIE，执行项目输入与断言并采集画面和主混音。准备步骤与 JSON 字段见 [试玩 Scenario](./PROJECT_PROFILE.md#scenario)。
 
 ```powershell
 ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
@@ -52,6 +54,8 @@ Recording and media export use `ueagentdevkit[media]`. Window inspection uses `u
 The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Installation requires the target editor to be closed and checks the package hash and Build ID. Use `--build-source` to authorize a pinned BlueprintMCP UAT build for UE 5.4 or `--no-install` to use existing installs only.
 
 For `blueprint` or `animgraph`, use `--asset` to select a readback target. A capability request exits with zero only after readback passes. See the [support matrix](./COMPATIBILITY.md).
+
+Run `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` to start rendered PIE, replay project input and assertions, and record the viewport and master mix. See [Playtest Scenario](./PROJECT_PROFILE.md#scenario) for setup and JSON fields.
 
 ```powershell
 ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .

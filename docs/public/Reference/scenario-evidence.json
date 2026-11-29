@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-29",
+  "environment": {"platform": "Windows x64", "unreal": "5.8.4", "monolith": "0.25.0"},
+  "scenario": {
+    "project": "IronVolley",
+    "project_commit": "ea0544f32b5bb3fcd077bfa66f7192b3c92f8f0a",
+    "status": "PASS",
+    "editor_start": "attached to initialized editor",
+    "passed_assertions": 3,
+    "idle_displacement_cm": 0,
+    "input_displacement_cm": 263.545723,
+    "duration_seconds": 8,
+    "source_frames": 184,
+    "source_fps": 23.048527,
+    "game_time_per_wall_second": 1.018702,
+    "audio": {"hz": 48000, "channels": 2, "rms": 0},
+    "mp4_sha256": "9e569e125c2c4f6d82d68ef136c6b8948a6b688eca945ecb760b1494243db4c9",
+    "indexed_artifacts_verified_before_raw_frame_cleanup": 10,
+    "background_capture": {"status": "FAIL", "source_fps": 2.999632, "minimum_fps": 8}
+  },
+  "pie_animation": {
+    "fixture": "UE tutorial skeletal mesh and animations in an isolated project copy",
+    "layered_blend": {
+      "status": "PASS",
+      "weights": [0, 0.5, 1],
+      "right_hand_delta_cm": [0, 4.260864, 8.683986],
+      "pelvis_max_delta_cm": 0,
+      "left_foot_max_delta_cm": 0
+    },
+    "state_machine": {"status": "PASS", "states": ["Idle", "Move", "Move", "Idle"]},
+    "montage": {
+      "status": "PASS",
+      "asset_creation": "UE AnimMontageFactory",
+      "montage_length_seconds": 1.833333,
+      "slot": "DefaultSlot",
+      "active_samples": 10,
+      "configured_blend_in_seconds": 0.18,
+      "configured_blend_out_seconds": 0.2,
+      "right_hand_max_delta_cm": 15.991167,
+      "recovery_max_delta_cm": 0
+    }
+  },
+  "observed_blockers": {
+    "cold_start": ["invalid Zen data path", "Build.bat child stalled", "stale Nwiro endpoint in the previous editor log"],
+    "monolith_create_montage_from_sections": "created a zero-duration asset in the first verification run",
+    "audio_scope": "IronVolley sample contains a silent mix; decoded audio stream and sample format were verified."
+  }
+}

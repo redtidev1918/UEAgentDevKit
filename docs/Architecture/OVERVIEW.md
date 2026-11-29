@@ -14,4 +14,4 @@ ueagent.py → Project Profile → disk budget → engine / project inspection
 
 DevKit 负责运行与证据。编辑器的发现和能力路由由 [Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/) 负责，真正的工具由 Editor 和已安装的提供方实现。扩展到新游戏时，先在游戏保存 Automation 用例和 Profile。
 
-候选版的 `connect` 从安装包内的 `Tools/provider` 载入公开路由。HTTP 连接依次检查工程、进程与端口，stdio 连接按工程路径和 PID 选择 UMG 实例。`pie` 从场景文件驱动输入与状态采样；`record` 把视口帧和主混音交给 `mux`。游戏项目持有场景文件及业务断言，可以通过运行目录消费证据。各模块的源文件与运行结果见[功能矩阵](../Reference/COMPATIBILITY.md)。
+`connect` 从安装包内的 `Tools/provider` 载入公开路由。HTTP 连接检查工程、进程与端口，stdio 连接按工程路径和 PID 选择 UMG 实例。`Tools/scenario.py` 管理 PIE 的启动和关闭，从项目场景读取输入及断言，并复用 `record` 和 `mux` 收集视口帧与主混音。`Tools/animation_runtime_verify.py` 使用独立工程验证动画求值。运行结果见[功能矩阵](../Reference/COMPATIBILITY.md)。

@@ -28,3 +28,7 @@ Each run saves the fixture Pawn, injects the same W input and samples its world 
 - With an idle, preconfigured OBS scene, use `ueagent media record --scene "scene name" --seconds 10 --run "existing run directory"`. The scene selects the audio sources. Use `ueagent media extract video.mp4 --seconds 1 --audio --run "run directory"` to extract a frame and audio track.
 
 For a silent WAV, check the scene's audio source and the editor's background audio setting. Disable background CPU throttling if only a few frames per second are captured. Pass `--min-fps 20` to fail below a required source rate. Inspect `source_fps` and `max_frame_gap` separately from the MP4's encoded 30 fps.
+
+Use a [Scenario](../Reference/PROJECT_PROFILE.md#scenario) to play and record in one run. Compare clips with `ueagent media compare before.mp4 after.mp4 --start 0 --end 4 --interval 0.5 --run .` to export side-by-side frames and their timestamps.
+
+Place a disposable project under `UEAGENT_ARTIFACTS/Labs` and run `ueagent verify-animation <project.uproject>`. The command creates a fixture from engine tutorial assets and records Layered Blend, state-machine, and Montage PIE samples in `calls.jsonl` and `result.json`.

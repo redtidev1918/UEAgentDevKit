@@ -392,12 +392,15 @@ def auto(args):
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
                 flags.append(f"-ini:Monolith:[/Script/MonolithCore.MonolithSettings]:ServerPort={sock.getsockname()[1]}")
+        if cache := getattr(args, "local_ddc", None):
+            flags.extend(("-ddc=InstalledNoZenLocalFallback", f"-LocalDataCachePath={cache}"))
         try:
             launched = launch_editor.prepare(project, engine, flags, timeout=120,
-                                             require_http=bool(http_names))
+                                             require_http=bool(http_names),
+                                             provider_hints=tuple(connect.HINT_PREFIX[name] for name in http_names))
         except launch_editor.LaunchError as exc:
             startup = {key: exc.details[key] for key in (
-                "pid", "launch_log", "editor_log", "turnkey_sdk_exit_code", "hint", "cache_hint"
+                "pid", "launch_log", "editor_log", "turnkey_sdk_exit_code", "hint", "cache_hint", "candidates"
             ) if key in exc.details}
             result.update(stage=exc.stage, error=str(exc), startup=startup)
             pending = exc.details.get("discover", {})
@@ -587,6 +590,7 @@ def main():
     parser.add_argument("--client", default="codex")
     parser.add_argument("--capability", default="auto")
     parser.add_argument("--engine")
+    parser.add_argument("--local-ddc", type=Path, help="Use an existing filesystem DDC directory on cold launch")
     parser.add_argument("--umg-alias", default="umg58", help="Existing Codex stdio registration for UMG")
     for flag in ("dry-run", "no-register", "auto-enable", "no-install", "build-source"):
         parser.add_argument("--" + flag, action="store_true")
@@ -594,6 +598,10 @@ def main():
     if args.target and args.project:
         parser.error("Supply one .uproject path")
     args.project = args.project or args.target
+    if args.local_ddc:
+        args.local_ddc = args.local_ddc.resolve()
+        if not args.local_ddc.is_dir():
+            parser.error("--local-ddc must be an existing directory")
     if args.project is None:
         picker = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
                   "Add-Type -AssemblyName System.Windows.Forms;"

@@ -62,8 +62,30 @@ IronVolley（UE 5.8.4）经 Monolith SDK 读回引擎普通蓝图的 8 个节点
 | A09–A10 | 对副本做增量编辑与 BPIR/AGIR 往返，编译、保存、重启后逐项读回。 |
 | A11–A13 | 从 PIE 采集真实骨骼姿态与状态，验证构建、故障回滚、Socket 与重定向。 |
 
-这些条件来自私有版的技术验收规范。IronVolley 和 RingCraft 均读回了实际图结构，RingCraft 通过 Agent 的 Monolith 连接读到 16 个节点，包括已连线的 Layered Blend 和 Blend Space 节点。运行时权重、状态转换、资产写入和失败回滚仍按对应实验单独验收。
+这些条件来自私有版的技术验收规范。IronVolley 和 RingCraft 均读回了实际图结构，RingCraft 通过 Agent 的 Monolith 连接读到 16 个节点，包括已连线的 Layered Blend 和 Blend Space 节点。图结构读回和运行时复验分别记录。
 
-私有历史验证在 UE 5.8.4 / Monolith 0.25.0 下通过了 Layered Blend 权重 0、0.5、1 的 PIE 采样。下半身两个采样骨骼的位移差为 0 cm，上肢连续插值。Cached Pose 的保存与引用、Apply Additive 的实际求值及增量图编辑后的重启读回也已记录。状态机只实测了正向切换，Blend Space 的两个运行时采样点和 Montage 恢复仍需补验。
+私有历史验证记录了 Layered Blend 三档权重、状态机正向转换、Cached Pose 的保存与引用、Apply Additive 求值，以及增量图编辑后的重启读回。Blend Space 的两个运行时采样点仍需补验。
+
+### PIE 动画复验
+
+Windows、UE 5.8.4、Monolith 0.25.0。在 IronVolley 独立副本用引擎自带教程骨架和动画生成测试 AnimBP，零错误编译、保存后通过 Monolith 采样 PIE。三个测试使用同一个新建 AnimBP，角色的原有动画资产不参与实验。
+
+| 操作 | 实测结果 |
+| --- | --- |
+| Layered Blend Per Bone | 权重 `0 → 0.5 → 1` 时，右手相对基准依次偏移 `0 / 4.26 / 8.68 cm`，骨盆与左脚最大偏移均为 `0 cm`。 |
+| 状态机双向转换 | 采到 `Idle → Move → Move → Idle`。正向条件关闭时保持 Move，触发返回条件后返回 Idle。 |
+| Montage 播放与结束恢复 | 经 `DefaultSlot` 播放 1.833 秒资产，配置 0.18 秒混入和 0.20 秒混出。采到 10 个活动样本，右手最大偏移 15.99 cm，自然结束后 Montage 清除，三个采样骨骼回到基准，最大误差 0 cm。 |
+
+Monolith 的 `create_montage_from_sections` 在本次首轮生成了时长为 0 的资产。成功复验使用 UE 原生 `AnimMontageFactory` 生成资产，由 Monolith 配置混合时间并采样运行时状态。
 
 UE 5.4.4 / PinWright 1.0.0 的私有历史验证覆盖 BPIR 增量编辑与非法输入回滚、AGIR 往返、UMG 事件绑定、DataTable 和关卡重启读回。该次 UMG 验证到编译与保存。运行时点击仍需复验。
+
+## 通用试玩与录制
+
+在 Windows、UE 5.8.4 和 Monolith 0.25.0 下，用 IronVolley `ea0544f` 的独立副本验证 [Scenario](./PROJECT_PROFILE.md#scenario)。使用已完成初始化的编辑器启动战场 PIE，W 键由 PlayerController 注入，运行后关闭本轮 PIE。查看[本轮实测数据](./scenario-evidence.json)。
+
+| 项目 | 实测结果 |
+| --- | --- |
+| 角色与输入 | 玩家角色类型匹配，静止位移 0 cm，按 W 移动 263.55 cm，三条断言均通过。 |
+| 录像与音轨 | 8.00 秒、184 个源帧、23.05 源 FPS，每秒墙钟推进 1.019 游戏秒。MP4 和 48 kHz 双声道 WAV 均生成，战场样本的音频 RMS 为 0。 |
+| 产物与失败判定 | 列出原始帧、断言、事件、录像和音轨，保存清单。后台录制约 3 FPS，低于场景配置的 8 FPS 门槛并返回失败。 |

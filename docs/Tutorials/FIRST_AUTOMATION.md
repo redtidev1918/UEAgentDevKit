@@ -20,6 +20,16 @@ ueagent check-report (Join-Path $run[0] 'Automation/index.json') --test System.C
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke --target MyGameEditor --timeout 600
 ```
 
+## 录制与对比试玩
+
+按 [Scenario](../Reference/PROJECT_PROFILE.md#scenario) 配好采集插件和项目输入。分别录制改动前后的场景，然后用同一组时间点比较画面。
+
+```powershell
+ueagent media compare before.mp4 after.mp4 --seconds 1 2 3 --run .
+```
+
+产物中包含并排画面、源帧和 `media.json`。从 `index.html` 查看对应截图。
+
 ## 实测结果
 
 UE 5.8.4 上用 PyPI 版 0.2.0 运行示例。以下是 result.json 的节选。check-report 重新读取已导出的报告后也返回 PASS。

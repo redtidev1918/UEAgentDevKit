@@ -135,6 +135,7 @@ def main():
     action = sys.argv[1:2]
     commands = {"connect": "connect_editor", "pie": "pie_behavior", "pie-lab": "make_pie_lab",
                 "timeline": "timeline", "compare": "compare_behavior", "mux": "mux", "record": "record",
+                "scenario": "scenario", "verify-animation": "animation_runtime_verify",
                 "pck": "AssetInspector/godot_pck"}
     if action and action[0] in commands:
         return subprocess.call([sys.executable, "-X", "utf8",
@@ -175,6 +176,8 @@ def main():
     for action in ("inspector", "windows", "media", "hygiene"):
         subs.add_parser(action)
     subs.add_parser("pie", help="Run rendered PIE movement and evidence capture in a dedicated test host")
+    subs.add_parser("scenario", help="Run a project-defined PIE scenario and collect gameplay evidence")
+    subs.add_parser("verify-animation", help="Run Layered Blend, state-machine and Montage probes in a disposable lab")
     for name in ("doctor", "run"):
         sub = subs.add_parser(name)
         sub.add_argument("--project", type=Path)
