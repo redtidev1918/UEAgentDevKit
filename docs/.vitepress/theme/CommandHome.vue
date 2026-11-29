@@ -4,7 +4,6 @@ import { computed, ref } from 'vue'
 
 type Landing = {
   name: string
-  status: string
   title: string
   description: string
   start: string
@@ -16,6 +15,7 @@ type Landing = {
   terminal: { command: string; output?: string }[]
   commands: { name: string; description: string; command: string; link: string }[]
   platform: string
+  support: { name: string; link: string }
   related: { name: string; link: string }
 }
 
@@ -37,7 +37,6 @@ async function copyCommand() {
   <main class="command-home">
     <div class="command-hero">
       <div class="command-intro">
-        <p class="command-status">{{ landing.status }}</p>
         <h1>{{ landing.name }}</h1>
         <p class="command-title">{{ landing.title }}</p>
         <p class="command-description">{{ landing.description }}</p>
@@ -73,6 +72,7 @@ async function copyCommand() {
 
     <footer class="command-meta">
       <span>{{ landing.platform }}</span>
+      <a :href="withBase(landing.support.link)">{{ landing.support.name }}</a>
       <a :href="landing.related.link">{{ landing.related.name }} <span aria-hidden="true">↗</span></a>
     </footer>
   </main>

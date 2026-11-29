@@ -35,16 +35,10 @@
   padding-bottom: clamp(38px, 6vw, 84px);
 }
 
-.command-home .command-status,
 .command-terminal-bar,
 .command-meta {
   font-family: var(--vp-font-family-mono);
   font-size: 13px;
-}
-
-.command-home .command-status {
-  color: var(--vp-c-brand-1);
-  margin: 0 0 15px;
 }
 
 .command-home h1 {
