@@ -12,7 +12,7 @@ import subprocess
 import wave
 
 
-def export(capture, audio, target, ffmpeg):
+def export(capture, audio, target, ffmpeg, *, allow_silence=False):
     if target.exists():
         raise FileExistsError(target)
     with (capture / "frames.csv").open(encoding="utf-8-sig") as stream:
@@ -34,7 +34,7 @@ def export(capture, audio, target, ffmpeg):
             raise ValueError("Incomplete stereo PCM master mix")
         pcm = array.array("h", wav.readframes(wav.getnframes()))
     rms = math.sqrt(sum(x * x for x in pcm) / len(pcm))
-    if rms < 1:
+    if rms < 1 and not allow_silence:
         raise ValueError("Silent mix")
     if times[0] > 0.5 or abs(times[-1] - duration) > 0.5:
         raise ValueError(

@@ -20,6 +20,47 @@ from Tools.Hygiene.recovery import ART
 from Tools.mux import export
 
 
+async def start_recording(action, project, run, seconds, capture_id):
+    size = await action("run_python", command=
+        "import unreal, json\nw=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()\n"
+        "assert w is not None, 'Start PIE before recording'\n"
+        "print(json.dumps(list(unreal.GameplayStatics.get_player_controller(w, 0).get_viewport_size())))",
+        unattended=True)
+    width, height = json.loads(size["output"][-1]["output"])
+    if min(width, height) <= 0:
+        raise ValueError("PIE viewport has no dimensions")
+    budget(run, (math.ceil(seconds * 30) + 2) * width * height * 4)
+    script = (TOOLS / "Capture/session.py").read_text(encoding="utf8")
+    script += f"\nrecord_pie({str(project)!r}, {str(run)!r}, {seconds!r}, {capture_id!r})"
+    reply = await action("run_python", command=script, unattended=True)
+    if not reply.get("ok"):
+        raise ValueError("Viewport and audio capture could not start: " + str(reply.get("output")))
+
+
+async def collect_recording(project, run, seconds, capture_id, ffmpeg, min_fps=None, *, allow_silence=False):
+    deadline = time.monotonic() + seconds + 30
+    while time.monotonic() < deadline:
+        if (run / "capture.json").is_file():
+            info = json.loads((run / "capture.json").read_text(encoding="utf8"))
+            if info["status"] != "PASS":
+                raise ValueError(info["detail"])
+            if (run / "game.wav").is_file():
+                break
+        await asyncio.sleep(.2)
+    else:
+        raise TimeoutError("Viewport or WAV export did not complete")
+    original = project.parent / "Saved/LiveCapture" / capture_id
+    raw = run / "copy/Saved/LiveCapture" / capture_id
+    raw.parent.mkdir(parents=True)
+    shutil.move(str(original), raw)
+    result = await asyncio.to_thread(
+        export, raw, run / "game.wav", run / "gameplay.mp4", ffmpeg, allow_silence=allow_silence)
+    result.update(info)
+    if min_fps and result["source_fps"] < min_fps:
+        result.update(status="FAIL", detail="Source frame rate below the requested minimum. Check editor background throttling.")
+    return result
+
+
 async def capture(args):
     try:
         import imageio_ffmpeg
@@ -38,38 +79,12 @@ async def capture(args):
         link = json.loads(subprocess.check_output(cmd, timeout=400))
         if link.get("provider") != "monolith" or not link.get("identity", {}).get("verified"):
             raise ValueError("Recording requires the Monolith editor provider and ViewportCapture")
-        script = (TOOLS / "Capture/session.py").read_text(encoding="utf8")
-        script += f"\nrecord_pie({str(project)!r}, {str(run)!r}, {args.seconds!r}, {capture_id!r})"
         async with streamablehttp_client(link["endpoint"]) as io, ClientSession(*io[:2]) as session:
             await session.initialize()
-            size = await call(session, "editor_query", {"action":"run_python", "params":{"command":
-                "import unreal, json\nw=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()\n"
-                "assert w is not None, 'Start PIE before recording'\n"
-                "print(json.dumps(list(unreal.GameplayStatics.get_player_controller(w, 0).get_viewport_size())))"}})
-            width, height = json.loads(size["output"][-1]["output"])
-            if min(width, height) <= 0:
-                raise ValueError("PIE viewport has no dimensions")
-            budget(run, (math.ceil(args.seconds * 30) + 2) * width * height * 4)
-            await call(session, "editor_query", {"action": "run_python", "params": {"command": script}})
-        deadline = time.monotonic() + args.seconds + 30
-        while time.monotonic() < deadline:
-            if (run / "capture.json").is_file():
-                info = json.loads((run / "capture.json").read_text())
-                if info["status"] != "PASS":
-                    raise ValueError(info["detail"])
-                if (run / "game.wav").is_file():
-                    break
-            await asyncio.sleep(.2)
-        else:
-            raise TimeoutError("Viewport or WAV export did not complete")
-        original = project.parent / "Saved/LiveCapture" / capture_id
-        raw = run / "copy/Saved/LiveCapture" / capture_id
-        raw.parent.mkdir(parents=True)
-        shutil.move(str(original), raw)
-        result = export(raw, run / "game.wav", run / "gameplay.mp4", ffmpeg)
-        result.update(info)
-        if args.min_fps and result["source_fps"] < args.min_fps:
-            result.update(status="FAIL", detail="Source frame rate below the requested minimum. Check editor background throttling.")
+            async def action(name, **params):
+                return await call(session, "editor_query", {"action": name, "params": params})
+            await start_recording(action, project, run, args.seconds, capture_id)
+        result = await collect_recording(project, run, args.seconds, capture_id, ffmpeg, args.min_fps)
     except Exception as exc:
         while isinstance(exc, BaseExceptionGroup):
             exc = exc.exceptions[0]

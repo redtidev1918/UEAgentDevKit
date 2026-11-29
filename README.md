@@ -35,7 +35,7 @@ ueagent connect .\MyGame.uproject
 | 工程诊断与 MCP 探测 | 用 `doctor` 检查引擎和构建环境，加 `--mcp` 查看插件和监听服务，或用 `--mcp-url` 探测指定的本地端点。 |
 | 原生自动化测试 | 用 `run --native` 执行指定的 UE Automation 用例，用 `check-report` 复核报告。 |
 | 重现游戏行为 | 用 `pie` 按场景注入输入并检查游戏状态，用 `compare` 比较相同输入下修改前后的行为。 |
-| 采集与分析 | 安装媒体依赖后用 `record` 采集 PIE 画面和声音，或用 `media` 操作已配置的 OBS 场景和本地录像。用 `timeline` 对齐事件与截图。 |
+| 试玩与采集 | 用 `scenario` 启动 PIE，执行项目定义的输入和断言，并收集录像与报告。用 `media` 操作 OBS 和本地录像，用 `timeline` 对齐事件与截图。 |
 | 缓存管理与 Git LFS 审计 | 用 `hygiene audit` 检查工程占用，用 `hygiene cache-review` 查找可重建缓存，用 `hygiene lfs-audit` 审计 LFS 指针和对象。 |
 
 使用录制和窗口诊断时，安装 `ueagentdevkit[media,windows]`。更多示例见 [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html) · [行为验收指南](https://redtidev1918.github.io/UEAgentDevKit/Agent/VERIFICATION.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html)。

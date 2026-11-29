@@ -35,7 +35,7 @@ Blueprint, Animation Blueprint, and UMG operations depend on the installed MCP p
 | Project diagnostics and MCP discovery | Use `doctor` to inspect the engine and build environment. Add `--mcp` to list plugins and listening services, or use `--mcp-url` to probe a specific local endpoint. |
 | Native Automation tests | Use `run --native` to run a named UE Automation test and `check-report` to verify its report. |
 | Reproduce gameplay | Use `pie` to drive scenario input and check game state. Use `compare` to measure behavior before and after a change with the same input. |
-| Capture and analyze | With the media extra installed, use `record` to capture the PIE viewport and audio, or `media` to work with a configured OBS scene and local recordings. Use `timeline` to align events and screenshots. |
+| Playtest and capture | Use `scenario` to start PIE, replay project-defined inputs and assertions, and collect the recording and report. Use `media` for OBS and local recordings and `timeline` to align events with screenshots. |
 | Cache management and Git LFS audits | Use `hygiene audit` to inspect disk usage, `hygiene cache-review` to find rebuildable caches, and `hygiene lfs-audit` to audit LFS pointers and objects. |
 
 Install `ueagentdevkit[media,windows]` for recording and window diagnostics. [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Behavior verification](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)

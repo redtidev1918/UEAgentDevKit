@@ -9,6 +9,8 @@ Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（U
 
 请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。只有实际读回通过才返回零。提供方状态见 [支持矩阵](./COMPATIBILITY.md)。
 
+使用 `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` 启动渲染 PIE，执行项目输入与断言并采集画面和主混音。准备步骤与 JSON 字段见 [试玩 Scenario](./PROJECT_PROFILE.md#scenario)。
+
 ```powershell
 ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
 ```
@@ -28,20 +30,23 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,doctor,run,check-report}
-                  ...
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report} ...
 
 Win64 UE project inspection, isolated Automation, and offline report
 validation.
 
 positional arguments:
-  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,doctor,run,check-report}
+  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
     setup               Inspect dependencies and configure local providers
     association         Inspect the Windows .uproject file association as JSON
     uap-lab             Build the pinned UnrealAgentPlayer and exercise a
                         disposable rendered host
     pie                 Run rendered PIE movement and evidence capture in a
                         dedicated test host
+    scenario            Run a project-defined PIE scenario and collect
+                        gameplay evidence
+    verify-animation    Run Layered Blend, state-machine and Montage probes in
+                        a disposable lab
 
 options:
   -h, --help            show this help message and exit
@@ -71,8 +76,9 @@ options:
 usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
                          [--widget WIDGET] [--asset ASSET] [--client CLIENT]
                          [--capability CAPABILITY] [--engine ENGINE]
-                         [--umg-alias UMG_ALIAS] [--dry-run] [--no-register]
-                         [--auto-enable] [--no-install] [--build-source]
+                         [--local-ddc LOCAL_DDC] [--umg-alias UMG_ALIAS]
+                         [--dry-run] [--no-register] [--auto-enable]
+                         [--no-install] [--build-source]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -91,6 +97,9 @@ options:
   --client CLIENT
   --capability CAPABILITY
   --engine ENGINE
+  --local-ddc LOCAL_DDC
+                        Use an existing filesystem DDC directory on cold
+                        launch
   --umg-alias UMG_ALIAS
                         Existing Codex stdio registration for UMG
   --dry-run
@@ -198,6 +207,48 @@ options:
                         binding
 ```
 
+### `ueagent scenario --help`
+
+```text
+usage: scenario.py [-h] --profile PROFILE [--allow-project-probe]
+                   [--local-ddc LOCAL_DDC]
+                   project
+
+Start rendered PIE, run a project scenario and collect synchronized gameplay
+evidence.
+
+positional arguments:
+  project               Existing .uproject with ViewportCapture built and
+                        enabled
+
+options:
+  -h, --help            show this help message and exit
+  --profile PROFILE     Version 1 JSON scenario
+  --allow-project-probe
+                        Run the trusted Python probe named by the scenario
+  --local-ddc LOCAL_DDC
+                        Use an existing filesystem DDC directory on cold
+                        launch
+```
+
+### `ueagent verify-animation --help`
+
+```text
+usage: animation_runtime_verify.py [-h] [--local-ddc LOCAL_DDC] project
+
+Run three isolated Monolith animation acceptance probes against engine
+tutorial assets.
+
+positional arguments:
+  project               Disposable project copy under UEAGENT_ARTIFACTS/Labs
+
+options:
+  -h, --help            show this help message and exit
+  --local-ddc LOCAL_DDC
+                        Use an existing filesystem DDC directory on cold
+                        launch
+```
+
 ### `ueagent uap-lab --help`
 
 ```text
@@ -271,8 +322,8 @@ options:
 ### `ueagent timeline --help`
 
 ```text
-usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
-                   OUTPUT
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID
+                   --output OUTPUT
 
 Index the observations and images actually present in one saved run.
 
@@ -350,8 +401,7 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
-                  ...
+                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets} ...
 
 UEAgentDevKit project hygiene CLI and interactive menu.
 
