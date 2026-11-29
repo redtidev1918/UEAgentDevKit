@@ -57,12 +57,14 @@ options:
 
 ### `ueagent connect --help`
 
+`connect` tries providers by Unreal version and capability. If the preferred plugin is missing or its handshake fails, it tries verified alternatives. The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Use `--build-source` to authorize UAT to build the pinned BlueprintMCP revision for UE 5.4. For `blueprint` or `animgraph`, `--asset` selects the readback target. A capability request exits successfully only after readback passes. Installation requires the target editor to be closed and verifies the download hash and engine build ID. Commercial plugins are discovered locally. Use `--auto-enable` to enable installed plugins, `--dry-run` to preview, or `--no-install` to disable package installation.
+
 ```text
 usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
-                         [--widget WIDGET] [--client CLIENT]
+                         [--widget WIDGET] [--asset ASSET] [--client CLIENT]
                          [--capability CAPABILITY] [--engine ENGINE]
                          [--umg-alias UMG_ALIAS] [--dry-run] [--no-register]
-                         [--auto-enable]
+                         [--auto-enable] [--no-install] [--build-source]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -85,6 +87,8 @@ options:
   --dry-run
   --no-register
   --auto-enable
+  --no-install
+  --build-source
 ```
 
 ### `ueagent association --help`
@@ -242,14 +246,20 @@ options:
 
 ### `ueagent media --help`
 
-```text
-usage: ueagent [-h] {record,extract} ...
+Extract matching video time offsets from two clips. The before frame appears on the left and the after frame on the right. `--run` points to an existing output directory. The new `media-*` folder contains side-by-side PNGs, `index.html`, and the offset manifest `media.json`. Offsets are relative to the start of each clip. Sample a range with `--start 0 --end 10 --interval 0.5`. Add an independent offset with `--before-offset` or `--after-offset`. Each time point also exports both original PNGs.
 
-Capture a named, preconfigured OBS scene or extract evidence from a local
-clip.
+```powershell
+ueagent media compare before.mp4 after.mp4 --seconds 0.5 1.0 2.5 --run .
+```
+
+```text
+usage: ueagent [-h] {record,extract,compare} ...
+
+Record, extract, or compare local video evidence.
 
 positional arguments:
-  {record,extract}
+  {record,extract,compare}
+    compare             Compare two clips at matching video time offsets
 
 options:
   -h, --help        show this help message and exit

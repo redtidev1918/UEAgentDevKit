@@ -160,14 +160,15 @@ def connect(args, model=None, deps=None):
                            f"No provider is verified for {args.capability} on "
                            f"{full_version}",
                            candidates=route["candidates"], unverified=route["unverified"])
-    if route["selected"] != provider:
+    selected = next((entry for entry in route["candidates"] if entry["provider"] == provider), None)
+    if selected is None:
         raise ConnectError("route",
                            f"{provider} is not the verified route for "
                            f"{args.capability} on {full_version}",
                            selected=route["selected"], explain=route["explain"],
                            unverified=route["unverified"])
     stage("route", ok=True, provider=provider, capability=args.capability,
-          status=route["candidates"][0]["status"] if route["candidates"] else None,
+          status=selected["status"],
           reason=route["declared_reason"], explain=route["explain"])
 
     plugins = plugin_state(project, engine, provider, model)

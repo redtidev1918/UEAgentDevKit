@@ -14,6 +14,7 @@ import time
 from urllib.parse import urlsplit
 
 from environment import find_engine, read_json
+from provider_install import install, package_for
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = Path(__file__).resolve().parent / "provider/scripts"
@@ -105,15 +106,6 @@ def register_codex(report):
 
 def connect_one(args, expected=None):
     project = args.project.resolve()
-    if args.capability == "umg":
-        sys.path.insert(0, str(SCRIPTS))
-        import launch_editor
-        import routing
-        engine = find_engine(read_json(project)["EngineAssociation"], args.engine)
-        v = launch_editor.engine_version(engine)
-        version = ".".join(str(v[key]) for key in ("MajorVersion", "MinorVersion", "PatchVersion"))
-        if routing.route(routing.load(), version, "umg")["selected"] == "umgmcp":
-            return connect_umg(args, project, engine)
     cmd = [sys.executable, "-X", "utf8", str(SCRIPTS / "connect.py"), "--json", "--project", str(project),
            "--client", args.client, "--capability", args.capability, "--engine",
            str(find_engine(read_json(project)["EngineAssociation"], args.engine))]
@@ -135,37 +127,6 @@ def connect_one(args, expected=None):
     return verify_and_register(args, report, env)
 
 
-def connect_umg(args, project, engine):
-    import connect
-    import launch_editor
-    import routing
-    if args.provider not in ("auto", "umgmcp") or args.client != "codex":
-        raise ValueError("This UMG stdio adapter uses the configured Codex bridge")
-    plugins = connect.plugin_state(project, engine, "umgmcp", routing.load())
-    if not plugins:
-        raise ValueError("Install the licensed UmgMcp plugin for this engine, then run setup --umg-plugin")
-    if (not any(p["enabled"] for p in plugins) and not (args.auto_enable or args.dry_run)
-            and not launch_editor.running_editors(project)):
-        raise ValueError("Enable the installed UMG plugin with --auto-enable")
-    if not any(p["enabled"] for p in plugins) and (args.auto_enable or args.dry_run):
-        command = [sys.executable, str(SCRIPTS / "enable_plugins.py"), "--project", str(project),
-                   "--engine", str(engine), "--plugin", plugins[0]["plugin"]]
-        plan = json.loads(subprocess.check_output(command, timeout=90))
-        if not args.dry_run:
-            subprocess.check_output([*command, "--apply", "--expect-sha", plan["before_sha256"]], timeout=180)
-    if args.dry_run:
-        return dict(ok=True, project=str(project), provider="umgmcp", plugins=plugins, dry_run=True)
-    report = launch_editor.prepare(project, engine, require_http=False)
-    deadline = time.monotonic() + (90 if report["action"] == "launched" else 0)
-    while True:
-        detail = read_umg(project, report["pid"], args)
-        if detail.get("verified") or time.monotonic() >= deadline:
-            return dict(ok=detail.get("verified", False), launch=report["action"], project=str(project),
-                        identity=dict(verified=detail.get("verified", False), pid=report["pid"]),
-                        readback=detail, provider="umgmcp")
-        time.sleep(1)
-
-
 def read_umg(project, pid, args):
     probe = subprocess.run([sys.executable, str(ROOT / "Tools/umg_readback.py"), str(project),
                             str(pid), args.umg_alias, *(["--widget", args.widget] if args.widget else [])],
@@ -185,16 +146,25 @@ def verify_and_register(args, report, env, check_identity=None):
         else:
             transform = json.loads(camera.stdout.strip().splitlines()[-1])["GetCameraTransform"]
             report["viewport"] = {"verified": True, "transform": transform}
-    if report.get("ok") and not args.dry_run and report["provider"] in ("nwiro", "monolith"):
+    proof_role = "blueprint" if args.capability == "editor" else args.capability
+    if (report.get("ok") and not args.dry_run and
+            (report["provider"], proof_role) in {
+                ("nwiro", "blueprint"), ("monolith", "animgraph"), ("monolith", "blueprint"),
+                ("pinwright", "blueprint"), ("pinwright", "animgraph")}):
         sys.path.insert(0, str(SCRIPTS))
         from connect import probe_command
-        probe = subprocess.run([*probe_command(), str(ROOT / "Tools/mcp_readback.py"), report["endpoint"],
-                                report["provider"]], capture_output=True, encoding="utf-8", timeout=50, env=env)
+        command = [*probe_command(), str(ROOT / "Tools/mcp_readback.py"), report["endpoint"],
+                   report["provider"], "--capability", proof_role]
+        if asset := getattr(args, "asset", None):
+            command.extend(["--asset", asset])
+        if report["provider"] == "pinwright":
+            command.extend(["--token-file", str(Path(report["project"]).parent / "Saved/PinWright/gateway-token")])
+        probe = subprocess.run(command, capture_output=True, encoding="utf-8", timeout=50, env=env)
         evidence = json.loads(probe.stdout) if probe.returncode == 0 else {}
         data = evidence.get("data", {})
         nodes = data.get("nodes", []) if isinstance(data, dict) else []
         report["graph"] = dict(verified=evidence.get("verified", False), asset=evidence.get("asset"), nodes=len(nodes),
-                               classes=[n.get("class") for n in nodes[:8]])
+                               role=args.capability, classes=[n.get("class", n.get("nodeType")) for n in nodes[:8]])
     if check_identity:
         check_identity()
     if report.get("ok") and args.client == "codex" and not (args.dry_run or args.no_register):
@@ -203,6 +173,41 @@ def verify_and_register(args, report, env, check_identity=None):
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             report.update(ok=False, stage="register", error=str(exc))
     return report
+
+
+def capability_verified(role, details):
+    if role == "editor" and details.get("viewport", {}).get("verified"):
+        return True
+    if role == "umg":
+        return bool(details.get("readback", {}).get("root_widget"))
+    graph = details.get("graph") or {}
+    return graph.get("role") == role and bool(graph.get("verified"))
+
+
+def register_blueprint_bridge(project, executable, client):
+    if client != "codex" or not (cli := shutil.which("codex")):
+        raise ValueError("BlueprintMCP stdio registration requires Codex CLI or --no-register")
+    name = "ue-blueprint-" + sha256(os.path.normcase(str(project)).encode()).hexdigest()[:12]
+
+    def inspect():
+        result = subprocess.run([cli, "mcp", "get", name, "--json"], capture_output=True,
+                                encoding="utf-8", timeout=30)
+        if not result.returncode:
+            return json.loads(result.stdout)
+        if "No MCP server" in result.stderr and name in result.stderr:
+            return None
+        raise ValueError(f"Cannot inspect Codex entry {name}")
+
+    config = inspect()
+    if config is None:
+        subprocess.run([cli, "mcp", "add", name, "--", str(executable)], check=True,
+                       capture_output=True, timeout=30)
+        config = inspect()
+    transport = (config or {}).get("transport", {})
+    if (not config or not config.get("enabled") or transport.get("type") != "stdio"
+            or Path(transport.get("command", "")) != executable or transport.get("args")):
+        raise ValueError(f"Existing Codex entry {name} differs from the verified bridge")
+    return {"name": name, "client": client, "verified": "CLI configuration readback"}
 
 
 def auto(args):
@@ -224,63 +229,145 @@ def auto(args):
     v = snapshot["build_version"]
     version = ".".join(str(v[k]) for k in ("MajorVersion", "MinorVersion", "PatchVersion"))
     model = routing.load()
-    installed = snapshot["plugins_not_load_verified"]
-    if args.auto_enable:
-        names = set()
-        for role in ("editor", "blueprint", "animgraph", "umg"):
-            name = routing.route(model, version, role)["selected"]
-            if name:
-                names.update(p["plugin"] for p in connect.plugin_state(project, engine, name, model)
-                             if not p["enabled"])
-        if names:
-            command = [sys.executable, str(SCRIPTS / "enable_plugins.py"), "--project", str(project),
-                       "--engine", str(engine)]
-            for name in sorted(names):
-                command.extend(["--plugin", name])
-            plan = json.loads(subprocess.check_output(command, timeout=90))
-            if args.dry_run:
-                return dict(ok=True, project=str(project), dry_run=True, activation=plan)
-            subprocess.run([*command, "--apply", "--expect-sha", plan["before_sha256"]], check=True,
-                           stdout=subprocess.PIPE, timeout=180)
-            installed = discover.discover(project, engine)["plugins_not_load_verified"]
+    module_file = Path("Binaries/Win64/UnrealEditor.modules")
+    engine_modules = engine / "Engine" / module_file
+    engine_build = read_json(engine_modules).get("BuildId") if engine_modules.is_file() else None
+    def assert_closed():
+        if launch_editor.running_editors(project):
+            raise ValueError("Close the target editor before installing or enabling providers")
+
+    roles = ("editor", "blueprint", "animgraph", "umg") if args.capability == "auto" else (args.capability,)
+    choices = {}
+    changes = {}
+    local_plugins = {}
+    attempted_installs = {}
+    failed_installs = {}
     rows = []
-    providers = {}
-    for role in ("editor", "blueprint", "animgraph", "umg"):
-        name = routing.route(model, version, role)["selected"]
-        row = dict(role=role, provider=name, state="unavailable")
+    for role in roles:
+        route = routing.route(model, version, role)
+        names = [p["provider"] for p in route["candidates"] if p["in_declared_route"]]
+        if not names:
+            names = [p["provider"] for p in route["candidates"]]
+        # An upstream build can be tried before local compatibility history exists.
+        # Its Build ID and the same live readback gate still apply.
+        trial_monolith = (routing.engine_key(version) == "5.7" and
+                          role in ("blueprint", "animgraph") and args.client == "codex"
+                          and package_for("monolith", version) is not None)
+        if trial_monolith and "monolith" not in names:
+            names.append("monolith")
+        if args.provider != "auto":
+            if (args.provider not in {p["provider"] for p in route["candidates"]}
+                    and not (trial_monolith and args.provider == "monolith")):
+                raise ValueError(f"{args.provider} is not verified for {role} on UE {version}")
+            names = [args.provider]
+        row = dict(role=role, provider=names[0] if names else None, state="unavailable", attempts=[])
         rows.append(row)
-        if not name:
-            continue
-        if name == "umgmcp":
-            row.update(state="external-stdio", detail="Use umg58.list_umg_mcp_servers and match the target PID")
-            continue
-        names = {s.lower() for s in routing.providers(model)[name]["pluginNames"]}
-        descriptors = [p for p in installed if Path(p["descriptor"]).stem.lower() in names]
-        def enabled(p):
-            flag = p["project_explicit_enabled"]
-            return flag if flag is not None else discover.read_json(Path(p["descriptor"])).get("EnabledByDefault", False)
-        if descriptors and all(enabled(p) for p in descriptors):
-            row["state"] = "eligible"
-        elif descriptors:
-            row["state"] = "disabled"
-        providers.setdefault(name, []).append(row)
+        for name in names:
+            try:
+                if name not in local_plugins:
+                    local_plugins[name] = connect.plugin_state(project, engine, name, model)
+                plugins = local_plugins[name]
+                mismatch = None
+                for p in plugins:
+                    if p["declared_engine"] and routing.engine_key(p["declared_engine"]) != routing.engine_key(version):
+                        mismatch = "Installed plugin declares a different UE minor version"
+                        break
+                    if not engine_build or not p.get("descriptor"):
+                        continue
+                    modules = Path(p["descriptor"]).parent / module_file
+                    if modules.is_file() and read_json(modules).get("BuildId") != engine_build:
+                        mismatch = "Installed plugin binaries do not match this engine Build ID"
+                        break
+                if mismatch:
+                    row["attempts"].append(dict(provider=name, state="incompatible",
+                                                 error=mismatch))
+                    continue
+                available = any(p["enabled"] for p in plugins)
+                package = package_for(name, version)
+                source_build = False
+                if package is None and getattr(args, "build_source", False):
+                    package = package_for(name, version, source=True)
+                    source_build = package is not None
+                if (not plugins and package and not getattr(args, "no_install", False)
+                        and not any(a["state"] in ("eligible", "planned-install") for a in row["attempts"])
+                        and not snapshot["editor_pids"]):
+                    if name in failed_installs:
+                        raise ValueError(failed_installs[name])
+                    if name not in attempted_installs:
+                        try:
+                            attempted_installs[name] = None if args.dry_run else install(
+                                project, engine, package, assert_closed, source=source_build)
+                        except (OSError, ValueError) as exc:
+                            failed_installs[name] = str(exc)
+                            raise
+                    if args.dry_run:
+                        row["attempts"].append(dict(provider=name, state="planned-install",
+                                                    version=package[1], source_build=source_build))
+                        continue
+                    plugins = connect.plugin_state(project, engine, name, model)
+                    local_plugins[name] = plugins
+                    available = any(p["enabled"] for p in plugins)
+                if plugins and not available and not snapshot["editor_pids"] and (
+                        args.auto_enable or name in attempted_installs):
+                    changes[name] = [p["plugin"] for p in plugins if not p["enabled"]]
+                    available = True
+                state = "eligible" if available else "disabled" if plugins else "not-installed"
+                if name == "umgmcp" and not plugins:
+                    state = "external-stdio"
+                attempt = dict(provider=name, state=state)
+                if not plugins:
+                    attempt["source"] = routing.providers(model)[name]["source"]
+                row["attempts"].append(attempt)
+                if available or (plugins and snapshot["editor_pids"]):
+                    choices.setdefault(role, []).append(name)
+            except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
+                row["attempts"].append(dict(provider=name, state="failed", error=str(exc)))
+        if row["attempts"]:
+            best = next((a for a in row["attempts"] if a["state"] in ("eligible", "planned-install")),
+                        row["attempts"][0])
+            row.update(provider=best["provider"], state=best["state"])
+            if row["state"] == "not-installed":
+                row["state"] = "unavailable"
+    def activate(plugins):
+        command = [sys.executable, str(SCRIPTS / "enable_plugins.py"), "--project", str(project),
+                   "--engine", str(engine)]
+        for plugin in sorted(set(plugins)):
+            command.extend(["--plugin", plugin])
+        plan = json.loads(subprocess.check_output(command, timeout=90))
+        if not args.dry_run:
+            assert_closed()
+            subprocess.run([*command, "--apply", "--expect-sha", plan["before_sha256"]],
+                           check=True, stdout=subprocess.PIPE, timeout=180)
+        return plan
+
+    if changes:
+        try:
+            activation = activate(p for items in changes.values() for p in items)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            activation = {}
+            for name, plugins in changes.items():
+                try:
+                    activation[name] = activate(plugins)
+                except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                    for row in rows:
+                        options = choices.get(row["role"], [])
+                        if name in options:
+                            options.remove(name)
+                            row["attempts"].append(dict(provider=name, state="activation-failed",
+                                                        error=str(exc)))
+                            if row["provider"] == name:
+                                row.update(provider=options[0] if options else name,
+                                           state="eligible" if options else "failed")
     def endpoints(inv, name):
         return [c for c in inv["http_candidates"] if c.get("listener_pids") == inv["editor_pids"]
                 and len(inv["editor_pids"]) == 1 and connect.HINT_PREFIX[name] in
                 str(c.get("provider_hint","")).lower()]
-    ready = []
-    for name, group in providers.items():
-        live = endpoints(snapshot, name)
-        if len(live) > 1:
-            for row in group:
-                row["state"] = "ambiguous-endpoint"
-        elif live or (not snapshot["editor_pids"] and group[0]["state"] == "eligible"):
-            ready.append(name)
-        elif group[0]["state"] == "eligible":
-            for row in group:
-                row["state"] = "no-live-endpoint"
+    ready = list(dict.fromkeys(name for names in choices.values() for name in names))
     result = dict(project=str(project), engine_version=version, mode="auto", roles=rows,
-                  editor_pids=snapshot["editor_pids"], dry_run=args.dry_run)
+                  editor_pids=snapshot["editor_pids"], dry_run=args.dry_run,
+                  installations=[item for item in attempted_installs.values() if item])
+    if changes:
+        result["activation"] = activation
     result["playtest"] = {
         "fixture_command": "python ueagent.py uap-lab",
         "target_plugin_declared": any(p.get("Name") == "UnrealAgentPlayer" and p.get("Enabled")
@@ -289,47 +376,107 @@ def auto(args):
     }
     if args.dry_run:
         result["ok"] = True
+        if len(rows) == 1:
+            result.update(provider=rows[0]["provider"], capability=rows[0]["role"])
         return result
-    if ready and not snapshot["editor_pids"]:
+    cold_start = bool(ready and not snapshot["editor_pids"])
+    if cold_start:
+        http_names = [n for n in ready if n not in ("umgmcp", "blueprintmcp")]
         flags = []
-        if "epic-mcp" in ready:
+        if any(name in ready for name in ("epic-mcp", "generalblueprint")):
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
                 flags = [*connect.LAUNCH_ARGS["epic-mcp"], f"-ModelContextProtocolPort={sock.getsockname()[1]}"]
+        if "monolith" in ready:
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", 0))
+                flags.append(f"-ini:Monolith:[/Script/MonolithCore.MonolithSettings]:ServerPort={sock.getsockname()[1]}")
         try:
-            launched = launch_editor.prepare(project, engine, flags, timeout=90)
+            launched = launch_editor.prepare(project, engine, flags, timeout=120,
+                                             require_http=bool(http_names))
         except launch_editor.LaunchError as exc:
             startup = {key: exc.details[key] for key in (
                 "pid", "launch_log", "editor_log", "turnkey_sdk_exit_code", "hint", "cache_hint"
             ) if key in exc.details}
-            result.update(ok=False, stage=exc.stage, error=str(exc), startup=startup)
-            return result
-        snapshot = launched["discover"]
+            result.update(stage=exc.stage, error=str(exc), startup=startup)
+            pending = exc.details.get("discover", {})
+            if not pending.get("editor_pids"):
+                result["ok"] = False
+                return result
+            launched = {"discover": pending}
+        snapshot = launched.get("discover") or discover.discover(project, engine)
         result["editor_pids"] = snapshot["editor_pids"]
         deadline = time.monotonic() + 15
-        while any(not endpoints(snapshot, name) for name in ready) and time.monotonic() < deadline:
+        while any(not endpoints(snapshot, name) for name in http_names) and time.monotonic() < deadline:
             time.sleep(.5)
             snapshot = discover.discover(project, engine)
-    if not ready and not snapshot["editor_pids"] and any(r["state"] == "external-stdio" for r in rows):
-        plugins = connect.plugin_state(project, engine, "umgmcp", model)
-        if any(p["enabled"] for p in plugins):
-            umg = connect_umg(args, project, engine)
-            result["editor_pids"] = [umg["identity"]["pid"]]
-    used = set()
-    connected = 0
-    for name in ready:
-        matches = endpoints(snapshot, name)
-        group = providers[name]
-        if len(matches) != 1 or matches[0]["url"] in used:
-            for row in group:
-                row["state"] = "endpoint-missing-or-conflicting"
-            continue
-        used.add(matches[0]["url"])
+    connected = set()
+    results = {}
+
+    def attach(name, role):
         child = copy(args)
-        child.capability = group[0]["role"]
-        child.auto_enable = False
-        try:
-            candidate = matches[0]
+        child.provider, child.capability, child.auto_enable = name, role, False
+        if name == "umgmcp":
+            if args.client != "codex":
+                raise ValueError("The UMG stdio adapter uses the configured Codex bridge")
+            if not args.no_register and (client := shutil.which("codex")):
+                configured = subprocess.run([client, "mcp", "get", args.umg_alias, "--json"],
+                                            capture_output=True, encoding="utf-8", timeout=30)
+                if (configured.returncode and "No MCP server" in configured.stderr
+                        and args.umg_alias in configured.stderr):
+                    from setup import umg_bridge
+                    umg_bridge(Path(local_plugins[name][0]["descriptor"]), args.umg_alias)
+            deadline = time.monotonic() + (90 if cold_start else 0)
+            while True:
+                detail = read_umg(project, result["editor_pids"][0], child)
+                if detail.get("verified") or time.monotonic() >= deadline:
+                    break
+                time.sleep(1)
+            return dict(ok=detail.get("verified", False), readback=detail, provider=name,
+                        identity=dict(verified=detail.get("verified", False), pid=result["editor_pids"][0]),
+                        project=str(project), error=detail.get("error"))
+        if name == "blueprintmcp":
+            from setup import blueprint_bridge
+
+            pid = result["editor_pids"][0]
+            def verify_bridge_owner():
+                live = discover.snapshot()
+                editors = launch_editor.running_editors(project, live)
+                listeners = live["listeners"]
+                if ([p["pid"] for p in editors] != [pid]
+                        or not editors[0]["exe"] or not Path(editors[0]["exe"]).resolve().is_relative_to(engine.resolve())
+                        or discover.listener_owners(listeners, 55558) != [pid]
+                        or any(l["LocalAddress"] not in {"127.0.0.1", "::1"} for l in listeners
+                               if int(l["LocalPort"]) == 55558)):
+                    raise ValueError("BlueprintMCP TCP port 55558 is not owned exclusively by the target editor on loopback")
+            deadline = time.monotonic() + (90 if cold_start else 0)
+            while True:
+                try:
+                    verify_bridge_owner()
+                    break
+                except ValueError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(1)
+            descriptor = next(p["descriptor"] for p in local_plugins[name]
+                              if (Path(p["descriptor"]).parent / "Resources/BlueprintMCPServer/uv.lock").is_file())
+            executable = blueprint_bridge(Path(descriptor))
+            cmd = [*connect.probe_command(), str(ROOT / "Tools/mcp_readback.py"), str(executable), name]
+            if asset := getattr(args, "asset", None):
+                cmd.extend(["--asset", asset])
+            evidence = json.loads(subprocess.check_output(cmd, timeout=50))
+            verify_bridge_owner()
+            report = dict(ok=True, provider=name, identity=dict(verified=True, pid=pid),
+                          graph=dict(verified=evidence["verified"], asset=evidence["asset"], role=role))
+            if evidence["verified"] and not args.no_register:
+                report["registration"] = register_blueprint_bridge(project, executable, args.client)
+                verify_bridge_owner()
+            return report
+        matches = endpoints(snapshot, name)
+        if len(matches) != 1:
+            raise ValueError("Provider endpoint missing or ambiguous for this editor")
+        candidate = matches[0]
+        if args.client == "codex":
             url = urlsplit(candidate["url"])
             if url.hostname not in {"127.0.0.1","localhost","::1"}:
                 raise ValueError("Provider did not advertise a loopback URL")
@@ -341,55 +488,83 @@ def auto(args):
                         or not Path(editors[0]["exe"]).resolve().is_relative_to(engine.resolve())
                         or discover.listener_owners(live["listeners"], url.port) != [pid]):
                     raise ValueError("Live project path, executable or port owner changed")
+                if name == "monolith" and any(
+                    str(listener.get("LocalAddress")) not in {"127.0.0.1", "::1"}
+                    for listener in live["listeners"] if int(listener.get("LocalPort", 0)) == url.port
+                ):
+                    raise ValueError("Monolith must listen on loopback only")
             identity()
-            if args.client == "codex":
-                handshake = connect.handshake(candidate, SCRIPTS, timeout=45)
-                if not handshake["tool_count"]:
-                    raise ValueError("Empty provider tool list")
-                details = dict(ok=True, project=str(project), provider=name, endpoint=candidate["url"],
-                               identity=dict(verified=True, pid=pid), tools=handshake["tool_count"],
-                               stages=[dict(stage="service",auth_scheme=(candidate.get("auth") or {}).get("scheme"))])
-                verify_and_register(child, details, dict(os.environ, PYTHONIOENCODING="utf-8"), identity)
-            else:
-                details = connect_one(child, (candidate["url"], pid))
-            valid = (details.get("ok") and details.get("endpoint") == matches[0]["url"]
-                     and [details["identity"]["pid"]] == result["editor_pids"])
-            for row in group:
-                proof = details.get("viewport", details.get("graph", {})).get("verified")
-                proved_role = {"epic-mcp":"editor", "nwiro":"blueprint", "monolith":"animgraph"}.get(name)
-                row.update(state=("verified" if proof and row["role"] == proved_role else "transport-only") if valid else "failed", connection=details)
-            connected += bool(valid)
-        except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
-            for row in group:
-                row.update(state="failed", error=str(exc))
+            handshake = connect.handshake(candidate, SCRIPTS, timeout=45)
+            if not handshake["tool_count"]:
+                raise ValueError("Empty provider tool list")
+            details = dict(ok=True, project=str(project), provider=name, endpoint=candidate["url"],
+                           identity=dict(verified=True, pid=pid), tools=handshake["tool_count"],
+                           stages=[dict(stage="service", auth_scheme=(candidate.get("auth") or {}).get("scheme"))])
+            return verify_and_register(child, details, dict(os.environ, PYTHONIOENCODING="utf-8"), identity)
+        return connect_one(child, (candidate["url"], result["editor_pids"][0]))
+
     for row in rows:
-        if row["state"] != "external-stdio" or args.client != "codex" or len(result["editor_pids"]) != 1:
-            continue
-        try:
-            detail = read_umg(project, result["editor_pids"][0], args)
-        except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
-            detail = {"verified":False, "error":str(exc)}
-        row.update(state=("verified" if detail.get("root_widget") else "transport-only")
-                   if detail["verified"] else "external-stdio", readback=detail)
-        connected += bool(detail["verified"])
+        first_transport = None
+        for name in choices.get(row["role"], []):
+            key = (name, row["role"])
+            if key not in results:
+                try:
+                    results[key] = attach(name, row["role"])
+                except (ValueError, RuntimeError, OSError, IndexError, StopIteration, subprocess.SubprocessError) as exc:
+                    results[key] = dict(ok=False, error=str(exc))
+            details = results[key]
+            if not details.get("ok"):
+                row["attempts"].append(dict(provider=name, state="failed", error=details.get("error")))
+                continue
+            if capability_verified(row["role"], details):
+                row.update(provider=name, state="verified", connection=details)
+                connected.add(name)
+                break
+            row["attempts"].append(dict(provider=name, state="capability-unverified"))
+            if first_transport is None:
+                first_transport = (name, details)
+        else:
+            if first_transport:
+                name, details = first_transport
+                row.update(provider=name, state="transport-only", connection=details)
+                connected.add(name)
+            elif choices.get(row["role"]):
+                row["state"] = "failed"
     if result["playtest"]["target_plugin_declared"] and len(result["editor_pids"]) == 1:
         try:
             result["playtest"].update(read_playtest_preset(project, engine, result["editor_pids"][0], discover, launch_editor))
         except (OSError, ValueError, http.client.HTTPException, RuntimeError) as exc:
             result["playtest"].update(state="unverified", error=str(exc))
     playable = result["playtest"].get("state") == "preset-discovered"
-    result.update(ok=connected > 0 or playable, connected=connected)
-    by_provider = {row["provider"]:row for row in rows if row["provider"]}
+    result["connected"] = len(connected)
+    if args.capability != "auto" and rows[0].get("connection"):
+        result.update(rows[0]["connection"])
+    verified_roles = [row["role"] for row in rows if row["state"] == "verified"]
+    result["verified_capabilities"] = verified_roles
+    result["ok"] = bool(verified_roles or (playable and args.capability == "auto"))
+    if result["ok"] and result.get("stage") == "wait":
+        result["startup_warning"] = result.pop("error")
+        result.pop("stage")
+    if args.capability != "auto" and not result["ok"]:
+        result.update(stage="capability", error=f"No provider verified {args.capability} on UE {version}")
+    by_role = {row["role"]: row for row in rows}
+    by_provider = {row["provider"]: row for row in rows if row["provider"]}
     result["task_routes"] = {}
     for capability in model["capabilities"]:
-        provider = routing.route(model, version, capability)["selected"]
-        row = by_provider.get(provider, {})
-        result["task_routes"][capability] = dict(provider=provider, provider_state=row.get("state"),
+        row = by_role.get(capability)
+        provider = row["provider"] if row is not None else routing.route(model, version, capability)["selected"]
+        if row is None:
+            row = by_provider.get(provider, {})
+        state = row.get("state")
+        if state == "verified" and capability != row["role"]:
+            state = "connected"
+        result["task_routes"][capability] = dict(provider=provider, provider_state=state,
             readback_verified=(row.get("state") == "verified" and row.get("role") == capability))
     if result["playtest"]["target_plugin_declared"]:
         result["task_routes"]["playtest"] = dict(provider="unreal-agent-player",
             provider_state=result["playtest"].get("state","unverified"), preset_verified=playable)
-    result["readiness"] = ("unavailable" if not result["ok"] else
+    result["readiness"] = ("transport-only" if not result["ok"] and connected else
+                           "unavailable" if not result["ok"] else
                            "partial" if any(r["state"] != "verified" for r in rows) else "ready")
     return result
 
@@ -401,11 +576,12 @@ def main():
     parser.add_argument("--project", type=Path)
     parser.add_argument("--provider", default="auto")
     parser.add_argument("--widget", help="Read a known /Game widget tree from the matched UMG instance")
+    parser.add_argument("--asset", help="Asset to read for --capability blueprint or animgraph")
     parser.add_argument("--client", default="codex")
     parser.add_argument("--capability", default="auto")
     parser.add_argument("--engine")
     parser.add_argument("--umg-alias", default="umg58", help="Existing Codex stdio registration for UMG")
-    for flag in ("dry-run", "no-register", "auto-enable"):
+    for flag in ("dry-run", "no-register", "auto-enable", "no-install", "build-source"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
     if args.target and args.project:
@@ -424,7 +600,9 @@ def main():
         args.project = Path(selected)
     if args.capability == "auto" and args.provider != "auto":
         parser.error("Select --capability with an explicit provider")
-    report = auto(args) if args.capability == "auto" else connect_one(args)
+    if args.asset and args.capability not in ("blueprint", "animgraph"):
+        parser.error("--asset requires --capability blueprint or animgraph")
+    report = auto(args)
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return int(not report.get("ok"))
 

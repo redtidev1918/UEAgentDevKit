@@ -40,6 +40,8 @@ Blueprint, Animation Blueprint, and UMG operations depend on the installed MCP p
 
 Install `ueagentdevkit[media,windows]` for recording and window diagnostics. [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Behavior verification](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)
 
+Use `ueagent connect` to install supported open-source MCP providers and verify a requested capability. Use `ueagent media compare` for side-by-side frames from two clips at matching timestamps.
+
 ## Compatibility
 
 **Windows x64 · Python 3.11+ · MIT** · [Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [License](LICENSE)

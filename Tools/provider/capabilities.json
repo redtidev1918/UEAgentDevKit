@@ -118,7 +118,7 @@
       "title": "BlueprintMCP (Hal-cell)",
       "pluginNames": ["BlueprintMCP"],
       "source": "https://github.com/Hal-cell/unreal-blueprint-mcp",
-      "license": "见上游",
+      "license": "MIT",
       "declaredEngineRange": "5.4 (固定提交，源码编译)",
       "tested": [
         {
@@ -170,8 +170,8 @@
       "id": "monolith",
       "title": "Monolith",
       "pluginNames": ["Monolith"],
-      "source": "见 plugin 描述（Fab 商业插件）",
-      "license": "商业",
+      "source": "https://github.com/tumourlove/monolith",
+      "license": "MIT",
       "declaredEngineRange": "5.8 (uplugin 未标注 EngineVersion)",
       "tested": [
         {
@@ -197,13 +197,13 @@
         "supported": true,
         "script": "scripts/enable_plugins.py",
         "plugin": "Monolith",
-        "requires": ["工程 Plugins/Monolith 存在（商业插件，不得代购）"]
+        "requires": ["UE 5.8 对应的 Monolith 发行包，可安装至工程 Plugins/Monolith"]
       },
       "launch": {"editor": "UnrealEditor.exe <uproject> -log", "readyWhen": "日志出现监听端口且 PID 归属目标编辑器"},
       "tools": {"shape": "1359 actions，含 225 animation_query", "driver": "scripts/probe.py"},
       "capabilities": {
         "editor": "passed",
-        "blueprint": "not-tested",
+        "blueprint": "passed",
         "animgraph": "passed",
         "animation-assets": "passed",
         "control-rig": "not-tested",
@@ -217,7 +217,7 @@
         "build": "not-tested",
         "packaging": "not-tested"
       },
-      "limitations": ["商业插件，仅 5.8.4 实测", "不移植到 5.4"],
+      "limitations": ["MIT，Win64 UE 5.8.4 已实测；UE 5.7 上游有发行包，尚未本地验收", "不移植到 5.4"],
 
       "fallback": {"for": ["animgraph"], "provider": "epic-mcp", "reason": "官方 MCP 仅创建 AnimBP，不可写节点"}
     },
@@ -341,8 +341,8 @@
       "id": "generalblueprint",
       "title": "GeneralBlueprintMCP",
       "pluginNames": ["GeneralBlueprintMCP", "GeneralBlueprint"],
-      "source": "本地插件包 / 下游工程 Plugins",
-      "license": "见上游",
+      "source": "https://github.com/cc8887/GeneralBlueprint",
+      "license": "未核实可分发许可证，仅连接用户安装的插件",
       "declaredEngineRange": "5.8/5.9 (FriendlyName 标注)",
       "tested": [
         {
@@ -394,8 +394,8 @@
       "id": "umgmcp",
       "title": "UmgMcp (UnrealMotionGraphicsMCP)",
       "pluginNames": ["UmgMcp", "UnrealMotionGraphicsMCP"],
-      "source": "https://github.com/wiyunq/UnrealMotionGraphicsMCP",
-      "license": "见上游",
+      "source": "https://github.com/winyunq/UnrealMotionGraphicsMCP",
+      "license": "MIT",
       "declaredEngineRange": "5.8.0 (uplugin EngineVersion)",
       "tested": [
         {
@@ -494,8 +494,8 @@
     {
       "engine": "5.8",
       "capability": "blueprint",
-      "providers": ["nwiro", "epic-mcp"],
-      "reason": "Nwiro K2 蓝图通过；Epic 为原生基线"
+      "providers": ["monolith", "nwiro"],
+      "reason": "Monolith 与 Nwiro 已在 IronVolley 读回 K2 蓝图"
     },
     {
       "engine": "5.8",

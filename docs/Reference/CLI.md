@@ -57,12 +57,14 @@ options:
 
 ### `ueagent connect --help`
 
+`connect` 按 UE 版本和能力尝试提供方。首选插件缺失或握手失败时，会尝试已验证的备选。Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（UE 5.7/5.8）和 UmgMcp 1.0.12（UE 5.8）。`--build-source` 允许使用 UAT 编译固定版本的 BlueprintMCP（UE 5.4）。请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。实际读回通过时才返回零。安装前要求目标编辑器关闭，并核对下载哈希和引擎 Build ID。商业插件从本机发现，已有插件可用 `--auto-enable` 启用。`--dry-run` 仅预检，`--no-install` 可关闭自动安装。
+
 ```text
 usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
-                         [--widget WIDGET] [--client CLIENT]
+                         [--widget WIDGET] [--asset ASSET] [--client CLIENT]
                          [--capability CAPABILITY] [--engine ENGINE]
                          [--umg-alias UMG_ALIAS] [--dry-run] [--no-register]
-                         [--auto-enable]
+                         [--auto-enable] [--no-install] [--build-source]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -85,6 +87,8 @@ options:
   --dry-run
   --no-register
   --auto-enable
+  --no-install
+  --build-source
 ```
 
 ### `ueagent association --help`
@@ -242,14 +246,20 @@ options:
 
 ### `ueagent media --help`
 
-```text
-usage: ueagent [-h] {record,extract} ...
+按同一组视频时间点批量抽帧，左边是修改前，右边是修改后。`--run` 指向已有的输出目录。生成的 `media-*` 文件夹包含并排 PNG、可直接打开的 `index.html` 和时间点清单 `media.json`。时间从各自视频开头计算。也可用 `--start 0 --end 10 --interval 0.5` 取样。用 `--before-offset` 和 `--after-offset` 调整各自视频的取帧时间。每个时间点还会输出两张原始 PNG。
 
-Capture a named, preconfigured OBS scene or extract evidence from a local
-clip.
+```powershell
+ueagent media compare before.mp4 after.mp4 --seconds 0.5 1.0 2.5 --run .
+```
+
+```text
+usage: ueagent [-h] {record,extract,compare} ...
+
+Record, extract, or compare local video evidence.
 
 positional arguments:
-  {record,extract}
+  {record,extract,compare}
+    compare             Compare two clips at matching video time offsets
 
 options:
   -h, --help        show this help message and exit

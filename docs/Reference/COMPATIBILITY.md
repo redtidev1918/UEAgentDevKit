@@ -36,3 +36,28 @@ v0.3.0 的 wheel 和源码包已核对 GitHub 与 PyPI 的 SHA-256。在原工�
 ### 下游迁移
 
 私有 DevKit 的命令行、连接启动器和录像场景已改为调用公开 CLI，MCP 子模块固定到公开提交 `1e1f19a`。RingCraft 使用公开工具执行磁盘预检。RingCraft 与 HexKingdom 在各自的 `Tools/UEAgent` 中维护时间线配置，同一安装包分别索引了 71 帧、7 张截图和 7 张按事件标注的截图。后者的源记录没有帧号。私有 DevKit `8b2fd94` 已退役重复实现、采集插件和通用测试；私有 MCP `9485796` 的旧入口转发到公开实现。新检出的私有仓库完成依赖初始化和磁盘预检。真实游戏副本新录得 10.496 秒、334 帧、48 kHz 双声道，6 项项目断言通过。仅预装 UE 的干净 Windows 环境尚未实测；维护者已将此项移出 v0.3.0 发布门禁。
+## MCP 提供方安装与连接
+
+| 提供方 | 许可证与上游 | 安装与验证 |
+| --- | --- | --- |
+| PinWright | [MIT](https://github.com/PinWright/pinwright-ue/blob/v1.0.0/LICENSE) | Win64 / UE 5.4 固定 1.0.0。已核对发行包和 Build ID。 |
+| Monolith | [MIT](https://github.com/tumourlove/monolith/blob/v0.25.0/LICENSE) | 固定 [0.25.0](https://github.com/tumourlove/monolith/releases/tag/v0.25.0)。UE 5.8.4 实测自动安装、启用、回环连接与读图。UE 5.7 提供上游包，未进行本机验收。 |
+| BlueprintMCP | [MIT，固定源提交](https://github.com/Hal-cell/unreal-blueprint-mcp/tree/84ed184e8db3116e167dc6c3d2b1e9a1a52ddcd9) | UE 5.4 的 `--build-source` 通过 UAT 编译，使用 uv 锁定 stdio 依赖。DevKit 编译前将 TCP 监听限定为回环。 |
+| UmgMcp | [MIT](https://github.com/winyunq/UnrealMotionGraphicsMCP) | UE 5.8 固定 Win64 1.0.12，已核对发行包和 Build ID。客户端桥接根据完整项目路径和 PID 匹配。 |
+| Epic MCP | 随 Unreal Engine 的授权条款 | 发现并启用引擎自带模块。实际读取视口可验收基础编辑器能力。 |
+| Nwiro Integration Kit | [厂商有偿发行](https://nwiro.ai/integration-kit) | 本机检测、兼容检查、授权启用、握手和图读回。 |
+| GeneralBlueprintMCP | [源码可见](https://github.com/cc8887/GeneralBlueprint)，未核实可分发许可证 | 使用已安装模块及 Epic 端点。既有 AnimLang 导出证据仅覆盖部分场景。 |
+
+IronVolley（UE 5.8.4）经 Monolith SDK 读回引擎普通蓝图的 8 个节点、项目动画蓝图 EventGraph 的 42 个节点与 AnimGraph 的 6 个节点。AnimGraph 含已连线的 Output Pose、状态机、Cached Pose、Slot 和 Control Rig。Monolith 与同机其他工程各自使用独立回环端口。显式请求 Epic MCP 的 AnimGraph 验收返回退出码 1，报告保留基础编辑器连接的证据。详细命令见 [CLI](CLI.md)。
+
+### 动画复验条件
+
+| ID | 需要验证的行为 |
+| --- | --- |
+| A00–A02 | 核对 Agent、工程和工具 schema。创建指定父类与骨架的 AnimBP，并读取节点、引脚和连线。 |
+| A03–A05 | Sequence Player 接入 Output Pose。验证双向状态切换、转换条件和两个 Blend Space 采样点。 |
+| A06–A08 | 对比 Layered Blend 权重 0 / 0.5 / 1 下的上下半身姿势。验证 Slot、Additive、Cached Pose、Montage 恢复与 Rig/IK 启停。 |
+| A09–A10 | 对副本做增量编辑与 BPIR/AGIR 往返，编译、保存、重启后逐项读回。 |
+| A11–A13 | 从 PIE 采集真实骨骼姿态与状态，验证构建、故障回滚、Socket 与重定向。 |
+
+这些条件来自私有版的技术验收规范。现有 IronVolley 读回覆盖 A02。图结构读回不会替代运行时权重、状态转换、资产写入或失败回滚的复验。
