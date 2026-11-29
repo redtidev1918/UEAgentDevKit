@@ -39,3 +39,7 @@ The source audit compared DevKit `2088079`, private DevKit `c60ed06`, Editor MCP
 | GeneralBlueprintMCP | [Source visible](https://github.com/cc8887/GeneralBlueprint), redistribution permission unverified | Use the local install and its Epic toolset. Historical AnimLang evidence covers a subset of cases. |
 
 On IronVolley with UE 5.8.4, Monolith returned 8 nodes from an engine Blueprint and 42 EventGraph nodes plus 6 connected AnimGraph nodes from the project's animation Blueprint. A direct request to verify AnimGraph through Epic MCP alone exited with code 1 and retained the base editor connection evidence. See the [CLI reference](CLI.md) and the [full animation acceptance checklist](../../Reference/COMPATIBILITY.md).
+
+Historical UE 5.8.4 / Monolith tests sampled Layered Blend weights of 0, 0.5 and 1 in PIE. The sampled lower-body bones stayed fixed while the upper limb interpolated. They also verified Cached Pose references, Apply Additive evaluation and cold readback after graph edits. Reverse transitions, two-point runtime Blend Space sampling and Montage recovery still need dedicated checks.
+
+Historical UE 5.4.4 / PinWright tests covered BPIR incremental edits and rollback, AGIR round trips, UMG event binding, DataTable changes and level readback after restart. The UMG binding reached compile and save. A runtime click awaits verification.

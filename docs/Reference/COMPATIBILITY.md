@@ -63,3 +63,7 @@ IronVolley（UE 5.8.4）经 Monolith SDK 读回引擎普通蓝图的 8 个节点
 | A11–A13 | 从 PIE 采集真实骨骼姿态与状态，验证构建、故障回滚、Socket 与重定向。 |
 
 这些条件来自私有版的技术验收规范。IronVolley 和 RingCraft 均读回了实际图结构，RingCraft 通过 Agent 的 Monolith 连接读到 16 个节点，包括已连线的 Layered Blend 和 Blend Space 节点。运行时权重、状态转换、资产写入和失败回滚仍按对应实验单独验收。
+
+私有历史验证在 UE 5.8.4 / Monolith 0.25.0 下通过了 Layered Blend 权重 0、0.5、1 的 PIE 采样。下半身两个采样骨骼的位移差为 0 cm，上肢连续插值。Cached Pose 的保存与引用、Apply Additive 的实际求值及增量图编辑后的重启读回也已记录。状态机只实测了正向切换，Blend Space 的两个运行时采样点和 Montage 恢复仍需补验。
+
+UE 5.4.4 / PinWright 1.0.0 的私有历史验证覆盖 BPIR 增量编辑与非法输入回滚、AGIR 往返、UMG 事件绑定、DataTable 和关卡重启读回。该次 UMG 验证到编译与保存。运行时点击仍需复验。
