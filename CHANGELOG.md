@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.3.1...v0.4.0) (2026-11-29)
+
+
+### Features
+
+* run project scenarios and verify animation in PIE ([#5](https://github.com/redtidev1918/UEAgentDevKit/issues/5)) ([96092fd](https://github.com/redtidev1918/UEAgentDevKit/commit/96092fdfda90163d184d710da6c047a7be02f984))
+
+
+### Documentation
+
+* refresh download page (v0.3.1) ([a34fc9e](https://github.com/redtidev1918/UEAgentDevKit/commit/a34fc9e42881a6bbdbc89d37580d81a6d3c96e62))
+* state the minimum release for Scenario ([#6](https://github.com/redtidev1918/UEAgentDevKit/issues/6)) ([718e13e](https://github.com/redtidev1918/UEAgentDevKit/commit/718e13e47ac30b5b35bef7970c4ad2e451a91204))
+
 ## [0.3.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.3.0...v0.3.1) (2026-11-28)
 
 ### Bug Fixes
