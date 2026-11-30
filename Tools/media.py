@@ -112,9 +112,18 @@ def main():
         compare.add_argument("--" + flag, help="Time in seconds for the comparison range")
     compare.add_argument("--before-offset", type=float, default=0, help="Seconds to add to the left video")
     compare.add_argument("--after-offset", type=float, default=0, help="Seconds to add to the right video")
+    check = opts.add_parser("check-frames", help="Validate capture or replay engine-frame continuity")
+    check.add_argument("input", type=Path)
+    check.add_argument("--first", type=int, help="First sample frame, inclusive")
+    check.add_argument("--last", type=int, help="Last sample frame, inclusive")
+    check.add_argument("--fixed-fps", type=float, help="Check the declared simulation step in per-frame replay JSONL")
     for s in (clip, extract, compare):
         s.add_argument("--run", type=Path, required=True)
     a = p.parse_args()
+    if a.action == "check-frames":
+        from Tools.capture_check import check_frames
+        print(json.dumps(check_frames(a.input, a.first, a.last, a.fixed_fps), indent=2))
+        return 0
     offsets = comparison_offsets(a, p) if a.action == "compare" else [a.seconds]
     if (not a.run.is_dir() or any(not isfinite(t) or t < 0 for t in offsets)
             or (a.action == "record" and not 0 < a.seconds <= 3600)):

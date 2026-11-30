@@ -27,6 +27,7 @@ ueagent connect .\MyGame.uproject --capability blueprint
 ~~~powershell
 ueagent scenario .\MyGame.uproject --profile .\playtest.json
 ueagent media compare .\before.mp4 .\after.mp4 --seconds 1 2 3 --run .
+ueagent media check-frames .\events.jsonl --first 120 --last 179 --fixed-fps 60
 ~~~
 
 Scenario 输出断言、采集结果和产物清单。双视频对照可以为每段录像设置时间偏移，输出并排 PNG 和 HTML 索引。[Scenario 配置](https://redtidev1918.github.io/UEAgentDevKit/Reference/PROJECT_PROFILE.html#scenario) · [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html)

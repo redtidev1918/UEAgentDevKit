@@ -31,4 +31,6 @@ For a silent WAV, check the scene's audio source and the editor's background aud
 
 Use a [Scenario](../Reference/PROJECT_PROFILE.md#scenario) to play and record in one run. Compare clips with `ueagent media compare before.mp4 after.mp4 --start 0 --end 4 --interval 0.5 --run .` to export side-by-side frames and their timestamps.
 
+For raw viewport capture, `ueagent media check-frames frames.csv` checks consecutive engine frame IDs and reports capture-clock intervals. A minimal CSV has `time,engine_frame` as the header and two records such as `0,100` and `0.017,101`. For a fixed-step project replay, run `ueagent media check-frames events.jsonl --first 120 --last 179 --fixed-fps 60`. JSONL sample rows use `type: "sample"`, `frame`, `engine_frame`, and `game_delta_s`. The bounds are inclusive. Missing endpoints, repeated frames, and mismatched steps produce errors. Check video decode and audio separately. Capture-clock intervals and simulation steps each measure a different part of the pipeline from presentation timing.
+
 Place a disposable project under `UEAGENT_ARTIFACTS/Labs` and run `ueagent verify-animation <project.uproject>`. The command creates a fixture from engine tutorial assets and records Layered Blend, state-machine, and Montage PIE samples in `calls.jsonl` and `result.json`.

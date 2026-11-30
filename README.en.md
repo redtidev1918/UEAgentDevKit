@@ -27,6 +27,7 @@ Keep the input sequence, state assertions, and capture settings in your project'
 ~~~powershell
 ueagent scenario .\MyGame.uproject --profile .\playtest.json
 ueagent media compare .\before.mp4 .\after.mp4 --seconds 1 2 3 --run .
+ueagent media check-frames .\events.jsonl --first 120 --last 179 --fixed-fps 60
 ~~~
 
 Scenario writes assertion and capture results and an artifact manifest. Video comparison supports per-clip time offsets and produces side-by-side PNGs and an HTML index. [Scenario configuration](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html)

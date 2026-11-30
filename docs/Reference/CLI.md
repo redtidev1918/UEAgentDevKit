@@ -308,13 +308,14 @@ options:
 ### `ueagent media --help`
 
 ```text
-usage: ueagent [-h] {record,extract,compare} ...
+usage: ueagent [-h] {record,extract,compare,check-frames} ...
 
 Record, extract, or compare local video evidence.
 
 positional arguments:
-  {record,extract,compare}
+  {record,extract,compare,check-frames}
     compare             Compare two clips at matching video time offsets
+    check-frames        Validate capture or replay engine-frame continuity
 
 options:
   -h, --help            show this help message and exit
@@ -443,6 +444,25 @@ options:
   --after-offset AFTER_OFFSET
                         Seconds to add to the right video
   --run RUN
+```
+
+### `ueagent media check-frames --help`
+
+```text
+usage: ueagent check-frames [-h] [--first FIRST] [--last LAST]
+                               [--fixed-fps FIXED_FPS]
+                               input
+
+positional arguments:
+  input
+
+options:
+  -h, --help            show this help message and exit
+  --first FIRST         First sample frame, inclusive
+  --last LAST           Last sample frame, inclusive
+  --fixed-fps FIXED_FPS
+                        Check the declared simulation step in per-frame replay
+                        JSONL
 ```
 
 ### `ueagent hygiene preflight --help`
