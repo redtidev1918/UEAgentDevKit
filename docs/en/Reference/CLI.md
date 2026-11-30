@@ -9,7 +9,7 @@ The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.
 
 For `blueprint` or `animgraph`, use `--asset` to select a readback target. A capability request exits with zero only after readback passes. See the [support matrix](./COMPATIBILITY.md).
 
-Run `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` to start rendered PIE, replay project input and assertions, and record the viewport and master mix. See [Playtest Scenario](./PROJECT_PROFILE.md#scenario) for setup and JSON fields.
+Run `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` to start rendered PIE; pass `--no-record --no-evidence` and `--endpoint` in routine work to skip recording and redundant connection discovery. See [Playtest Scenario](./PROJECT_PROFILE.md#scenario) for setup and JSON fields.
 
 ```powershell
 ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
@@ -30,8 +30,7 @@ The output below is generated from the public CLI.
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
-                  ...
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report} ...
 
 Win64 UE project inspection, isolated Automation, and offline report
 validation.
@@ -79,7 +78,7 @@ usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
                          [--capability CAPABILITY] [--engine ENGINE]
                          [--local-ddc LOCAL_DDC] [--umg-alias UMG_ALIAS]
                          [--dry-run] [--no-register] [--auto-enable]
-                         [--no-install] [--build-source]
+                         [--no-install] [--build-source] [--verbose]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -108,6 +107,7 @@ options:
   --auto-enable
   --no-install
   --build-source
+  --verbose
 ```
 
 ### `ueagent association --help`
@@ -128,6 +128,7 @@ options:
 ```text
 usage: ueagent doctor [-h] [--project PROJECT] [--profile PROFILE]
                          [--engine ENGINE] [--mcp | --mcp-url MCP_URL]
+                         [--verbose]
 
 options:
   -h, --help         show this help message and exit
@@ -136,6 +137,7 @@ options:
   --engine ENGINE
   --mcp              Include read-only upstream plugin and listener inventory
   --mcp-url MCP_URL  List tools at an explicit loopback endpoint
+  --verbose          Print full environment JSON instead of a concise summary
 ```
 
 ### `ueagent run --help`
@@ -143,7 +145,7 @@ options:
 ```text
 usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
                       [--engine ENGINE] [--test TEST] [--target TARGET]
-                      [--native] [--timeout TIMEOUT]
+                      [--native] [--skip-build] [--timeout TIMEOUT]
 
 options:
   -h, --help         show this help message and exit
@@ -153,6 +155,8 @@ options:
   --test TEST
   --target TARGET
   --native           Use UE Automation without the optional MCP provider
+  --skip-build       Skip Build.bat when binaries already match the current
+                     source
   --timeout TIMEOUT  Seconds per stage
 ```
 
@@ -212,15 +216,16 @@ options:
 
 ```text
 usage: scenario.py [-h] --profile PROFILE [--allow-project-probe]
-                   [--local-ddc LOCAL_DDC]
+                   [--local-ddc LOCAL_DDC] [--endpoint ENDPOINT] [--no-record]
+                   [--no-video] [--no-audio] [--no-assertions] [--no-evidence]
+                   [--verbose]
                    project
 
 Start rendered PIE, run a project scenario and collect synchronized gameplay
 evidence.
 
 positional arguments:
-  project               Existing .uproject with ViewportCapture built and
-                        enabled
+  project               Existing .uproject
 
 options:
   -h, --help            show this help message and exit
@@ -230,6 +235,15 @@ options:
   --local-ddc LOCAL_DDC
                         Use an existing filesystem DDC directory on cold
                         launch
+  --endpoint ENDPOINT   Reuse an already-verified loopback Monolith MCP
+                        endpoint
+  --no-record           Skip both video and audio recording
+  --no-video            Skip viewport video recording
+  --no-audio            Skip master submix audio recording
+  --no-assertions       Run steps without evaluating assertions
+  --no-evidence         Skip extra evidence files and discard raw frames after
+                        MP4 verification
+  --verbose             Print full JSON result instead of a concise summary
 ```
 
 ### `ueagent verify-animation --help`
@@ -324,8 +338,8 @@ options:
 ### `ueagent timeline --help`
 
 ```text
-usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
-                   OUTPUT
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID
+                   --output OUTPUT
 
 Index the observations and images actually present in one saved run.
 
@@ -403,8 +417,7 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
-                  ...
+                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets} ...
 
 UEAgentDevKit project hygiene CLI and interactive menu.
 

@@ -23,9 +23,17 @@ See [CLI reference](/en/Reference/CLI.md) and [profile parsing](https://github.c
 
 ## Playtest Scenario {#scenario}
 
-Scenario requires UEAgentDevKit 0.4.0 or later. Install `ueagentdevkit[media]` on Windows. To prepare a project for recording, close its editor, run `ueagent setup --capture-project MyGame.uproject`, and build its Editor target. Each run uses one command to connect to Monolith, start rendered PIE, replay input, check assertions, and collect the recording.
+Scenario decouples **input playback, business assertions, video capture, audio capture, and evidence export**. All stages remain enabled by default for compatibility, and routine runs can disable unneeded stages:
+
+- Fast PIE assertions (no `ueagentdevkit[media]` or ViewportCapture required): `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
+- Reuse an already-verified Monolith endpoint (skip redundant connection discovery): add `--endpoint http://127.0.0.1:<port>/mcp`
+- Toggle individual stages: `--no-video` (audio only), `--no-audio` (video only), `--no-assertions` (replay/record without assertion checks), `--no-evidence` (skip extra manifests and remove raw frames after verified MP4 export)
+- Optional boolean fields `"video"`, `"audio"`, and `"evidence"` are also supported in Scenario JSON; CLI flags take precedence.
+
+When video capture is enabled, install `ueagentdevkit[media]`, close the target editor, run `ueagent setup --capture-project MyGame.uproject`, and build its Editor target before the first recording.
 
 ```powershell
+ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence
 ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
 ```
 

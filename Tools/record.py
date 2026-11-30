@@ -17,46 +17,61 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS.parent))
 from Tools.Hygiene.lifecycle import begin, budget, finish, save
 from Tools.Hygiene.recovery import ART
-from Tools.mux import export
+from Tools.mux import export, inspect_audio
 
 
-async def start_recording(action, project, run, seconds, capture_id):
-    size = await action("run_python", command=
-        "import unreal, json\nw=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()\n"
-        "assert w is not None, 'Start PIE before recording'\n"
-        "print(json.dumps(list(unreal.GameplayStatics.get_player_controller(w, 0).get_viewport_size())))",
-        unattended=True)
-    width, height = json.loads(size["output"][-1]["output"])
-    if min(width, height) <= 0:
-        raise ValueError("PIE viewport has no dimensions")
-    budget(run, (math.ceil(seconds * 30) + 2) * width * height * 4)
+async def start_recording(action, project, run, seconds, capture_id, *, video=True, audio=True):
+    if not video and not audio:
+        return
+    if video:
+        size = await action("run_python", command=
+            "import unreal, json\nw=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()\n"
+            "assert w is not None, 'Start PIE before recording'\n"
+            "print(json.dumps(list(unreal.GameplayStatics.get_player_controller(w, 0).get_viewport_size())))",
+            unattended=True)
+        width, height = json.loads(size["output"][-1]["output"])
+        if min(width, height) <= 0:
+            raise ValueError("PIE viewport has no dimensions")
+        budget(run, (math.ceil(seconds * 30) + 2) * width * height * 4)
+    else:
+        budget(run, max(16 * 1024**2, math.ceil(seconds * 48000 * 4 * 2)))
     script = (TOOLS / "Capture/session.py").read_text(encoding="utf8")
-    script += f"\nrecord_pie({str(project)!r}, {str(run)!r}, {seconds!r}, {capture_id!r})"
+    script += f"\nrecord_pie({str(project)!r}, {str(run)!r}, {seconds!r}, {capture_id!r}, video={video!r}, audio={audio!r})"
     reply = await action("run_python", command=script, unattended=True)
     if not reply.get("ok"):
         raise ValueError("Viewport and audio capture could not start: " + str(reply.get("output")))
 
 
-async def collect_recording(project, run, seconds, capture_id, ffmpeg, min_fps=None, *, allow_silence=False):
+async def collect_recording(project, run, seconds, capture_id, ffmpeg, min_fps=None, *,
+                            allow_silence=False, video=True, audio=True, keep_raw_frames=True):
+    if not video and not audio:
+        return {"status": "SKIPPED"}
     deadline = time.monotonic() + seconds + 30
     while time.monotonic() < deadline:
         if (run / "capture.json").is_file():
             info = json.loads((run / "capture.json").read_text(encoding="utf8"))
             if info["status"] != "PASS":
                 raise ValueError(info["detail"])
-            if (run / "game.wav").is_file():
+            if not audio or (run / "game.wav").is_file():
                 break
         await asyncio.sleep(.2)
     else:
         raise TimeoutError("Viewport or WAV export did not complete")
-    original = project.parent / "Saved/LiveCapture" / capture_id
-    raw = run / "copy/Saved/LiveCapture" / capture_id
-    raw.parent.mkdir(parents=True)
-    shutil.move(str(original), raw)
-    result = await asyncio.to_thread(
-        export, raw, run / "game.wav", run / "gameplay.mp4", ffmpeg, allow_silence=allow_silence)
+    if video:
+        original = project.parent / "Saved/LiveCapture" / capture_id
+        raw = run / "copy/Saved/LiveCapture" / capture_id
+        raw.parent.mkdir(parents=True)
+        shutil.move(str(original), raw)
+        result = await asyncio.to_thread(
+            export, raw, (run / "game.wav") if audio else None, run / "gameplay.mp4",
+            ffmpeg, allow_silence=allow_silence)
+        if not keep_raw_frames:
+            shutil.rmtree(run / "copy", ignore_errors=True)
+    else:
+        result = await asyncio.to_thread(
+            inspect_audio, run / "game.wav", allow_silence=allow_silence)
     result.update(info)
-    if min_fps and result["source_fps"] < min_fps:
+    if video and min_fps and result["source_fps"] < min_fps:
         result.update(status="FAIL", detail="Source frame rate below the requested minimum. Check editor background throttling.")
     return result
 

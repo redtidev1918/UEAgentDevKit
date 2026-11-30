@@ -27,7 +27,7 @@ Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（U
 
 请求 `blueprint` 或 `animgraph` 时可用 `--asset` 指定读回目标。只有实际读回通过才返回零。提供方状态见 [支持矩阵](./COMPATIBILITY.md)。
 
-使用 `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` 启动渲染 PIE，执行项目输入与断言并采集画面和主混音。准备步骤与 JSON 字段见 [试玩 Scenario](./PROJECT_PROFILE.md#scenario)。
+使用 `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` 启动渲染 PIE；日常开发可加 `--no-record --no-evidence` 和 `--endpoint` 跳过录制与重复连接探测。准备步骤与 JSON 字段见 [试玩 Scenario](./PROJECT_PROFILE.md#scenario)。
 
 ```powershell
 ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .
@@ -55,7 +55,7 @@ The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.
 
 For `blueprint` or `animgraph`, use `--asset` to select a readback target. A capability request exits with zero only after readback passes. See the [support matrix](./COMPATIBILITY.md).
 
-Run `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` to start rendered PIE, replay project input and assertions, and record the viewport and master mix. See [Playtest Scenario](./PROJECT_PROFILE.md#scenario) for setup and JSON fields.
+Run `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json` to start rendered PIE; pass `--no-record --no-evidence` and `--endpoint` in routine work to skip recording and redundant connection discovery. See [Playtest Scenario](./PROJECT_PROFILE.md#scenario) for setup and JSON fields.
 
 ```powershell
 ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --after-offset 0.25 --run .

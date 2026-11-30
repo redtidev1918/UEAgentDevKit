@@ -22,15 +22,18 @@ You can also install with `uv tool install ueagentdevkit` or drop your project f
 
 ## Playtest, record, and compare
 
-Keep the input sequence, state assertions, and capture settings in your project's Scenario JSON. One command connects to Monolith, starts PIE, replays inputs, and collects the recording and results. Recording requires `ueagentdevkit[media]`. Before your first recording, close the target editor, run `ueagent setup --capture-project .\MyGame.uproject`, and build the project's Editor target.
+Routine work defaults to **Development** mode: run only the incremental build (or `--skip-build` when source is unchanged), targeted tests, and fast PIE checks. Enable video/audio recording, per-frame checks, and A/B comparisons only for defect diagnosis or milestone release.
+
+Keep the input sequence, state assertions, and capture settings in your project's Scenario JSON. Input playback, assertions, video capture, audio capture, and evidence export are decoupled via `--no-record`, `--no-video`, `--no-audio`, `--no-assertions`, and `--no-evidence`, and `--endpoint` reuses an existing verified editor connection. Video recording requires `ueagentdevkit[media]`; before your first recording, close the target editor, run `ueagent setup --capture-project .\MyGame.uproject`, and build the Editor target.
 
 ~~~powershell
+ueagent scenario .\MyGame.uproject --profile .\playtest.json --no-record --no-evidence
 ueagent scenario .\MyGame.uproject --profile .\playtest.json
 ueagent media compare .\before.mp4 .\after.mp4 --seconds 1 2 3 --run .
 ueagent media check-frames .\events.jsonl --first 120 --last 179 --fixed-fps 60
 ~~~
 
-Scenario writes assertion and capture results and an artifact manifest. Video comparison supports per-clip time offsets and produces side-by-side PNGs and an HTML index. [Scenario configuration](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html)
+CLI commands print concise summaries by default while keeping full logs and JSON on disk (or pass `--verbose`). [Modes and verification](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html) · [Scenario configuration](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html)
 
 ## Other workflows
 

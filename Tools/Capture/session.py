@@ -6,29 +6,39 @@ import unreal
 
 
 class Capture:
-    def __init__(self, world, destination, seconds, capture_id=None):
+    def __init__(self, world, destination, seconds, capture_id=None, *, video=True, audio=True):
+        if not video and not audio:
+            raise ValueError("Enable at least one of video or audio capture")
         self.destination = Path(destination).resolve(strict=True)
         self.world = world
         self.id = capture_id or str(time.time_ns())
-        if not unreal.ViewportFrames.begin_frames(world, self.id):
+        self.video = video
+        self.audio = audio
+        if self.video and not unreal.ViewportFrames.begin_frames(world, self.id):
             raise RuntimeError("ViewportCapture requires a live PIE viewport")
         self.started = time.perf_counter()
         self.previous = -1.0
-        # Idle submixes may skip render blocks, shortening WAVs across silent passages.
-        self.auto_disable = unreal.SystemLibrary.get_console_variable_int_value("au.NeverDisableSubmixes")
-        try:
-            unreal.SystemLibrary.execute_console_command(world, "au.NeverDisableSubmixes 1")
-            unreal.AudioMixerLibrary.start_recording_output(world, seconds)
-        except Exception:
-            unreal.ViewportFrames.finish_frames()
-            self.restore_submix_setting()
-            raise
+        self.auto_disable = None
+        if self.audio:
+            # Idle submixes may skip render blocks, shortening WAVs across silent passages.
+            self.auto_disable = unreal.SystemLibrary.get_console_variable_int_value("au.NeverDisableSubmixes")
+            try:
+                unreal.SystemLibrary.execute_console_command(world, "au.NeverDisableSubmixes 1")
+                unreal.AudioMixerLibrary.start_recording_output(world, seconds)
+            except Exception:
+                if self.video:
+                    unreal.ViewportFrames.finish_frames()
+                self.restore_submix_setting()
+                raise
 
     def restore_submix_setting(self):
-        if unreal.SystemLibrary.get_console_variable_int_value("au.NeverDisableSubmixes") == 1:
-            unreal.SystemLibrary.execute_console_command(self.world, f"au.NeverDisableSubmixes {self.auto_disable}")
+        if self.audio and self.auto_disable is not None:
+            if unreal.SystemLibrary.get_console_variable_int_value("au.NeverDisableSubmixes") == 1:
+                unreal.SystemLibrary.execute_console_command(self.world, f"au.NeverDisableSubmixes {self.auto_disable}")
 
     def frame(self):
+        if not self.video:
+            return
         elapsed = time.perf_counter() - self.started
         if elapsed - self.previous >= 1 / 30:
             unreal.ViewportFrames.take_frame(elapsed)
@@ -36,16 +46,18 @@ class Capture:
 
     def finish(self):
         try:
-            unreal.AudioMixerLibrary.stop_recording_output(
-                self.world, unreal.AudioRecordingExportType.WAV_FILE, "game", str(self.destination)
-            )
+            if self.audio:
+                unreal.AudioMixerLibrary.stop_recording_output(
+                    self.world, unreal.AudioRecordingExportType.WAV_FILE, "game", str(self.destination)
+                )
         finally:
-            unreal.ViewportFrames.finish_frames()
+            if self.video:
+                unreal.ViewportFrames.finish_frames()
             self.restore_submix_setting()
         return self.id
 
 
-def record_pie(project, destination, seconds, capture_id):
+def record_pie(project, destination, seconds, capture_id, *, video=True, audio=True):
     """Start a bounded capture in the current PIE world without taking over its lifecycle."""
     import json
     import traceback
@@ -55,7 +67,7 @@ def record_pie(project, destination, seconds, capture_id):
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world()
     if not world or "UEDPIE_" not in world.get_path_name():
         raise ValueError("Start PIE before recording")
-    capture = Capture(world, destination, seconds + 1, capture_id)
+    capture = Capture(world, destination, seconds + 1, capture_id, video=video, audio=audio)
     begin = unreal.GameplayStatics.get_time_seconds(world)
     receipt = Path(destination) / "capture.json"
 

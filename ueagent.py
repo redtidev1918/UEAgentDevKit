@@ -24,6 +24,33 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def summarize_doctor(env):
+    summary = dict(
+        project=env["project"],
+        engine=env["engine"],
+        version=env["version"],
+        missing=env["missing"],
+        editors=env["editors"],
+        module_count=len(env.get("modules", [])),
+        plugin_count=len(env.get("declared_plugins", [])),
+    )
+    if git := env.get("git"):
+        summary["git_sha"] = git.get("sha", "")[:12]
+        summary["git_dirty"] = bool(git.get("status", "").strip())
+    if inv := env.get("mcp_inventory"):
+        summary["mcp_inventory"] = dict(
+            editor_pids=inv.get("editor_pids", []),
+            http_candidates=[c.get("url") for c in inv.get("http_candidates", []) if c.get("url")],
+            errors=inv.get("errors", []),
+        )
+    if ep := env.get("mcp_endpoint"):
+        summary["mcp_endpoint"] = dict(
+            url=ep.get("url"),
+            tool_count=ep.get("tool_count", len(ep.get("tools", []))),
+        )
+    return summary
+
+
 def execute(args):
     project = args.project.resolve()
     from Tools.Hygiene.recovery import ART
@@ -47,7 +74,10 @@ def execute(args):
         budget(folder, 2 * 1024**3)
         env = inspect(project, args.engine)
         write(folder / "environment.json", env)
-        build_required = not args.native or bool(env["modules"] or args.target)
+        if git := env.get("git"):
+            result["git_sha"] = git.get("sha", "")[:12]
+            result["git_dirty"] = bool(git.get("status", "").strip())
+        build_required = False if args.skip_build else (not args.native or bool(env["modules"] or args.target))
         required = ("editor", "build", "ubt") if build_required else ("editor",)
         missing = [env["paths"][key] for key in required if env["paths"][key] in env["missing"]]
         if missing:
@@ -59,7 +89,8 @@ def execute(args):
             raise ValueError("Supply an Editor target and one exact dotted Automation test path")
         if any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
             raise ValueError("Unsupported Windows batch path character")
-        result["build"] = "required" if build_required else "not needed for a project without native modules"
+        result["build"] = ("skipped (--skip-build)" if args.skip_build else
+                           "required" if build_required else "not needed for a project without native modules")
         if build_required:
             build = [env["paths"]["build"], target, "Win64", "Development", f"-Project={project}", "-WaitMutex"]
             if args.native or (project == HOST and (Path(env["engine"]) / "Engine/Build/InstalledBuild.txt").exists()):
@@ -187,10 +218,12 @@ def main():
             discovery = sub.add_mutually_exclusive_group()
             discovery.add_argument("--mcp", action="store_true", help="Include read-only upstream plugin and listener inventory")
             discovery.add_argument("--mcp-url", help="List tools at an explicit loopback endpoint")
+            sub.add_argument("--verbose", action="store_true", help="Print full environment JSON instead of a concise summary")
         if name == "run":
             sub.add_argument("--test")
             sub.add_argument("--target")
             sub.add_argument("--native", action="store_true", help="Use UE Automation without the optional MCP provider")
+            sub.add_argument("--skip-build", action="store_true", help="Skip Build.bat when binaries already match the current source")
             sub.add_argument("--timeout", type=int, default=300, help="Seconds per stage")
     check = subs.add_parser("check-report")
     check.add_argument("index", type=Path)
@@ -243,7 +276,10 @@ def main():
         if args.mcp_url:
             from Tools.mcp_endpoint import probe
             env["mcp_endpoint"] = probe(args.mcp_url)
-        print(json.dumps(env, ensure_ascii=False, indent=2))
+        if args.verbose:
+            print(json.dumps(env, ensure_ascii=False, indent=2))
+        else:
+            print(json.dumps(summarize_doctor(env), ensure_ascii=False))
         return int(bool(env["missing"] or env.get("mcp_inventory", {}).get("errors")))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(json.dumps({"status":"ERROR","error":str(error)}))

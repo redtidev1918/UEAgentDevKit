@@ -52,3 +52,94 @@ def test_pie_ownership_and_timeout(existing, tmp_path, monkeypatch):
     assert ("stop_pie" in actions) is not existing
     assert json.loads((tmp_path / "events.jsonl").read_text().splitlines()[-1])["label"] == (
         "preflight" if existing else "teardown")
+
+
+def test_decoupled_profile_and_options(tmp_path):
+    profile = {"version": 1, "video": False, "audio": False, "steps": [{"op": "wait", "seconds": 0.01}]}
+    file = tmp_path / "fast.json"
+    file.write_text(json.dumps(profile))
+    parsed, probe = scenario.load_profile(file, False, check_assertions=False)
+    assert probe is None
+    assert "seconds" not in parsed
+    with pytest.raises(ValueError, match="loopback"):
+        scenario.validate_endpoint("http://example.com:8080/mcp")
+    assert scenario.validate_endpoint("http://127.0.0.1:12345/mcp") == "http://127.0.0.1:12345/mcp"
+
+
+def test_play_without_recording_or_assertions(tmp_path, monkeypatch):
+    project = tmp_path / "Fixture.uproject"
+    actions = []
+    pos = [0.0, 0.0, 0.0]
+
+    async def fake_call(session, tool, payload):
+        action = payload["action"]
+        actions.append(action)
+        if action == "run_python":
+            in_pie = "start_pie" in actions and "stop_pie" not in actions
+            data = {"project": str(project), "actor": "Pawn0" if in_pie else None,
+                    "world": "UEDPIE_0" if in_pie else None, "cm": list(pos)}
+            return {"ok": True, "output": [{"output": json.dumps(data)}]}
+        if action == "pie_inject_key" and payload["params"].get("event") == "pressed":
+            pos[0] += 150.0
+        return {"started": True, "ok": True}
+
+    monkeypatch.setattr(scenario, "call", fake_call)
+    profile = {
+        "ready_timeout": 1.0,
+        "steps": [{"op": "down", "key": "W"}, {"op": "up", "key": "W"}],
+        "assertions": [{"field": "displacement_cm", "op": "gte", "value": 100}],
+    }
+    result = {}
+    asyncio.run(scenario.play(None, project, profile, None, tmp_path, None, result,
+                              video=False, audio=False, run_assertions=True))
+    assert result["recording"] == {"status": "SKIPPED"}
+    assert result["assertions"][0]["passed"] is True
+    summary = scenario.summarize_result({"status": "PASS", **result})
+    assert summary["assertions"] == {"passed": 1, "total": 1}
+    assert "failed_assertions" not in summary
+
+    actions.clear()
+    result_no_assert = {}
+    asyncio.run(scenario.play(None, project, profile, None, tmp_path, None, result_no_assert,
+                              video=False, audio=False, run_assertions=False))
+    assert result_no_assert["assertions"] == []
+    assert result_no_assert["recording"] == {"status": "SKIPPED"}
+
+
+def test_concise_summaries_and_skip_build():
+    import connect_editor
+    import ueagent
+
+    doc = ueagent.summarize_doctor({
+        "project": "D:/Game/Game.uproject",
+        "engine": "D:/UE_5.8",
+        "version": "5.8.0",
+        "missing": [],
+        "editors": [{"pid": 42, "project": "D:/Game/Game.uproject"}],
+        "modules": [{"Name": "Game"}],
+        "declared_plugins": [{"Name": "A"}, {"Name": "B"}],
+        "git": {"sha": "0123456789abcdef", "status": " M Source/Foo.cpp"},
+        "mcp_inventory": {"editor_pids": [42], "http_candidates": [{"url": "http://127.0.0.1:9999/mcp"}], "errors": []},
+    })
+    assert doc["module_count"] == 1
+    assert doc["plugin_count"] == 2
+    assert doc["git_sha"] == "0123456789ab"
+    assert doc["git_dirty"] is True
+    assert "declared_plugins" not in doc
+
+    conn = connect_editor.summarize_report({
+        "ok": True,
+        "project": "D:/Game/Game.uproject",
+        "engine_version": "5.8.0",
+        "readiness": "ready",
+        "provider": "monolith",
+        "endpoint": "http://127.0.0.1:9999/mcp",
+        "identity": {"verified": True, "pid": 42},
+        "roles": [{"role": "editor", "provider": "monolith", "state": "verified", "attempts": [{"provider": "monolith"}]}],
+        "task_routes": {"editor": {"provider": "monolith"}},
+    })
+    assert conn["provider"] == "monolith"
+    assert conn["endpoint"] == "http://127.0.0.1:9999/mcp"
+    assert conn["identity"]["verified"] is True
+    assert conn["roles"] == {"editor": {"provider": "monolith", "state": "verified"}}
+    assert "task_routes" not in conn

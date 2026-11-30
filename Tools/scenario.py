@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from urllib.parse import urlsplit
 import uuid
 
 from mcp import ClientSession
@@ -30,21 +31,33 @@ def number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def load_profile(path, allow_probe):
+def validate_endpoint(endpoint):
+    parsed = urlsplit(endpoint)
+    if parsed.scheme not in ("http", "https") or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise ValueError("--endpoint must be a loopback http(s) URL")
+    return endpoint
+
+
+def load_profile(path, allow_probe, *, check_assertions=True, require_recording=None):
     profile = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(profile, dict) or profile.get("version") != 1:
         raise ValueError("Expected a version 1 scenario")
+    for flag in ("allow_silence", "video", "audio", "evidence"):
+        if flag in profile and type(profile[flag]) is not bool:
+            raise ValueError(f"{flag} must be a boolean")
+    if require_recording is None:
+        require_recording = profile.get("video", True) or profile.get("audio", True)
     seconds = profile.get("seconds")
     ready = profile.setdefault("ready_timeout", 45)
     fps = profile.get("min_fps")
-    if not (number(seconds) and 0 < seconds <= 120 and number(ready) and 0 < ready <= 120
-            and (fps is None or number(fps) and 0 < fps <= 30)):
+    if not (number(ready) and 0 < ready <= 120 and (fps is None or number(fps) and 0 < fps <= 30)):
         raise ValueError("Invalid capture duration, readiness timeout or minimum frame rate")
+    if require_recording or seconds is not None:
+        if not (number(seconds) and 0 < seconds <= 120):
+            raise ValueError("Invalid capture duration, readiness timeout or minimum frame rate")
     level = profile.get("map")
     if level is not None and (not isinstance(level, str) or not level.startswith("/Game/")):
         raise ValueError("Use a /Game/ asset path for the map")
-    if type(profile.get("allow_silence", False)) is not bool:
-        raise ValueError("allow_silence must be a boolean")
     probe = None
     if "probe" in profile:
         relative = Path(profile["probe"])
@@ -52,9 +65,14 @@ def load_profile(path, allow_probe):
         if not allow_probe or relative.is_absolute() or not candidate.is_relative_to(path.parent.resolve()):
             raise ValueError("A script beside the scenario requires --allow-project-probe")
         probe = candidate.read_text(encoding="utf-8-sig")
-    steps, assertions = profile.get("steps"), profile.get("assertions")
-    if not isinstance(steps, list) or not steps or not isinstance(assertions, list) or not assertions:
+    steps = profile.get("steps")
+    assertions = profile.get("assertions", [] if not check_assertions else None)
+    if not isinstance(steps, list) or not steps:
         raise ValueError("Provide input steps and at least one assertion")
+    if check_assertions and (not isinstance(assertions, list) or not assertions):
+        raise ValueError("Provide input steps and at least one assertion")
+    if not isinstance(assertions, list):
+        raise ValueError("assertions must be a list")
     names, held, wait = {"before", "after"}, set(), 0.0
     for step in steps:
         op = step["op"]
@@ -77,7 +95,7 @@ def load_profile(path, allow_probe):
             names.add(step["label"])
         else:
             raise ValueError("Unknown or invalid scenario step: " + str(step))
-    if held or wait >= seconds:
+    if held or (require_recording and wait >= seconds):
         raise ValueError("Release every pressed key and leave time for assertions within the recording")
     for assertion in assertions:
         value = assertion["value"]
@@ -103,20 +121,46 @@ def evaluate(assertions, states):
     return checks
 
 
-def connect_monolith(project, folder, local_ddc):
+def connect_monolith(project, folder, local_ddc, save_connection=True):
     cmd = [sys.executable, "-X", "utf8", str(Path(__file__).with_name("connect_editor.py")),
            str(project), "--provider", "monolith", "--capability", "editor", "--no-register", "--auto-enable"]
     if local_ddc:
         cmd.extend(("--local-ddc", str(local_ddc)))
     launched = subprocess.run(cmd, capture_output=True, encoding="utf8", timeout=400)
     link = json.loads(launched.stdout)
-    save(folder / "connection.json", link)
+    if save_connection:
+        save(folder / "connection.json", link)
     if launched.returncode or link.get("provider") != "monolith" or not link.get("identity", {}).get("verified"):
         raise ValueError("Monolith connection failed; inspect connection.json")
     return link
 
 
-async def play(session, project, profile, probe, run, ffmpeg, result):
+def summarize_result(result):
+    summary = {"status": result["status"]}
+    if "options" in result:
+        summary["options"] = result["options"]
+    if "assertions" in result:
+        checks = result["assertions"]
+        failed = [c for c in checks if not c.get("passed")]
+        summary["assertions"] = {"passed": len(checks) - len(failed), "total": len(checks)}
+        if failed:
+            summary["failed_assertions"] = failed
+    if "recording" in result:
+        rec = result["recording"]
+        rec_summary = {"status": rec.get("status")}
+        for key in ("video", "audio", "seconds", "source_fps", "rms", "detail"):
+            if key in rec:
+                rec_summary[key] = rec[key]
+        summary["recording"] = rec_summary
+    if "detail" in result:
+        summary["detail"] = result["detail"]
+    return summary
+
+
+async def play(session, project, profile, probe, run, ffmpeg, result, *,
+               video=True, audio=True, run_assertions=True, keep_raw_frames=True):
+    record_media = video or audio
+
     async def action(name, **params):
         return await call(session, "editor_query", {"action": name, "params": params})
 
@@ -166,13 +210,15 @@ async def play(session, project, profile, probe, run, ffmpeg, result):
                 if state["actor"] and state["world"] and "UEDPIE_" in state["world"]:
                     break
                 await asyncio.sleep(.2)
-        await start_recording(action, project, run, profile["seconds"], capture_id)
-        capture_started = time.monotonic()
+        capture_started = None
+        if record_media:
+            await start_recording(action, project, run, profile["seconds"], capture_id, video=video, audio=audio)
+            capture_started = time.monotonic()
         try:
             states["before"] = await sample("before")
             for step in profile["steps"]:
                 op = step["op"]
-                if (run / "capture.json").exists():
+                if record_media and (run / "capture.json").exists():
                     raise ValueError("Recording completed before the input sequence")
                 if op == "wait":
                     await asyncio.sleep(step["seconds"])
@@ -191,9 +237,9 @@ async def play(session, project, profile, probe, run, ffmpeg, result):
                 with (run / "events.jsonl").open("a", encoding="utf8") as stream:
                     stream.write(json.dumps(dict(step=step, monotonic=time.monotonic())) + "\n")
             states["after"] = await sample("after", with_probe=True)
-            if (run / "capture.json").exists() or time.monotonic() - capture_started >= profile["seconds"]:
+            if record_media and ((run / "capture.json").exists() or time.monotonic() - capture_started >= profile["seconds"]):
                 raise ValueError("Recording completed before the final assertion sample")
-            result["assertions"] = evaluate(profile["assertions"], states)
+            result["assertions"] = evaluate(profile.get("assertions", []), states) if run_assertions else []
         finally:
             try:
                 for key in sorted(held):
@@ -201,9 +247,13 @@ async def play(session, project, profile, probe, run, ffmpeg, result):
                 for key in sorted(axes):
                     await inject(key, "axis", axis_value=0)
             finally:
-                result["recording"] = await collect_recording(
-                    project, run, profile["seconds"], capture_id, ffmpeg, profile.get("min_fps"),
-                    allow_silence=profile.get("allow_silence", False))
+                if record_media:
+                    result["recording"] = await collect_recording(
+                        project, run, profile["seconds"], capture_id, ffmpeg, profile.get("min_fps"),
+                        allow_silence=profile.get("allow_silence", False),
+                        video=video, audio=audio, keep_raw_frames=keep_raw_frames)
+                else:
+                    result["recording"] = {"status": "SKIPPED"}
     finally:
         await action("stop_pie")
         async with asyncio.timeout(15):
@@ -211,18 +261,29 @@ async def play(session, project, profile, probe, run, ffmpeg, result):
                 await asyncio.sleep(.2)
 
 
-async def run(args, profile, probe, ffmpeg):
+def resolve_options(args, profile):
+    video = False if (args.no_record or args.no_video) else profile.get("video", True)
+    audio = False if (args.no_record or args.no_audio) else profile.get("audio", True)
+    assertions = not args.no_assertions
+    evidence = False if args.no_evidence else profile.get("evidence", True)
+    return dict(video=video, audio=audio, assertions=assertions, evidence=evidence)
+
+
+async def run(args, profile, probe, ffmpeg, options=None):
     import msvcrt
 
+    if options is None:
+        options = resolve_options(args, profile)
     project = args.project.resolve(strict=True)
     folder = ART / "Runs" / ("scenario-" + uuid.uuid4().hex)
     folder.mkdir(parents=True)
     print(folder, flush=True)
-    begin(folder, project, "scenario", {"profile": str(args.profile)})
-    save(folder / "scenario.json", profile)
-    if probe is not None:
-        save(folder / "probe.json", {"sha256": hashlib.sha256(probe.encode("utf8")).hexdigest()})
-    result = {"status": "ERROR"}
+    begin(folder, project, "scenario", {"profile": str(args.profile), **options})
+    if options["evidence"]:
+        save(folder / "scenario.json", profile)
+        if probe is not None:
+            save(folder / "probe.json", {"sha256": hashlib.sha256(probe.encode("utf8")).hexdigest()})
+    result = {"status": "ERROR", "options": options}
     try:
         lock_path = project.parent / "Saved" / "UEAgentScenario.lock"
         lock_path.parent.mkdir(exist_ok=True)
@@ -232,48 +293,75 @@ async def run(args, profile, probe, ffmpeg):
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError as exc:
                 raise ValueError("This project already has an active scenario") from exc
-            link = connect_monolith(project, folder, args.local_ddc)
-            async with streamablehttp_client(link["endpoint"]) as io, ClientSession(
+            endpoint = (validate_endpoint(args.endpoint) if args.endpoint
+                        else connect_monolith(project, folder, args.local_ddc, save_connection=options["evidence"])["endpoint"])
+            async with streamablehttp_client(endpoint) as io, ClientSession(
                     *io[:2], read_timeout_seconds=timedelta(seconds=90)) as session:
                 identity = await session.initialize()
                 if identity.serverInfo.name.lower() != "monolith":
                     raise ValueError("MCP provider identity changed")
-                await play(session, project, profile, probe, folder, ffmpeg, result)
-        result["status"] = "PASS" if (all(check["passed"] for check in result["assertions"])
-                                     and result["recording"]["status"] == "PASS") else "FAIL"
+                await play(session, project, profile, probe, folder, ffmpeg, result,
+                           video=options["video"], audio=options["audio"],
+                           run_assertions=options["assertions"], keep_raw_frames=options["evidence"])
+        assertions_ok = all(check["passed"] for check in result.get("assertions", []))
+        recording_ok = result["recording"]["status"] in ("PASS", "SKIPPED")
+        result["status"] = "PASS" if (assertions_ok and recording_ok) else "FAIL"
     except Exception as error:
         while isinstance(error, BaseExceptionGroup):
             error = error.exceptions[0]
         result.update(status="TIMEOUT" if isinstance(error, TimeoutError) else "ERROR",
                       detail=str(error) or type(error).__name__)
     save(folder / "result.json", result)
-    save(folder / "artifacts.json", {file.relative_to(folder).as_posix(): file.stat().st_size
-                                    for file in sorted(folder.rglob("*"))
-                                    if file.is_file() and file != folder / "lifecycle.json"})
-    finish(folder, result["status"], manifest="artifacts.json", report="result.json")
-    print(json.dumps(result))
+    manifest = None
+    if options["evidence"]:
+        save(folder / "artifacts.json", {file.relative_to(folder).as_posix(): file.stat().st_size
+                                        for file in sorted(folder.rglob("*"))
+                                        if file.is_file() and file != folder / "lifecycle.json"})
+        manifest = "artifacts.json"
+    finish(folder, result["status"], manifest=manifest, report="result.json")
+    print(json.dumps(result if args.verbose else summarize_result(result)))
     return int(result["status"] != "PASS")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("project", type=Path, help="Existing .uproject with ViewportCapture built and enabled")
+    parser.add_argument("project", type=Path, help="Existing .uproject")
     parser.add_argument("--profile", type=Path, required=True, help="Version 1 JSON scenario")
     parser.add_argument("--allow-project-probe", action="store_true", help="Run the trusted Python probe named by the scenario")
     parser.add_argument("--local-ddc", type=Path, help="Use an existing filesystem DDC directory on cold launch")
+    parser.add_argument("--endpoint", help="Reuse an already-verified loopback Monolith MCP endpoint")
+    parser.add_argument("--no-record", action="store_true", help="Skip both video and audio recording")
+    parser.add_argument("--no-video", action="store_true", help="Skip viewport video recording")
+    parser.add_argument("--no-audio", action="store_true", help="Skip master submix audio recording")
+    parser.add_argument("--no-assertions", action="store_true", help="Run steps without evaluating assertions")
+    parser.add_argument("--no-evidence", action="store_true", help="Skip extra evidence files and discard raw frames after MP4 verification")
+    parser.add_argument("--verbose", action="store_true", help="Print full JSON result instead of a concise summary")
     args = parser.parse_args()
     if args.project.suffix.casefold() != ".uproject" or not args.project.is_file():
         parser.error("Select an existing .uproject")
     if args.local_ddc is not None and not args.local_ddc.is_dir():
         parser.error("--local-ddc must be an existing directory")
     try:
-        profile, probe = load_profile(args.profile, args.allow_project_probe)
-        import imageio_ffmpeg
+        if args.endpoint:
+            validate_endpoint(args.endpoint)
+        raw_profile = json.loads(args.profile.read_text(encoding="utf-8-sig"))
+        require_recording = not args.no_record and (
+            (not args.no_video and raw_profile.get("video", True))
+            or (not args.no_audio and raw_profile.get("audio", True))
+        ) if isinstance(raw_profile, dict) else True
+        profile, probe = load_profile(
+            args.profile, args.allow_project_probe,
+            check_assertions=not args.no_assertions, require_recording=require_recording)
+        options = resolve_options(args, profile)
+        ffmpeg = None
+        if options["video"]:
+            import imageio_ffmpeg
+            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     except ImportError:
-        parser.error("Install ueagentdevkit[media] to record the scenario")
+        parser.error("Install ueagentdevkit[media] to record video, or pass --no-video / --no-record")
     except (TypeError, ValueError, KeyError, OSError) as error:
         parser.error(str(error))
-    return asyncio.run(run(args, profile, probe, imageio_ffmpeg.get_ffmpeg_exe()))
+    return asyncio.run(run(args, profile, probe, ffmpeg, options))
 
 
 if __name__ == "__main__":

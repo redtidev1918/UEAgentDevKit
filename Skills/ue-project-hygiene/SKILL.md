@@ -1,8 +1,17 @@
 ---
 name: ue-project-hygiene
-description: Audit an Unreal Engine project's storage and Git/LFS status on Windows.
+description: Guard disk space, Git/LFS integrity, and cleanup before large UE builds, copies, or recordings.
 ---
 
-Run `ueagent hygiene audit <project-directory>` and `ueagent hygiene lfs-audit <project-directory>` for local evidence. Run `ueagent hygiene volumes <path>` before and after a storage operation. Use `ueagent hygiene preflight <output-directory> --peak-gib <size>` to estimate space. Account for the source, intermediate output, archive and restoration copies that can exist simultaneously.
+## When to run
 
-Protect tracked data, unique source assets, evidence and active experiments. Verify restoration on a separate path before requesting approval to remove an original. Treat a local Git/LFS result separately from remote availability and recovery.
+- Skip full hygiene audits during small incremental edits when free space is healthy.
+- Run `ueagent hygiene preflight <output-directory> --peak-gib <size>` before large builds, copies, recordings, or packaging.
+- Run `ueagent hygiene audit <project-directory>` and `ueagent hygiene lfs-audit <project-directory>` at milestones, before cleanup, or when disk/LFS anomalies appear.
+- Run `ueagent hygiene volumes <path>` before and after large storage operations.
+
+## Protections (never bypass)
+
+- Protect tracked data, unique source assets, kept evidence, and active experiments.
+- Verify restoration on a separate path before requesting approval to remove an original.
+- Treat local Git/LFS checks separately from remote availability and recovery.

@@ -23,9 +23,17 @@
 
 ## 试玩 Scenario {#scenario}
 
-Scenario 需要 UEAgentDevKit 0.4.0 或更新版本。在 Windows 上安装 `ueagentdevkit[media]`。首次在工程中采集时，关闭目标编辑器并运行 `ueagent setup --capture-project MyGame.uproject`，然后构建工程的 Editor target。每次试玩只需一条命令，DevKit 会连接 Monolith、启动渲染 PIE、执行输入、核对断言并收集录像。
+Scenario 将**输入执行、业务断言、画面录制、音轨录制、证据导出**解耦，默认全开以保持兼容，日常开发可按需关闭不需要的阶段：
+
+- 快速 PIE 断言（无需 `ueagentdevkit[media]` 或 ViewportCapture）：`ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
+- 复用已连接的 Monolith 端点（跳过重复连接探测）：追加 `--endpoint http://127.0.0.1:<port>/mcp`
+- 仅关闭某一项：`--no-video`（仅录音频）、`--no-audio`（仅录视频）、`--no-assertions`（仅回放输入/录制）、`--no-evidence`（不保留原始帧及额外清单，仅保留 `result.json` 与请求的媒体输出）
+- 也可在 Scenario JSON 中声明可选布尔字段 `"video"`、`"audio"`、`"evidence"`，CLI 参数优先。
+
+需要视频录制时，安装 `ueagentdevkit[media]`，首次采集前关闭目标编辑器并运行 `ueagent setup --capture-project MyGame.uproject`，然后构建工程的 Editor target。
 
 ```powershell
+ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence
 ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
 ```
 

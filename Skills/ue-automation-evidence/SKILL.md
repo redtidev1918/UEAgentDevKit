@@ -1,14 +1,26 @@
 ---
 name: ue-automation-evidence
-description: Run an exact Unreal Engine Automation test and verify its evidence on Windows.
+description: Run targeted Unreal Engine Automation tests or PIE scenarios matched to Development, Diagnosis, or Release mode.
 ---
 
-Run `ueagent doctor --project <uproject>` first. Then run `ueagent run --native --project <uproject> --test <exact-test-name>`. For a stored configuration, pass `--profile <profile.json>` instead. Preserve the engine version, exact test name, editor exit code and the generated Automation index. Verify an existing index with `ueagent check-report <index.json> --test <exact-test-name>`.
+Default to **Development** mode. Never treat every available verification tool as mandatory.
 
-Use an isolated test project or close the target editor before a native run. For engine-supported temporary-world tests, prefer the engine's test world wrapper. Keep business assertions in the project and verify teardown with repeated runs in the same process. Record visual, audio and real-input behavior separately from NullRHI results.
+## Modes and stop conditions
 
-For a rendered project scenario with recording, install the media extra, prepare ViewportCapture with `ueagent setup --capture-project PROJECT`, and build the Editor target. Run `ueagent scenario PROJECT --profile SCENARIO`. Keep inputs, optional trusted probes and gameplay assertions with the game. Check `result.json`, `events.jsonl`, and `artifacts.json` together. Verify the recording covers the assertion samples and check source FPS and audio RMS.
+- **Development (default)**: Run only the incremental build (or `--skip-build` when source and assets match the last build), the targeted Automation test, or a fast PIE check (`ueagent scenario PROJECT --profile SCENARIO --no-record --no-evidence`, reusing `--endpoint` when the editor is already connected). Stop once the target check passes.
+- **Diagnosis**: Only enable video/audio capture, `media compare`, `media check-frames`, bone traces, or Unreal Insights when reproducing or isolating a specific defect. Stop once the root cause is identified or fixed.
+- **Release**: Reserve full regression suites, recorded gameplay with audio, Shipping builds, and full evidence bundles for milestone delivery.
 
-Use `ueagent pie` and `ueagent compare BEFORE AFTER` for the dedicated movement-fixture workflow. Use `ueagent media compare` for matched video frames. For a disposable host, `ueagent uap-lab --audio --standalone-trace` builds the player and capture plugin and collects a rendered clip, master mix and standalone trace.
+## Commands
 
-Before treating a fixed-step clip as sequential animation evidence, run `ueagent media check-frames events.jsonl --first FIRST --last LAST --fixed-fps 60`. Keep the command, source log and exported media together. For viewport capture CSV, omit `--fixed-fps`. Report capture clock, simulation time and actual presentation timing as separate measurements.
+- Targeted Automation: `ueagent run --native --project <uproject> --test <exact-test-name>` (or `--profile <profile.json>`). Add `--skip-build` when binaries already match the current `git_sha`/dirty state. Verify an existing report with `ueagent check-report <index.json> --test <exact-test-name>`.
+- Decoupled PIE Scenario: `ueagent scenario <uproject> --profile <scenario.json>` supports `--no-record`, `--no-video`, `--no-audio`, `--no-assertions`, `--no-evidence`, and `--endpoint <loopback-url>` so each run only executes what the task needs.
+- On-demand media diagnostics: `ueagent media compare BEFORE AFTER --run DIR` for A/B clips; `ueagent media check-frames events.jsonl --first FIRST --last LAST --fixed-fps 60` for fixed-step replays (omit `--fixed-fps` for viewport CSV).
+- Dedicated fixtures (only when needed): `ueagent pie` / `ueagent compare` for movement fixtures; `ueagent uap-lab --audio --standalone-trace` for disposable host traces.
+
+## Rules
+
+- Reuse prior build/test results on the same code, asset, and input version; state the SHA/input basis when reusing.
+- Read the concise CLI summary first; open `editor.log`, `build.log`, `events.jsonl`, or `result.json` only when investigating a failure.
+- Close the target editor before a native NullRHI run, or use an isolated host.
+- Keep scope honest: passing Automation, generated video, a live process, or a clean package build only proves that check—real gameplay acceptance requires human playtest.

@@ -12,6 +12,23 @@ import subprocess
 import wave
 
 
+def inspect_audio(audio, *, allow_silence=False):
+    audio = Path(audio)
+    with wave.open(str(audio), "rb") as wav:
+        rate, channels = wav.getframerate(), wav.getnchannels()
+        duration = wav.getnframes() / rate
+        if wav.getsampwidth() != 2 or channels != 2 or not duration > 0:
+            raise ValueError("Incomplete stereo PCM master mix")
+        pcm = array.array("h", wav.readframes(wav.getnframes()))
+    rms = math.sqrt(sum(x * x for x in pcm) / len(pcm))
+    if rms < 1 and not allow_silence:
+        raise ValueError("Silent mix")
+    with audio.open("rb") as finished:
+        checksum = hashlib.file_digest(finished, "sha256").hexdigest()
+    return dict(status="PASS", audio=audio.name, seconds=duration,
+                audio_hz=rate, rms=rms, channels=channels, sha256=checksum)
+
+
 def export(capture, audio, target, ffmpeg, *, allow_silence=False):
     if target.exists():
         raise FileExistsError(target)
@@ -27,20 +44,19 @@ def export(capture, audio, target, ffmpeg, *, allow_silence=False):
         (int(row["width"]), int(row["height"])) != (width, height) for row in rows
     ):
         raise ValueError("Raw capture dimensions changed or capture truncated")
-    with wave.open(str(audio), "rb") as wav:
-        rate, channels = wav.getframerate(), wav.getnchannels()
-        duration = wav.getnframes() / rate
-        if wav.getsampwidth() != 2 or channels != 2 or not duration > 0:
-            raise ValueError("Incomplete stereo PCM master mix")
-        pcm = array.array("h", wav.readframes(wav.getnframes()))
-    rms = math.sqrt(sum(x * x for x in pcm) / len(pcm))
-    if rms < 1 and not allow_silence:
-        raise ValueError("Silent mix")
-    if times[0] > 0.5 or abs(times[-1] - duration) > 0.5:
-        raise ValueError(
-            f"Mismatched coverage: {len(times)} frames from {times[0]:.3f} "
-            f"to {times[-1]:.3f}s, audio {duration:.3f}s"
-        )
+    audio_info = None
+    if audio is not None:
+        audio_info = inspect_audio(audio, allow_silence=allow_silence)
+        duration = audio_info["seconds"]
+        if times[0] > 0.5 or abs(times[-1] - duration) > 0.5:
+            raise ValueError(
+                f"Mismatched coverage: {len(times)} frames from {times[0]:.3f} "
+                f"to {times[-1]:.3f}s, audio {duration:.3f}s"
+            )
+    else:
+        duration = times[-1]
+        if not duration > 0:
+            raise ValueError("Invalid capture duration")
 
     from tempfile import NamedTemporaryFile
     with NamedTemporaryFile(dir=target.parent, suffix=".mp4", delete=False) as partial:
@@ -61,12 +77,12 @@ def export(capture, audio, target, ffmpeg, *, allow_silence=False):
         "30",
         "-i",
         "pipe:0",
-        "-i",
-        str(audio),
-        "-map",
-        "0:v:0",
-        "-map",
-        "1:a:0",
+    ]
+    if audio is not None:
+        args.extend(["-i", str(audio), "-map", "0:v:0", "-map", "1:a:0"])
+    else:
+        args.extend(["-map", "0:v:0"])
+    args.extend([
         "-vf",
         "scale=960:-2",
         "-c:v",
@@ -79,15 +95,10 @@ def export(capture, audio, target, ffmpeg, *, allow_silence=False):
         "19",
         "-pix_fmt",
         "yuv420p",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "192k",
-        "-movflags",
-        "+faststart",
-        "-shortest",
-        str(temp),
-    ]
+    ])
+    if audio is not None:
+        args.extend(["-c:a", "aac", "-b:a", "192k", "-shortest"])
+    args.extend(["-movflags", "+faststart", str(temp)])
     with (
         raw.open("rb") as stream,
         subprocess.Popen(args, stdin=subprocess.PIPE) as encoder,
@@ -105,34 +116,31 @@ def export(capture, audio, target, ffmpeg, *, allow_silence=False):
             encoder.stdin.close()
         if encoder.wait() != 0:
             raise ValueError("Video encoding failed")
-    subprocess.run(
-        [
-            ffmpeg,
-            "-v",
-            "error",
-            "-xerror",
-            "-nostdin",
-            "-i",
-            str(temp),
-            "-map",
-            "0:v:0",
-            "-map",
-            "0:a:0",
-            "-f",
-            "null",
-            "-",
-        ],
-        check=True,
-        timeout=120,
-    )
+    verify_cmd = [
+        ffmpeg,
+        "-v",
+        "error",
+        "-xerror",
+        "-nostdin",
+        "-i",
+        str(temp),
+        "-map",
+        "0:v:0",
+    ]
+    if audio is not None:
+        verify_cmd.extend(["-map", "0:a:0"])
+    verify_cmd.extend(["-f", "null", "-"])
+    subprocess.run(verify_cmd, check=True, timeout=120)
     temp.rename(target)
     with target.open("rb") as finished:
         checksum = hashlib.file_digest(finished, "sha256").hexdigest()
-    return dict(status="PASS", video=target.name, seconds=duration, frames=len(rows),
-                source_fps=(len(times) - 1) / (times[-1] - times[0]),
-                max_frame_gap=max(b - a for a, b in zip(times, times[1:])),
-                audio_hz=rate, rms=rms, channels=channels,
-                sha256=checksum)
+    result = dict(status="PASS", video=target.name, seconds=duration, frames=len(rows),
+                  source_fps=(len(times) - 1) / (times[-1] - times[0]),
+                  max_frame_gap=max(b - a for a, b in zip(times, times[1:])),
+                  sha256=checksum)
+    if audio_info is not None:
+        result.update(audio_hz=audio_info["audio_hz"], rms=audio_info["rms"], channels=audio_info["channels"])
+    return result
 
 
 if __name__ == "__main__":

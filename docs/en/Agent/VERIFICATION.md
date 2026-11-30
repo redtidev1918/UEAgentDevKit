@@ -1,9 +1,21 @@
 # Tool side effects and verification
 
+## Operating modes (Development by default)
+
+| Mode | When to use | Scope and stop condition |
+| --- | --- | --- |
+| **Development (default)** | Routine feature work and bug fixes | Incremental build only (`--skip-build` when source is unchanged), targeted Automation, and fast PIE (`ueagent scenario --no-record --no-evidence`, reusing `--endpoint`). Stop once the target check passes. |
+| **Diagnosis** | Reproducing or isolating a specific defect | Enable video/audio capture, `media compare`, `media check-frames`, bone traces, or Unreal Insights only when needed. Stop once the root cause is found or fixed. |
+| **Release** | Milestone delivery | Full regression, recorded gameplay with audio, Shipping packaging, full evidence bundle, and Git/LFS audit. Never the default for routine edits. |
+
+- Reuse existing build, test, and Editor connection results on the same code and asset version, citing the `git_sha` and input basis.
+- Commands print concise summaries by default; read full logs and evidence on disk only when needed (or pass `--verbose`).
+- Passing Automation, generated video, a live process, or a successful package build only proves that check; real gameplay acceptance requires human playtest.
+
 | Operation | Side effects and acceptance |
 | --- | --- |
 | `doctor`, `check-report` | Read environment or evidence. Inspect both JSON and exit status |
-| `run --native` | May build, start the editor and write reports. Check project, exact test, fresh result and normal exit |
+| `run --native` | May build (pass `--skip-build` to reuse up-to-date binaries), start the editor and write reports. Check project, exact test, fresh result and normal exit |
 | `hygiene audit` | Reads the project and writes a report. Surface scan errors |
 | `hygiene release`, association wizard | May delete files or alter system settings. Confirm authorization and recovery first |
 

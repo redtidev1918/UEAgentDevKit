@@ -579,6 +579,22 @@ def auto(args):
     return result
 
 
+def summarize_report(report):
+    summary = {key: report[key] for key in (
+        "ok", "project", "engine_version", "readiness", "dry_run",
+        "editor_pids", "verified_capabilities", "provider", "capability",
+        "endpoint", "identity", "registration", "error", "startup_warning",
+    ) if key in report}
+    if "roles" in report:
+        summary["roles"] = {
+            row["role"]: {k: row[k] for k in ("provider", "state") if k in row}
+            for row in report["roles"]
+        }
+    if report.get("playtest", {}).get("target_plugin_declared"):
+        summary["playtest"] = {k: report["playtest"][k] for k in ("state", "port", "error") if k in report["playtest"]}
+    return summary
+
+
 def main():
     os.environ["PYTHONIOENCODING"] = "utf-8"
     parser = argparse.ArgumentParser(description=__doc__)
@@ -592,7 +608,7 @@ def main():
     parser.add_argument("--engine")
     parser.add_argument("--local-ddc", type=Path, help="Use an existing filesystem DDC directory on cold launch")
     parser.add_argument("--umg-alias", default="umg58", help="Existing Codex stdio registration for UMG")
-    for flag in ("dry-run", "no-register", "auto-enable", "no-install", "build-source"):
+    for flag in ("dry-run", "no-register", "auto-enable", "no-install", "build-source", "verbose"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
     if args.target and args.project:
@@ -618,7 +634,10 @@ def main():
     if args.asset and args.capability not in ("blueprint", "animgraph"):
         parser.error("--asset requires --capability blueprint or animgraph")
     report = auto(args)
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    if args.verbose:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+    else:
+        print(json.dumps(summarize_report(report), ensure_ascii=False))
     return int(not report.get("ok"))
 
 

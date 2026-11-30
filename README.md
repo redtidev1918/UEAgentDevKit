@@ -22,15 +22,18 @@ ueagent connect .\MyGame.uproject --capability blueprint
 
 ## 试玩、录制与对照
 
-把输入序列、状态断言和采集参数写入工程自己的 Scenario JSON。一条命令连接 Monolith、启动 PIE、执行输入，并收集录像和结果。录制需要 `ueagentdevkit[media]`。首次使用时，关闭目标编辑器，运行 `ueagent setup --capture-project .\MyGame.uproject`，再构建工程的 Editor target。
+日常开发默认走轻量路径：仅执行增量构建（源码未变时加 `--skip-build`）、定向测试和快速 PIE 验证；录屏、音轨、逐帧检查和 A/B 对照只在排障或里程碑交付时开启。
+
+把输入序列、状态断言和采集参数写入工程自己的 Scenario JSON。输入执行、业务断言、画面录制、音轨录制和证据导出相互解耦，可按需组合 `--no-record`、`--no-video`、`--no-audio`、`--no-assertions`、`--no-evidence`，已连接编辑器时用 `--endpoint` 直接复用连接。录制视频需要 `ueagentdevkit[media]`；首次录制前关闭目标编辑器，运行 `ueagent setup --capture-project .\MyGame.uproject` 并构建 Editor target。
 
 ~~~powershell
+ueagent scenario .\MyGame.uproject --profile .\playtest.json --no-record --no-evidence
 ueagent scenario .\MyGame.uproject --profile .\playtest.json
 ueagent media compare .\before.mp4 .\after.mp4 --seconds 1 2 3 --run .
 ueagent media check-frames .\events.jsonl --first 120 --last 179 --fixed-fps 60
 ~~~
 
-Scenario 输出断言、采集结果和产物清单。双视频对照可以为每段录像设置时间偏移，输出并排 PNG 和 HTML 索引。[Scenario 配置](https://redtidev1918.github.io/UEAgentDevKit/Reference/PROJECT_PROFILE.html#scenario) · [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html)
+CLI 默认输出简洁摘要，详细日志与完整 JSON 留在运行目录按需读取（或传 `--verbose`）。[工作模式与验收](https://redtidev1918.github.io/UEAgentDevKit/Agent/VERIFICATION.html) · [Scenario 配置](https://redtidev1918.github.io/UEAgentDevKit/Reference/PROJECT_PROFILE.html#scenario) · [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html)
 
 ## 其他常用操作
 
