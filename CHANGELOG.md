@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.4.0...v0.5.0) (2026-11-30)
+
+
+### Features
+
+* decouple scenario stages, add skip-build and concise CLI summaries ([049dcc0](https://github.com/redtidev1918/UEAgentDevKit/commit/049dcc03b2f7566e37f4814c2e9a0e35ac9c0b84))
+
+
+### Documentation
+
+* align bilingual homepages with the README ([#11](https://github.com/redtidev1918/UEAgentDevKit/issues/11)) ([4d4e897](https://github.com/redtidev1918/UEAgentDevKit/commit/4d4e89700e5c38e0ec08e819773be13ff3982506))
+* refresh download page (v0.4.0) ([1249734](https://github.com/redtidev1918/UEAgentDevKit/commit/1249734e6998b1e1681e1acbdb63477fa1d357bd))
+
 ## [0.4.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.3.1...v0.4.0) (2026-11-29)
 
 
