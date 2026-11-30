@@ -47,7 +47,11 @@ ueagent connect $project --capability blueprint --asset $asset
 
 首次安装或启用插件前，先保存并关闭目标工程的编辑器。兼容的开源插件可以由工具安装。已装插件若显示 `disabled`，给同一条连接命令加上 `--auto-enable`。需要另外安装的插件和动画蓝图、UMG 的配置方式见[编辑器连接指南](./Guides/MCP.md)。也可以把 `.uproject` 拖到已安装的 `Connect-UE.cmd`。
 
-连接结果中 `roles.blueprint.state` 为 `verified` 表示指定资产已读回。然后重新加载 Agent 客户端的 MCP 配置，问它「读取这个蓝图的 Event Graph，告诉我它有哪些事件，以及其中一个事件连到哪个节点。只读即可。」核对回答和编辑器里的连线。CLI 的内置登记默认针对 Codex，使用其他客户端时请参照[提供方指南](./Guides/MCP.md)配置可用连接。
+连接结果中 `roles.blueprint.state` 为 `verified` 表示指定资产已读回。重新加载 Agent 客户端的 MCP 配置，然后把你的蓝图路径代入这句话发给 Agent。
+
+> 请只读查看 `/Game/Blueprints/BP_Player` 的事件图，告诉我有哪些事件，并指出其中一个事件连到了哪个节点。
+
+核对回答和编辑器里的连线。CLI 的内置登记默认针对 Codex，使用其他客户端时请参照[提供方指南](./Guides/MCP.md)配置可用连接。
 
 ## 遇到问题 {#troubleshooting}
 

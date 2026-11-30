@@ -47,7 +47,11 @@ ueagent connect $project --capability blueprint --asset $asset
 
 Save and close the editor for this project before installing or enabling a plugin. The tool can install compatible open-source plugins. If an installed plugin shows `disabled`, append `--auto-enable` to the connection command. For separately installed plugins, Animation Blueprints, or UMG, see the [editor connection guide](./Guides/MCP.md). You can also drop a `.uproject` onto the installed `Connect-UE.cmd` launcher.
 
-`roles.blueprint.state` should show `verified` when the CLI has read the selected asset. Reload the MCP configuration in your agent client and ask, “Read this Blueprint's Event Graph. List its events and tell me which node one of those events connects to. Keep the asset read-only.” Compare the answer with the graph in Unreal Editor. The CLI registers Codex by default. For another client, use the available connection described in the [provider guide](./Guides/MCP.md).
+`roles.blueprint.state` should show `verified` when the CLI has read the selected asset. Reload the MCP configuration in your agent client, then send it this prompt with your own Blueprint path.
+
+> Read the Event Graph in `/Game/Blueprints/BP_Player`. List its events and tell me which node one of those events connects to. Keep the asset read-only.
+
+Compare the answer with the graph in Unreal Editor. The CLI registers Codex by default. For another client, use the available connection described in the [provider guide](./Guides/MCP.md).
 
 ## Troubleshooting {#troubleshooting}
 
