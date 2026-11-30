@@ -1,48 +1,31 @@
 # UEAgentDevKit
 
-UEAgentDevKit is an Unreal Engine toolkit for working with coding agents. Connect to the editor, inspect and edit Blueprints, run native UE tests, and record gameplay with scripted inputs. Audit project caches and Git LFS from the same CLI.
+UEAgentDevKit connects AI agents to Unreal Editor. Start by reading a Blueprint, then run native UE tests or use your project's inputs and assertions to replay, record, and compare gameplay.
 
 [简体中文](README.md) · [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [MIT](LICENSE)
 
-## Install and connect to the editor
+## Get started
 
-Use Windows x64, Python 3.11+, and an Unreal Engine installation that matches your project. Replace the sample path with your `.uproject` in PowerShell.
+You'll need Windows x64, Python 3.11+, and the Unreal Engine version your project uses. Open PowerShell and replace the example path with the full path to your `.uproject` file.
 
 ~~~powershell
-pip install ueagentdevkit
+python -m pip install ueagentdevkit
+$project = 'D:\Projects\MyGame\MyGame.uproject'
 ueagent setup
-ueagent doctor --project .\MyGame.uproject --mcp
-ueagent connect .\MyGame.uproject --capability blueprint --dry-run
-ueagent connect .\MyGame.uproject --capability blueprint
+ueagent connect $project --capability blueprint --dry-run
 ~~~
 
-You can also install with `uv tool install ueagentdevkit` or drop your project file onto the installed `Connect-UE.cmd` launcher. After connecting, reload your agent's MCP configuration and read back a known Blueprint node and its connections to confirm the target project.
+The last command previews the Blueprint connection. Follow the [quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html#read-blueprint) to connect and have your agent read an event and its wiring from an existing Blueprint. You can also install with `uv tool install ueagentdevkit`.
 
-`connect` routes by requested capability and can verify and install compatible open-source plugins. To enable plugins on first use, save and close the target editor before adding `--auto-enable` to the connect command. Request `--capability animgraph` for animation graphs. UMG setup varies by provider. Install closed-source plugins separately so the DevKit can detect and connect to them. [MCP installation and connection](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html)
+## What to try next
 
-## Playtest, record, and compare
-
-Routine work defaults to **Development** mode: run only the incremental build (or `--skip-build` when source is unchanged), targeted tests, and fast PIE checks. Enable video/audio recording, per-frame checks, and A/B comparisons only for defect diagnosis or milestone release.
-
-Keep the input sequence, state assertions, and capture settings in your project's Scenario JSON. Input playback, assertions, video capture, audio capture, and evidence export are decoupled via `--no-record`, `--no-video`, `--no-audio`, `--no-assertions`, and `--no-evidence`, and `--endpoint` reuses an existing verified editor connection. Video recording requires `ueagentdevkit[media]`; before your first recording, close the target editor, run `ueagent setup --capture-project .\MyGame.uproject`, and build the Editor target.
-
-~~~powershell
-ueagent scenario .\MyGame.uproject --profile .\playtest.json --no-record --no-evidence
-ueagent scenario .\MyGame.uproject --profile .\playtest.json
-ueagent media compare .\before.mp4 .\after.mp4 --seconds 1 2 3 --run .
-ueagent media check-frames .\events.jsonl --first 120 --last 179 --fixed-fps 60
-~~~
-
-CLI commands print concise summaries by default while keeping full logs and JSON on disk (or pass `--verbose`). [Modes and verification](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html) · [Scenario configuration](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html)
-
-## Other workflows
-
-| Task | Command |
+| What you want to do | Where to start |
 | --- | --- |
-| Project diagnostics and MCP discovery | `ueagent doctor --mcp` |
-| Native Automation tests and report verification | `ueagent run --native`, `ueagent check-report` |
-| Runtime animation checks | `ueagent verify-animation` |
-| Behavior comparison, timelines, and window diagnostics | `ueagent compare`, `ueagent timeline`, `ueagent windows` |
-| Disk usage, rebuildable caches, and Git LFS audits | `ueagent hygiene audit`, `ueagent hygiene cache-review`, `ueagent hygiene lfs-audit` |
+| Read and edit Blueprints, Animation Blueprints, or UMG widgets | `ueagent connect` · [Editor connection guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html) |
+| Run a built-in Unreal test | `ueagent run --native` · [First native test](https://redtidev1918.github.io/UEAgentDevKit/en/Tutorials/FIRST_AUTOMATION.html) |
+| Replay a set of inputs and check game state | `ueagent scenario` · [Scenario configuration](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) |
+| Record a playtest and compare two versions side by side | `ueagent media compare` · [Media commands](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html#ueagent-media-compare-help) |
+| Check the engine, build tools, and MCP connections | `ueagent doctor --mcp` · [Troubleshooting](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html#troubleshooting) |
+| Check disk use and Git LFS | `ueagent hygiene` · [Project hygiene](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html) |
 
-[Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html) · [Report an issue](https://github.com/redtidev1918/UEAgentDevKit/issues)
+[Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html) · [Report an issue](https://github.com/redtidev1918/UEAgentDevKit/issues)
