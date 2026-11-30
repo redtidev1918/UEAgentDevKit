@@ -1,44 +1,41 @@
 # First native test
 
-Use UE 5.8 and keep the two [BlankBlueprint](https://github.com/redtidev1918/UEAgentDevKit/tree/v0.2.0/Examples/BlankBlueprint) files together. They are also included in the sdist. A PyPI wheel installation needs a separate copy of the fixture. Close the editor for the project, then run from the directory containing Examples.
+Run a built-in Automation test with Unreal Engine 5.8. This example needs neither an MCP plugin nor any test code of your own.
 
-```powershell
-$profile = '.\Examples\BlankBlueprint\profile.json'
+## Get the sample
+
+After installing the CLI, download `BlankBlueprint.uproject` and `profile.json` from [BlankBlueprint](https://github.com/redtidev1918/UEAgentDevKit/tree/main/Examples/BlankBlueprint) into the same folder. If you already have the repository, use `Examples\BlankBlueprint`. Open PowerShell in the folder containing both files and save and close the editor for this project.
+
+## Run the test and check the result
+
+~~~powershell
+$profile = '.\profile.json'
 ueagent doctor --profile $profile
-$run = ueagent run --native --profile $profile
-$run
-ueagent check-report (Join-Path $run[0] 'Automation/index.json') --test System.Core.Serialization.CbField.None
-```
+~~~
 
-The fixture runs a built-in engine test. When a command fails, check `$LASTEXITCODE` and the run logs. The first line is the run directory and the final JSON includes `status`. See [CLI and reports](/en/Reference/CLI.md).
+Check that `engine` points to UE 5.8. The sample profile already contains the full name of the test to run.
 
-## Bring your own project
+~~~powershell
+$output = @(ueagent run --native --profile $profile)
+$output
+~~~
 
-Use the actual project, target and test names. A Blueprint-only project can use native mode without an explicit target. C++ modules require the matching Visual Studio toolchain and Windows SDK.
+The first line is the run directory. After the run reports `PASS`, you can verify the exported report with a separate command.
 
-```powershell
+~~~powershell
+$runDir = $output[0]
+$report = Join-Path $runDir 'Automation\index.json'
+ueagent check-report $report --test System.Core.Serialization.CbField.None
+~~~
+
+`check-report` should return `"status": "PASS"`. If you see `NOT_RUN`, check that the full test name matches the report. If the run fails, open `result.json` and `editor.log` in the run directory. [Report status reference](../Reference/CLI.md)
+
+## Use your own project
+
+Replace the path, full test name, and Editor target with your own. Blueprint-only projects can usually omit `--target`. C++ projects require the matching Visual Studio toolchain and Windows SDK. Use `--skip-build` when your existing binaries already match the current source.
+
+~~~powershell
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke --target MyGameEditor --timeout 600
-```
+~~~
 
-## Record and compare playtests
-
-Prepare capture and project inputs as described in [Scenario](../Reference/PROJECT_PROFILE.md#scenario). Record the same scenario before and after a change, then compare matching timestamps.
-
-```powershell
-ueagent media compare before.mp4 after.mp4 --seconds 1 2 3 --run .
-```
-
-Open `index.html` to review the paired frames. `media.json` records the source times.
-
-## Recorded result
-
-The fixture was run on UE 5.8.4 with PyPI package 0.2.0. This excerpt comes from result.json. The independent check-report command also returned PASS.
-
-```json
-{
-  "status": "PASS",
-  "test": "System.Core.Serialization.CbField.None",
-  "scope": "Editor Automation / NullRHI",
-  "editor_exit": 0
-}
-```
+For a playtest with scripted inputs and recording, see [Scenario configuration](../Reference/PROJECT_PROFILE.md#scenario). The sample's tested environment is listed in the [support matrix](../Reference/COMPATIBILITY.md).
