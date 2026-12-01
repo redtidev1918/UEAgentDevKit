@@ -30,7 +30,8 @@ The output below is generated from the public CLI.
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report} ...
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
+                  ...
 
 Win64 UE project inspection, isolated Automation, and offline report
 validation.
@@ -342,8 +343,8 @@ options:
 ### `ueagent timeline --help`
 
 ```text
-usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID
-                   --output OUTPUT
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
+                   OUTPUT
 
 Index the observations and images actually present in one saved run.
 
@@ -421,7 +422,8 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets} ...
+                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
+                  ...
 
 UEAgentDevKit project hygiene CLI and interactive menu.
 
