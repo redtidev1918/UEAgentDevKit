@@ -25,6 +25,8 @@ from Tools.Hygiene.recovery import ART
 
 
 COMPARE = {"eq": operator.eq, "gte": operator.ge, "lte": operator.le}
+MOUSE_AXES = {"MouseX", "MouseY", "MouseWheelAxis"}
+MOUSE_AXIS_LIMIT = 1000
 
 
 def number(value):
@@ -81,8 +83,14 @@ def load_profile(path, allow_probe, *, check_assertions=True, require_recording=
             if not isinstance(key, str) or not key.strip():
                 raise ValueError("The input key must be named")
             if op == "axis":
-                if not number(step["value"]) or not -1 <= step["value"] <= 1:
-                    raise ValueError("Axis values must be within [-1, 1]")
+                # Mouse axes are raw per-frame counts; other analog keys are normalised to [-1, 1].
+                limit = MOUSE_AXIS_LIMIT if key in MOUSE_AXES else 1
+                if not number(step["value"]) or not -limit <= step["value"] <= limit:
+                    raise ValueError(f"Axis values for {key} must be within [-{limit}, {limit}]")
+                hold = step.get("hold_seconds", 0)
+                if not number(hold) or not 0 <= hold <= 60:
+                    raise ValueError("hold_seconds must be within [0, 60]")
+                wait += hold
             elif (key in held) != (op == "up"):
                 raise ValueError("Unmatched input step for " + key)
             elif op == "down":
@@ -226,7 +234,10 @@ async def play(session, project, profile, probe, run, ffmpeg, result, *,
                     states[step["label"]] = await sample(step["label"], with_probe=True)
                 elif op == "axis":
                     axes.add(step["key"])
-                    await inject(step["key"], "axis", axis_value=step["value"])
+                    hold = step.get("hold_seconds", 0)
+                    await inject(step["key"], "axis", axis_value=step["value"], hold_seconds=hold)
+                    if hold:
+                        await asyncio.sleep(hold)
                 else:
                     key = step["key"]
                     if op == "down":
