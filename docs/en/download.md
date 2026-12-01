@@ -1,16 +1,16 @@
 <!-- docsite-release-repo: redtidev1918/UEAgentDevKit -->
-<!-- docsite-release-tag: v0.5.0 -->
+<!-- docsite-release-tag: v0.5.1 -->
 # Download UEAgentDevKit
 
 **Language / 语言:** [中文](/download.md) · English
 
-<!-- docsite: generated from redtidev1918/UEAgentDevKit release v0.5.0; do not edit by hand -->
+<!-- docsite: generated from redtidev1918/UEAgentDevKit release v0.5.1; do not edit by hand -->
 
 GitHub Actions generates this page from release assets. If the page has not been updated yet, check Releases for the latest version. [Releases](https://github.com/redtidev1918/UEAgentDevKit/releases)
 
-## Latest version: `v0.5.0` (2026-11-30)
+## Latest version: `v0.5.1` (2026-12-01)
 
-[Release notes and checksums](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.5.0)
+[Release notes and checksums](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.5.1)
 
 **Public Preview.** Check the [validation scope](/en/Reference/COMPATIBILITY.md) before installing.
 
@@ -24,7 +24,7 @@ For a manual download, compare `Get-FileHash -Algorithm SHA256 <file>` with `SHA
 
 | Platform | File | Size | Download |
 |---|---|---|---|
-| All platforms | `RELEASE-METADATA.json` | 2 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.0/RELEASE-METADATA.json) |
-| All platforms | `SHA256SUMS` | 0 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.0/SHA256SUMS) |
-| All platforms | `ueagentdevkit-0.5.0-py3-none-any.whl` | 143 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.0/ueagentdevkit-0.5.0-py3-none-any.whl) |
-| All platforms | `ueagentdevkit-0.5.0.tar.gz` | 132 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.0/ueagentdevkit-0.5.0.tar.gz) |
+| All platforms | `RELEASE-METADATA.json` | 2 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.1/RELEASE-METADATA.json) |
+| All platforms | `SHA256SUMS` | 0 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.1/SHA256SUMS) |
+| All platforms | `ueagentdevkit-0.5.1-py3-none-any.whl` | 143 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.1/ueagentdevkit-0.5.1-py3-none-any.whl) |
+| All platforms | `ueagentdevkit-0.5.1.tar.gz` | 131 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.5.1/ueagentdevkit-0.5.1.tar.gz) |
