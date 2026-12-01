@@ -23,4 +23,5 @@ Default to **Development** mode. Never treat every available verification tool a
 - Reuse prior build/test results on the same code, asset, and input version; state the SHA/input basis when reusing.
 - Read the concise CLI summary first; open `editor.log`, `build.log`, `events.jsonl`, or `result.json` only when investigating a failure.
 - Close the target editor before a native NullRHI run, or use an isolated host.
+- For suspect animation, trace the generation history and compare source curves, expected retargeted poses, raw tracks, and compressed evaluation before adjusting downstream layers or IK. Verify absolute poses for static tracks. Rebuild confirmed defects and cold-read them back.
 - Keep scope honest: passing Automation, generated video, a live process, or a clean package build only proves that check—real gameplay acceptance requires human playtest.

@@ -15,3 +15,5 @@ description: Guard disk space, Git/LFS integrity, and cleanup before large UE bu
 - Protect tracked data, unique source assets, kept evidence, and active experiments.
 - Verify restoration on a separate path before requesting approval to remove an original.
 - Treat local Git/LFS checks separately from remote availability and recovery.
+- Default to one playable local package per project. Record old versions and diagnosis findings in text and keep representative media where visual evidence matters.
+- Honor the requested disposal method. Verify Windows Recycle Bin entries in small batches and stop if recovery cannot be confirmed. Report free-space change separately.
