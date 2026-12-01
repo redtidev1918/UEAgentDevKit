@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.5.0...v0.5.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* verify animation sources and recoverable cleanup ([821381f](https://github.com/redtidev1918/UEAgentDevKit/commit/821381f40500555ddfae94e68f5c37343076e392))
+
+
+### Documentation
+
+* refresh download page (v0.5.0) ([ba4d7bd](https://github.com/redtidev1918/UEAgentDevKit/commit/ba4d7bd3bea0a19a660bd960854ec815b654b5d7))
+
 ## [0.5.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.4.0...v0.5.0) (2026-11-30)
 
 
