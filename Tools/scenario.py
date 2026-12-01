@@ -143,7 +143,7 @@ def connect_monolith(project, folder, local_ddc, save_connection=True):
     return link
 
 
-def close_editor(pid, timeout=60):
+def close_editor(pid, timeout=30):
     """Ask an editor this run cold-started to exit, then force it if it does not.
 
     A running editor (the user's session) is never launched here, so it is never closed.

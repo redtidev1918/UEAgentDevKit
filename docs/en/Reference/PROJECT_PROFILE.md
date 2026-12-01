@@ -55,7 +55,7 @@ ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
 }
 ```
 
-Omit `map` to use the current level. The command refuses existing PIE sessions and refuses to switch away from an unsaved level. It stops its own PIE session. When the run cold-started the editor, it asks that PID to exit afterwards and forces it after 60 seconds, recording the outcome under `editor`; an editor that was already open is always left running. Pass `--keep-editor` to keep a cold-started editor. Set `ready_timeout` to override the 45-second wait for a player pawn.
+Omit `map` to use the current level. The command refuses existing PIE sessions and refuses to switch away from an unsaved level. It stops its own PIE session. When the run cold-started the editor, it asks that PID to exit afterwards and forces it after 30 seconds, recording the outcome under `editor`; an editor that was already open is always left running. Pass `--keep-editor` to keep a cold-started editor. Set `ready_timeout` to override the 45-second wait for a player pawn.
 
 If UE reports an invalid Zen data path on cold launch, use `--local-ddc <existing writable directory>` to select a filesystem cache for that launch.
 

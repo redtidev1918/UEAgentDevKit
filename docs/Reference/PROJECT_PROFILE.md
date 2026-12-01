@@ -55,7 +55,7 @@ ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
 }
 ```
 
-省略 `map` 时使用当前关卡。已有 PIE 会阻止运行，关卡有未保存修改时拒绝切图。运行结束后关闭本轮启动的 PIE。若编辑器由本次运行冷启动，结束后按其 PID 请求正常退出，60 秒未退出再强制结束，结果写入 `editor` 字段；运行前已经打开的编辑器始终保留。需要保留冷启动的编辑器时传 `--keep-editor`。等待玩家 Pawn 默认 45 秒，可用 `ready_timeout` 调整。
+省略 `map` 时使用当前关卡。已有 PIE 会阻止运行，关卡有未保存修改时拒绝切图。运行结束后关闭本轮启动的 PIE。若编辑器由本次运行冷启动，结束后按其 PID 请求正常退出，30 秒未退出再强制结束，结果写入 `editor` 字段；运行前已经打开的编辑器始终保留。需要保留冷启动的编辑器时传 `--keep-editor`。等待玩家 Pawn 默认 45 秒，可用 `ready_timeout` 调整。
 
 如果 UE 在冷启动时报告 Zen 数据路径无效，可用 `--local-ddc <现有可写目录>` 让本次启动使用文件系统缓存。它只影响本次启动。
 

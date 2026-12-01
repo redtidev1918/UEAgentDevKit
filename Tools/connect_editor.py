@@ -585,7 +585,7 @@ def summarize_report(report):
     summary = {key: report[key] for key in (
         "ok", "project", "engine_version", "readiness", "dry_run",
         "editor_pids", "verified_capabilities", "provider", "capability",
-        "endpoint", "identity", "registration", "error", "startup_warning",
+        "endpoint", "identity", "registration", "error", "startup_warning", "launched",
     ) if key in report}
     if "roles" in report:
         summary["roles"] = {
