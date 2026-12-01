@@ -106,8 +106,11 @@ def execute(args):
                 raise ValueError("Build failed; inspect build.log")
         engine_log = folder / "editor.log"
         report_dir = folder / "Automation"
+        extra_args = list(getattr(args, "editor_arg", None) or [])
+        if any(not isinstance(a, str) or not a.strip() or any(c in a for c in "\r\n") for a in extra_args):
+            raise ValueError("Each editor_arg must be a single-line nonempty string")
         argv = [env["paths"]["editor"], str(project), "/Engine/Maps/Entry", "-unattended", "-NullRHI",
-                "-nosound", "-nosplash", "-NoMessaging", "-FORCELOGFLUSH",
+                "-nosound", "-nosplash", "-NoMessaging", "-FORCELOGFLUSH", *extra_args,
                 f"-ExecCmds=Automation RunTests {test};Quit", f"-ReportExportPath={report_dir}", f"-AbsLog={engine_log}"]
         if not args.native:
             with socket.socket() as sock:
@@ -224,6 +227,7 @@ def main():
             sub.add_argument("--target")
             sub.add_argument("--native", action="store_true", help="Use UE Automation without the optional MCP provider")
             sub.add_argument("--skip-build", action="store_true", help="Skip Build.bat when binaries already match the current source")
+            sub.add_argument("--editor-arg", action="append", default=[], help="Extra flag passed to UnrealEditor-Cmd (repeatable)")
             sub.add_argument("--timeout", type=int, default=300, help="Seconds per stage")
     check = subs.add_parser("check-report")
     check.add_argument("index", type=Path)

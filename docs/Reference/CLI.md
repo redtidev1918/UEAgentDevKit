@@ -30,8 +30,7 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
-                  ...
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report} ...
 
 Win64 UE project inspection, isolated Automation, and offline report
 validation.
@@ -146,19 +145,22 @@ options:
 ```text
 usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
                       [--engine ENGINE] [--test TEST] [--target TARGET]
-                      [--native] [--skip-build] [--timeout TIMEOUT]
+                      [--native] [--skip-build] [--editor-arg EDITOR_ARG]
+                      [--timeout TIMEOUT]
 
 options:
-  -h, --help         show this help message and exit
+  -h, --help            show this help message and exit
   --project PROJECT
-  --profile PROFILE  Read project, engine and Automation defaults from JSON
+  --profile PROFILE     Read project, engine and Automation defaults from JSON
   --engine ENGINE
   --test TEST
   --target TARGET
-  --native           Use UE Automation without the optional MCP provider
-  --skip-build       Skip Build.bat when binaries already match the current
-                     source
-  --timeout TIMEOUT  Seconds per stage
+  --native              Use UE Automation without the optional MCP provider
+  --skip-build          Skip Build.bat when binaries already match the current
+                        source
+  --editor-arg EDITOR_ARG
+                        Extra flag passed to UnrealEditor-Cmd (repeatable)
+  --timeout TIMEOUT     Seconds per stage
 ```
 
 ### `ueagent check-report --help`
@@ -219,7 +221,7 @@ options:
 usage: scenario.py [-h] --profile PROFILE [--allow-project-probe]
                    [--local-ddc LOCAL_DDC] [--endpoint ENDPOINT] [--no-record]
                    [--no-video] [--no-audio] [--no-assertions] [--no-evidence]
-                   [--verbose]
+                   [--verbose] [--keep-editor]
                    project
 
 Start rendered PIE, run a project scenario and collect synchronized gameplay
@@ -245,6 +247,7 @@ options:
   --no-evidence         Skip extra evidence files and discard raw frames after
                         MP4 verification
   --verbose             Print full JSON result instead of a concise summary
+  --keep-editor         Leave an editor this run cold-started open afterwards
 ```
 
 ### `ueagent verify-animation --help`
@@ -339,8 +342,8 @@ options:
 ### `ueagent timeline --help`
 
 ```text
-usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
-                   OUTPUT
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID
+                   --output OUTPUT
 
 Index the observations and images actually present in one saved run.
 
@@ -418,8 +421,7 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
-                  ...
+                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets} ...
 
 UEAgentDevKit project hygiene CLI and interactive menu.
 
