@@ -46,3 +46,10 @@ ueagent compare "第一次输出的运行目录" "第二次输出的运行目录
 使用 `ueagent media check-frames frames.csv` 检查视口采集的引擎帧是否连续，并查看采集时钟的相邻帧间隔。最小 CSV 使用 `time,engine_frame` 表头及 `0,100`、`0.017,101` 两行。固定步长回放使用 `ueagent media check-frames events.jsonl --first 120 --last 179 --fixed-fps 60`。JSONL 采样包含 `type: "sample"`、`frame`、`engine_frame` 和 `game_delta_s`，范围包含首尾。缺帧、重帧与步长不符会报错。另行检查视频解码与声音，并分别报告采集时钟、模拟步长与实际呈现间隔。
 
 将专用测试工程放在 `UEAGENT_ARTIFACTS/Labs` 下，运行 `ueagent verify-animation <工程.uproject>`。该命令在副本中生成引擎教程动画夹具，记录 Layered Blend、状态机和 Montage 的 PIE 采样到 `calls.jsonl` 和 `result.json`。
+
+## 从源数据排查动画
+
+1. 用 Git 历史、生成清单和导入参数定位受影响的批次。记录源片段、目标包、骨架、生成器版本与配方。核对姿态更新 API 的返回值是否传到下一步，例如 Unreal Python 的 `set_bone_pose` 返回更新后的姿态。
+2. 在同一关键帧或归一化相位比较源曲线的正向运动学、重定向后的预期姿态、`AnimSequence` 原始轨道和压缩求值。核对关键骨骼的平移与旋转、参考姿态、Additive 基准和根运动。静止轨道也要核对绝对姿势。
+3. 只重生确认损坏的目标。重启编辑器并从磁盘回读，检查实际求值。烘焙回归至少覆盖一条应有运动的片段和一个合法静态姿态。源轨道和求值核对通过后，再检查 AnimGraph、Montage、IK 与运行时位移。
+4. 用相同输入和机位复核可见行为。步法要一起看双脚的抬脚、着地与承重，以及骨盆、躯干、头部和双手。世界空间脚趾轨迹和地面距离能定位疑似滑步，承重判断需要结合整段动作。把结论、版本、采样帧号和复现输入写入记录，只保留能说明画面差异的证据。
