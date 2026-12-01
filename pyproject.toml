@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ueagentdevkit"
-version = "0.5.1"
+version = "0.5.2"
 description = "Unreal Engine project diagnostics, native Automation, evidence, and storage tools for Windows"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.5.1...v0.5.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* scenario mouse axis, cold-start cleanup, unreal-mcp naming, and run editor_args ([#16](https://github.com/redtidev1918/UEAgentDevKit/issues/16)) ([d96eb73](https://github.com/redtidev1918/UEAgentDevKit/commit/d96eb73af4c2fd4510495e720c3e58ab91f70036))
+
+
+### Documentation
+
+* refresh download page (v0.5.1) ([20f6640](https://github.com/redtidev1918/UEAgentDevKit/commit/20f664092499f70da7eb97d208756d9ff27b16b9))
+
 ## [0.5.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.5.0...v0.5.1) (2026-12-01)
 
 
