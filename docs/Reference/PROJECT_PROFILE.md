@@ -55,10 +55,10 @@ ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
 }
 ```
 
-省略 `map` 时使用当前关卡。已有 PIE 会阻止运行，关卡有未保存修改时拒绝切图。运行结束后关闭本轮启动的 PIE，编辑器保留打开。等待玩家 Pawn 默认 45 秒，可用 `ready_timeout` 调整。
+省略 `map` 时使用当前关卡。已有 PIE 会阻止运行，关卡有未保存修改时拒绝切图。运行结束后关闭本轮启动的 PIE。若编辑器由本次运行冷启动，结束后按其 PID 请求正常退出，60 秒未退出再强制结束，结果写入 `editor` 字段；运行前已经打开的编辑器始终保留。需要保留冷启动的编辑器时传 `--keep-editor`。等待玩家 Pawn 默认 45 秒，可用 `ready_timeout` 调整。
 
 如果 UE 在冷启动时报告 Zen 数据路径无效，可用 `--local-ddc <现有可写目录>` 让本次启动使用文件系统缓存。它只影响本次启动。
 
-`steps` 支持 `down`、`up`、`wait`、`sample` 和 `axis`。轴值使用 `value`，范围为 -1 到 1。每个按下键须配对释放。断言支持 `eq`、`gte`、`lte`，默认读取 `after`，也可引用 `before` 或命名采样。可检查角色类 `actor_class`、坐标 `cm`、相对起点位移 `displacement_cm`、游戏时间 `seconds` 等。工程可以指定同目录内的 `probe` 脚本并通过 `--allow-project-probe` 授权执行。脚本在编辑器中运行，输出最后一行为 JSON 对象，其键带 `probe.` 前缀供断言使用。
+`steps` 支持 `down`、`up`、`wait`、`sample` 和 `axis`。轴值使用 `value`：普通模拟键范围为 -1 到 1；`MouseX`、`MouseY`、`MouseWheelAxis` 为每帧原始计数，范围为 -1000 到 1000。可选 `hold_seconds`（0–60）在这段时间内逐帧重发该值后归零，并计入总时长，用于持续拖动鼠标视角。每个按下键须配对释放。断言支持 `eq`、`gte`、`lte`，默认读取 `after`，也可引用 `before` 或命名采样。可检查角色类 `actor_class`、坐标 `cm`、相对起点位移 `displacement_cm`、游戏时间 `seconds` 等。工程可以指定同目录内的 `probe` 脚本并通过 `--allow-project-probe` 授权执行。脚本在编辑器中运行，输出最后一行为 JSON 对象，其键带 `probe.` 前缀供断言使用。
 
 退出码 0 要求所有断言和录制均通过。运行目录包含 `gameplay.mp4`、`game.wav`、`events.jsonl`、`result.json`、原始帧与 `artifacts.json`。静音工程可显式设置 `allow_silence: true`，结果仍记录音频 RMS。

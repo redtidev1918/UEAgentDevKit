@@ -6,6 +6,8 @@ If the startup log reports an invalid Zen data path, use `--local-ddc <existing 
 
 For UMG stdio, run `ueagent setup --umg-plugin "PluginDir\UmgMcp.uplugin"` once. Setup uses the installed plugin's lock file and registers its Python frontend in Codex. If the alias is occupied, specify the same new `--umg-alias` at setup and connection. Run `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu` with an existing widget path. Verify the returned root and a known child.
 
+For Epic's official Unreal Engine Skills for Claude Code, enable `ModelContextProtocol` and `AllToolsets` in the project (`"TargetAllowList": ["Editor"]` keeps them out of Shipping), then run `ueagent connect MyGame.uproject --provider epic-mcp`. Epic MCP is registered in the project's `.mcp.json` as `unreal-mcp`, the name the official `unreal-mcp` skill looks for; other clients keep per-project aliases.
+
 If the listener owner differs from the project PID, check the exact project path and run the connection from the editor's Windows session. After registration, reload the client and read a graph edge, the Output Pose or a widget tree. A transport-only result still needs that asset check.
 
 If startup times out, consult `startup.editor_log` and `startup.launch_log`. A nonzero `turnkey_sdk_exit_code` points to the AutomationTool log and the launching user's access to the shared Build.bat lock. If startup fails from a checkout-local virtual environment, retry with a separate installation using `uv tool install ueagentdevkit`.

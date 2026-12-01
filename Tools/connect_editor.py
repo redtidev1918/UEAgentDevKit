@@ -394,6 +394,8 @@ def auto(args):
                 flags.append(f"-ini:Monolith:[/Script/MonolithCore.MonolithSettings]:ServerPort={sock.getsockname()[1]}")
         if cache := getattr(args, "local_ddc", None):
             flags.extend(("-ddc=InstalledNoZenLocalFallback", f"-LocalDataCachePath={cache}"))
+        # Callers own this editor only when the run cold-started it.
+        result["launched"] = True
         try:
             launched = launch_editor.prepare(project, engine, flags, timeout=120,
                                              require_http=bool(http_names),

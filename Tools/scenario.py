@@ -143,6 +143,22 @@ def connect_monolith(project, folder, local_ddc, save_connection=True):
     return link
 
 
+def close_editor(pid, timeout=60):
+    """Ask an editor this run cold-started to exit, then force it if it does not.
+
+    A running editor (the user's session) is never launched here, so it is never closed.
+    """
+    subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True)
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        probe = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, encoding="utf8")
+        if str(pid) not in probe.stdout:
+            return {"pid": pid, "closed": "requested"}
+        time.sleep(1)
+    subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+    return {"pid": pid, "closed": "forced"}
+
+
 def summarize_result(result):
     summary = {"status": result["status"]}
     if "options" in result:
@@ -162,6 +178,8 @@ def summarize_result(result):
         summary["recording"] = rec_summary
     if "detail" in result:
         summary["detail"] = result["detail"]
+    if "editor" in result:
+        summary["editor"] = result["editor"]
     return summary
 
 
@@ -295,6 +313,7 @@ async def run(args, profile, probe, ffmpeg, options=None):
         if probe is not None:
             save(folder / "probe.json", {"sha256": hashlib.sha256(probe.encode("utf8")).hexdigest()})
     result = {"status": "ERROR", "options": options}
+    launched_pid = None
     try:
         lock_path = project.parent / "Saved" / "UEAgentScenario.lock"
         lock_path.parent.mkdir(exist_ok=True)
@@ -304,8 +323,13 @@ async def run(args, profile, probe, ffmpeg, options=None):
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError as exc:
                 raise ValueError("This project already has an active scenario") from exc
-            endpoint = (validate_endpoint(args.endpoint) if args.endpoint
-                        else connect_monolith(project, folder, args.local_ddc, save_connection=options["evidence"])["endpoint"])
+            if args.endpoint:
+                endpoint = validate_endpoint(args.endpoint)
+            else:
+                link = connect_monolith(project, folder, args.local_ddc, save_connection=options["evidence"])
+                endpoint = link["endpoint"]
+                if link.get("launched") and not args.keep_editor:
+                    launched_pid = link["identity"]["pid"]
             async with streamablehttp_client(endpoint) as io, ClientSession(
                     *io[:2], read_timeout_seconds=timedelta(seconds=90)) as session:
                 identity = await session.initialize()
@@ -322,6 +346,8 @@ async def run(args, profile, probe, ffmpeg, options=None):
             error = error.exceptions[0]
         result.update(status="TIMEOUT" if isinstance(error, TimeoutError) else "ERROR",
                       detail=str(error) or type(error).__name__)
+    if launched_pid:
+        result["editor"] = close_editor(launched_pid)
     save(folder / "result.json", result)
     manifest = None
     if options["evidence"]:
@@ -347,6 +373,7 @@ def main():
     parser.add_argument("--no-assertions", action="store_true", help="Run steps without evaluating assertions")
     parser.add_argument("--no-evidence", action="store_true", help="Skip extra evidence files and discard raw frames after MP4 verification")
     parser.add_argument("--verbose", action="store_true", help="Print full JSON result instead of a concise summary")
+    parser.add_argument("--keep-editor", action="store_true", help="Leave an editor this run cold-started open afterwards")
     args = parser.parse_args()
     if args.project.suffix.casefold() != ".uproject" or not args.project.is_file():
         parser.error("Select an existing .uproject")
