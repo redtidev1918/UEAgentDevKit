@@ -15,15 +15,32 @@ def test_profile_paths_relative_to_profile_and_cli_wins(tmp_path):
     profile.write_text(json.dumps({
         "project": "../Game.uproject",
         "engine": "../Engine Root",
-        "automation": {"test": "Game.Smoke", "target": "GameEditor"},
+        "automation": {
+            "test": "Game.Smoke",
+            "target": "GameEditor",
+            "editor_args": ["-DisablePlugins=Monolith"],
+        },
     }))
     args = argparse.Namespace(profile=profile, action="run", project=None, engine=None,
-                              target=None, test="Game.Override")
+                              target=None, test="Game.Override", editor_arg=["-NoVerifyGC"])
     apply_project_defaults(args, tmp_path / "Fixture.uproject")
     assert args.project.resolve() == tmp_path / "Game.uproject"
     assert args.engine.resolve() == tmp_path / "Engine Root"
     assert args.target == "GameEditor"
     assert args.test == "Game.Override"
+    assert args.editor_arg == ["-DisablePlugins=Monolith", "-NoVerifyGC"]
+
+
+def test_profile_rejects_invalid_editor_args(tmp_path):
+    profile = tmp_path / "profile.json"
+    profile.write_text(json.dumps({
+        "project": "Game.uproject",
+        "automation": {"editor_args": ["-DisablePlugins=Monolith", ""]},
+    }))
+    args = argparse.Namespace(profile=profile, action="run", project=None, engine=None,
+                              target=None, test="Game.Smoke", editor_arg=[])
+    with pytest.raises(ValueError, match="editor_args"):
+        apply_project_defaults(args, tmp_path / "Fixture.uproject")
 
 
 def test_disk_budget_has_no_workstation_drive_policy(tmp_path, monkeypatch):

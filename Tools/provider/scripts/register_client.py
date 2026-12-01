@@ -289,6 +289,17 @@ HOSTS = {"dsh": register_dsh,
          "codex": register_codex}
 
 
+# Epic's official Unreal Engine Skills for Claude Code look for this server name.
+OFFICIAL_SKILL_NAME = "unreal-mcp"
+
+
+def host_entry_name(args, host, name):
+    """Claude's project .mcp.json is per project, so Epic MCP takes the name the official skills expect."""
+    if host == "claude" and args.provider == "epic-mcp" and not args.name:
+        return OFFICIAL_SKILL_NAME
+    return name
+
+
 def run(args):
     base = endpoint(args)
     name = args.name or entry_name(args.provider, args.project, args.engine_minor)
@@ -307,12 +318,12 @@ def run(args):
                     {"dsh": dsh_config, "antigravity": antigravity_config,
                      "claude": claude_config, "json": lambda a: Path(a.config),
                      "codex": codex_config}[host](args)),
-                    "entry": {"name": name, "url": base["url"]}} for host in hosts],
+                    "entry": {"name": host_entry_name(args, host, name), "url": base["url"]}} for host in hosts],
                 "agent_direct_call": "dry-run only; nothing written"}
     reports = []
     for host in hosts:
         try:
-            report = HOSTS[host](args, name, base)
+            report = HOSTS[host](args, host_entry_name(args, host, name), base)
             report["ok"] = report.get("verified", False) or report.get("action") == "reused"
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
             report = {"host": host, "ok": False, "action": "failed",

@@ -4,6 +4,8 @@
 
 使用 UMG 的 stdio 提供方时，首次配置运行 `ueagent setup --umg-plugin "插件目录\UmgMcp.uplugin"`。它使用插件自带锁文件安装 Python 前端依赖，并将启动命令登记到 Codex。别名冲突时可在 setup 和 connect 两处使用相同的 `--umg-alias`。再运行 `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu`，把路径换成已有控件蓝图。读回结果应包含已知根控件与子控件。
 
+使用 Epic 官方 Unreal Engine Skills（Claude Code 插件）时，在工程中启用 `ModelContextProtocol` 与 `AllToolsets`（可用 `"TargetAllowList": ["Editor"]` 限定编辑器目标，避免进入 Shipping），再运行 `ueagent connect MyGame.uproject --provider epic-mcp`。官方 MCP 在工程 `.mcp.json` 中固定登记为 `unreal-mcp`，即官方 `unreal-mcp` skill 查找的名称；其它客户端仍使用按工程区分的别名。
+
 | 报告或现象 | 怎么处理 |
 | --- | --- |
 | disabled | 保存并退出该工程，用指定能力及 `--auto-enable` 重连 |

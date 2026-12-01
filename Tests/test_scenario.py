@@ -143,3 +143,19 @@ def test_concise_summaries_and_skip_build():
     assert conn["identity"]["verified"] is True
     assert conn["roles"] == {"editor": {"provider": "monolith", "state": "verified"}}
     assert "task_routes" not in conn
+
+
+def test_mouse_axis_accepts_raw_counts_and_hold(tmp_path):
+    def load(step):
+        file = tmp_path / "scenario.json"
+        file.write_text(json.dumps({"version": 1, "seconds": 5, "steps": [step],
+                                    "assertions": [{"field": "seconds", "op": "gte", "value": 0}]}))
+        return scenario.load_profile(file, False)
+
+    load({"op": "axis", "key": "MouseY", "value": -40, "hold_seconds": 0.5})
+    with pytest.raises(ValueError, match="Gamepad_LeftY must be within"):
+        load({"op": "axis", "key": "Gamepad_LeftY", "value": 2})
+    with pytest.raises(ValueError, match="hold_seconds"):
+        load({"op": "axis", "key": "MouseX", "value": 5, "hold_seconds": 61})
+    with pytest.raises(ValueError, match="leave time"):
+        load({"op": "axis", "key": "MouseX", "value": 5, "hold_seconds": 5})
