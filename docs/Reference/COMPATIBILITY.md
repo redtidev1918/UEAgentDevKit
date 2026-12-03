@@ -1,5 +1,7 @@
 # 支持矩阵
 
+开发工作流 Skill 是 Markdown，可随 CLI 安装。Learning First、本地文档站和多人开发规则由项目按需启用。Node.js、VitePress 和多人模式均不是 Skill 的安装或运行依赖。 [安装与升级](../Agent/GETTING_STARTED.md)
+
 | 环境 | 已验证 |
 | --- | --- |
 | 单台 Windows x64，UE 5.8.4，Python 3.14.7 | 四个工程的指定原生 Automation 用例 |

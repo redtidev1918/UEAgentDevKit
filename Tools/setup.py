@@ -55,15 +55,19 @@ def install_skills(destination):
     files = sorted(source.glob("*/SKILL.md"))
     if not files:
         raise ValueError("Missing packaged skills")
-    installed = []
-    for file in files:
-        target = destination / file.parent.name / file.name
+    targets = [(file, destination / file.parent.name / file.name) for file in files]
+    for file, target in targets:
         if target.exists() and target.read_bytes() != file.read_bytes():
             raise ValueError("Existing skill differs: " + str(target))
+    installed = []
+    for file, target in targets:
         target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists():
+        try:
             with target.open("xb") as out:
                 out.write(file.read_bytes())
+        except FileExistsError:
+            if target.read_bytes() != file.read_bytes():
+                raise ValueError("Existing skill differs: " + str(target)) from None
         installed.append(str(target))
     return installed
 

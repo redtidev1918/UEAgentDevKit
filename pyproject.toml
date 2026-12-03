@@ -50,6 +50,7 @@ Tools = ["provider/LICENSE", "provider/capabilities.json", "provider/scripts/*.p
 "share/ueagentdevkit/skills/ue-editor-connection" = ["Skills/ue-editor-connection/SKILL.md"]
 "share/ueagentdevkit/skills/ue-automation-evidence" = ["Skills/ue-automation-evidence/SKILL.md"]
 "share/ueagentdevkit/skills/ue-project-hygiene" = ["Skills/ue-project-hygiene/SKILL.md"]
+"share/ueagentdevkit/skills/ue-development-workflow" = ["Skills/ue-development-workflow/SKILL.md"]
 "share/ueagentdevkit/association" = [
     "External/unreal-association-doctor/LICENSE",
     "External/unreal-association-doctor/Repair-UnrealAssociation.ps1",
