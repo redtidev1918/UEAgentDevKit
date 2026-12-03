@@ -4,6 +4,8 @@ UEAgentDevKit 帮你把 AI Agent 接入 Unreal Editor。可以从读一个蓝图
 
 [English](README.en.md) · [快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html) · [最新发布](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [MIT](LICENSE)
 
+![18 秒 UE 实测演示，先对照蓝图修改前后的同输入结果，再播放编辑器实录](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+
 ## 第一次使用
 
 准备 Windows x64、Python 3.11+ 和工程所需的 Unreal Engine。打开 PowerShell，把下面的路径换成你电脑上实际的 `.uproject` 文件。
@@ -16,6 +18,19 @@ ueagent connect $project --capability blueprint --dry-run
 ~~~
 
 最后一条命令会预览蓝图工具的连接方案。打开[快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html#read-blueprint)完成连接，再请 Agent 读出一个已有蓝图的事件和连线。也可以用 `uv tool install ueagentdevkit` 安装。
+
+## 修改、重放、对照
+
+同一测试地图、同一段 W 键输入。修改蓝图后，角色位移从 **0 米**变为 **16 米**。 [实测数据](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+
+![两次 Unreal Editor 实测的游戏画面，左侧修改前 0 米，右侧修改后 16 米](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png)
+
+```mermaid
+flowchart LR
+    A["Agent"] -->|"连接"| B["Unreal Editor · MCP"]
+    B -->|"保存改动"| C["用相同输入试玩"]
+    C --> D["核对断言 · 对照画面"]
+```
 
 ## 接下来可以做什么
 

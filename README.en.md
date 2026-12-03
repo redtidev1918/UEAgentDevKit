@@ -4,6 +4,8 @@ UEAgentDevKit connects AI agents to Unreal Editor. Start by reading a Blueprint,
 
 [简体中文](README.md) · [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [MIT](LICENSE)
 
+![18-second Unreal demo showing a Blueprint before-and-after comparison and a live editor capture](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+
 ## Get started
 
 You'll need Windows x64, Python 3.11+, and the Unreal Engine version your project uses. Open PowerShell and replace the example path with the full path to your `.uproject` file.
@@ -16,6 +18,19 @@ ueagent connect $project --capability blueprint --dry-run
 ~~~
 
 The last command previews the Blueprint connection. Follow the [quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html#read-blueprint) to connect and have your agent read an event and its wiring from an existing Blueprint. You can also install with `uv tool install ueagentdevkit`.
+
+## Edit, replay, compare
+
+Same test map, same W input. The character moved **0 m** before the Blueprint edit and **16 m** afterward. [Run data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+
+![Side-by-side gameplay frames from Unreal Editor, with 0 m of movement before the edit and 16 m afterward](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png)
+
+```mermaid
+flowchart LR
+    A["Agent"] -->|"Connect"| B["Unreal Editor · MCP"]
+    B -->|"Save edit"| C["Replay the same input"]
+    C --> D["Check assertions · Compare captures"]
+```
 
 ## What to try next
 
