@@ -15,6 +15,11 @@ Read the project's AGENTS.md and current handoff. Follow their product goals, ac
 - Save completed work, its evidence and any limits. Continue to the next independent item inside the agreed scope. Audits, plans and documentation support delivery. Their volume does not establish feature completion.
 - If blocked, make a small number of attempts with different evidence-based hypotheses. Stop repeating unchanged failures. Record the cause or remaining question, the protected work and a resume step, then switch to an independent item. Keep local implementation and validation moving during an unrelated LFS, network, documentation build or publishing failure. Record local commits, remote branch state and remote asset recovery separately.
 
+## Source First for ports with accessible upstream source
+
+- Before implementing or changing a ported feature, read the upstream code, configuration and assets for that feature at the reference revision. Observe the feature in the running original. Use descriptions and screenshots to direct the investigation, and base implementation on the actual design, data and behavior.
+- Choose Unreal-native mechanisms that preserve the observed intent. In the existing porting notes, record upstream paths and key behavior, the Unreal classes and assets, the reasons for material differences, and the actual side-by-side checks. Use comparable inputs or viewpoints and record any verification limits. Apply this to the feature being changed.
+
 ## Choose one implementation and one data owner
 
 - Start with the smallest appropriate Unreal feature. Use Gameplay Framework classes, components or Subsystems for ownership and lifecycle. Prefer Blueprint and AnimGraph for editable orchestration, Enhanced Input for bindings, UMG for UI, and Material, Niagara or MetaSounds for presentation. Keep core algorithms, lifecycle, authority and demonstrated performance hotspots in C++ where appropriate.
