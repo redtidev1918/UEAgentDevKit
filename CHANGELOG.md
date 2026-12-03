@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.6.1...v0.7.0) (2026-12-03)
+
+
+### Features
+
+* connect to Epic Niagara Toolsets ([#23](https://github.com/redtidev1918/UEAgentDevKit/issues/23)) ([3da3184](https://github.com/redtidev1918/UEAgentDevKit/commit/3da3184aeccef90cb2521296fc8f8b1cec879527))
+
+
+### Documentation
+
+* refresh download page (v0.6.1) ([93e5d51](https://github.com/redtidev1918/UEAgentDevKit/commit/93e5d51c3ccda90248ce7dc3f5a2e61cc5dd79e3))
+* show real Unreal runs in the README ([#22](https://github.com/redtidev1918/UEAgentDevKit/issues/22)) ([85e9b4c](https://github.com/redtidev1918/UEAgentDevKit/commit/85e9b4cb1e5d2d638794e65a5aa988c9d10f3405))
+
 ## [0.6.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.6.0...v0.6.1) (2026-12-03)
 
 
