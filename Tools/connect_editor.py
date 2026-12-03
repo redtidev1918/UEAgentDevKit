@@ -138,14 +138,33 @@ def verify_and_register(args, report, env, check_identity=None):
     if report.get("ok") and not args.dry_run and report["provider"] == "epic-mcp":
         sys.path.insert(0, str(SCRIPTS))
         from connect import probe_command
-        camera = subprocess.run([*probe_command(), str(SCRIPTS / "probe.py"), "--epic-camera",
-                                 "http", report["endpoint"]], capture_output=True,
-                                encoding="utf-8", timeout=60, env=env)
-        if camera.returncode:
-            report["viewport"] = {"verified": False, "next": "Check EditorToolset and the active viewport"}
+        if args.capability == "niagara":
+            command = [*probe_command(), str(SCRIPTS / "probe.py"), "--epic-niagara"]
+            if asset := getattr(args, "asset", None):
+                command.extend(["--asset", asset])
+            probe = subprocess.run([*command, "http", report["endpoint"]], capture_output=True,
+                                   encoding="utf-8", timeout=60, env=env)
+            if probe.returncode:
+                report["niagara"] = {"verified": False, "stage": "transport",
+                                     "error": probe.stderr.strip() or "Niagara readback did not complete"}
+            else:
+                try:
+                    result = json.loads(probe.stdout.strip().splitlines()[-1])
+                    if not isinstance(result, dict) or not isinstance(result.get("verified"), bool):
+                        raise ValueError("Missing verification status")
+                    report["niagara"] = result
+                except (IndexError, ValueError):
+                    report["niagara"] = {"verified": False, "stage": "response",
+                                         "error": "Could not decode the Niagara probe report"}
         else:
-            transform = json.loads(camera.stdout.strip().splitlines()[-1])["GetCameraTransform"]
-            report["viewport"] = {"verified": True, "transform": transform}
+            camera = subprocess.run([*probe_command(), str(SCRIPTS / "probe.py"), "--epic-camera",
+                                     "http", report["endpoint"]], capture_output=True,
+                                     encoding="utf-8", timeout=60, env=env)
+            if camera.returncode:
+                report["viewport"] = {"verified": False, "next": "Check EditorToolset and the active viewport"}
+            else:
+                transform = json.loads(camera.stdout.strip().splitlines()[-1])["GetCameraTransform"]
+                report["viewport"] = {"verified": True, "transform": transform}
     proof_role = "blueprint" if args.capability == "editor" else args.capability
     if (report.get("ok") and not args.dry_run and
             (report["provider"], proof_role) in {
@@ -181,6 +200,8 @@ def capability_verified(role, details):
         return True
     if role == "umg":
         return bool(details.get("readback", {}).get("root_widget"))
+    if role == "niagara":
+        return bool(details.get("niagara", {}).get("verified"))
     graph = details.get("graph") or {}
     return graph.get("role") == role and bool(graph.get("verified"))
 
@@ -266,8 +287,16 @@ def auto(args):
         for name in names:
             try:
                 if name not in local_plugins:
-                    local_plugins[name] = connect.plugin_state(project, engine, name, model)
+                    local_plugins[name] = (connect.plugin_state(project, engine, name, model, role)
+                                           if role == "niagara" else connect.plugin_state(project, engine, name, model))
                 plugins = local_plugins[name]
+                required = set(routing.providers(model)[name].get("capabilityPlugins", {}).get(role, []))
+                if required:
+                    required.update(routing.providers(model)[name]["pluginNames"])
+                    if missing := required - {plugin["plugin"] for plugin in plugins}:
+                        row["attempts"].append(dict(provider=name, state="not-installed",
+                                                     error="Missing plugins: " + ", ".join(sorted(missing))))
+                        continue
                 mismatch = None
                 for p in plugins:
                     if p["declared_engine"] and routing.engine_key(p["declared_engine"]) != routing.engine_key(version):
@@ -283,7 +312,8 @@ def auto(args):
                     row["attempts"].append(dict(provider=name, state="incompatible",
                                                  error=mismatch))
                     continue
-                available = any(p["enabled"] for p in plugins)
+                available = (required <= {p["plugin"] for p in plugins if p["enabled"]}
+                             if required else any(p["enabled"] for p in plugins))
                 package = package_for(name, version)
                 source_build = False
                 if package is None and getattr(args, "build_source", False):
@@ -309,7 +339,7 @@ def auto(args):
                     local_plugins[name] = plugins
                     available = any(p["enabled"] for p in plugins)
                 if plugins and not available and not snapshot["editor_pids"] and (
-                        args.auto_enable or name in attempted_installs):
+                        args.auto_enable or name in attempted_installs or (required and args.dry_run)):
                     changes[name] = [p["plugin"] for p in plugins if not p["enabled"]]
                     available = True
                 state = "eligible" if available else "disabled" if plugins else "not-installed"
@@ -532,7 +562,9 @@ def auto(args):
                 row.update(provider=name, state="verified", connection=details)
                 connected.add(name)
                 break
-            row["attempts"].append(dict(provider=name, state="capability-unverified"))
+            row["attempts"].append(dict(provider=name, state="capability-unverified",
+                                         **({"error": details["niagara"]["error"]}
+                                            if details.get("niagara", {}).get("error") else {})))
             if first_transport is None:
                 first_transport = (name, details)
         else:
@@ -592,6 +624,8 @@ def summarize_report(report):
             row["role"]: {k: row[k] for k in ("provider", "state") if k in row}
             for row in report["roles"]
         }
+    if "niagara" in report:
+        summary["niagara"] = report["niagara"]
     if report.get("playtest", {}).get("target_plugin_declared"):
         summary["playtest"] = {k: report["playtest"][k] for k in ("state", "port", "error") if k in report["playtest"]}
     return summary
@@ -604,7 +638,7 @@ def main():
     parser.add_argument("--project", type=Path)
     parser.add_argument("--provider", default="auto")
     parser.add_argument("--widget", help="Read a known /Game widget tree from the matched UMG instance")
-    parser.add_argument("--asset", help="Asset to read for --capability blueprint or animgraph")
+    parser.add_argument("--asset", help="Asset to read for --capability blueprint, animgraph or niagara")
     parser.add_argument("--client", default="codex")
     parser.add_argument("--capability", default="auto")
     parser.add_argument("--engine")
@@ -633,8 +667,8 @@ def main():
         args.project = Path(selected)
     if args.capability == "auto" and args.provider != "auto":
         parser.error("Select --capability with an explicit provider")
-    if args.asset and args.capability not in ("blueprint", "animgraph"):
-        parser.error("--asset requires --capability blueprint or animgraph")
+    if args.asset and args.capability not in ("blueprint", "animgraph", "niagara"):
+        parser.error("--asset requires --capability blueprint, animgraph or niagara")
     report = auto(args)
     if args.verbose:
         print(json.dumps(report, indent=2, ensure_ascii=False))

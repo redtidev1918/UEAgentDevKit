@@ -7,6 +7,10 @@
 | 单台 Windows x64，UE 5.8.4，Python 3.14.7 | 四个工程的指定原生 Automation 用例 |
 | GitHub Windows runner，Python 3.11 | Python 检查与 wheel/sdist，无 UE |
 
+## Niagara · Windows x64 / UE 5.8.4
+
+Epic 原生端点已验证 PID 匹配、系统与发射器读回、基于模板创建系统、发射器增删、模块输入和 User Parameter 绑定、Sprite Renderer 修改。隔离工程的 Spawn Count 由 20 改为 47，编译并保存后重启，读回仍为 47。对于不存在的资产，CLI 保留已匹配的端点，并报告 `asset-read`，不会判定 Niagara 可用。 [操作练习](../Guides/MCP.md#niagara-原生编辑练习)
+
 ## v0.3.0 功能对齐验收
 
 公开 DevKit 和公开 unreal-editor-mcp 维护通用实现。下游负责自己的场景、输入、断言和资产。ReleaseGraph 的构建及 PyPI 修复流程检查同一份[逐项实测记录](./parity-evidence.json)。仍有待验项时，候选版本不能发布。

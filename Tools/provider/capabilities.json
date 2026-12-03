@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-26",
+  "updated": "2026-12-03",
   "notes": [
     "只记录本机真实证据；status 取值为 statusVocabulary 中的值。",
     "tested 列出实际跑过的引擎版本与 CL；其他版本不得继承这些结论。",
@@ -25,6 +25,7 @@
     "control-rig",
     "umg",
     "material",
+    "niagara",
     "data-table",
     "data-asset",
     "level",
@@ -283,6 +284,7 @@
       "id": "epic-mcp",
       "title": "Epic 官方 MCP (ModelContextProtocol)",
       "pluginNames": ["ModelContextProtocol"],
+      "capabilityPlugins": {"niagara": ["NiagaraToolsets"]},
       "source": "UE 5.8 Engine/Plugins/Experimental/ModelContextProtocol",
       "license": "Epic EULA",
       "declaredEngineRange": "5.8 (引擎内置实验插件)",
@@ -319,6 +321,7 @@
       "tools": {"shape": "3 个 meta-tool / 36 toolsets", "driver": "scripts/probe.py"},
       "capabilities": {
         "editor": "passed",
+        "niagara": "partial",
         "blueprint": "not-tested",
         "animgraph": "partial",
         "animation-assets": "not-tested",
@@ -496,6 +499,12 @@
       "capability": "blueprint",
       "providers": ["monolith", "nwiro"],
       "reason": "Monolith 与 Nwiro 已在 IronVolley 读回 K2 蓝图"
+    },
+    {
+      "engine": "5.8",
+      "capability": "niagara",
+      "providers": ["epic-mcp"],
+      "reason": "UE 5.8.4 的 NiagaraToolsets 实际完成 System 摘要、发射器堆栈、模板创建与编译状态回读"
     },
     {
       "engine": "5.8",

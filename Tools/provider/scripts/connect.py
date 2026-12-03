@@ -33,10 +33,11 @@ class ConnectError(RuntimeError):
         self.details = details
 
 
-def plugin_state(project, engine, provider, model):
+def plugin_state(project, engine, provider, model, capability=None):
     """Installed descriptors for a provider plus whether UE will load them."""
-    wanted = {str(n).casefold()
-              for n in routing.providers(model)[provider]["pluginNames"]}
+    provider_data = routing.providers(model)[provider]
+    supplemental = provider_data.get("capabilityPlugins", {}).get(capability, [])
+    wanted = {str(n).casefold() for n in [*provider_data["pluginNames"], *supplemental]}
     roots = [project.parent / "Plugins"]
     if engine:
         roots.append(Path(engine) / "Engine/Plugins")

@@ -19,6 +19,8 @@ ueagent connect $project --capability blueprint --dry-run
 
 最后一条命令会预览蓝图工具的连接方案。打开[快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html#read-blueprint)完成连接，再请 Agent 读出一个已有蓝图的事件和连线。也可以用 `uv tool install ueagentdevkit` 安装。
 
+UE 5.8.4 可通过 `--capability niagara` 连接 Epic Niagara Toolsets，读取真实系统与发射器。 [Niagara 编辑练习](docs/Guides/MCP.md#niagara-原生编辑练习)
+
 ## 修改、重放、对照
 
 同一测试地图、同一段 W 键输入。修改蓝图后，角色位移从 **0 米**变为 **16 米**。 [实测数据](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)

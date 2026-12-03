@@ -53,6 +53,8 @@ ueagent connect $project --capability blueprint --asset $asset
 
 核对回答和编辑器里的连线。CLI 的内置登记默认针对 Codex，使用其他客户端时请参照[提供方指南](./Guides/MCP.md)配置可用连接。
 
+UE 5.8.4 的 Niagara 工程可使用 `ueagent connect $project --capability niagara --no-install` 核对原生工具和模板读回。指定自己的系统时用 `--asset /Game/FX/NS_Example`。 [Niagara 编辑练习](./Guides/MCP.md#niagara-原生编辑练习)
+
 ## 遇到问题 {#troubleshooting}
 
 | 看到的现象 | 先检查这里 |
