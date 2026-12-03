@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.5.2...v0.6.0) (2026-12-03)
+
+
+### Features
+
+* ship an Unreal development workflow skill ([#18](https://github.com/redtidev1918/UEAgentDevKit/issues/18)) ([2b8f92b](https://github.com/redtidev1918/UEAgentDevKit/commit/2b8f92b7fbad877888b2bb33d56b34ce0abf26d9))
+
+
+### Documentation
+
+* refresh download page (v0.5.2) ([300135b](https://github.com/redtidev1918/UEAgentDevKit/commit/300135b3772e95932fa6b9d5f7ea843bef22f63d))
+
 ## [0.5.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.5.1...v0.5.2) (2026-12-01)
 
 
