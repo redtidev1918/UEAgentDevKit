@@ -27,12 +27,9 @@ UE 5.8.4 可通过 `--capability niagara` 连接 Epic Niagara Toolsets，读取�
 
 ![两次 Unreal Editor 实测的游戏画面，左侧修改前 0 米，右侧修改后 16 米](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png)
 
-```mermaid
-flowchart LR
-    A["Agent"] -->|"连接"| B["Unreal Editor · MCP"]
-    B -->|"保存改动"| C["用相同输入试玩"]
-    C --> D["核对断言 · 对照画面"]
-```
+1. 让 Agent 通过 MCP 连接 Unreal Editor。
+2. 保存改动，用相同的输入再次试玩。
+3. 核对测试断言，比较改动前后的游戏画面。
 
 ## 接下来可以做什么
 
