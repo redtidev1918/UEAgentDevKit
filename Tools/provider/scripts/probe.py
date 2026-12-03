@@ -1,9 +1,10 @@
-"""Discover MCP tools and optionally read the Epic editor viewport camera."""
+"""Discover MCP tools and optionally read from a verified Epic toolset."""
 import argparse
 import asyncio
 import json
 import os
 from pathlib import Path
+import re
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -56,6 +57,59 @@ async def read_epic_camera(session):
     print(json.dumps({camera: transform}))
 
 
+NIAGARA_TOOLS = "NiagaraToolsets.NiagaraToolset_System"
+NIAGARA_TEMPLATE = "/Niagara/DefaultAssets/Templates/Systems/DirectionalBurst.DirectionalBurst"
+
+
+async def read_epic_niagara(session, asset=None):
+    """Check the actual registered Niagara toolset with a read-only system probe."""
+    path = asset or NIAGARA_TEMPLATE
+    leaf = path.rsplit("/", 1)[-1]
+
+    def failure(stage, error):
+        return {"verified": False, "stage": stage, "asset": path, "error": error}
+
+    async def text_query(name, arguments, stage):
+        result = await session.call_tool(name, arguments)
+        content = "\n".join(item.text for item in result.content if item.type == "text")
+        return (None, failure(stage, content or f"{name} returned an MCP error")) if result.isError else (content, None)
+
+    if not path.startswith("/") or not leaf:
+        return failure("asset-path", "Use an Unreal package or object path")
+    if "." not in leaf:
+        path += "." + leaf
+    groups, error = await text_query("list_toolsets", {}, "toolset-discovery")
+    if error:
+        return error
+    if not re.search(r"(?m)^- " + re.escape(NIAGARA_TOOLS) + r":", groups):
+        return failure("toolset-discovery", "The matched editor did not register NiagaraToolsets")
+    description, error = await text_query("describe_toolset", {"toolset_name": NIAGARA_TOOLS}, "tool-schema")
+    if error:
+        return error
+    try:
+        tool = next(item for item in json.loads(description)["tools"]
+                    if item["name"].rsplit(".", 1)[-1] == "GetSystemSummary")
+        reference = tool["inputSchema"]["properties"]["system"]["properties"]["refPath"]
+        if reference["type"] != "string":
+            raise ValueError("system.refPath is not a string")
+    except (KeyError, StopIteration, TypeError, ValueError):
+        return failure("tool-schema", "Expected GetSystemSummary with a system.refPath string")
+    response, error = await text_query("call_tool", {"toolset_name": NIAGARA_TOOLS,
+        "tool_name": "GetSystemSummary", "arguments": {"system": {"refPath": path}}}, "asset-read")
+    if error:
+        return error
+    try:
+        result = json.loads(response)["returnValue"]
+        if result is None or isinstance(result, dict) and result.get("systemName") in ("", "None"):
+            return failure("asset-read", f"Niagara provider could not read {path}")
+        if not isinstance(result["systemName"], str) or not isinstance(result["emitters"], list):
+            raise TypeError("Unexpected system summary")
+    except (KeyError, TypeError, ValueError):
+        return failure("response", "Unexpected GetSystemSummary result")
+    return {"verified": True, "asset": path, "system_name": result["systemName"],
+            "emitters": result["emitters"], "toolset": NIAGARA_TOOLS}
+
+
 async def probe(args):
     if args.transport == "http":
         transport = streamablehttp_client(args.endpoint, headers=http_headers(args))
@@ -83,11 +137,15 @@ async def probe(args):
                         stream.write(json.dumps(record, ensure_ascii=False) + "\n")
             if args.epic_camera:
                 await read_epic_camera(session)
+            if args.epic_niagara:
+                print(json.dumps(await read_epic_niagara(session, args.asset)))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--epic-camera", action="store_true", help="read the Epic HTTP editor viewport after discovery")
+    parser.add_argument("--epic-niagara", action="store_true", help="read a system through the registered Niagara Toolset")
+    parser.add_argument("--asset", help="Niagara system to use for --epic-niagara")
     parser.add_argument("--bearer-token-file", help="file holding a Bearer token for an authenticated HTTP endpoint")
     parser.add_argument("--bearer-token-env", help="environment variable holding a Bearer token")
     parser.add_argument("--bearer-raw", action="store_true",
@@ -97,8 +155,8 @@ if __name__ == "__main__":
     parser.add_argument("endpoint", help="URL or stdio executable")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args()
-    if args.epic_camera and args.transport != "http":
-        parser.error("--epic-camera requires the http transport")
+    if (args.epic_camera or args.epic_niagara) and args.transport != "http":
+        parser.error("Epic toolset verification requires the http transport")
     if args.transport == "http" and args.arguments:
         parser.error("HTTP mode takes a single URL")
     if args.transport != "http" and (args.bearer_token_file or args.bearer_token_env):

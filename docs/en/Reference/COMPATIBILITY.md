@@ -7,6 +7,10 @@ The development workflow skill is Markdown and installs with the CLI. Projects o
 | One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | Named native Automation tests in four projects |
 | GitHub Windows runner, Python 3.11 | Python checks and wheel/sdist, without UE |
 
+## Niagara · Windows x64 / UE 5.8.4
+
+Verified on the Epic endpoint: PID matching, system and emitter readback, system creation from a template, emitter add and remove, stack inputs and user parameter links, and a Sprite Renderer edit. The isolated system's Spawn Count changed from 20 to 47 and returned 47 after compile, save and restart. A missing asset keeps the attributed endpoint and reports `asset-read` without passing the Niagara capability probe. [Editing exercise](../Guides/MCP.md#edit-a-niagara-system-with-epics-toolset)
+
 ## v0.3.0 feature parity
 
 The two public repositories own the reusable implementation. The game owns its scenarios, asset paths and assertions. ReleaseGraph checks the [acceptance record](../../Reference/parity-evidence.json) before building the next release or repairing its PyPI publication. The [source comparison](../../Reference/COMPATIBILITY.md) identifies the private implementation, public entry point and verification method for each capability.

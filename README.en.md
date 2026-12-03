@@ -19,6 +19,8 @@ ueagent connect $project --capability blueprint --dry-run
 
 The last command previews the Blueprint connection. Follow the [quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html#read-blueprint) to connect and have your agent read an event and its wiring from an existing Blueprint. You can also install with `uv tool install ueagentdevkit`.
 
+On UE 5.8.4, `--capability niagara` attaches to Epic Niagara Toolsets and reads a real system and its emitters. [Niagara editing exercise](docs/en/Guides/MCP.md#edit-a-niagara-system-with-epics-toolset)
+
 ## Edit, replay, compare
 
 Same test map, same W input. The character moved **0 m** before the Blueprint edit and **16 m** afterward. [Run data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)

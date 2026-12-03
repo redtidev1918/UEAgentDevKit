@@ -53,6 +53,8 @@ Save and close the editor for this project before installing or enabling a plugi
 
 Compare the answer with the graph in Unreal Editor. The CLI registers Codex by default. For another client, use the available connection described in the [provider guide](./Guides/MCP.md).
 
+On UE 5.8.4, use `ueagent connect $project --capability niagara --no-install` to verify the native Niagara toolset and read its template. Pass `--asset /Game/FX/NS_Example` to read your own system. [Niagara editing exercise](./Guides/MCP.md#edit-a-niagara-system-with-epics-toolset)
+
 ## Troubleshooting {#troubleshooting}
 
 | What you see | What to check |

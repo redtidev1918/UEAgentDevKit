@@ -12,6 +12,24 @@ If the listener owner differs from the project PID, check the exact project path
 
 If startup times out, consult `startup.editor_log` and `startup.launch_log`. A nonzero `turnkey_sdk_exit_code` points to the AutomationTool log and the launching user's access to the shared Build.bat lock. If startup fails from a checkout-local virtual environment, retry with a separate installation using `uv tool install ueagentdevkit`.
 
+## Edit a Niagara system with Epic's toolset
+
+Enable the bundled `ModelContextProtocol` and `NiagaraToolsets` for the Editor target in UE 5.8.4. Without `--asset`, the read-only probe uses the engine's DirectionalBurst template.
+
+```powershell
+ueagent connect $project --capability niagara --dry-run
+ueagent connect $project --capability niagara --no-install --asset /Game/FX/NS_Example
+```
+
+Use the attached MCP client for this exercise in a blank project.
+
+1. Call `list_toolsets` and `describe_toolset` for `NiagaraToolsets.NiagaraToolset_System`. Use the live schemas with `call_tool` and its `toolset_name`, `tool_name`, and `arguments` fields. An asset reference uses `{"refPath":"/Game/FX/NS_Example.NS_Example"}`.
+2. Call `CreateNiagaraSystem` with `templateSystem` pointing to `/Niagara/DefaultAssets/Templates/Systems/DirectionalBurst.DirectionalBurst`. Use `GetSystemSummary` and `GetEmitterTopology` to inspect the stacks. `AddEmitter` accepts an emitter template.
+3. Use `GetStackInputData` for DirectionalBurst → `EmitterUpdateScript` → `SpawnBurst_Instantaneous` → `Spawn Count`. Keep the returned `/Script/Niagara.NiagaraInt32` type, change 20 to 47 with `SetStackInputData`, and read it again. Renderer edits use `GetRendererData` with `rendererRef` and `SetRendererData` with `renderer`.
+4. Check for `UpToDate` from `GetSystemCompileState` and save in Niagara Editor. Reopen the editor and verify 47 at the same path. Validate appearance or motion changes in the actual level.
+
+`transport-only` means the endpoint matched but the asset probe did not pass. See `niagara.stage` for toolset discovery, tool schema, asset reads and response decoding. The CLI connects and verifies access. Epic supplies the editing calls, and asset saving uses the stock editor.
+
 ## Probe a known HTTP endpoint
 
 On UE 5.4.4 PinWright issues a project-specific bearer token. Start the editor with `--auto-enable --no-register`. From the project root in PowerShell, set `$env:PINWRIGHT_TOKEN = (Get-Content .\Saved\PinWright\gateway-token -Raw).Trim()`, rerun `ueagent connect .\MyGame.uproject --capability blueprint`, and start Codex in that shell. Only the variable name is registered. Set `UEAGENT_PINWRIGHT_TOKEN_ENV` to use a separate variable per concurrent project. Reload the variable and restart the client when the editor rotates the token.

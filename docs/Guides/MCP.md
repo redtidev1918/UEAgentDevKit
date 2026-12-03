@@ -15,6 +15,24 @@
 | transport-only | 在已登记的客户端读取具体资产，核对事件连线、Output Pose 或控件树 |
 | 配置已登记，当前 Agent 仍无工具 | 重载客户端配置，用该客户端实际发起查询 |
 
+## Niagara 原生编辑练习
+
+UE 5.8.4 在编辑器目标启用引擎自带的 `ModelContextProtocol` 和 `NiagaraToolsets`。省略 `--asset` 时，连接会用引擎的 DirectionalBurst 模板做只读探针。
+
+```powershell
+ueagent connect $project --capability niagara --dry-run
+ueagent connect $project --capability niagara --no-install --asset /Game/FX/NS_Example
+```
+
+在空白测试项目中，通过已连接的 MCP 客户端完成一次编辑。
+
+1. 调用 `list_toolsets`，用 `describe_toolset` 读取 `NiagaraToolsets.NiagaraToolset_System` 的实际参数。通过 `call_tool` 指定 `toolset_name`、`tool_name` 和 `arguments`。资源引用用 `{"refPath":"/Game/FX/NS_Example.NS_Example"}`。
+2. 使用 `CreateNiagaraSystem`，将 `templateSystem` 指向 `/Niagara/DefaultAssets/Templates/Systems/DirectionalBurst.DirectionalBurst`。使用 `GetSystemSummary` 与 `GetEmitterTopology` 阅读发射器和堆栈。也可通过 `AddEmitter` 从已知模板添加发射器。
+3. 用 `GetStackInputData` 读取 DirectionalBurst 发射器的 `EmitterUpdateScript` → `SpawnBurst_Instantaneous` → `Spawn Count`。保留返回的 `/Script/Niagara.NiagaraInt32` 类型，通过 `SetStackInputData` 把 20 改为 47，再读回。Renderer 用 `GetRendererData` 和 `SetRendererData`，引用参数分别为 `rendererRef` 和 `renderer`。
+4. 等待 `GetSystemCompileState` 返回 `UpToDate`，在 Niagara Editor 中保存。重开编辑器，用同一路径读回 47。材质和粒子运动改动应在实际关卡验证。
+
+`transport-only` 表示端点已匹配，资产读回尚未通过。查看 `niagara.stage` 区分 Toolset 注册、工具定义、资源读取与返回值错误。CLI 负责连接和只读验证，Epic Toolset 提供实际编辑调用。保存使用编辑器的标准资产保存。
+
 ## 检查已知 HTTP 端点
 
 UE 5.4.4 上的 PinWright 使用工程自己的 bearer token。首次启用时先用 `--auto-enable --no-register` 启动编辑器。在同一 PowerShell 窗口设置 `$env:PINWRIGHT_TOKEN = (Get-Content .\Saved\PinWright\gateway-token -Raw).Trim()`（从工程根目录执行），再运行 `ueagent connect .\MyGame.uproject --capability blueprint` 并从该窗口启动 Codex。登记项仅保存环境变量名称。多个工程同时运行时，可用 `UEAGENT_PINWRIGHT_TOKEN_ENV` 指定不同变量名。编辑器重新签发令牌后，重新载入并启动客户端。

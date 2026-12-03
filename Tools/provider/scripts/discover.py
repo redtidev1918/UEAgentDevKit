@@ -90,7 +90,21 @@ $l = @(Get-NetTCPConnection -State Listen | Select-Object LocalAddress,LocalPort
 """
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps],
                             capture_output=True, encoding="utf-8", timeout=30, check=True)
-    return json.loads(result.stdout)
+    inventory = json.loads(result.stdout)
+    # A PowerShell child can omit an editor that still owns a verified loopback listener.
+    # Merge identities read from the OS; never infer a project from a port or window title.
+    try:
+        from windows_processes import listener_editors
+        by_pid = {row["ProcessId"]: row for row in inventory["processes"]}
+        complete = {pid for pid, row in by_pid.items() if row.get("CommandLine") and row.get("ExecutablePath")}
+        owners = {int(row["OwningProcess"]) for row in inventory["listeners"]
+                  if row["LocalAddress"] in ("127.0.0.1", "::1", "0.0.0.0", "::")}
+        for row in listener_editors(owners - complete):
+            by_pid[row["ProcessId"]] = row
+        inventory["processes"] = list(by_pid.values())
+    except (OSError, AttributeError):
+        pass
+    return inventory
 
 
 def listener_owners(listeners, port):

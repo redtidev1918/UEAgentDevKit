@@ -94,7 +94,8 @@ options:
   --provider PROVIDER
   --widget WIDGET       Read a known /Game widget tree from the matched UMG
                         instance
-  --asset ASSET         Asset to read for --capability blueprint or animgraph
+  --asset ASSET         Asset to read for --capability blueprint, animgraph or
+                        niagara
   --client CLIENT
   --capability CAPABILITY
   --engine ENGINE
