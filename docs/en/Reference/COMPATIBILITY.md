@@ -1,5 +1,7 @@
 # Support matrix
 
+The development workflow skill is Markdown and installs with the CLI. Projects opt into Learning First, a local documentation site and multiplayer workflow as needed. The skill works without Node.js, VitePress or multiplayer. [Install and upgrade](../Agent/GETTING_STARTED.md)
+
 | Environment | Verified |
 | --- | --- |
 | One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | Named native Automation tests in four projects |

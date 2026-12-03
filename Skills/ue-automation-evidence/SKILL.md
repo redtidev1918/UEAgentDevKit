@@ -7,9 +7,9 @@ Default to **Development** mode. Never treat every available verification tool a
 
 ## Modes and stop conditions
 
-- **Development (default)**: Run only the incremental build (or `--skip-build` when source and assets match the last build), the targeted Automation test, or a fast PIE check (`ueagent scenario PROJECT --profile SCENARIO --no-record --no-evidence`, reusing `--endpoint` when the editor is already connected). Stop once the target check passes.
+- **Development (default)**: Choose the smallest checks that cover the changed behavior. Use an incremental build only when needed (or `--skip-build` when binaries match), exact Automation tests, or fast PIE (`ueagent scenario PROJECT --profile SCENARIO --no-record --no-evidence`, reusing `--endpoint` when the editor is already connected). Once enough evidence exists, continue to the next in-scope item.
 - **Diagnosis**: Only enable video/audio capture, `media compare`, `media check-frames`, bone traces, or Unreal Insights when reproducing or isolating a specific defect. Stop once the root cause is identified or fixed.
-- **Release**: Reserve full regression suites, recorded gameplay with audio, Shipping builds, and full evidence bundles for milestone delivery.
+- **Release**: Batch meaningful changes for broader regression at the project milestone. Add rendered gameplay, audio, multiplayer topologies, Cook/Shipping and recovery checks where they cover the actual delivery.
 
 ## Commands
 
@@ -20,8 +20,8 @@ Default to **Development** mode. Never treat every available verification tool a
 
 ## Rules
 
-- Reuse prior build/test results on the same code, asset, and input version; state the SHA/input basis when reusing.
+- Reuse prior results only when the relevant code, assets, engine/provider, inputs and settings still match. Record the revision or worktree changes and the evidence path. Rerun only affected checks before expanding to batch regression.
 - Read the concise CLI summary first; open `editor.log`, `build.log`, `events.jsonl`, or `result.json` only when investigating a failure.
 - Close the target editor before a native NullRHI run, or use an isolated host.
 - For suspect animation, trace the generation history and compare source curves, expected retargeted poses, raw tracks, and compressed evaluation before adjusting downstream layers or IK. Verify absolute poses for static tracks. Rebuild confirmed defects and cold-read them back.
-- Keep scope honest: passing Automation, generated video, a live process, or a clean package build only proves that check—real gameplay acceptance requires human playtest.
+- Report build, Automation, PIE, packaging, real execution and human playtest separately. Formal feature acceptance needs the actual consumer and the intended behavior. Follow the project's gate for human acceptance, real network topologies or packaged runtime.

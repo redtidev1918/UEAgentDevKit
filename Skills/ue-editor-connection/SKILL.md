@@ -13,4 +13,5 @@ description: Connect to an Unreal Editor MCP provider and reuse live editor sess
 
 - Match the project path, editor PID, and listener owner before editing. Close the target editor before `--auto-enable` or plugin installation.
 - For UMG, configure the local plugin with `ueagent setup --umg-plugin PATH` once, then pass `--widget /Game/Path/WBP_Name` when reading a widget tree.
-- After editing a Blueprint, AnimGraph, or UMG asset, compile and save, then read back the changed property or edge. Stop once the targeted readback confirms the edit; pass `--verbose` only when diagnosing a connection failure.
+- After editing a Blueprint, AnimGraph, or UMG asset, compile and save, then read back the changed property or edge. Confirm the asset can be opened and edited in the intended Unreal editor and that the real map, defaults or runtime loader references it. For generated assets, preserve intentional manual overrides.
+- Readback confirms that the edit persisted. For behavior changes, run the actual consumer in the appropriate PIE, Standalone or packaged path and verify that the edit takes effect. Check soft references and Cook when the delivery relies on them. Use `--verbose` when investigating connection failures.

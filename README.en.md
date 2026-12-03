@@ -28,4 +28,6 @@ The last command previews the Blueprint connection. Follow the [quick start](htt
 | Check the engine, build tools, and MCP connections | `ueagent doctor --mcp` · [Troubleshooting](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html#troubleshooting) |
 | Check disk use and Git LFS | `ueagent hygiene` · [Project hygiene](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html) |
 
-[Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html) · [Report an issue](https://github.com/redtidev1918/UEAgentDevKit/issues)
+Agent Skills cover the development workflow, editor connections, verification, and project hygiene. [Install Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html)
+
+[Support matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [CLI reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Report an issue](https://github.com/redtidev1918/UEAgentDevKit/issues)

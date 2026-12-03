@@ -28,4 +28,6 @@ ueagent connect $project --capability blueprint --dry-run
 | 检查引擎、构建环境和 MCP 连接 | `ueagent doctor --mcp` · [环境诊断](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html#troubleshooting) |
 | 检查磁盘和 Git LFS | `ueagent hygiene` · [工程治理](https://redtidev1918.github.io/UEAgentDevKit/Guides/HYGIENE.html) |
 
-[支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html) · [Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html) · [问题反馈](https://github.com/redtidev1918/UEAgentDevKit/issues)
+Agent Skills 覆盖开发工作流、编辑器连接、测试验收和工程治理。 [安装 Agent Skills](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html)
+
+[支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html) · [问题反馈](https://github.com/redtidev1918/UEAgentDevKit/issues)

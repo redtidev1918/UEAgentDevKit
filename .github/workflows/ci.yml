@@ -37,6 +37,14 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
               & $cli verify-animation --help
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $skillsDir = Join-Path $sandbox 'installed-skills'
+              & $cli setup --skills-dir $skillsDir
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $expected = @('ue-automation-evidence', 'ue-development-workflow', 'ue-editor-connection', 'ue-project-hygiene')
+              $actual = @(Get-ChildItem -LiteralPath $skillsDir -Directory | Where-Object {
+                Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') -PathType Leaf
+              } | ForEach-Object Name)
+              if (Compare-Object $expected $actual) { throw "Unexpected packaged Skills for $kind" }
             } finally {
               Pop-Location
             }
