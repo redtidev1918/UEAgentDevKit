@@ -1,5 +1,6 @@
 """Prepare the optional UMG stdio bridge from a locally installed plugin."""
 import hashlib
+from importlib.metadata import PackageNotFoundError, distribution
 import json
 import os
 from pathlib import Path
@@ -50,11 +51,20 @@ def umg_bridge(descriptor, alias):
 
 def install_skills(destination):
     source = Path(__file__).resolve().parents[1] / "Skills"
-    if not source.is_dir():
-        source = Path(sys.prefix) / "share/ueagentdevkit/skills"
     files = sorted(source.glob("*/SKILL.md"))
     if not files:
-        raise ValueError("Missing packaged skills")
+        try:
+            packaged = distribution("ueagentdevkit")
+        except PackageNotFoundError:
+            raise ValueError("Missing packaged skills") from None
+        # A uv-isolated run can import the wheel from its cache outside sys.prefix.
+        files = sorted(
+            Path(packaged.locate_file(entry)) for entry in packaged.files or ()
+            if entry.name == "SKILL.md"
+            and entry.parts[-5:-2] == ("share", "ueagentdevkit", "skills")
+        )
+        if not files or any(not file.is_file() for file in files):
+            raise ValueError("Missing packaged skills")
     targets = [(file, destination / file.parent.name / file.name) for file in files]
     for file, target in targets:
         if target.exists() and target.read_bytes() != file.read_bytes():
