@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.6.0...v0.6.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* locate packaged skills in uv isolated environments ([#20](https://github.com/redtidev1918/UEAgentDevKit/issues/20)) ([11f3635](https://github.com/redtidev1918/UEAgentDevKit/commit/11f3635f929406a77cd3477acd05b8b6b4d70f5a))
+
+
+### Documentation
+
+* refresh download page (v0.6.0) ([d6f7829](https://github.com/redtidev1918/UEAgentDevKit/commit/d6f78293beb083fd234fb42dd57ca0eeb07c60eb))
+
 ## [0.6.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.5.2...v0.6.0) (2026-12-03)
 
 
