@@ -2,6 +2,8 @@
 
 Skills guide tool selection. The CLI owns project context and evidence. Development checks cover the current change, Diagnosis adds observations for a reproducible problem, and Release checks packaging, network behavior and recovery as needed for delivery. The private wrapper pins the public implementation. Games own inputs, assets and assertions. External tools use their native formats. Extend the CLI where project identity or evidence linkage needs code.
 
+OBS owns capture and encoding. In target-bound mode the CLI checks the configured source, window owner and returned clip. Insights, RenderDoc, clangd and Gauntlet operate directly on engine artifacts. Keep project-specific probes in the game repository.
+
 ```mermaid
 flowchart TD
   Agent --> Skills

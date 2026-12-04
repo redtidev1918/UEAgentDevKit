@@ -445,6 +445,24 @@ options:
   -h, --help            show this help message and exit
 ```
 
+### `ueagent media record --help`
+
+```text
+usage: ueagent record [-h] --scene SCENE [--seconds SECONDS] [--port PORT]
+                         [--exe EXE] [--pid PID] [--hwnd HWND] --run RUN
+
+options:
+  -h, --help         show this help message and exit
+  --scene SCENE
+  --seconds SECONDS
+  --port PORT
+  --exe EXE          Verify the dedicated OBS source against this Unreal
+                     executable
+  --pid PID
+  --hwnd HWND
+  --run RUN
+```
+
 ### `ueagent media compare --help`
 
 ```text

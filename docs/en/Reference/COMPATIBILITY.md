@@ -1,6 +1,21 @@
 # Support matrix
 
-## Extension evidence · 2026-12-04
+## Runtime acceptance
+
+Use six labels in handoffs: researched, Skill guidance, installed, interface exercised, verified on a real UE project, formally delivered. Mark delivery against a published version and its installation check.
+
+| Scope | Highest observed evidence |
+| --- | --- |
+| External window | OBS 33.0.3 authenticated over WebSocket. Game Capture could not open the selected packaged game. Explicit WGC returned no surface. Retest in an interactive session with capture permission, matching process privileges and a uniquely titled window. |
+| PresentMon | Installed. The account lacked permission to start ETW. Have the operator grant Performance Log Users membership and start a new sign-in session, then retest the selected PID. Presented frame intervals remain unknown. |
+| Real-time A/B | Same rendered match, input and settings, simulation frames 158–415. Adjacent engine samples had median/P95 wall intervals of 28.48/35.15 and 28.68/43.75 ms. Median game deltas were 28.38 and 28.90 ms. Median GPU queries were 3.25 and 3.07 ms. Headless Insights exported 1,297 and 1,264 GameThread Tick events across the whole processes, with medians of 16.70 and 20.91 ms. Background work varied between runs. |
+| D3D12 capture | The native UE plugin captured a gameplay frame. At 50% screen percentage, RenderDoc 1.47 showed 16 viewport settings at 480×270 and one at 960×540. The 960×540 thumbnail shows softened ground detail and sharp HUD text. This controlled reproduction identifies reduced scene resolution as a contributor. |
+| Native multiplayer | Packaged Development BootTest passed. The stock listen-server node started three processes. A game-owned probe verified two owners moving, authority samples and remote displacement before signalling completion. Both client assertions and Gauntlet exit passed. |
+| C++ navigation | A complex gameplay class resolved its Tick definition across files, 63 references and its engine base class. StaticClass resolved to the UE macro, and a generated UHT wrapper resolved to its gameplay implementation. The editor target completed 160 UBT actions successfully despite clangd diagnostics. |
+| Supply chain | Gitleaks 8.30.1 scanned the 59 commits reachable from the tested public main revision with zero findings. |
+
+
+## First extension pass · 2026-12-04
 
 Windows x64, UE 5.8.4. These are optional workflows. See [runtime diagnostics](../Guides/DIAGNOSTICS.md) for invocation and [third-party notices](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md) for licenses.
 
