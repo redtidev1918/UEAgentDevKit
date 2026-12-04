@@ -25,6 +25,14 @@ When the user specifies the Windows Recycle Bin, use it on the original volume. 
 
 ## When a cleanup candidate may contain unique data
 
+### Aggressive cleanup before moving to another computer
+
+Rank candidates by expected free-space gain. Start with completed cook and staging output, superseded builds and long test frame sequences. Batch-remove identified generated paths after checking ownership and active consumers. When the source and dependencies of an old build remain recoverable, retain its revision, build configuration, rebuild command and acceptance result. Keep representative frames covering key events, the inputs, logs and accepted film. Include any new archive in the net storage cost.
+
+For migration, check the project descriptor's engine version, enabled plugins and binary dependencies. Inspect launch and build scripts for absolute paths, external worktrees, submodules and uncommitted inputs. Keep the latest accepted playable package per project. Use an independent restore test when releasing unique data or relying on a sole backup. Reuse receipts for the same version and record which checks covered inventory, compilation and execution.
+
+### Files that need individual review
+
 - Check what produced the file. A `.obj` in a model source directory can be an authored mesh. A plugin DLL may be the only distributable copy. Inspect autosaves, crash reports and experiment inputs before selecting anything under `Saved`.
 - When consolidating PDBs, match the complete file by SHA-256. Keep a mapping from the original build and symbol path to the retained file. After cleanup, use the mapping to locate the symbols and verify their digest. Different builds can produce different PDBs with the same name.
 - Budget for the archive and the extracted verification copy while the original still exists. Estimate the peak on each destination volume. For a same-volume archive, include the space consumed by the retained archive when reporting the net gain.
