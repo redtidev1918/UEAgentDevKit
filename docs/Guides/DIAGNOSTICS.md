@@ -28,6 +28,13 @@ clangd "--compile-commands-dir=$run" "--check=$source"
 
 PresentMon 2.x 可用 `--process_id PID --timed 15 --terminate_after_timed --output_file frames.csv`；引擎附带的 1.8 使用单横杠选项。选择同一交换链、同一游戏阶段内大于零的帧间隔，按毫秒排序，用最近秩计算 P95、P99。报告中写明 1% Low 的算法，例如用 1000 除以最慢 1% 帧间隔的均值。本次账号启动 ETW 会话时被拒绝。需要检查具体 Draw Call 或渲染目标时，用 RenderDoc 手动检查事件和管线状态。[PresentMon CLI](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) · [Insights 导出](https://dev.epicgames.com/community/learning/knowledge-base/lwx6/unreal-engine-unreal-insights-automated-trace-analysis-and-csv-export) · [Gauntlet](https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine)
 
+### 在自己的工程复做诊断
+
+- **Gameplay C++。** 在 clangd 客户端指定 UBT 生成的编译数据库。从真实类头文件跳到一个重写方法的定义，从第二个源文件查引用，再用类型层次打开引擎基类。在 `Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp` 中找到反射包装调用并跳回游戏函数，记录文件和行号。导航失败时先用 UBT/UHT 构建目标，再判断是否需要改源码。
+- **帧耗时。** 用同一构建、输入和实时模式运行两次，保留两份事件文件与 Trace。在上面的响应文件中写入 `TimingInsights.ExportTimingEvents "D:/run/ticks.csv" -threads=GameThread -timers=FEngineLoop::Tick -columns=StartTime,EndTime`。Windows 下引号内的路径使用正斜杠。按动作区间选择连续引擎帧，计算墙钟间隔，分别报告 GPU 查询和整段 Trace 的 Tick 分布。两个区间对齐后即可结束，缺失的时钟单独注明。
+- **打包联机。** 先执行 `RunUAT.bat RunUnreal -project=GAME.uproject -build=STAGED_DIRECTORY -platform=Win64 -configuration=Development -test=UE.BootTest`。再替换为 `-test=UE.NetworkAutomation.ListenServer -map=/Game/Maps/YOUR_MAP -clientip=127.0.0.1`。保留各角色日志。工程负责提供测试输入，断言两个不同所有者、权威和远端位移，并在断言完成后显式退出。两人加入后节点超时只证明建立了连接。项目已有打包测试提供同类断言和退出机制时，可直接使用。
+- **开发效率取证。** 修复前后用 `ueagent run --project GAME.uproject --native --test Full.Test.Name` 运行同一用例。用可重复的 `--editor-arg` 与项目测试脚本的插件配置对齐。二进制未变时加 `--skip-build`。从每次运行的 `commands.jsonl` 统计构建和测试，保留失败与通过的 UE 报告，并写明实际读到的界面、游戏状态或工作量。帧率或开发效率收益需要单独的可比基线。
+
 ### 复现低分辨率场景
 
 在一次性 D3D12 游戏宿主中启用 UE 的 RenderDoc 插件，将插件的二进制路径指向官方工具安装目录，以 `-AttachRenderDoc` 启动并等待游戏 HUD 出现。本例在 960×540 窗口设置 `r.ScreenPercentage 50` 后执行 `renderdoc.CaptureFrame`。保存 Saved/RenderDocCaptures 中的 RDC 和 SHA-256。缩略图保留画面症状，XML 保留真实 D3D12 命令。
