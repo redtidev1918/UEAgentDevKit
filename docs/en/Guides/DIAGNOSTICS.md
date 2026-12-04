@@ -28,6 +28,18 @@ Capture with `-trace=frame,cpu,gpu -tracefile=...` on the process executing the 
 
 PresentMon 2.x accepts `--process_id PID --timed 15 --terminate_after_timed --output_file frames.csv`. The UE-bundled 1.8 uses single dashes. Select one swap chain and phase, then compute nearest-rank P95/P99 of positive frame intervals in milliseconds. Report the 1% low convention explicitly (1000 divided by the mean of the slowest 1% of intervals). ETW access was denied on the test account. Use RenderDoc's event browser and pipeline state manually when an identified draw or render target needs inspection. [PresentMon CLI](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) · [Timing export](https://dev.epicgames.com/community/learning/knowledge-base/lwx6/unreal-engine-unreal-insights-automated-trace-analysis-and-csv-export) · [Gauntlet](https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine)
 
+### Reproduce the low-resolution scene
+
+In a disposable D3D12 game host enable UE's RenderDoc plugin, set its binary path to the official installation, launch with `-AttachRenderDoc` and wait for the gameplay HUD. For this controlled reproduction, set `r.ScreenPercentage 50` in a 960×540 window and execute `renderdoc.CaptureFrame`. Keep the RDC from Saved/RenderDocCaptures and its SHA-256. The thumbnail preserves the symptom. The XML records the actual D3D12 commands.
+
+~~~powershell
+renderdoccmd thumb -o frame.png $capture
+renderdoccmd convert -f $capture -o frame.xml -c xml
+Get-FileHash -Algorithm SHA256 $capture
+~~~
+
+Inspect `RSSetViewports` and its Width/Height values, or select draws in RenderDoc's Event Browser and inspect the rasterizer viewport. Keep the capture and measured counts. The XML can be regenerated and was about 0.8 GB in this example.
+
 ### Retrieve a specific observation
 
 FFmpeg's select filter addresses decoded frame indices, starting at zero. For a variable-frame-rate clip use presentation time to align two sources. For example, these commands extract frame 42, decoder key frames in a four-second interval, or scene changes above a threshold. Inspect the resulting timestamps and the adjacent frames. Limit the interval first on long recordings.
@@ -57,7 +69,9 @@ For a port, record the original revision, license, source function or resource p
 Install the media extra and put FFprobe on PATH, or set `FFPROBE` to its executable. From a checkout use `python -m pip install ".[media,windows]"`. The optional window command checks the executable path, PID and visible Unreal HWND before starting Windows Graphics Capture. Use `ueagent windows --project PROJECT` to identify the editor first. For packaged games use the running game binary inside Binaries/Win64. Use distinct HWNDs and run directories for each client. This capture is silent. The existing PIE recorder captures the viewport and master mix.
 
 ~~~powershell
-# Set the active OBS scene to one specific Game Capture or WGC Window Capture source.
+# Use an exclusive OBS instance with WebSocket authentication. Set OBS_PASSWORD in this session.
+# Disable all global desktop/microphone devices. Select exact title matching and a unique window title.
+# Use specific-window Game Capture or Window Capture with Windows Graphics Capture explicitly selected.
 ueagent media windows --exe "$exe"
 ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --run .
 ueagent media window --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --width 1280 --fps 30 --run .

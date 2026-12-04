@@ -28,6 +28,18 @@ clangd "--compile-commands-dir=$run" "--check=$source"
 
 PresentMon 2.x 可用 `--process_id PID --timed 15 --terminate_after_timed --output_file frames.csv`；引擎附带的 1.8 使用单横杠选项。选择同一交换链、同一游戏阶段内大于零的帧间隔，按毫秒排序，用最近秩计算 P95、P99。报告中写明 1% Low 的算法，例如用 1000 除以最慢 1% 帧间隔的均值。本次账号启动 ETW 会话时被拒绝。需要检查具体 Draw Call 或渲染目标时，用 RenderDoc 手动检查事件和管线状态。[PresentMon CLI](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) · [Insights 导出](https://dev.epicgames.com/community/learning/knowledge-base/lwx6/unreal-engine-unreal-insights-automated-trace-analysis-and-csv-export) · [Gauntlet](https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine)
 
+### 复现低分辨率场景
+
+在一次性 D3D12 游戏宿主中启用 UE 的 RenderDoc 插件，将插件的二进制路径指向官方工具安装目录，以 `-AttachRenderDoc` 启动并等待游戏 HUD 出现。本例在 960×540 窗口设置 `r.ScreenPercentage 50` 后执行 `renderdoc.CaptureFrame`。保存 Saved/RenderDocCaptures 中的 RDC 和 SHA-256。缩略图保留画面症状，XML 保留真实 D3D12 命令。
+
+~~~powershell
+renderdoccmd thumb -o frame.png $capture
+renderdoccmd convert -f $capture -o frame.xml -c xml
+Get-FileHash -Algorithm SHA256 $capture
+~~~
+
+在 `RSSetViewports` 中读取 Width 与 Height，或在 RenderDoc 事件浏览器选中绘制调用并检查光栅器视口。保留抓帧和测量结果。本例的 XML 约 0.8 GB，可从 RDC 再生成。
+
 ### 查找某一帧或一次切镜
 
 FFmpeg 的 select 从零开始编号解码帧。可变帧率视频之间用呈现时间对齐。下面分别提取第 42 号帧、前四秒的编码关键帧，以及超过阈值的场景变化画面。对长片先限制时间区间，再核对时间戳与相邻帧。
@@ -57,7 +69,9 @@ ffmpeg -n -i game.mp4 -t 4 -vf "select=gt(scene\,0.35),showinfo" -fps_mode vfr s
 安装 media 可选依赖，把 FFprobe 加入 PATH，或将 `FFPROBE` 设为其可执行文件。源码安装用 `python -m pip install ".[media,windows]"`。窗口采集会在开始前核对可执行文件、PID、可见的 Unreal HWND。编辑器可先用 `ueagent windows --project PROJECT` 定位。打包版使用 Binaries/Win64 中实际运行的游戏程序。每个客户端分别选择 HWND 和输出目录。窗口采集输出无声视频；原有 PIE 录制可采集视口和游戏主混音。
 
 ~~~powershell
-# 在独占 OBS 场景里只启用一个指定窗口的 Game Capture 或 WGC Window Capture 源。
+# 启用独占 OBS 的 WebSocket 鉴权，在当前会话设置 OBS_PASSWORD。
+# 关闭全部全局桌面音频和麦克风，选取唯一窗口标题，优先级设为标题必须匹配。
+# Game Capture 指定单个窗口，Window Capture 显式选择 Windows Graphics Capture。
 ueagent media windows --exe "$exe"
 ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --run .
 ueagent media window --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --width 1280 --fps 30 --run .
