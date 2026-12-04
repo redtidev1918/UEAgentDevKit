@@ -6,7 +6,7 @@ Use six labels in handoffs: researched, Skill guidance, installed, interface exe
 
 | Scope | Highest observed evidence |
 | --- | --- |
-| External window | OBS 33.0.3 authenticated over WebSocket. Game Capture could not open the selected packaged game. Explicit WGC returned no surface. Retest in an interactive session with capture permission, matching process privileges and a uniquely titled window. |
+| External window | OBS 33.0.3 Game Capture recorded five seconds of a packaged D3D12 Development game at 960×540. The title-bound CLI waited for the muxer, decoded and hashed the clip. A separate Shipping process refused Game Capture. Explicit WGC returned no surface on that host. |
 | PresentMon | Installed. The account lacked permission to start ETW. Have the operator grant Performance Log Users membership and start a new sign-in session, then retest the selected PID. Presented frame intervals remain unknown. |
 | Real-time A/B | Same rendered match, input and settings, simulation frames 158–415. Adjacent engine samples had median/P95 wall intervals of 28.48/35.15 and 28.68/43.75 ms. Median game deltas were 28.38 and 28.90 ms. Median GPU queries were 3.25 and 3.07 ms. Headless Insights exported 1,297 and 1,264 GameThread Tick events across the whole processes, with medians of 16.70 and 20.91 ms. Background work varied between runs. |
 | D3D12 capture | The native UE plugin captured a gameplay frame. At 50% screen percentage, RenderDoc 1.47 showed 16 viewport settings at 480×270 and one at 960×540. The 960×540 thumbnail shows softened ground detail and sharp HUD text. This controlled reproduction identifies reduced scene resolution as a contributor. |

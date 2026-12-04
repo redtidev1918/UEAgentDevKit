@@ -71,6 +71,7 @@ ffmpeg -n -i game.mp4 -t 4 -vf "select=gt(scene\,0.35),showinfo" -fps_mode vfr s
 ~~~powershell
 # 启用独占 OBS 的 WebSocket 鉴权，在当前会话设置 OBS_PASSWORD。
 # 关闭全部全局桌面音频和麦克风，选取唯一窗口标题，优先级设为标题必须匹配。
+# 从 WebSocket 读取两种源的设置时，确认 priority=1。此检查需要 0.8.1 或更高版本。
 # Game Capture 指定单个窗口，Window Capture 显式选择 Windows Graphics Capture。
 ueagent media windows --exe "$exe"
 ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --run .

@@ -71,6 +71,7 @@ Install the media extra and put FFprobe on PATH, or set `FFPROBE` to its executa
 ~~~powershell
 # Use an exclusive OBS instance with WebSocket authentication. Set OBS_PASSWORD in this session.
 # Disable all global desktop/microphone devices. Select exact title matching and a unique window title.
+# Verify priority=1 in the source settings returned by WebSocket. This check requires 0.8.1 or later.
 # Use specific-window Game Capture or Window Capture with Windows Graphics Capture explicitly selected.
 ueagent media windows --exe "$exe"
 ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --run .

@@ -2,7 +2,7 @@
 
 UEAgentDevKit helps AI agents develop and verify changes in a running Unreal project. It identifies the editor that owns the project, replays the game's inputs and keeps assertions, footage and build records together for the next developer.
 
-Start with the Blueprint readback below. For a hitch, rendering defect or replication mismatch, follow the Insights comparison, RenderDoc D3D12 capture or packaged Gauntlet workflow. The support matrix records the external capture permissions observed on Windows. [Diagnostics](docs/en/Guides/DIAGNOSTICS.md) · [Runtime acceptance](docs/en/Reference/COMPATIBILITY.md)
+Start with the Blueprint readback below. For a hitch, rendering defect or replication mismatch, follow the Insights comparison, RenderDoc D3D12 capture or packaged Gauntlet workflow. OBS Game Capture recorded a five-second packaged game clip. The support matrix records the remaining WGC permission limit. [Diagnostics](docs/en/Guides/DIAGNOSTICS.md) · [Runtime acceptance](docs/en/Reference/COMPATIBILITY.md)
 
 [简体中文](README.md) · [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [MIT](LICENSE)
 
