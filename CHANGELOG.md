@@ -4,6 +4,18 @@
 
 - Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.
 
+## [0.8.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.8.1...v0.8.2) (2026-12-04)
+
+
+### Documentation
+
+* link archived evidence to published JSON assets ([bfc7bbf](https://github.com/redtidev1918/UEAgentDevKit/commit/bfc7bbf846ec646ad2166f35db21b0c171bb8148))
+* refresh download page (v0.8.1) ([d043b97](https://github.com/redtidev1918/UEAgentDevKit/commit/d043b97bd3e1b60bbdb97a1de24ef254ea5ac531))
+* reorganize the toolkit around agent development tasks ([5450297](https://github.com/redtidev1918/UEAgentDevKit/commit/5450297a7bf80a2163819efddfaf888be3c20e09))
+* reorganize UEAgentDevKit for AI-assisted Unreal development ([5f81bb5](https://github.com/redtidev1918/UEAgentDevKit/commit/5f81bb5143e08a7f925e5d9ae19f8e9729fc2519))
+* reproduce native diagnostics and measure a gameplay fix ([8a453e1](https://github.com/redtidev1918/UEAgentDevKit/commit/8a453e109f76d404f3027392b9f71d5e34436980))
+* reproduce native diagnostics and measure a gameplay fix ([95ba36a](https://github.com/redtidev1918/UEAgentDevKit/commit/95ba36a02637044caee46bcc0600e994bfdbcda4))
+
 ## [0.8.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.8.0...v0.8.1) (2026-12-04)
 
 
