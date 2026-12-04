@@ -6,85 +6,98 @@ export default {
       "text": "快速开始",
       "items": [
         {
-          "text": "安装与首个工程",
+          "text": "首次使用",
           "link": "/QUICKSTART"
         },
         {
-          "text": "第一次原生测试",
-          "link": "/Tutorials/FIRST_AUTOMATION"
+          "text": "下载发行包",
+          "link": "/download"
         }
       ]
     },
     {
-      "text": "使用指南",
+      "text": "Agent 与编辑器开发",
       "items": [
         {
-          "text": "运行诊断与视频对照",
-          "link": "/Guides/DIAGNOSTICS"
-        },
-        {
-          "text": "环境诊断与文件关联",
-          "link": "/Guides/ENVIRONMENT"
-        },
-        {
-          "text": "探测 MCP 服务",
-          "link": "/Guides/MCP"
-        },
-        {
-          "text": "磁盘预算、缓存与 Git LFS",
-          "link": "/Guides/HYGIENE"
-        }
-      ]
-    },
-    {
-      "text": "CLI 与配置",
-      "items": [
-        {
-          "text": "命令与结果格式",
-          "link": "/Reference/CLI"
-        },
-        {
-          "text": "工程配置与环境变量",
-          "link": "/Reference/PROJECT_PROFILE"
-        },
-        {
-          "text": "支持矩阵",
-          "link": "/Reference/COMPATIBILITY"
-        }
-      ]
-    },
-    {
-      "text": "开发与原理",
-      "items": [
-        {
-          "text": "运行流程与源码导读",
-          "link": "/Architecture/OVERVIEW"
-        },
-        {
-          "text": "测试报告与文件恢复",
-          "link": "/Architecture/ARTIFACTS"
-        }
-      ]
-    },
-    {
-      "text": "Agent",
-      "items": [
-        {
-          "text": "安装 Skills",
+          "text": "安装与使用 Skills",
           "link": "/Agent/GETTING_STARTED"
         },
         {
-          "text": "命令副作用与结果检查",
-          "link": "/Agent/VERIFICATION"
+          "text": "编辑器与 Provider",
+          "link": "/Guides/MCP"
         }
       ]
     },
     {
-      "text": "下载与贡献",
+      "text": "测试与验证",
       "items": [
         {
-          "text": "下载",
-          "link": "/download"
+          "text": "第一个原生测试",
+          "link": "/Tutorials/FIRST_AUTOMATION"
+        },
+        {
+          "text": "选择验证模式",
+          "link": "/Agent/VERIFICATION"
+        },
+        {
+          "text": "Profile 与 Scenario",
+          "link": "/Reference/PROJECT_PROFILE"
+        }
+      ]
+    },
+    {
+      "text": "问题诊断与视觉媒体",
+      "items": [
+        {
+          "text": "性能、渲染与联机",
+          "link": "/Guides/DIAGNOSTICS"
+        },
+        {
+          "text": "视觉与媒体",
+          "link": "/Guides/MEDIA"
+        }
+      ]
+    },
+    {
+      "text": "工程治理",
+      "items": [
+        {
+          "text": "存储与恢复",
+          "link": "/Guides/HYGIENE"
+        },
+        {
+          "text": "环境与文件关联",
+          "link": "/Guides/ENVIRONMENT"
+        }
+      ]
+    },
+    {
+      "text": "参考手册",
+      "items": [
+        {
+          "text": "CLI 命令",
+          "link": "/Reference/CLI"
+        },
+        {
+          "text": "当前能力矩阵",
+          "link": "/Reference/COMPATIBILITY"
+        },
+        {
+          "text": "历史实机验收",
+          "link": "/Reference/ACCEPTANCE_HISTORY"
+        }
+      ]
+    },
+    {
+      "text": "开发者与架构",
+      "items": [
+        {
+          "text": "运行链路与归属",
+          "link": "/Architecture/OVERVIEW"
+        },
+        {
+          "text": "证据与产物布局",
+          "link": "/Architecture/ARTIFACTS"
         },
         {
           "text": "参与贡献",
@@ -98,85 +111,98 @@ export default {
       "text": "Getting started",
       "items": [
         {
-          "text": "Installation and first project",
+          "text": "First session",
           "link": "/en/QUICKSTART"
         },
         {
-          "text": "First native test",
-          "link": "/en/Tutorials/FIRST_AUTOMATION"
+          "text": "Downloads",
+          "link": "/en/download"
         }
       ]
     },
     {
-      "text": "Guides",
+      "text": "Agent and editor development",
       "items": [
         {
-          "text": "Runtime diagnostics and video comparison",
+          "text": "Use the four Skills",
+          "link": "/en/Agent/GETTING_STARTED"
+        },
+        {
+          "text": "Editor and providers",
+          "link": "/en/Guides/MCP"
+        }
+      ]
+    },
+    {
+      "text": "Testing and verification",
+      "items": [
+        {
+          "text": "First native test",
+          "link": "/en/Tutorials/FIRST_AUTOMATION"
+        },
+        {
+          "text": "Choose verification depth",
+          "link": "/en/Agent/VERIFICATION"
+        },
+        {
+          "text": "Profiles and Scenarios",
+          "link": "/en/Reference/PROJECT_PROFILE"
+        }
+      ]
+    },
+    {
+      "text": "Diagnostics and media",
+      "items": [
+        {
+          "text": "Performance, rendering and multiplayer",
           "link": "/en/Guides/DIAGNOSTICS"
+        },
+        {
+          "text": "Visual and media evidence",
+          "link": "/en/Guides/MEDIA"
+        }
+      ]
+    },
+    {
+      "text": "Project hygiene",
+      "items": [
+        {
+          "text": "Storage and recovery",
+          "link": "/en/Guides/HYGIENE"
         },
         {
           "text": "Environment and file associations",
           "link": "/en/Guides/ENVIRONMENT"
-        },
-        {
-          "text": "Probe an MCP service",
-          "link": "/en/Guides/MCP"
-        },
-        {
-          "text": "Storage, caches, and Git LFS",
-          "link": "/en/Guides/HYGIENE"
         }
       ]
     },
     {
-      "text": "CLI and configuration",
+      "text": "Reference",
       "items": [
         {
-          "text": "Commands and results",
+          "text": "CLI commands",
           "link": "/en/Reference/CLI"
         },
         {
-          "text": "Profiles and environment variables",
-          "link": "/en/Reference/PROJECT_PROFILE"
+          "text": "Current support matrix",
+          "link": "/en/Reference/COMPATIBILITY"
         },
         {
-          "text": "Support matrix",
-          "link": "/en/Reference/COMPATIBILITY"
+          "text": "Historical runtime acceptance",
+          "link": "/en/Reference/ACCEPTANCE_HISTORY"
         }
       ]
     },
     {
-      "text": "Development",
+      "text": "Developer architecture",
       "items": [
         {
-          "text": "How it runs",
+          "text": "Execution and ownership",
           "link": "/en/Architecture/OVERVIEW"
         },
         {
-          "text": "Test reports and file recovery",
+          "text": "Evidence and artifact layout",
           "link": "/en/Architecture/ARTIFACTS"
-        }
-      ]
-    },
-    {
-      "text": "Agent",
-      "items": [
-        {
-          "text": "Install Skills",
-          "link": "/en/Agent/GETTING_STARTED"
-        },
-        {
-          "text": "Side effects and verification",
-          "link": "/en/Agent/VERIFICATION"
-        }
-      ]
-    },
-    {
-      "text": "Downloads and contributing",
-      "items": [
-        {
-          "text": "Downloads",
-          "link": "/en/download"
         },
         {
           "text": "Contributing",

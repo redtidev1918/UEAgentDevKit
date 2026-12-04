@@ -1,37 +1,60 @@
-# Execution and source guide
+# How the toolkit runs a change
 
-Skills guide tool selection. The CLI owns project context and evidence. Development checks cover the current change, Diagnosis adds observations for a reproducible problem, and Release checks packaging, network behavior and recovery as needed for delivery. The private wrapper pins the public implementation. Games own inputs, assets and assertions. External tools use their native formats. Extend the CLI where project identity or evidence linkage needs code.
+The wheel installs the `ueagent` entry point, four Skills, the provider router and sources for the optional viewport plugin. The agent reads a Skill to choose its next action. The CLI executes only the command selected. The project supplies the .uproject, maps, classes and acceptance criteria.
 
-OBS owns capture and encoding. In target-bound mode the CLI checks the configured source, window owner and returned clip. Insights, RenderDoc, clangd and Gauntlet operate directly on engine artifacts. Keep project-specific probes in the game repository.
+![Execution paths from agent actions to evidence](/diagrams/execution-en.svg)
+
+<details><summary>Mermaid source</summary>
 
 ```mermaid
 flowchart TD
-  Agent --> Skills
-  Skills --> CLI[ueagent CLI]
-  CLI --> Connect[connect / project and PID]
-  Connect --> Editor[Editor provider]
-  CLI --> Automation[run / UBT and native Automation]
-  CLI --> Scenario[scenario / rendered PIE]
-  Scenario --> Capture[record and mux]
-  Capture --> Media[media / FFmpeg]
-  Automation --> Reports[run reports and logs]
-  Scenario --> Reports
-  Media --> Reports
-  CLI --> Hygiene[hygiene / preflight and recovery]
+  A["Agent + Skills"] --> C["ueagent CLI"]
+  A --> N["UBT / clangd / Insights / RenderDoc / Gauntlet"]
+  C --> P["Project Profile + environment"]
+  P --> B["Build.bat + native Automation"]
+  C --> R["connect: Unreal Editor MCP router"]
+  R --> E["Project editor + installed provider"]
+  C --> S["Scenario: game input + assertions"]
+  S --> E
+  E --> V["Optional viewport + master mix"]
+  V --> M["Media: encode / decode / compare"]
+  B --> H["Reports + run artifacts"]
+  S --> H
+  M --> H
 ```
 
+</details>
 
-```text
-ueagent.py → Project Profile → disk budget → engine / project inspection
-  → optional Win64 Development Editor build → UnrealEditor / NullRHI
-  → Automation/index.json + logs + exit status → result.json
+## Ownership and interfaces
+
+| Component | Input → output | Owning source |
+| --- | --- | --- |
+| Project Profile / environment | Relative project and engine paths plus optional Automation defaults → resolved target. Explicit CLI arguments take precedence. | `Tools/project_profile.py`, `Tools/environment.py` |
+| Automation | One exact test name → optional editor build, isolated NullRHI process, UE report, logs and verdict. `run --native` uses the engine directly. | `ueagent.py`, `Tools/report.py` |
+| Connection / Scenario | The public Unreal Editor MCP router selects an installed provider. Scenario opens PIE, injects project steps, reads assertions and stops the session it started. | `Tools/provider`, `Tools/scenario.py` |
+| Timeline / Media | Project mappings associate observations with simulated frames or events. Media works on recorded timestamps, decodes and compares files. Camera, input and time alignment are explicit. | `Tools/timeline.py`, `Tools/media.py` |
+| Evidence / Hygiene | Run directories retain identity, commands, reports and selected media. Preflight checks the destination volume. Archive verification and restoration protect retained inputs. | `Tools/Hygiene`, [artifact layout](ARTIFACTS.md) |
+
+Editor tools live in the provider or UE plugin. Epic exposes engine toolsets, Monolith supports specific Blueprint and animation operations, and UmgMcp supplies widget operations. Availability depends on engine build and readback. OBS owns its source and encoder. DevKit checks the selected target and output. clangd, Insights, RenderDoc and Gauntlet use their native interfaces, directed by the agent. [Support matrix](../Reference/COMPATIBILITY.md)
+
+## From local change to release
+
+Development stops after the affected behavior passes a focused check. Diagnosis adds a trace, recording or matched comparison for a reproducible question. Release validates the agreed deliverable and its recovery. The private wrapper pins the public implementation and lockfile. Game inputs, assets and business assertions stay with their owners.
+
+![Workflow from project input to delivery](/diagrams/delivery-en.svg)
+
+<details><summary>Mermaid source</summary>
+
+```mermaid
+flowchart LR
+  I["Project input + expected result"] --> T["Edit + targeted test"]
+  T --> O["Read report or observed state"]
+  O -->|Mismatch| D["Diagnosis"]
+  D --> T
+  O -->|Pass| G["Commit + scoped evidence"]
+  G --> CI["CI + release PR"]
+  CI --> PKG["GitHub / PyPI"]
+  PKG --> PIN["Install wheel / pin public revision"]
 ```
 
-
-1. Read `main` and `execute` in [`ueagent.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/ueagent.py). `apply_project_defaults` in [`Tools/project_profile.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/project_profile.py) merges configuration.
-2. `inspect` in [`Tools/environment.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/environment.py) checks the engine, native modules and live editors. Once the budget is checked, the run optionally builds with Build.bat and launches the exact test in a separate process.
-3. `verdict` in [`Tools/report.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/report.py) checks the exact test path and result states. Read [`Tests/test_report_states.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tests/test_report_states.py) and [`Tests/test_project_profile.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tests/test_project_profile.py) for success, missing and failure cases.
-
-DevKit runs and validates evidence. [Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/en/) handles discovery and routing. The editor and its installed providers implement the tools. Put each new game’s test and Profile in that game’s repository.
-
-`connect` loads the public router from the installed `Tools/provider` directory. HTTP connections check the project, process and listener. The stdio bridge selects a UMG instance by project and PID. `Tools/scenario.py` owns the PIE lifecycle, replays project inputs and assertions, and reuses `record` and `mux` to collect the viewport and master mix. `Tools/animation_runtime_verify.py` checks animation evaluation in a disposable project. See the [feature matrix](../Reference/COMPATIBILITY.md).
+</details>

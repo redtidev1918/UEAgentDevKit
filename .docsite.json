@@ -2,7 +2,7 @@
   "repo": "redtidev1918/UEAgentDevKit",
   "name": "UEAgentDevKit",
   "emoji": "📘",
-  "description": "Unreal Engine automation, diagnostics, and project hygiene",
+  "description": "An Unreal Engine development toolkit for AI agents.",
   "branch": "main",
   "engine": "vitepress",
   "engineVersion": "1.6.4",

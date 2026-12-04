@@ -1,9 +1,13 @@
-# Third-party notices
+# Third-party dependencies
 
-The optional `media` extra installs [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) (BSD-2-Clause, >=0.6,<1) and [obsws-python](https://github.com/aatikturk/obsws-python) (GPL-3.0, >=1.7,<2). OBS Studio and its WebSocket server are separately installed. FFmpeg and FFprobe licensing depends on the build configuration, including GPL codecs. Inspect `ffmpeg -L` and `ffmpeg -buildconf` before redistribution. The Windows extra uses pywinauto 0.6.9 (BSD-3-Clause) and its Win32 dependencies. FFprobe is discovered via PATH or FFPROBE. The core dependency set is unchanged.
+The core wheel depends on the MCP Python SDK. Provider activation, native game builds, graphics capture and external diagnostics have separate requirements. [Current support matrix](docs/en/Reference/COMPATIBILITY.md)
 
-UBT, UHT, Gauntlet and Insights run under the installed Unreal Engine terms. LLVM/clangd (Apache-2.0 with LLVM exceptions), PresentMon (MIT), RenderDoc (MIT) and restic (BSD-2-Clause) are optional external workflows. The tested workstation used separate RenderDoc 1.47 and OBS Studio 33.0.3 installations. Gitleaks 8.30.1 was used for a scoped Git history scan. These programs remain optional and are versioned independently of the wheel. [Runtime diagnostics](docs/en/Guides/DIAGNOSTICS.md)
+| Distribution | Component and terms |
+| --- | --- |
+| Included | The Unreal Editor MCP router and transport scripts in `Tools/provider` come from public revision `1e1f19a734607fe0f5eeb81f4c8d25c849dbb55f`. Keep the adjacent MIT license. The included Unreal Association Doctor scripts also carry an adjacent MIT license. |
+| Optional Python extras | `media` installs [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) (BSD-2-Clause) and [obsws-python](https://github.com/aatikturk/obsws-python) (GPL-3.0). `windows` uses pywinauto 0.6.9 (BSD-3-Clause) and Win32 dependencies. Version constraints are in [pyproject.toml](pyproject.toml). |
+| Separate media installations | OBS Studio provides capture and its WebSocket server. FFprobe is found on PATH or through `FFPROBE`. FFmpeg licensing depends on build options and codecs. Check `ffmpeg -L` and `ffmpeg -buildconf` before redistribution. |
+| Engine and providers | Unreal Editor, UBT, UHT, Insights and Gauntlet run under the installed Unreal Engine terms. Optional editor plugins have their own licenses. The UAP lab fetches the pinned revision in `Tools/uap_lab.py` and retains the upstream license in the lab. |
+| Agent-directed native CLIs | LLVM/clangd (Apache-2.0 with LLVM exceptions), RenderDoc (MIT), PresentMon (MIT), restic (BSD-2-Clause) and Gitleaks (MIT) are separately versioned upstream tools. Selecting their workflow does not install them. |
 
-The included Unreal Association Doctor scripts are covered by the adjacent upstream MIT license. Preserve that license and its copyright notice when distributing those scripts.
-
-Tools/provider includes the public unreal-editor-mcp router and transport scripts from commit 1e1f19a734607fe0f5eeb81f4c8d25c849dbb55f, under its adjacent MIT license. Unreal Engine and commercial editor plugins are installed separately. The MCP Python SDK retains its upstream license. The optional UAP lab fetches UnrealAgentPlayer at the revision pinned in Tools/uap_lab.py and retains its license in the lab.
+See [editor development](docs/en/Guides/MCP.md), [diagnostics](docs/en/Guides/DIAGNOSTICS.md) and [media](docs/en/Guides/MEDIA.md) for the relevant prerequisites.

@@ -8,7 +8,7 @@ const sidebar = (await import('./sidebar.generated.mjs')).default
 export default defineConfig({
   lang: 'zh-CN',
   title: '📘 UEAgentDevKit',
-  description: 'Unreal Engine automation, diagnostics, and project hygiene',
+  description: 'An Unreal Engine development toolkit for AI agents.',
   base: '/UEAgentDevKit/',
   // 亮暗随系统,右上角可切换(默认主题行为)
   appearance: true,

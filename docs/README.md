@@ -2,48 +2,48 @@
 layout: home
 pageClass: command-home-page
 landing:
-  name: "UEAgentDevKit"
-  title: "面向 Agent 的 Unreal Engine 工具链"
-  description: "连接 Unreal Editor，读写蓝图，运行原生测试，并按项目场景自动试玩、录制和对照。"
-  start: "快速开始"
+  name: UEAgentDevKit
+  title: "面向 AI Agent 的 Unreal Engine 开发工具包。"
+  description: "从实际使用的 Gameplay 类或编辑器资产入手，把一次改动验证为可以重放、可以交接的结果。"
+  start: "在自己的工程开始"
   startUrl: "/QUICKSTART.html"
   repository: "https://github.com/redtidev1918/UEAgentDevKit"
   copy: "复制安装命令"
   copied: "已复制"
-  copyCommand: "uv tool install ueagentdevkit"
+  copyCommand: "python -m pip install ueagentdevkit"
   terminal:
-    - command: uv tool install ueagentdevkit
-    - command: ueagent setup
-    - command: 'ueagent connect .\MyGame.uproject --dry-run'
-    - command: 'ueagent connect .\MyGame.uproject'
+    - command: python -m pip install ueagentdevkit
+    - command: 'ueagent doctor --project .\MyGame.uproject'
   commands:
-    - name: 连接编辑器
-      description: 按能力选择 MCP 提供方，连接蓝图、动画蓝图或 UMG 工具。
-      command: ueagent connect
-      link: /Guides/MCP.html
-    - name: 运行原生测试
-      description: 运行指定的 UE Automation 用例并复核报告。
-      command: ueagent run --native
-      link: /Tutorials/FIRST_AUTOMATION.html
-    - name: 自动试玩与录制
-      description: 执行项目配置中的输入和状态断言，收集录像与结果。
-      command: ueagent scenario
-      link: '/Reference/PROJECT_PROFILE.html#scenario'
-    - name: 对照两段录像
-      description: 按测试事件对齐两个视角，导出带标签、时间和慢放的 MP4。
-      command: ueagent media compare-video
-      link: /Guides/DIAGNOSTICS.html
-    - name: 诊断工程
-      description: 检查引擎和构建环境，探测 MCP 插件及监听服务。
-      command: ueagent doctor --mcp
-      link: '/Reference/CLI.html#ueagent-doctor-help'
-    - name: 管理缓存与 Git LFS
-      description: 检查工程占用，识别可重建缓存，审计 LFS 指针和对象。
-      command: ueagent hygiene
-      link: /Guides/HYGIENE.html
+    - name: "识别工程与编辑器"
+      description: "确认工程、引擎及实际读回所需的 Provider。"
+      command: "ueagent doctor"
+      link: "/Guides/MCP.html"
+    - name: "运行一次定向测试"
+      description: "检查一个具名 UE 测试的真实结果。"
+      command: "ueagent run --native"
+      link: "/Tutorials/FIRST_AUTOMATION.html"
+    - name: "重放游戏输入"
+      description: "在 PIE 中按项目步骤重放并执行断言。"
+      command: "ueagent scenario"
+      link: "/Reference/PROJECT_PROFILE.html"
+    - name: "诊断可复现问题"
+      description: "从线程耗时、渲染帧或联机角色日志定位异常。"
+      command: "Unreal Insights / RenderDoc"
+      link: "/Guides/DIAGNOSTICS.html"
+    - name: "对照两段画面"
+      description: "选择同一事件，比较改动前后的动作与画面。"
+      command: "ueagent media compare-video"
+      link: "/Guides/MEDIA.html"
+    - name: "保护工程与产物"
+      description: "大任务前检查输出卷，清理前验证恢复。"
+      command: "ueagent hygiene preflight"
+      link: "/Guides/HYGIENE.html"
+  demoAlt: "同一测试地图、同一段 W 输入，蓝图修改前后的实际画面对照"
+  demoCaption: "蓝图试玩对照 · 修改前移动 0 米，修改后移动 16 米。查看实测数据。"
   platform: "Windows x64 · Python 3.11+ · MIT"
-  support: { name: 支持矩阵, link: /Reference/COMPATIBILITY.html }
-  related: {"name":"Unreal Editor MCP","link":"https://redtidev1918.github.io/unreal-editor-mcp/"}
+  support: { name: "当前支持范围", link: /Reference/COMPATIBILITY.html }
+  related: { name: "Unreal Editor MCP", link: "https://redtidev1918.github.io/unreal-editor-mcp/" }
 ---
 
 <CommandHome />

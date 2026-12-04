@@ -85,6 +85,23 @@ def check(folder, version):
         require({"LICENSE", "pyproject.toml", "Examples/BlankBlueprint/profile.json"}.issubset(files), "Missing sdist resources")
         metadata = BytesParser().parsebytes(sdist.extractfile(files["PKG-INFO"]).read())
         require(Version(metadata["Version"]) == version, "Sdist metadata mismatch")
+        if version >= Version("0.8.2"):
+            # A Skill's offline reference comes from the same page as the live guide.
+            with zipfile.ZipFile(wheels[0]) as wheel:
+                for skill in (ROOT / "Skills").glob("*/SKILL.md"):
+                    path = f"skills/{skill.parent.name}/SKILL.md"
+                    member = next(n for n in wheel.namelist() if n.endswith("/share/ueagentdevkit/" + path))
+                    source = f"Skills/{skill.parent.name}/SKILL.md"
+                    content = wheel.read(member)
+                    require(content == sdist.extractfile(files[source]).read(), f"Skill differs: {path}")
+                    references = re.findall(rb"share/ueagentdevkit/manual/([A-Za-z_/]+\.md)", content)
+                    require(references, f"Missing offline reference: {path}")
+                    for ref in references:
+                        relative = ref.decode()
+                        doc = "docs/en/" + relative
+                        packaged = next(n for n in wheel.namelist() if n.endswith("/manual/" + relative))
+                        require(wheel.read(packaged) == sdist.extractfile(files[doc]).read(),
+                                f"Offline guide differs: {relative}")
         for name, member in files.items():
             require(not PRIVATE.search(sdist.extractfile(member).read()), f"Private material in sdist member {name}")
             require("legacy_recording" not in name and "unreal-editor-mcp/" not in name, f"Private adapter in sdist: {name}")
