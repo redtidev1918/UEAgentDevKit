@@ -6,9 +6,14 @@ ueagent hygiene preflight . --peak-gib 4
 ueagent hygiene audit .
 ueagent hygiene lfs-audit . --verify-content
 ueagent hygiene cache-review .
+ueagent hygiene volumes .
 ```
 
 审计命令在报告目录写 JSON。预检的 `allowed` 为 false 时应调低预算或换输出位置。LFS 审计检查本地工作树和对象，远端可恢复性需另行下载并校验。
+
+清理前后，在目标卷上会继续保留的目录执行 `volumes`。NTFS 上可在删除候选文件前运行 `fsutil hardlink list "路径\候选文件"` 查看它的所有文件名。只要其他硬链接仍在，数据就可能继续占用磁盘。上传队列交给同步客户端管理。
+
+按构建目标和配置挑选 OBJ、PCH，保留活跃 Editor 的增量构建缓存。准备删除重复暂存包时，比较两份包的完整相对路径和 SHA-256 清单，覆盖可执行文件、调试符号和 cooked 内容。发现差异就暂停这批操作，清理后再次核对保留包的清单。清理剪辑中间片段前，用逐镜表定位原始视频、音轨和时间记录，并保留剪辑脚本。
 
 `plan` 生成候选计划。`archive`、`restore` 会写文件。`release` 可删除源文件并要求 `--approve`，仅在核对计划、备份与恢复后使用。保留未提交资产、证据和唯一资料。[工程证据与恢复](/Architecture/ARTIFACTS.md)
 

@@ -6,9 +6,14 @@ ueagent hygiene preflight . --peak-gib 4
 ueagent hygiene audit .
 ueagent hygiene lfs-audit . --verify-content
 ueagent hygiene cache-review .
+ueagent hygiene volumes .
 ```
 
 The audit commands write JSON reports. If preflight returns `allowed: false`, reduce the peak budget or change the output location. LFS auditing checks local state. Remote recoverability requires a separate download and verification.
+
+For a cleanup, run `volumes` before and after on a directory that will remain on the target volume. On NTFS, `fsutil hardlink list "path\to\candidate"` shows the names of an existing file. Check before unlinking it. Its storage can remain allocated while another name exists. Leave upload queues to the sync client.
+
+Select OBJ and PCH files by build target and configuration so the active Editor can reuse its incremental build. For a duplicate staged build, compare complete relative-path and SHA-256 manifests, including executables, symbols and cooked content. Stop on any difference and verify the retained manifest after cleanup. For disposable edit segments, first resolve the cut list against the original video, audio and timing records and retain the edit script.
 
 `plan` creates a candidate plan. `archive` and `restore` write files. `release` can delete source files and requires `--approve`. Use it after checking the plan, backup and restore. Keep uncommitted assets, evidence and unique files. [Evidence and recovery](/en/Architecture/ARTIFACTS.md)
 
