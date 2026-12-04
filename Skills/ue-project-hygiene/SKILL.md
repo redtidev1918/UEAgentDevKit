@@ -7,7 +7,7 @@ description: Check the output volume, retained evidence and recoverability befor
 
 Estimate peak temporary space on the actual destination. For an existing output directory run `ueagent hygiene preflight . --peak-gib 4`, replacing 4 with the estimate. Honor the project's reserve and stop a large operation when the budget fails.
 
-Before cleanup, identify running processes, tracked files, LFS objects, unique assets and retained evidence. Decode the final clip and verify its digest before releasing raw frames. Verify recovery to a separate location before removing an original.
+For aggressive cleanup, start with the largest reclaimable allocations. Check ownership, version control and active consumers before removing regenerable output in batches. Reuse an accepted clip's decode and digest record when thinning redundant test frames. Restore-test unique inputs before releasing their originals. For a superseded reproducible package, retain its revision, build configuration and acceptance record. Keep the current playable package and any explicitly retained baseline.
 
 A pushed ref, downloadable LFS objects and a restored working copy are separate observations. Record the one actually checked. Finish when the budget and recovery requirements for the current operation are met.
 
