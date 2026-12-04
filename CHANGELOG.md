@@ -4,6 +4,23 @@
 
 - Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.
 
+## [0.8.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.7.0...v0.8.0) (2026-12-04)
+
+
+### Features
+
+* **media:** validate OBS game windows and document runtime diagnostics ([3bc2cea](https://github.com/redtidev1918/UEAgentDevKit/commit/3bc2ceaedd1b8d954af78376b8bcbfc184735bee))
+* **media:** validate the selected OBS game window and document real UE diagnostics ([41e7add](https://github.com/redtidev1918/UEAgentDevKit/commit/41e7add748e6608b8e99d5581ce2048f67de36df))
+* verify and compare gameplay footage with project diagnostics ([5716575](https://github.com/redtidev1918/UEAgentDevKit/commit/5716575181d100ebf080e46093274583002f5591))
+
+
+### Documentation
+
+* apply Source First to projects porting accessible upstream code ([#28](https://github.com/redtidev1918/UEAgentDevKit/issues/28)) ([e22a92c](https://github.com/redtidev1918/UEAgentDevKit/commit/e22a92cb303471746e19ba0c399b0c7bdeb4afd4))
+* refresh download page (v0.7.0) ([3ede360](https://github.com/redtidev1918/UEAgentDevKit/commit/3ede360587ad42caea6fd777bc79ef6fa98396fc))
+* show the editor workflow as readable Markdown ([#25](https://github.com/redtidev1918/UEAgentDevKit/issues/25)) ([8cdfb50](https://github.com/redtidev1918/UEAgentDevKit/commit/8cdfb50fa8e21ee57abfc646a70ec17c9d97c8a3))
+* validate presentation jitter with variable frame intervals ([#26](https://github.com/redtidev1918/UEAgentDevKit/issues/26)) ([2c2b4db](https://github.com/redtidev1918/UEAgentDevKit/commit/2c2b4db0a23f0d63c9bd7263f75d96a8fbda2be6))
+
 ## [0.7.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.6.1...v0.7.0) (2026-12-03)
 
 
