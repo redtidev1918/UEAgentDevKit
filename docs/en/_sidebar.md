@@ -1,26 +1,30 @@
 - Getting started
-  - [Installation and first project](/en/QUICKSTART.md)
-  - [First native test](/en/Tutorials/FIRST_AUTOMATION.md)
-
-- Guides
-  - [Runtime diagnostics and video comparison](/en/Guides/DIAGNOSTICS.md)
-  - [Environment and file associations](/en/Guides/ENVIRONMENT.md)
-  - [Probe an MCP service](/en/Guides/MCP.md)
-  - [Storage, caches, and Git LFS](/en/Guides/HYGIENE.md)
-
-- CLI and configuration
-  - [Commands and results](/en/Reference/CLI.md)
-  - [Profiles and environment variables](/en/Reference/PROJECT_PROFILE.md)
-  - [Support matrix](/en/Reference/COMPATIBILITY.md)
-
-- Development
-  - [How it runs](/en/Architecture/OVERVIEW.md)
-  - [Test reports and file recovery](/en/Architecture/ARTIFACTS.md)
-
-- Agent
-  - [Install Skills](/en/Agent/GETTING_STARTED.md)
-  - [Side effects and verification](/en/Agent/VERIFICATION.md)
-
-- Downloads and contributing
+  - [First session](/en/QUICKSTART.md)
   - [Downloads](/en/download.md)
+
+- Agent and editor development
+  - [Use the four Skills](/en/Agent/GETTING_STARTED.md)
+  - [Editor and providers](/en/Guides/MCP.md)
+
+- Testing and verification
+  - [First native test](/en/Tutorials/FIRST_AUTOMATION.md)
+  - [Choose verification depth](/en/Agent/VERIFICATION.md)
+  - [Profiles and Scenarios](/en/Reference/PROJECT_PROFILE.md)
+
+- Diagnostics and media
+  - [Performance, rendering and multiplayer](/en/Guides/DIAGNOSTICS.md)
+  - [Visual and media evidence](/en/Guides/MEDIA.md)
+
+- Project hygiene
+  - [Storage and recovery](/en/Guides/HYGIENE.md)
+  - [Environment and file associations](/en/Guides/ENVIRONMENT.md)
+
+- Reference
+  - [CLI commands](/en/Reference/CLI.md)
+  - [Current support matrix](/en/Reference/COMPATIBILITY.md)
+  - [Historical runtime acceptance](/en/Reference/ACCEPTANCE_HISTORY.md)
+
+- Developer architecture
+  - [Execution and ownership](/en/Architecture/OVERVIEW.md)
+  - [Evidence and artifact layout](/en/Architecture/ARTIFACTS.md)
   - [Contributing](/en/CONTRIBUTING.md)

@@ -1,37 +1,60 @@
-# 运行调用链与源码导读
+# 一次开发改动如何运行
 
-Skills 帮助 Agent 选择检查；CLI 管理工程上下文与证据。Development 运行受改动影响的最小检查，Diagnosis 在可复现问题上采集有针对性的证据，Release 才按交付范围验证打包、联机和恢复。私有仓库通过子模块固定公开实现；游戏持有输入、资产和业务断言。外部工具直接读写其原生格式。只有缺少工程身份或证据关联时才增加 DevKit 代码。
+wheel 安装 `ueagent` 入口、四个 Skill、Provider 路由代码及可选视口插件源码。Agent 阅读对应 Skill 选择下一步，CLI 执行选定的命令。工程提供 .uproject、地图、类与验收条件。
 
-OBS 负责采集与编码。指定目标时，CLI 检查 OBS 源、窗口所属进程和返回的影片。Insights、RenderDoc、clangd 和 Gauntlet 直接读取 UE 原生产物，项目专用探针留在游戏仓库。
+![从 Agent 操作到证据的运行链路](/diagrams/execution-zh.svg)
+
+<details><summary>Mermaid 源码</summary>
 
 ```mermaid
 flowchart TD
-  Agent --> Skills
-  Skills --> CLI[ueagent CLI]
-  CLI --> Connect[connect / project and PID]
-  Connect --> Editor[Editor provider]
-  CLI --> Automation[run / UBT and native Automation]
-  CLI --> Scenario[scenario / rendered PIE]
-  Scenario --> Capture[record and mux]
-  Capture --> Media[media / FFmpeg]
-  Automation --> Reports[run reports and logs]
-  Scenario --> Reports
-  Media --> Reports
-  CLI --> Hygiene[hygiene / preflight and recovery]
+  A["Agent 与 Skills"] --> C["ueagent CLI"]
+  A --> N["UBT / clangd / Insights / RenderDoc / Gauntlet"]
+  C --> P["工程配置与环境识别"]
+  P --> B["Build.bat 与原生 Automation"]
+  C --> R["connect 与编辑器 MCP 路由"]
+  R --> E["目标编辑器与已装 Provider"]
+  C --> S["Scenario 项目输入与断言"]
+  S --> E
+  E --> V["可选视口与游戏混音"]
+  V --> M["媒体编码、解码与对照"]
+  B --> H["报告与运行产物"]
+  S --> H
+  M --> H
 ```
 
+</details>
 
-```text
-ueagent.py → Project Profile → disk budget → engine / project inspection
-  → optional Win64 Development Editor build → UnrealEditor / NullRHI
-  → Automation/index.json + logs + exit status → result.json
+## 组件、接口与归属
+
+| 组件 | 输入与输出 | 源码入口 |
+| --- | --- | --- |
+| Project Profile / 环境 | 相对工程路径、引擎路径及 Automation 默认值解析为目标；显式 CLI 参数优先。 | `Tools/project_profile.py`、`Tools/environment.py` |
+| Automation | 输入完整测试名，按需构建，启动独立 NullRHI 进程，生成 UE 报告、日志与结论。`run --native` 直接使用引擎。 | `ueagent.py`、`Tools/report.py` |
+| 连接 / Scenario | 公开 Unreal Editor MCP 路由选择已装 Provider。Scenario 启动 PIE、注入游戏定义的步骤、读取断言，最后停止自己启动的会话。 | `Tools/provider`、`Tools/scenario.py` |
+| Timeline / Media | 项目映射将观测关联到模拟帧或事件。Media 按视频时间戳解码并对照。机位、输入和对齐时间均需注明。 | `Tools/timeline.py`、`Tools/media.py` |
+| Evidence / Hygiene | 运行目录保存身份、命令、报告和选定媒体。预检检查目标卷，通过归档验证和恢复保全输入。 | `Tools/Hygiene`、[产物布局](ARTIFACTS.md) |
+
+编辑器操作由 Provider 或 UE 插件实现。Epic 提供引擎 toolsets，Monolith 支持特定的蓝图和动画操作，UmgMcp 提供控件操作。可用性取决于引擎构建与实际读回。OBS 管理源和编码，DevKit 核对目标与输出。clangd、Insights、RenderDoc 与 Gauntlet 由 Agent 直接调用原生接口。[支持矩阵](../Reference/COMPATIBILITY.md)
+
+## 从本地改动到发行
+
+Development 在受影响行为的定向检查通过后结束。Diagnosis 围绕可复现问题补充 Trace、录制或同输入对照。Release 按约定验证交付物和恢复。私有包装层固定公开实现和锁文件，游戏的输入、资产及业务断言由各自工程维护。
+
+![从项目输入到正式交付的流程](/diagrams/delivery-zh.svg)
+
+<details><summary>Mermaid 源码</summary>
+
+```mermaid
+flowchart LR
+  I["项目输入与预期结果"] --> T["改动与定向测试"]
+  T --> O["检查报告或游戏状态"]
+  O -->|异常| D["诊断"]
+  D --> T
+  O -->|通过| G["提交与对应证据"]
+  G --> CI["CI 与发布 PR"]
+  CI --> PKG["GitHub / PyPI"]
+  PKG --> PIN["安装 wheel 或固定公开提交"]
 ```
 
-
-1. 从 [`ueagent.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/ueagent.py) 的 `main` 和 `execute` 入手。[`Tools/project_profile.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/project_profile.py) 的 `apply_project_defaults` 合并参数。
-2. [`Tools/environment.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/environment.py) 的 `inspect` 检查引擎、模块与运行中的编辑器。预算后按需走 Build.bat，再在独立进程运行指定测试。
-3. [`Tools/report.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/report.py) 的 `verdict` 读取精确用例名及状态。对照 [`Tests/test_report_states.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tests/test_report_states.py) 和 [`Tests/test_project_profile.py`](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tests/test_project_profile.py) 阅读正常、缺失和失败情形。
-
-DevKit 负责运行与证据。编辑器的发现和能力路由由 [Unreal Editor MCP](https://redtidev1918.github.io/unreal-editor-mcp/) 负责，真正的工具由 Editor 和已安装的提供方实现。扩展到新游戏时，先在游戏保存 Automation 用例和 Profile。
-
-`connect` 从安装包内的 `Tools/provider` 载入公开路由。HTTP 连接检查工程、进程与端口，stdio 连接按工程路径和 PID 选择 UMG 实例。`Tools/scenario.py` 管理 PIE 的启动和关闭，从项目场景读取输入及断言，并复用 `record` 和 `mux` 收集视口帧与主混音。`Tools/animation_runtime_verify.py` 使用独立工程验证动画求值。运行结果见[功能矩阵](../Reference/COMPATIBILITY.md)。
+</details>

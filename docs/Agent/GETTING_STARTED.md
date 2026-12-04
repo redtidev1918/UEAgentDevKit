@@ -1,14 +1,20 @@
-# Agent 接入与 Skills
+# Agent 指南
 
-先确定当前工程、目标构建和要验证的行为。索引 C++、分析卡顿、检查联机、资产或录像时，按问题选择[运行诊断](../Guides/DIAGNOSTICS.md)中的一条路径。在切换任务前留下观察结果与复现命令。
+先读取工程规则与上次交接，定位 .uproject、版本、决定行为的地图或类，并确定哪一项观测能证明成功。工程或引擎身份不清时运行 `ueagent doctor --project MyGame.uproject`。
 
-运行 `ueagent setup --skills-dir "客户端的 Skills 目录"`，然后重载客户端。源码、wheel 和源码发行包均提供以下四个技能。
+| 当前任务 | 加载的 Skill | 结束条件 |
+| --- | --- | --- |
+| 实施改动 | ue-development-workflow | 真实消费者表现出目标变化。 |
+| 读取或编辑资产 | ue-editor-connection | 工程、PID、Provider 和指定读回一致。 |
+| 测试或复现缺陷 | ue-automation-evidence | 具名测试报告或游戏状态回答了问题。 |
+| 大构建、录制或清理 | ue-project-hygiene | 目标卷预算与所需恢复检查通过。 |
 
-升级 DevKit 后再次运行安装命令即可补齐缺失项。已有同名文件内容不同时，先安装到临时目录，比较差异并合并项目自定义内容，再重载客户端。
+执行 `ueagent setup --skills-dir "客户端的 Skills 目录"` 并重载客户端。安装器保留现有自定义 Skill。遇到冲突时先安装到临时目录，比较差异并合并有意的本地修改。
 
-日常开发默认使用 **Development** 模式，只跑与当前改动直接相关的构建、定向测试和轻量 PIE 验证，不把全部工具当成必做清单。
+原生接口够用时直接调用。低频步骤见[诊断](../Guides/DIAGNOSTICS.md)、[媒体](../Guides/MEDIA.md)、[编辑器](../Guides/MCP.md)和[工程治理](../Guides/HYGIENE.md)。发行包的 `share/ueagentdevkit/manual` 附带所引用的英文操作指南。在安装该包的 Python 环境中执行下列命令即可找到文件。
 
-- `ue-development-workflow` 用于选择正式功能、验证真实入口并留下开发断点。优先使用合适的 UE 原生能力与唯一的配置来源。项目 `AGENTS.md` 决定具体门禁；模块替换和 Learning First 按需启用，Multiplayer First 只适用于明确的多人项目。
-- `ue-automation-evidence`：按 Development / Diagnosis / Release 模式选择定向测试、解耦 Scenario 或按需录像，详见 [工作模式与验收](/Agent/VERIFICATION.md) 和 [原生测试流程](/Tutorials/FIRST_AUTOMATION.md)。
-- `ue-editor-connection`：目标环境未变化时直接复用已有 Editor 连接和 `--endpoint`，按需指定 `--capability` 与 `--no-install`，详见 [MCP 文档](https://redtidev1918.github.io/unreal-editor-mcp/)。
-- `ue-project-hygiene`：在大体积构建、复制、录像前执行空间预检，在清理或里程碑节点执行只读审计。
+~~~powershell
+python -c "from importlib.metadata import distribution; d=distribution('ueagentdevkit'); print(*(d.locate_file(p) for p in d.files if '/manual/' in str(p)), sep='\n')"
+~~~
+
+使用 uv tool 时，解释器位于 `(uv tool dir)/ueagentdevkit/Scripts`。按 Development、Diagnosis、Release 选择验证深度。在游戏交接中记录实测结论、证据位置、版本和下一个待解问题。[验证模式](VERIFICATION.md)

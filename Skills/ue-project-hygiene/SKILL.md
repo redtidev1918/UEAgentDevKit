@@ -1,25 +1,14 @@
 ---
 name: ue-project-hygiene
-description: Guard disk space, Git/LFS integrity, and cleanup before large UE builds, copies, or recordings.
+description: Check the output volume, retained evidence and recoverability before a large UE build, recording, copy or cleanup.
 ---
 
-## When to run
+# Protect project inputs and evidence
 
-- Skip full hygiene audits during small incremental edits when free space is healthy.
-- Run `ueagent hygiene preflight <output-directory> --peak-gib <size>` before large builds, copies, recordings, or packaging.
-- Run `ueagent hygiene audit <project-directory>` and `ueagent hygiene lfs-audit <project-directory>` at milestones, before cleanup, or when disk/LFS anomalies appear.
-- Run `ueagent hygiene volumes <path>` before and after large storage operations.
+Estimate peak temporary space on the actual destination. For an existing output directory run `ueagent hygiene preflight . --peak-gib 4`, replacing 4 with the estimate. Honor the project's reserve and stop a large operation when the budget fails.
 
-## Protections (never bypass)
+Before cleanup, identify running processes, tracked files, LFS objects, unique assets and retained evidence. Decode the final clip and verify its digest before releasing raw frames. Verify recovery to a separate location before removing an original.
 
-- Protect tracked data, unique source assets, kept evidence, and active experiments.
-- Verify restoration on a separate path before requesting approval to remove an original.
-- Treat local Git/LFS checks separately from remote availability and recovery.
-- Default to one playable local package per project. Record old versions and diagnosis findings in text and keep representative media where visual evidence matters.
-- Honor the requested disposal method. Verify Windows Recycle Bin entries in small batches and stop if recovery cannot be confirmed. Report free-space change separately.
+A pushed ref, downloadable LFS objects and a restored working copy are separate observations. Record the one actually checked. Finish when the budget and recovery requirements for the current operation are met.
 
-## When delivery is blocked
-
-- Preserve local commits, Git LFS objects and needed evidence. If an upload or download fails, record the remote, ref, affected asset paths or LFS object IDs, error and next check. Keep credentials out of the record.
-- Retry only with a concrete reason, such as restored connectivity or a narrowed object set, and cap attempts. Move on to independent local work when the external block remains. Keep remote history and recovery points intact.
-- Check the remote ref and required object downloads separately. Report a remote branch update, complete LFS transfer and an independently restored working copy as distinct results.
+[Archive, restore and retention](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html). The installed distribution also includes `share/ueagentdevkit/manual/Guides/HYGIENE.md`.

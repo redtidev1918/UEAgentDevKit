@@ -47,18 +47,6 @@ Get-FileHash -Algorithm SHA256 $capture
 
 在 `RSSetViewports` 中读取 Width 与 Height，或在 RenderDoc 事件浏览器选中绘制调用并检查光栅器视口。保留抓帧和测量结果。本例的 XML 约 0.8 GB，可从 RDC 再生成。
 
-### 查找某一帧或一次切镜
-
-FFmpeg 的 select 从零开始编号解码帧。可变帧率视频之间用呈现时间对齐。下面分别提取第 42 号帧、前四秒的编码关键帧，以及超过阈值的场景变化画面。对长片先限制时间区间，再核对时间戳与相邻帧。
-
-~~~powershell
-ffmpeg -n -i game.mp4 -vf "select=eq(n\,42)" -frames:v 1 frame42.png
-ffmpeg -n -skip_frame nokey -i game.mp4 -t 4 -fps_mode vfr key-%03d.png
-ffmpeg -n -i game.mp4 -t 4 -vf "select=gt(scene\,0.35),showinfo" -fps_mode vfr scene-%03d.png
-~~~
-
-半透明叠加与逐像素差异需要先统一裁剪、宽高比、分辨率、事件偏移和帧率。两路对齐后交给 `blend=all_opacity=0.5` 或 `blend=all_mode=difference`。解释差异时同时检查机位、照明和动画阶段。[FFmpeg 过滤器](https://ffmpeg.org/ffmpeg-filters.html)
-
 ### 检查实际交付目录
 
 使用项目现有的 RunUAT BuildCookRun 或 BuildGraph 脚本和既定地图清单、构建配置。启动打包目录内的可执行文件，记录哈希，从正式入口验收。Gauntlet 使用项目节点名运行 `RunUAT RunUnreal -project=... -build=... -test=...`，节点负责指定角色和游戏通过条件。每个客户端单独保留日志。复制问题可启用 Network Insights，只有引擎事件不足以解释传输现象时再按需用 TShark。
@@ -71,27 +59,4 @@ ffmpeg -n -i game.mp4 -t 4 -vf "select=gt(scene\,0.35),showinfo" -fps_mode vfr s
 
 移植研究记录原版修订、许可证、源码函数或资源路径、实测输入与行为。游戏资产与研究结果保存在获授权的工程。已有 PCK Inspector 可读取其支持的包。只有源码或元数据无法回答具体问题时才选格式专用工具。本次已验证工作流没有使用动态插桩或二进制反编译。
 
-### 检查、对照和剪辑游戏画面
-
-安装 media 可选依赖，把 FFprobe 加入 PATH，或将 `FFPROBE` 设为其可执行文件。源码安装用 `python -m pip install ".[media,windows]"`。窗口采集会在开始前核对可执行文件、PID、可见的 Unreal HWND。编辑器可先用 `ueagent windows --project PROJECT` 定位。打包版使用 Binaries/Win64 中实际运行的游戏程序。每个客户端分别选择 HWND 和输出目录。窗口采集输出无声视频；原有 PIE 录制可采集视口和游戏主混音。
-
-~~~powershell
-# 启用独占 OBS 的 WebSocket 鉴权，在当前会话设置 OBS_PASSWORD。
-# 关闭全部全局桌面音频和麦克风，选取唯一窗口标题，优先级设为标题必须匹配。
-# 从 WebSocket 读取两种源的设置时，确认 priority=1。此检查需要 0.8.1 或更高版本。
-# Game Capture 指定单个窗口，Window Capture 显式选择 Windows Graphics Capture。
-ueagent media windows --exe "$exe"
-ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --run .
-ueagent media window --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --width 1280 --fps 30 --run .
-ueagent media analyze first.mp4 --run .
-ueagent media compare-video first.mp4 side.mp4 --before-offset 1.2 --after-offset 2.4 --seconds 3 --labels "Player" "Side" --speed 0.5 --run .
-~~~
-
-先在两份日志里找到同一个事件，再选偏移量。画面内时钟显示导出视频的已播放时长。动作速度变化时分段对齐。先读缩略图，再按黑帧、冻结与静音提示检查具体区间。功能结果以游戏断言核对。在 `media.json` 旁记录输入、事件、构建和本地成片路径。
-
-进一步剪辑直接使用 FFmpeg。下例裁出两段无声画面并拼接到新文件。支持 libass 的版本可用 `subtitles=captions.srt` 加字幕。转场、音频混合与音量、叠加和多画面可用 `xfade`、`amix`、`volume`、`blend` 和 `xstack`。需要随时暂停或恢复时，用只含指定窗口和游戏音频的独占 OBS 实例。obsws-python 的请求客户端提供 `start_record`、`get_record_status`、`pause_record`、`resume_record` 和 `stop_record`，停止后保存返回的路径。遇到共享实例或正在进行的录制时停止操作。
-
-~~~powershell
-ffmpeg -n -ss 1 -t 2 -i game.mp4 -ss 5 -t 2 -i game.mp4 -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0[out]" -map "[out]" -c:v libx264 -pix_fmt yuv420p demo.mp4
-ueagent media analyze demo.mp4 --run .
-~~~
+指定窗口录制、录像对齐与 FFmpeg 操作见[视觉与媒体](MEDIA.md)。

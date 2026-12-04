@@ -6,6 +6,8 @@ type Landing = {
   name: string
   title: string
   description: string
+  demoAlt: string
+  demoCaption: string
   start: string
   startUrl: string
   repository: string
@@ -70,6 +72,12 @@ async function copyCommand() {
       </li>
     </ul>
 
+    <figure class="command-demo">
+      <a :href="withBase('/Reference/parity-run.json')">
+        <img :src="withBase('/demo/blueprint-before-after.png')" :alt="landing.demoAlt" loading="lazy" />
+        <figcaption>{{ landing.demoCaption }}</figcaption>
+      </a>
+    </figure>
     <footer class="command-meta">
       <span>{{ landing.platform }}</span>
       <a :href="withBase(landing.support.link)">{{ landing.support.name }}</a>
@@ -77,3 +85,9 @@ async function copyCommand() {
     </footer>
   </main>
 </template>
+
+<style scoped>
+.command-demo { margin: 2rem 0; }
+.command-demo img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.command-demo figcaption { margin-top: .5rem; color: var(--vp-c-text-2); }
+</style>

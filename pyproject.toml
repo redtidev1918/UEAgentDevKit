@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ueagentdevkit"
 version = "0.8.1"
-description = "Unreal Engine project diagnostics, native Automation, evidence, and storage tools for Windows"
-readme = "README.md"
+description = "An Unreal Engine development toolkit for AI agents."
+readme = "README.en.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -46,6 +46,9 @@ Tools = ["provider/LICENSE", "provider/capabilities.json", "provider/scripts/*.p
          "TestHost/*.json", "TestHost/*.uproject", "TestHost/Source/*.cs", "TestHost/Source/AgentDevTestHost/*"]
 
 [tool.setuptools.data-files]
+"share/ueagentdevkit/manual/Agent" = ["docs/en/Agent/VERIFICATION.md", "docs/en/Agent/GETTING_STARTED.md"]
+"share/ueagentdevkit/manual/Guides" = ["docs/en/Guides/MCP.md", "docs/en/Guides/DIAGNOSTICS.md", "docs/en/Guides/HYGIENE.md", "docs/en/Guides/MEDIA.md"]
+"share/ueagentdevkit/manual/Reference" = ["docs/en/Reference/PROJECT_PROFILE.md", "docs/en/Reference/COMPATIBILITY.md"]
 "Scripts" = ["Connect-UE.cmd", "Connect-UE.ps1", "Test-Play.cmd", "Install-Shortcut.ps1"]
 "share/ueagentdevkit/skills/ue-editor-connection" = ["Skills/ue-editor-connection/SKILL.md"]
 "share/ueagentdevkit/skills/ue-automation-evidence" = ["Skills/ue-automation-evidence/SKILL.md"]
