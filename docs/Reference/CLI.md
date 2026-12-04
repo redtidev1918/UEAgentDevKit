@@ -30,8 +30,7 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
-                  ...
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report} ...
 
 Win64 UE project inspection, isolated Automation, and offline report
 validation.
@@ -158,8 +157,8 @@ options:
   --test TEST
   --target TARGET
   --native              Use UE Automation without the optional MCP provider
-  --skip-build          Skip Build.bat when binaries already match the current
-                        source
+  --skip-build          Compatibility flag. Native targets always receive an
+                        incremental UBT check.
   --editor-arg EDITOR_ARG
                         Extra flag passed to UnrealEditor-Cmd (repeatable)
   --timeout TIMEOUT     Seconds per stage
@@ -222,8 +221,9 @@ options:
 ```text
 usage: scenario.py [-h] --profile PROFILE [--allow-project-probe]
                    [--local-ddc LOCAL_DDC] [--endpoint ENDPOINT] [--no-record]
-                   [--no-video] [--no-audio] [--no-assertions] [--no-evidence]
-                   [--verbose] [--keep-editor]
+                   [--mode {development,diagnosis,release}] [--no-video]
+                   [--no-audio] [--no-assertions] [--no-evidence] [--verbose]
+                   [--keep-editor]
                    project
 
 Start rendered PIE, run a project scenario and collect synchronized gameplay
@@ -243,6 +243,9 @@ options:
   --endpoint ENDPOINT   Reuse an already-verified loopback Monolith MCP
                         endpoint
   --no-record           Skip both video and audio recording
+  --mode {development,diagnosis,release}
+                        Development runs assertions only by default. Diagnosis
+                        and release request capture and evidence.
   --no-video            Skip viewport video recording
   --no-audio            Skip master submix audio recording
   --no-assertions       Run steps without evaluating assertions
@@ -329,8 +332,7 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {windows,window,analyze,compare-video,record,extract,compare,check-frames}
-                  ...
+                  {windows,window,analyze,compare-video,record,extract,compare,check-frames} ...
 
 Record, extract, or compare local video evidence.
 
@@ -350,8 +352,8 @@ options:
 ### `ueagent timeline --help`
 
 ```text
-usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
-                   OUTPUT
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID
+                   --output OUTPUT
 
 Index the observations and images actually present in one saved run.
 
@@ -429,13 +431,12 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
-                  ...
+                  {package-build,package-accept,package-reject,package-status,preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets} ...
 
 UEAgentDevKit project hygiene CLI and interactive menu.
 
 positional arguments:
-  {preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
+  {package-build,package-accept,package-reject,package-status,preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
     preflight           Check peak incremental space before a manual build or
                         capture
     volumes             Snapshot free space on source, archive and restore
@@ -763,6 +764,64 @@ usage: ueagent assets [-h] target
 
 positional arguments:
   target
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### `ueagent hygiene package-build --help`
+
+```text
+usage: ueagent package-build [-h] [--engine ENGINE] [--peak-gib PEAK_GIB]
+                                [--timeout TIMEOUT]
+                                project
+
+positional arguments:
+  project
+
+options:
+  -h, --help           show this help message and exit
+  --engine ENGINE
+  --peak-gib PEAK_GIB  Override the policy estimate for this build
+  --timeout TIMEOUT
+```
+
+### `ueagent hygiene package-status --help`
+
+```text
+usage: ueagent package-status [-h] project
+
+positional arguments:
+  project
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### `ueagent hygiene package-accept --help`
+
+```text
+usage: ueagent package-accept [-h] --evidence EVIDENCE [--pin]
+                                 project candidate
+
+positional arguments:
+  project
+  candidate
+
+options:
+  -h, --help           show this help message and exit
+  --evidence EVIDENCE
+  --pin
+```
+
+### `ueagent hygiene package-reject --help`
+
+```text
+usage: ueagent package-reject [-h] project candidate
+
+positional arguments:
+  project
+  candidate
 
 options:
   -h, --help  show this help message and exit

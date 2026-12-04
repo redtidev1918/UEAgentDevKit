@@ -152,6 +152,18 @@ def menu(target):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    for name in ("package-build", "package-accept", "package-reject", "package-status"):
+        command = sub.add_parser(name)
+        command.add_argument("project", type=Path)
+        if name == "package-build":
+            command.add_argument("--engine", type=Path)
+            command.add_argument("--peak-gib", type=int, help="Override the policy estimate for this build")
+            command.add_argument("--timeout", type=int, default=7200)
+        elif name != "package-status":
+            command.add_argument("candidate")
+            if name == "package-accept":
+                command.add_argument("--evidence", type=Path, required=True)
+                command.add_argument("--pin", action="store_true")
     preflight = sub.add_parser("preflight", help="Check peak incremental space before a manual build or capture")
     preflight.add_argument("path", type=directory)
     preflight.add_argument("--peak-gib", type=int, required=True)
@@ -192,6 +204,10 @@ def main(argv=None):
     args = parser.parse_args(argv)
     op = args.action
     try:
+        if op.startswith("package-"):
+            from Tools.Hygiene.packages import manage
+            print(json.dumps(manage(args), indent=2))
+            return 0
         if op == "preflight":
             result = space_budget(args.path, args.peak_gib * 1024**3)
             print(json.dumps(result, indent=2))

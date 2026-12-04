@@ -4,7 +4,7 @@
 
 | Mode | When to use | Scope and stop condition |
 | --- | --- | --- |
-| **Development (default)** | Routine feature work and bug fixes | Incremental build only (`--skip-build` when source is unchanged), targeted Automation, and fast PIE (`ueagent scenario --no-record --no-evidence`, reusing `--endpoint`). Stop once the target check passes. |
+| **Development (default)** | Routine feature work and bug fixes | Incremental dependency check through UBT, targeted Automation, and fast PIE (`ueagent scenario --no-record --no-evidence`, reusing `--endpoint`). Stop once the target check passes. |
 | **Diagnosis** | Reproducing or isolating a specific defect | Enable video/audio capture, `media compare`, `media check-frames`, bone traces, or Unreal Insights only when needed. Stop once the root cause is found or fixed. |
 | **Release** | Milestone delivery | Full regression, recorded gameplay with audio, Shipping packaging, full evidence bundle, and Git/LFS audit. Never the default for routine edits. |
 
@@ -15,7 +15,7 @@
 | Operation | Side effects and acceptance |
 | --- | --- |
 | `doctor`, `check-report` | Read environment or evidence. Inspect both JSON and exit status |
-| `run --native` | May build (pass `--skip-build` to reuse up-to-date binaries), start the editor and write reports. Check project, exact test, fresh result and normal exit |
+| `run --native` | Checks native targets with incremental UBT, start the editor and write reports. Check project, exact test, fresh result and normal exit |
 | `hygiene audit` | Reads the project and writes a report. Surface scan errors |
 | `hygiene release`, association wizard | May delete files or alter system settings. Confirm authorization and recovery first |
 

@@ -14,7 +14,7 @@ COMMANDS = ((), *((name,) for name in ("setup", "connect", "association", "docto
 HYGIENE = (
     "preflight", "volumes", "menu", "discover", "audit", "lfs-audit", "dedup",
     "plan", "archive", "verify", "restore", "release", "migration", "cache-review",
-    "runs", "assets",
+    "runs", "assets", "package-build", "package-status", "package-accept", "package-reject",
 )
 INTRO = {
     "": """# CLI 与结果格式

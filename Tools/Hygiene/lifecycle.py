@@ -10,10 +10,15 @@ from datetime import datetime, timezone
 from Tools.Hygiene.audit import git, files, digest
 
 
-def space_budget(run, estimate, reserve_gib=2):
+def space_budget(run, estimate, reserve_gib=None):
+    from Tools.Hygiene.storage import policy
+    projects = list(run.glob("*.uproject"))
+    settings = policy(projects[0] if len(projects) == 1 else None)
+    if reserve_gib is None:
+        reserve_gib = settings["reserveGiB"]
     free = shutil.disk_usage(run).free
     reserve = int(os.environ.get("UEAGENT_RESERVE_GIB", reserve_gib)) * (1024**3)
-    target = int(os.environ.get("UEAGENT_TARGET_GIB", reserve // (1024**3))) * (1024**3)
+    target = settings["targetFreeGiB"] * (1024**3)
     if reserve < 0 or target < 0 or estimate < 0:
         raise ValueError("Expected a non-negative disk budget")
     projected = free - estimate
@@ -22,7 +27,7 @@ def space_budget(run, estimate, reserve_gib=2):
                 allowed=projected >= reserve)
 
 
-def budget(run, estimate, reserve_gib=2):
+def budget(run, estimate, reserve_gib=None):
     result = space_budget(run, estimate, reserve_gib)
     save(run / "disk-budget.json", result)
     if not result["allowed"]:
@@ -146,3 +151,44 @@ def finish(run, state, **details):
         restore="hygiene restore PLAN",
     )
     save(path, record)
+
+
+def rotate_automation_logs(run, project, test, settings):
+    """Thin producer-registered verbose logs after a newer passing check of the same test."""
+    from Tools.Hygiene.recovery import guarded, locked
+    from Tools.Hygiene.packages import exclusive
+    import hashlib
+
+    names = ("build.log", "editor.log", "console.log", "native-logs/UBT.log", "native-logs/UBT.json")
+    if not settings["autoPruneOwnedScratch"]:
+        return
+    with exclusive(run.parent / ".automation-retention.lock"):
+        record = json.loads(guarded(run / "lifecycle.json").read_text())
+        if record["state"] != "PASS" or record["kind"] != "automation":
+            return
+        record["log_retention"] = dict(test=test, files={
+            name: digest(guarded(run / name)) for name in names if (run / name).is_file()
+        })
+        save(run / "lifecycle.json", record)
+        keep = settings["keepSuccessfulLogs"]
+        for folder in sorted(run.parent.iterdir(), reverse=True):
+            if not folder.name[:8].isdigit() or not folder.is_dir():
+                continue
+            path = guarded(folder / "lifecycle.json")
+            if not path.is_file() or (folder / ".keep").exists():
+                continue
+            data = json.loads(path.read_text())
+            scope = data.get("log_retention", {})
+            if (data.get("source") != str(project) or data.get("state") != "PASS" or
+                    data.get("kind") != "automation" or scope.get("test") != test):
+                continue
+            if keep:
+                keep -= 1
+                continue
+            for name in names:
+                expected = scope["files"].get(name)
+                log = guarded(folder / name)
+                if expected and log.exists():
+                    with locked(log) as (stream, remove):
+                        if hashlib.file_digest(stream, "sha256").hexdigest() == expected:
+                            remove()

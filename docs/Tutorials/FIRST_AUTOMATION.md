@@ -32,7 +32,7 @@ ueagent check-report $report --test System.Core.Serialization.CbField.None
 
 ## 换成自己的工程
 
-把下面的路径、测试全名和 Editor target 换成你的值。纯蓝图工程通常可以省略 `--target`，C++ 工程需要相匹配的 Visual Studio 工具链与 Windows SDK。已有二进制与当前源码匹配时，可以使用 `--skip-build` 跳过构建。
+把下面的路径、测试全名和 Editor target 换成你的值。纯蓝图工程通常可以省略 `--target`，C++ 工程需要相匹配的 Visual Studio 工具链与 Windows SDK。UBT 会核对已有产物与当前输入，按需编译。
 
 ~~~powershell
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke --target MyGameEditor --timeout 600

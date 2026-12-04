@@ -47,9 +47,11 @@ def test_disk_budget_has_no_workstation_drive_policy(tmp_path, monkeypatch):
     gib = 1024**3
     monkeypatch.delenv("UEAGENT_RESERVE_GIB", raising=False)
     monkeypatch.delenv("UEAGENT_TARGET_GIB", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setattr("Tools.Hygiene.lifecycle.shutil.disk_usage",
                         lambda _: SimpleNamespace(free=5 * gib))
-    assert space_budget(tmp_path, gib)["allowed"]
+    assert not space_budget(tmp_path, gib)["allowed"]
+    assert space_budget(tmp_path, gib)["reserve_bytes"] == 20 * gib
     monkeypatch.setenv("UEAGENT_RESERVE_GIB", "3")
     monkeypatch.setenv("UEAGENT_TARGET_GIB", "6")
     budget = space_budget(tmp_path, 2 * gib)

@@ -5,7 +5,7 @@ description: Select a focused native Automation or PIE check for a change and co
 
 # Verify the change
 
-In Development, run `ueagent run --native --project MyGame.uproject --test MyGame.Smoke` with the game's exact test name. Match project-specific editor flags. Reuse matching binaries with `--skip-build`. For rendered input and game assertions use `ueagent scenario MyGame.uproject --profile playtest.json --no-record --no-evidence`.
+In Development, run `ueagent run --native --project MyGame.uproject --test MyGame.Smoke` with the game's exact test name and editor flags. UBT chooses the incremental actions. For rendered input and game assertions use `ueagent scenario MyGame.uproject --profile playtest.json`. Select `--mode diagnosis` when the question needs media and the profile specifies a capture duration.
 
 Read the verdict and exact test name first. Open the build or editor log when needed. In Diagnosis, capture only the action that reproduces the fault. In Release, exercise the agreed package, player roles and recovery path. Distinguish compiled, observed in PIE, observed in a package, and accepted by a player.
 

@@ -32,7 +32,7 @@ ueagent check-report $report --test System.Core.Serialization.CbField.None
 
 ## Use your own project
 
-Replace the path, full test name, and Editor target with your own. Blueprint-only projects can usually omit `--target`. C++ projects require the matching Visual Studio toolchain and Windows SDK. Use `--skip-build` when your existing binaries already match the current source.
+Replace the path, full test name, and Editor target with your own. Blueprint-only projects can usually omit `--target`. C++ projects require the matching Visual Studio toolchain and Windows SDK. UBT checks the existing outputs and schedules the necessary compile actions.
 
 ~~~powershell
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke --target MyGameEditor --timeout 600

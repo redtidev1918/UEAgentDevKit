@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add Lean Scenario defaults, incremental UBT checks, volume reservations and sampled disk use. Stage and accept Win64 Shipping candidates under Hygiene. Reuse verified PIE lab inputs and rotate registered logs of repeated successful Automation checks.
+
 - Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.
 
 ## [0.8.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.8.1...v0.8.2) (2026-12-04)

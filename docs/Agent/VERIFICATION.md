@@ -4,7 +4,7 @@
 
 | 模式 | 适用场景 | 执行范围与停止条件 |
 | --- | --- | --- |
-| **Development（默认）** | 日常功能开发与常规修复 | 仅做必要增量构建（源码未变用 `--skip-build`）、定向 Automation、快速 PIE（`ueagent scenario --no-record --no-evidence`，复用 `--endpoint`）。目标检查通过即停止。 |
+| **Development（默认）** | 日常功能开发与常规修复 | 仅做必要增量构建（由 UBT 核对依赖）、定向 Automation、快速 PIE（`ueagent scenario --no-record --no-evidence`，复用 `--endpoint`）。目标检查通过即停止。 |
 | **Diagnosis** | 复现或定位具体异常 | 仅在问题需要时开启录屏、音轨、`media compare`、`media check-frames`、骨骼轨迹或 Unreal Insights。定位或修复根因后停止。 |
 | **Release** | 里程碑交付 | 集中做全量回归、有声录像、Shipping 打包、完整证据包与 Git/LFS 审计。不作为每次小改动的默认动作。 |
 
@@ -15,7 +15,7 @@
 | 操作 | 副作用与验收 |
 | --- | --- |
 | `doctor`、`check-report` | 读取本机和证据。核对 JSON 以及退出码 |
-| `run --native` | 可构建（可用 `--skip-build` 跳过重复编译）、启动 Editor 和写日志。要求正确工程、用例名、新报告、正常退出 |
+| `run --native` | 按 UBT 增量检查结果构建、启动 Editor 和写日志。要求正确工程、用例名、新报告、正常退出 |
 | `hygiene audit` | 读取工程并生成报告。指出扫描错误 |
 | `hygiene release`、关联修复向导 | 可删除文件或修改系统设置。先确认用户授权和恢复条件 |
 

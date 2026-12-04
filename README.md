@@ -69,7 +69,7 @@ ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke
 | **理解与编辑资产** | 核对目标工程与编辑器 PID，路由到支持的 MCP Provider 读写蓝图、AnimGraph、UMG 或 Niagara，改动后读回确认。 | `ueagent connect` | [编辑器连接](https://redtidev1918.github.io/UEAgentDevKit/Guides/MCP.html) |
 | **原生测试与试玩** | 运行具名原生 UE Automation 测试，或在渲染 PIE 中按项目配置重放玩家输入并执行业务断言。 | `ueagent run --native`<br>`ueagent scenario` | [第一个原生测试](https://redtidev1918.github.io/UEAgentDevKit/Tutorials/FIRST_AUTOMATION.html) · [Scenario 格式](https://redtidev1918.github.io/UEAgentDevKit/Reference/PROJECT_PROFILE.html#scenario) |
 | **诊断与画面对照** | 按时间线对齐观测结果：性能卡顿看 Unreal Insights，绘制异常看 RenderDoc，行为变化用同输入录像并排对照。 | `ueagent media compare-video`<br>`ueagent timeline` | [诊断指南](https://redtidev1918.github.io/UEAgentDevKit/Guides/DIAGNOSTICS.html) · [媒体操作](https://redtidev1918.github.io/UEAgentDevKit/Guides/MEDIA.html) |
-| **工程治理与交接** | 大型构建或录制前预检目标磁盘空间，清理前审计 Git LFS 与恢复路径，统一保存构建身份与验证产物。 | `ueagent hygiene preflight`<br>`ueagent hygiene audit` | [工程治理](https://redtidev1918.github.io/UEAgentDevKit/Guides/HYGIENE.html) |
+| **工程治理与交接** | 构建前检查磁盘预算，按验收结果轮换 Shipping 候选包，清理前核对 Git LFS 与恢复路径。 | `ueagent hygiene preflight`<br>`ueagent hygiene audit` | [工程治理](https://redtidev1918.github.io/UEAgentDevKit/Guides/HYGIENE.html) |
 
 ---
 
