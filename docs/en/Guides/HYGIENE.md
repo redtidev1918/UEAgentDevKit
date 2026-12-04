@@ -1,5 +1,11 @@
 # Storage budgets, caches and Git LFS
 
+## Verifying removable-drive archives
+
+Check the source inventory, linked Git directories, local LFS objects and external engine dependencies before handoff. Stop build, capture and sync writers affecting the source. For a Store backup, run `7z a -t7z -mx=0 -snl -snh -sse <destination.7z> <source-folder>` from the source parent. Put the archive and any working directory on the destination. Include hidden and ignored files. Check the source inventory against the archive listing and record any changes during the copy.
+
+Run `7z t <archive>` without extraction. Group multipart RAR, split ZIP and numbered volumes by directory and set name. Use the format's entry volume and check for gaps. Hash each physical volume with `Get-FileHash -Algorithm SHA256`. Process large sets serially. Compare existing trusted digests by unambiguous relative path, keep the earlier records, and report missing parts, password requirements, read errors, format errors or checksum mismatches individually. Keep the new checksums, byte sizes, timestamps and test results beside the backup. Opening, compiling and running the restored project are separate migration checks.
+
 ## Development runs and release candidates
 
 Development scenarios run inputs and assertions by default. Explicit audio and video settings still apply. Select `--mode diagnosis` and specify `seconds` for a short capture. UBT checks dependencies on every native target run. Keep DDC, Zen, Cook and active-target intermediates available to UE.
