@@ -1,5 +1,20 @@
 # Storage budgets, caches and Git LFS
 
+## Development runs and release candidates
+
+Development scenarios run inputs and assertions by default. Explicit audio and video settings still apply. Select `--mode diagnosis` and specify `seconds` for a short capture. UBT checks dependencies on every native target run. Keep DDC, Zen, Cook and active-target intermediates available to UE.
+
+Use a flat JSON object in `%LOCALAPPDATA%/UEAgentDevKit/storage.json` for machine defaults and `Config/UEAgentStorage.json` for project overrides. Defaults are 20 GiB for `reserveGiB`, 50 for the advisory `targetFreeGiB` and 30 for `packagePeakGiB`. The existing budget environment variables take precedence. Automation and packaging coordinate managed writers for the same user and sample project, output and temporary volumes. Volume deltas include unrelated activity.
+
+`keepSuccessfulLogs` retains verbose logs for the two latest passing runs of each project/test by default. Results, failure evidence and unregistered legacy logs remain available. Place `.keep` in a run or package directory to protect it. Set `autoPruneOwnedScratch` to false to disable retirement, `reuseCompatibleLabs` to false to refuse lab reuse, or change `recordByDefault` to request capture.
+
+1. Run `ueagent hygiene package-build MyGame.uproject` and test the executable in the returned stage. Inspect `ueagent hygiene package-status MyGame.uproject` for the candidate and current IDs.
+2. Record the candidate ID and the actual acceptance check in JSON, for example `{"candidate":"<id>","status":"PASS","check":"Both clients entered the same session"}`. Add `"rebuildVerified":true` only after checking rebuild inputs.
+3. Run `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`. Use `--pin` for a milestone. The default `keepPlayablePackages` is one. Promotion commits the current pointer before retiring registered files and logs of reproducible older stages.
+4. For a failed or interrupted build, inspect its lifecycle, logs and current ID. Run `ueagent hygiene package-reject MyGame.uproject <id>` to dismiss the candidate and retain the incident. Source, plugin dependencies, Git/LFS and external deliveries stay under project ownership.
+
+UBT text logs accept `-Log=`. Installed UE 5.8 rotates its shared UBA trace before parsing that argument. UAT accepts child environment variables `uebp_LogFolder` and `uebp_FinalLogFolder`. Use a fresh run-owned directory because UAT can clear its log folder at startup. Win32 32/33 indicates a sharing or lock conflict. Identify active writers. For Win32 5, inspect effective delete access on the named file, parent directory policy and security events at the time of failure. Retry from a development session with normal project build access. Record a log initialization failure as a build environment failure.
+
 
 ```powershell
 ueagent hygiene preflight . --peak-gib 4

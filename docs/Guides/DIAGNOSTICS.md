@@ -33,7 +33,7 @@ PresentMon 2.x 可用 `--process_id PID --timed 15 --terminate_after_timed --out
 - **Gameplay C++。** 在 clangd 客户端指定 UBT 生成的编译数据库。从真实类头文件跳到一个重写方法的定义，从第二个源文件查引用，再用类型层次打开引擎基类。在 `Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp` 中找到反射包装调用并跳回游戏函数，记录文件和行号。导航失败时先用 UBT/UHT 构建目标，再判断是否需要改源码。
 - **帧耗时。** 用同一构建、输入和实时模式运行两次，保留两份事件文件与 Trace。在上面的响应文件中写入 `TimingInsights.ExportTimingEvents "D:/run/ticks.csv" -threads=GameThread -timers=FEngineLoop::Tick -columns=StartTime,EndTime`。Windows 下引号内的路径使用正斜杠。按动作区间选择连续引擎帧，计算墙钟间隔，分别报告 GPU 查询和整段 Trace 的 Tick 分布。两个区间对齐后即可结束，缺失的时钟单独注明。
 - **打包联机。** 先执行 `RunUAT.bat RunUnreal -project=GAME.uproject -build=STAGED_DIRECTORY -platform=Win64 -configuration=Development -test=UE.BootTest`。再替换为 `-test=UE.NetworkAutomation.ListenServer -map=/Game/Maps/YOUR_MAP -clientip=127.0.0.1`。保留各角色日志。工程负责提供测试输入，断言两个不同所有者、权威和远端位移，并在断言完成后显式退出。两人加入后节点超时只证明建立了连接。项目已有打包测试提供同类断言和退出机制时，可直接使用。
-- **开发效率取证。** 修复前后用 `ueagent run --project GAME.uproject --native --test Full.Test.Name` 运行同一用例。用可重复的 `--editor-arg` 与项目测试脚本的插件配置对齐。二进制未变时加 `--skip-build`。从每次运行的 `commands.jsonl` 统计构建和测试，保留失败与通过的 UE 报告，并写明实际读到的界面、游戏状态或工作量。帧率或开发效率收益需要单独的可比基线。
+- **开发效率取证。** 修复前后用 `ueagent run --project GAME.uproject --native --test Full.Test.Name` 运行同一用例。用可重复的 `--editor-arg` 与项目测试脚本的插件配置对齐。原生目标每轮由 UBT 核对增量依赖。从每次运行的 `commands.jsonl` 统计构建和测试，保留失败与通过的 UE 报告，并写明实际读到的界面、游戏状态或工作量。帧率或开发效率收益需要单独的可比基线。
 
 ### 复现低分辨率场景
 

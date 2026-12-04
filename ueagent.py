@@ -70,14 +70,21 @@ def execute(args):
             log.write(json.dumps(argv) + "\n")
         return subprocess.Popen(argv, stdout=output, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
 
+    from Tools.Hygiene.storage import VolumeBudget
+    monitor = None
     try:
-        budget(folder, 2 * 1024**3)
+        monitor = VolumeBudget(project, folder)
+        monitor.acquire()
+        monitor.check(2 * 1024**3)
+        budget(folder, 2 * 1024**3, monitor.settings["reserveGiB"])
         env = inspect(project, args.engine)
         write(folder / "environment.json", env)
         if git := env.get("git"):
             result["git_sha"] = git.get("sha", "")[:12]
             result["git_dirty"] = bool(git.get("status", "").strip())
-        build_required = False if args.skip_build else (not args.native or bool(env["modules"] or args.target))
+        build_required = not args.native or bool(env["modules"] or args.target or
+                                                 (project.parent / "Source").is_dir() or
+                                                 any((project.parent / "Plugins").rglob("*.Build.cs")))
         required = ("editor", "build", "ubt") if build_required else ("editor",)
         missing = [env["paths"][key] for key in required if env["paths"][key] in env["missing"]]
         if missing:
@@ -89,19 +96,26 @@ def execute(args):
             raise ValueError("Supply an Editor target and one exact dotted Automation test path")
         if any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
             raise ValueError("Unsupported Windows batch path character")
-        result["build"] = ("skipped (--skip-build)" if args.skip_build else
-                           "required" if build_required else "not needed for a project without native modules")
+        result["build"] = "incremental UBT" if build_required else "content-only native automation"
         if build_required:
             build = [env["paths"]["build"], target, "Win64", "Development", f"-Project={project}", "-WaitMutex"]
+            engine_dir = Path(env["engine"]) / "Engine"
+            from Tools.Hygiene.storage import build_logs
+            native_logs = build_logs(folder, engine_dir)
+            build.append(f"-Log={native_logs / 'UBT.log'}")
+            runtimes = list((engine_dir / "Binaries/ThirdParty/DotNet").glob("*/win-x64/dotnet.exe"))
+            if len(runtimes) == 1 and (engine_dir / "Build/InstalledBuild.txt").exists():
+                build[:1] = [str(runtimes[0]), env["paths"]["ubt"]]
             if args.native or (project == HOST and (Path(env["engine"]) / "Engine/Build/InstalledBuild.txt").exists()):
                 build.append("-NoHotReloadFromIDE")
             with (folder / "build.log").open("wb") as log:
                 build_proc = start(build, log)
                 try:
-                    result["build_exit"] = build_proc.wait(args.timeout)
-                except subprocess.TimeoutExpired:
-                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(build_proc.pid)], capture_output=True)
-                    raise
+                    result["build_exit"] = monitor.wait(build_proc, args.timeout)
+                finally:
+                    if build_proc.poll() is None:
+                        subprocess.run(["taskkill", "/T", "/F", "/PID", str(build_proc.pid)], capture_output=True)
+                        build_proc.wait(10)
             if result["build_exit"]:
                 raise ValueError("Build failed; inspect build.log")
         engine_log = folder / "editor.log"
@@ -122,6 +136,7 @@ def execute(args):
             deadline = time.monotonic() + args.timeout
             try:
                 while not args.native and proc.poll() is None and time.monotonic() < deadline:
+                    monitor.check()
                     if engine_log.exists() and f"Starting MCP server on port {port}" in engine_log.read_text(errors="replace"):
                         listeners = subprocess.check_output(["netstat", "-ano", "-p", "tcp"], text=True)
                         if re.search(rf"127\.0\.0\.1:{port}\s+\S+\s+\S+\s+{proc.pid}\s*$", listeners, re.M):
@@ -141,7 +156,7 @@ def execute(args):
                             write(folder / "mcp.json", dict(port=port, pid=proc.pid, **discovery))
                             break
                     time.sleep(.25)
-                result["editor_exit"] = proc.wait(max(.01, deadline - time.monotonic()))
+                result["editor_exit"] = monitor.wait(proc, max(.01, deadline - time.monotonic()))
             finally:
                 if proc.poll() is None:
                     proc.kill()
@@ -157,11 +172,21 @@ def execute(args):
             result["detail"] = "No Automation/index.json; inspect editor.log"
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         result.update(status="ERROR", error=str(error))
+    if monitor:
+        monitor.close()
+        result["minimum_sampled_free_bytes"] = monitor.minimum
+        result["storage"] = monitor.measurements()
     write(folder / "result.json", result)
     (folder / "report.md").write_text(f"# {test}\n\n{result['status']} · {result['scope']}\n\n"
         + json.dumps(result, ensure_ascii=False, indent=2) + "\n\nSee commands.jsonl, environment.json, build.log, editor.log, mcp.json and Automation/index.json for completed stages.\n", encoding="utf-8")
     print(json.dumps(result))
     finish(folder, result["status"], environment="environment.json", report="report.md")
+    if result["status"] == "PASS":
+        from Tools.Hygiene.lifecycle import rotate_automation_logs
+        try:
+            rotate_automation_logs(folder, project, test, monitor.settings)
+        except (OSError, ValueError, KeyError) as error:
+            print(f"Log retention deferred: {error}", file=sys.stderr)
     return 0 if result["status"] == "PASS" else 1
 
 
@@ -226,7 +251,7 @@ def main():
             sub.add_argument("--test")
             sub.add_argument("--target")
             sub.add_argument("--native", action="store_true", help="Use UE Automation without the optional MCP provider")
-            sub.add_argument("--skip-build", action="store_true", help="Skip Build.bat when binaries already match the current source")
+            sub.add_argument("--skip-build", action="store_true", help="Compatibility flag. Native targets always receive an incremental UBT check.")
             sub.add_argument("--editor-arg", action="append", default=[], help="Extra flag passed to UnrealEditor-Cmd (repeatable)")
             sub.add_argument("--timeout", type=int, default=300, help="Seconds per stage")
     check = subs.add_parser("check-report")

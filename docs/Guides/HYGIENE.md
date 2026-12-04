@@ -1,5 +1,20 @@
 # 磁盘预算、缓存与 Git LFS
 
+## 日常开发与发布候选包
+
+Development 模式默认运行 Scenario 的输入和断言，显式的音视频配置仍然生效。诊断可用 `--mode diagnosis` 和配置中的 `seconds` 采集短片。原生目标通过 UBT 判断哪些源文件需要重编译。保持 DDC、Zen、Cook 和当前目标的 Intermediate 可供 UE 复用。
+
+机器配置为 `%LOCALAPPDATA%/UEAgentDevKit/storage.json`，工程配置为 `Config/UEAgentStorage.json`，两者都是平铺 JSON 对象，工程字段优先。默认硬余量 `reserveGiB` 为 20，建议余量 `targetFreeGiB` 为 50，打包估算 `packagePeakGiB` 为 30。原有两个预算环境变量优先。自动化与打包协调本机同一用户下的受管写入，并在运行期间采样工程、输出和临时卷。卷的净变化包含其他进程写入。
+
+`keepSuccessfulLogs` 默认保留相同工程和用例的两次成功运行的详细日志。结果、失败现场与旧版未登记的日志保留。把 `.keep` 放入要保护的运行或包目录。设置 `autoPruneOwnedScratch` 为 false 可关闭自动回收，`reuseCompatibleLabs` 为 false 可拒绝复用，`recordByDefault` 可调整录制默认值。
+
+1. 执行 `ueagent hygiene package-build MyGame.uproject`。在返回的 stage 中测试候选程序。查询状态用 `ueagent hygiene package-status MyGame.uproject`。
+2. 验收人将候选 ID、实际检查和结果写入 JSON，例如 `{"candidate":"<id>","status":"PASS","check":"双端实机进入同一会话"}`。仅在重建输入已核实时添加 `"rebuildVerified":true`。
+3. 执行 `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`。可加 `--pin` 固定里程碑。默认 `keepPlayablePackages` 为 1。验收后先原子更新 current，再按文件清单回收可重建的旧包和已登记日志。
+4. 构建失败或中断后查看同一候选的生命周期、日志和 current。用 `ueagent hygiene package-reject MyGame.uproject <id>` 结束该候选，保留失败现场。工程源码、插件依赖、Git/LFS 和既有外部交付目录由原工程管理。
+
+UBT 的文本日志使用 `-Log=`。UE 5.8 安装版在读取该参数之前轮转共享的 UBA trace。UAT 使用子进程的 `uebp_LogFolder` 和 `uebp_FinalLogFolder`，目标必须是本次运行独占的目录，因为 UAT 启动时可能清空它。Win32 32/33 提示共享或锁冲突，先核对活跃写入者。Win32 5 表示当前执行身份的访问被拒绝。用同一身份检查命名文件的删除访问权、父目录策略和对应时段的安全事件；在具有正常工程构建权限的开发会话复跑同一命令。日志初始化阶段的失败应归为构建环境故障。
+
 
 ```powershell
 ueagent hygiene preflight . --peak-gib 4

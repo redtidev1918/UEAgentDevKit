@@ -5,6 +5,8 @@ description: Check the output volume, retained evidence and recoverability befor
 
 # Protect project inputs and evidence
 
+Use the same named PIE lab for matching inputs. For a release use `ueagent hygiene package-build MyGame.uproject` and test the returned candidate stage. Promote its ID only after checking the actual executable. Pin irreplaceable builds. A Win32 5 trace preflight failure needs a check of that file's effective delete access. A sharing violation needs a check of active writers.
+
 Estimate peak temporary space on the actual destination. For an existing output directory run `ueagent hygiene preflight . --peak-gib 4`, replacing 4 with the estimate. Honor the project's reserve and stop a large operation when the budget fails.
 
 For aggressive cleanup, start with the largest reclaimable allocations. Check ownership, version control and active consumers before removing regenerable output in batches. Reuse an accepted clip's decode and digest record when thinning redundant test frames. Restore-test unique inputs before releasing their originals. For a superseded reproducible package, retain its revision, build configuration and acceptance record. Keep the current playable package and any explicitly retained baseline.

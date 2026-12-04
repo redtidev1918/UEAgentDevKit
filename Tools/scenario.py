@@ -290,11 +290,13 @@ async def play(session, project, profile, probe, run, ffmpeg, result, *,
                 await asyncio.sleep(.2)
 
 
-def resolve_options(args, profile):
-    video = False if (args.no_record or args.no_video) else profile.get("video", True)
-    audio = False if (args.no_record or args.no_audio) else profile.get("audio", True)
+def resolve_options(args, profile, record_default=False):
+    diagnostic = getattr(args, "mode", "development") != "development"
+    capture = diagnostic or record_default
+    video = False if (args.no_record or args.no_video) else profile.get("video", capture)
+    audio = False if (args.no_record or args.no_audio) else profile.get("audio", capture)
     assertions = not args.no_assertions
-    evidence = False if args.no_evidence else profile.get("evidence", True)
+    evidence = False if args.no_evidence else profile.get("evidence", diagnostic)
     return dict(video=video, audio=audio, assertions=assertions, evidence=evidence)
 
 
@@ -368,6 +370,8 @@ def main():
     parser.add_argument("--local-ddc", type=Path, help="Use an existing filesystem DDC directory on cold launch")
     parser.add_argument("--endpoint", help="Reuse an already-verified loopback Monolith MCP endpoint")
     parser.add_argument("--no-record", action="store_true", help="Skip both video and audio recording")
+    parser.add_argument("--mode", choices=("development", "diagnosis", "release"), default="development",
+                        help="Development runs assertions only by default. Diagnosis and release request capture and evidence.")
     parser.add_argument("--no-video", action="store_true", help="Skip viewport video recording")
     parser.add_argument("--no-audio", action="store_true", help="Skip master submix audio recording")
     parser.add_argument("--no-assertions", action="store_true", help="Run steps without evaluating assertions")
@@ -383,14 +387,14 @@ def main():
         if args.endpoint:
             validate_endpoint(args.endpoint)
         raw_profile = json.loads(args.profile.read_text(encoding="utf-8-sig"))
-        require_recording = not args.no_record and (
-            (not args.no_video and raw_profile.get("video", True))
-            or (not args.no_audio and raw_profile.get("audio", True))
-        ) if isinstance(raw_profile, dict) else True
+        from Tools.Hygiene.storage import policy
+        if not isinstance(raw_profile, dict):
+            raise ValueError("Expected a version 1 scenario")
+        options = resolve_options(args, raw_profile, policy(args.project.resolve())["recordByDefault"])
+        require_recording = options["video"] or options["audio"]
         profile, probe = load_profile(
             args.profile, args.allow_project_probe,
             check_assertions=not args.no_assertions, require_recording=require_recording)
-        options = resolve_options(args, profile)
         ffmpeg = None
         if options["video"]:
             import imageio_ffmpeg
