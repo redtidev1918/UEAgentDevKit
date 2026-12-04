@@ -19,11 +19,16 @@ def test_obs_exact_window_guard(kind):
     client.get_scene_item_list.return_value.scene_items = [item]
     target = {"title":"Game: #1", "executable":"Game.exe"}
     settings = {"window":"Game#3A #221:UnrealWindow:Game.exe", "capture_mode":"window",
-                "method":2, "priority":0}
+                "method":2, "priority":1}
     client.get_input_settings.return_value = SimpleNamespace(input_kind=kind, input_settings=settings)
     audio = SimpleNamespace(**dict.fromkeys(("desktop1","desktop2","mic1","mic2","mic3","mic4")))
     client.get_special_inputs.return_value = audio
     assert media.obs_target(client, "Play", target)["kind"] == kind
+    for fallback in (0, 2, None):
+        settings["priority"] = fallback
+        with pytest.raises(ValueError, match="exact title priority"):
+            media.obs_target(client, "Play", target)
+    settings["priority"] = 1
     transform["sourceWidth"] = 0
     with pytest.raises(ValueError, match="no captured surface"):
         media.obs_target(client, "Play", target)
@@ -38,6 +43,17 @@ def test_obs_exact_window_guard(kind):
     client.get_scene_item_list.return_value.scene_items.append(item)
     with pytest.raises(ValueError, match="one enabled"):
         media.obs_target(client, "Play", target)
+
+
+def test_obs_waits_for_muxer_writer_to_close(tmp_path):
+    pytest.importorskip("win32file")
+    path = tmp_path / "clip.mkv"
+    with path.open("wb") as output:
+        output.write(b"header")
+        output.flush()
+        with pytest.raises(ValueError, match="finalize"):
+            media.wait_for_obs_output(path, timeout=0)
+    media.wait_for_obs_output(path, timeout=0)
 
 
 def test_disappeared_window_never_starts_encoder(tmp_path, monkeypatch):

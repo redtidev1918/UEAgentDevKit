@@ -200,6 +200,7 @@ def main():
             if a.exe:
                 if not info.get("video"):
                     raise ValueError("OBS stopped before returning a recording path; inspect its output log")
+                media_diagnostics.wait_for_obs_output(Path(info["video"]))
                 media_diagnostics.analyze(imageio_ffmpeg.get_ffmpeg_exe(), Path(info["video"]), dest, info)
                 duration = info["metadata"]["seconds"]
                 if duration < a.seconds - max(0.25, a.seconds * 0.05):

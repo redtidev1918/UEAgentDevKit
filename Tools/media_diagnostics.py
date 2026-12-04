@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import time
 
 
 def windows(executable):
@@ -87,8 +88,8 @@ def obs_target(client, scene, target):
     def encode(value):
         return value.replace("#", "#22").replace(":", "#3A")
     selector = ":".join(map(encode, (target["title"], "UnrealWindow", Path(target["executable"]).name)))
-    # Require an explicit title-priority setting; OBS defaults differ by source.
-    if not valid or settings.get("priority") != 0 or settings.get("window", "").casefold() != selector.casefold():
+    # libobs/util/windows/window-helpers.h: CLASS=0, TITLE=1, EXE=2.
+    if not valid or settings.get("priority") != 1 or settings.get("window", "").casefold() != selector.casefold():
         raise ValueError("OBS must use specific-window Game Capture or explicit WGC with exact title priority")
     audio = client.get_special_inputs()
     if any(getattr(audio, key) for key in ("desktop1","desktop2","mic1","mic2","mic3","mic4")):
@@ -121,6 +122,30 @@ def probe_executable():
     if not probe or not shutil.which(probe):
         raise ValueError("Install FFprobe on PATH or set FFPROBE to the executable path")
     return probe
+
+
+def wait_for_obs_output(path, timeout=10):
+    """Wait for the OBS muxer to close its writer after StopRecord acknowledges."""
+    import pywintypes
+    import win32con
+    import win32file
+
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            handle = win32file.CreateFile(str(path), win32con.GENERIC_READ, win32con.FILE_SHARE_READ,
+                                          None, win32con.OPEN_EXISTING, 0, None)
+            try:
+                if win32file.GetFileSize(handle) > 0:
+                    return
+            finally:
+                handle.Close()
+        except pywintypes.error as exc:
+            if exc.winerror not in (2, 3, 32):
+                raise
+        if time.monotonic() >= deadline:
+            raise ValueError("OBS muxer did not finalize the recording within the timeout")
+        time.sleep(0.1)
 
 
 def verify(ff, video, info):
