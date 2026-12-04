@@ -22,7 +22,7 @@ Read the project's AGENTS.md and current handoff. Follow their product goals, ac
 
 ## Choose a diagnostic
 
-Generate UE C++ compile commands with UBT `-Mode=GenerateClangDatabase` for the actual target. Confirm clangd used that entry. For frame timing, export a bounded Unreal Insights trace. For multiplayer, reuse the project's existing role assertions or Gauntlet node. Keep build SHA, project, role, scenario input and event times alongside each result. [Commands and evidence](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html)
+Generate UE C++ compile commands with UBT `-Mode=GenerateClangDatabase` for the actual target. Resolve a gameplay definition across files, its references, engine base type and a UHT-generated call site. Confirm the selected compile command and compare diagnostics with a real editor-target build. For frame timing, export a bounded Unreal Insights trace. For multiplayer, reuse the project's existing role assertions or Gauntlet node. Keep build SHA, project, role, scenario input and event times alongside each result. [Commands and evidence](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html)
 
 ## Choose one implementation and one data owner
 

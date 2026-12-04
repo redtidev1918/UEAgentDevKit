@@ -57,7 +57,9 @@ ffmpeg -n -i game.mp4 -t 4 -vf "select=gt(scene\,0.35),showinfo" -fps_mode vfr s
 安装 media 可选依赖，把 FFprobe 加入 PATH，或将 `FFPROBE` 设为其可执行文件。源码安装用 `python -m pip install ".[media,windows]"`。窗口采集会在开始前核对可执行文件、PID、可见的 Unreal HWND。编辑器可先用 `ueagent windows --project PROJECT` 定位。打包版使用 Binaries/Win64 中实际运行的游戏程序。每个客户端分别选择 HWND 和输出目录。窗口采集输出无声视频；原有 PIE 录制可采集视口和游戏主混音。
 
 ~~~powershell
+# 在独占 OBS 场景里只启用一个指定窗口的 Game Capture 或 WGC Window Capture 源。
 ueagent media windows --exe "$exe"
+ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --run .
 ueagent media window --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --width 1280 --fps 30 --run .
 ueagent media analyze first.mp4 --run .
 ueagent media compare-video first.mp4 side.mp4 --before-offset 1.2 --after-offset 2.4 --seconds 3 --labels "Player" "Side" --speed 0.5 --run .

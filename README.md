@@ -2,7 +2,7 @@
 
 UEAgentDevKit 帮助 AI Agent 在实际 Unreal 工程中开发和验证改动。它先确认编辑器与工程的对应关系，再使用项目自己的输入重复试玩，把测试断言、画面与构建记录留给下一位开发者。
 
-第一次使用，从下面的蓝图读回开始。遇到卡顿、多人状态差异或画面异常时，可直接按问题选择工具。[运行诊断与视频对照](docs/Guides/DIAGNOSTICS.md)
+首次使用从下方蓝图读回开始。排查游戏问题时，可按现象选择 Insights 实时性能对照、RenderDoc D3D12 抓帧或 Gauntlet 打包联机验证。外部窗口录制的权限限制见实机记录。[诊断指南](docs/Guides/DIAGNOSTICS.md) · [实机验收](docs/Reference/COMPATIBILITY.md)
 
 [English](README.en.md) · [快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html) · [最新发布](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [MIT](LICENSE)
 

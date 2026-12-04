@@ -5,8 +5,39 @@ import subprocess
 from types import SimpleNamespace
 
 import pytest
+from unittest.mock import Mock
 
 from Tools import media_diagnostics as media
+
+
+@pytest.mark.parametrize("kind", ["game_capture", "window_capture"])
+def test_obs_exact_window_guard(kind):
+    client = Mock()
+    client.get_current_program_scene.return_value.current_program_scene_name = "Play"
+    transform = {"sourceWidth":960, "sourceHeight":540}
+    item = {"sourceName":"Game", "sceneItemEnabled":True, "sceneItemTransform":transform}
+    client.get_scene_item_list.return_value.scene_items = [item]
+    target = {"title":"Game: #1", "executable":"Game.exe"}
+    settings = {"window":"Game#3A #221:UnrealWindow:Game.exe", "capture_mode":"window",
+                "method":2, "priority":0}
+    client.get_input_settings.return_value = SimpleNamespace(input_kind=kind, input_settings=settings)
+    audio = SimpleNamespace(**dict.fromkeys(("desktop1","desktop2","mic1","mic2","mic3","mic4")))
+    client.get_special_inputs.return_value = audio
+    assert media.obs_target(client, "Play", target)["kind"] == kind
+    transform["sourceWidth"] = 0
+    with pytest.raises(ValueError, match="no captured surface"):
+        media.obs_target(client, "Play", target)
+    transform["sourceWidth"] = 960
+    audio.mic1 = "Microphone"
+    with pytest.raises(ValueError, match="audio"):
+        media.obs_target(client, "Play", target)
+    audio.mic1 = None
+    settings.update(method=0, capture_mode="any_fullscreen")
+    with pytest.raises(ValueError, match="specific-window"):
+        media.obs_target(client, "Play", target)
+    client.get_scene_item_list.return_value.scene_items.append(item)
+    with pytest.raises(ValueError, match="one enabled"):
+        media.obs_target(client, "Play", target)
 
 
 def test_disappeared_window_never_starts_encoder(tmp_path, monkeypatch):

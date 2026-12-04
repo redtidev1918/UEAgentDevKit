@@ -5,6 +5,7 @@ from html import escape
 import json
 from math import isfinite
 import os
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -119,6 +120,9 @@ def main():
     clip.add_argument("--scene", required=True)
     clip.add_argument("--seconds", type=float, default=10)
     clip.add_argument("--port", type=int, default=4455)
+    clip.add_argument("--exe", type=Path, help="Verify the dedicated OBS source against this Unreal executable")
+    clip.add_argument("--pid", type=int)
+    clip.add_argument("--hwnd", type=int)
     extract = opts.add_parser("extract")
     extract.add_argument("video", type=Path)
     extract.add_argument("--seconds", type=float, required=True, help="Video PTS offset for key frame")
@@ -140,6 +144,9 @@ def main():
     for s in (clip, extract, compare, window, analyze, render):
         s.add_argument("--run", type=Path, required=True)
     a = p.parse_args()
+    if a.action == "record" and any(x is not None for x in (a.exe, a.pid, a.hwnd)):
+        if a.exe is None or not a.pid or not a.hwnd or min(a.pid, a.hwnd) < 1:
+            p.error("Pass --exe, --pid and --hwnd together")
     from Tools import media_diagnostics
     if a.action == "windows":
         print(json.dumps(media_diagnostics.windows(a.exe), indent=2))
@@ -172,12 +179,35 @@ def main():
             client = obs.ReqClient(host="127.0.0.1",port=a.port,password=os.environ.get("OBS_PASSWORD",""),timeout=5)
             if client.get_record_status().output_active or client.get_current_program_scene().current_program_scene_name != a.scene:
                 raise ValueError("OBS must be idle and show the requested scene")
+            if a.exe:
+                import imageio_ffmpeg
+                media_diagnostics.probe_executable()
+                target = media_diagnostics.unique_obs_window(a.exe, a.pid, a.hwnd)
+                info.update(target=target, obs=media_diagnostics.obs_target(client, a.scene, target))
             client.start_record()
             try:
                 info.update(scene=a.scene, record_ack_ns=time.time_ns())
-                time.sleep(a.seconds)
+                deadline = time.monotonic() + a.seconds
+                while (remaining := deadline - time.monotonic()) > 0:
+                    time.sleep(min(remaining, 0.5) if a.exe else remaining)
+                    if a.exe:
+                        target = media_diagnostics.unique_obs_window(a.exe, a.pid, a.hwnd)
+                        if target != info["target"] or media_diagnostics.obs_target(client, a.scene, target) != info["obs"]:
+                            raise ValueError("OBS target changed during recording")
             finally:
-                info["video"] = client.stop_record().output_path
+                if not a.exe or client.get_record_status().output_active:
+                    info["video"] = client.stop_record().output_path
+            if a.exe:
+                if not info.get("video"):
+                    raise ValueError("OBS stopped before returning a recording path; inspect its output log")
+                media_diagnostics.analyze(imageio_ffmpeg.get_ffmpeg_exe(), Path(info["video"]), dest, info)
+                duration = info["metadata"]["seconds"]
+                if duration < a.seconds - max(0.25, a.seconds * 0.05):
+                    raise ValueError("OBS video ended before the requested interval")
+                for event in info["detections"]:
+                    black = re.search(r"black_duration:([0-9.]+)", event)
+                    if black and float(black[1]) >= duration * 0.95:
+                        raise ValueError("OBS capture is black throughout the sampled interval")
         else:
             import imageio_ffmpeg
             ff = imageio_ffmpeg.get_ffmpeg_exe()

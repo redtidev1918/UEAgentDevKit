@@ -68,6 +68,54 @@ def capture(ff, args, dest, info):
         raise ValueError("Target window did not supply the requested duration")
 
 
+def obs_target(client, scene, target):
+    """Confirm the dedicated OBS scene uses the exact window and no global audio devices."""
+    if client.get_current_program_scene().current_program_scene_name != scene:
+        raise ValueError("OBS program scene changed")
+    items = client.get_scene_item_list(scene).scene_items
+    if len(items) != 1 or not items[0]["sceneItemEnabled"]:
+        raise ValueError("Expected one enabled window source in a dedicated OBS scene")
+    item = items[0]
+    source = client.get_input_settings(item["sourceName"])
+    settings = source.input_settings
+    if source.input_kind == "game_capture":
+        valid = settings.get("capture_mode") == "window"
+    elif source.input_kind == "window_capture":
+        valid = settings.get("method") == 2  # WGC. Auto can select BitBlt.
+    else:
+        valid = False
+    def encode(value):
+        return value.replace("#", "#22").replace(":", "#3A")
+    selector = ":".join(map(encode, (target["title"], "UnrealWindow", Path(target["executable"]).name)))
+    # Require an explicit title-priority setting; OBS defaults differ by source.
+    if not valid or settings.get("priority") != 0 or settings.get("window", "").casefold() != selector.casefold():
+        raise ValueError("OBS must use specific-window Game Capture or explicit WGC with exact title priority")
+    audio = client.get_special_inputs()
+    if any(getattr(audio, key) for key in ("desktop1","desktop2","mic1","mic2","mic3","mic4")):
+        raise ValueError("Disable global audio inputs in the dedicated OBS profile")
+    transform = item["sceneItemTransform"]
+    if min(transform["sourceWidth"], transform["sourceHeight"]) <= 0:
+        raise ValueError("OBS source has no captured surface. Check game capture access or WGC consent in OBS.")
+    return {"source":item["sourceName"], "kind":source.input_kind, "selector":selector}
+
+
+def unique_obs_window(executable, pid, hwnd):
+    import win32gui
+    matches = [w for w in windows(executable) if w["pid"] == pid and w["hwnd"] == hwnd]
+    if len(matches) != 1 or not matches[0]["title"].strip():
+        raise ValueError("Selected Unreal window has gone away or has no title")
+    target = matches[0]
+    # OBS exact-title matching can also select a different executable with the same title.
+    same_title = []
+    def visit(handle, unused):
+        if win32gui.IsWindowVisible(handle) and win32gui.GetWindowText(handle).casefold() == target["title"].casefold():
+            same_title.append(handle)
+    win32gui.EnumWindows(visit, None)
+    if same_title != [hwnd]:
+        raise ValueError("OBS matching requires a unique visible title")
+    return target
+
+
 def probe_executable():
     probe = os.environ.get("FFPROBE") or shutil.which("ffprobe")
     if not probe or not shutil.which(probe):
