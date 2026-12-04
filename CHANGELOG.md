@@ -4,6 +4,20 @@
 
 - Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.
 
+## [0.8.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.8.0...v0.8.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **media:** enforce exact OBS title matching and wait for the muxer ([f64f6ba](https://github.com/redtidev1918/UEAgentDevKit/commit/f64f6baa151a32a8d29e975cf2e64f0f076d0b89))
+* **media:** enforce title matching and finalize OBS output ([e73c255](https://github.com/redtidev1918/UEAgentDevKit/commit/e73c2555c76346c2c4b44e1d46e209e4798ded42))
+
+
+### Documentation
+
+* refresh download page (v0.8.0) ([271b980](https://github.com/redtidev1918/UEAgentDevKit/commit/271b980b3ec572397793e3223f514ca0a6bb0c47))
+* reproduce the D3D12 viewport diagnosis ([125e92f](https://github.com/redtidev1918/UEAgentDevKit/commit/125e92fd53ccc45b3a012a68d8c3b01c9365543b))
+
 ## [0.8.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.7.0...v0.8.0) (2026-12-04)
 
 
