@@ -18,6 +18,8 @@ Default to **Development** mode. Never treat every available verification tool a
 - On-demand media diagnostics: `ueagent media compare BEFORE AFTER --run DIR` for A/B clips; `ueagent media check-frames events.jsonl --first FIRST --last LAST --fixed-fps 60` for fixed-step replays (omit `--fixed-fps` for viewport CSV).
 - Dedicated fixtures (only when needed): `ueagent pie` / `ueagent compare` for movement fixtures; `ueagent uap-lab --audio --standalone-trace` for disposable host traces.
 
+For footage, align a logged action in both sources, run `ueagent media analyze CLIP --run DIR`, then `ueagent media compare-video A B --before-offset T1 --after-offset T2 --seconds LENGTH --run DIR`. Inspect the contact sheet, metadata and game assertions. If Windows Graphics Capture rejects the chosen HWND, keep the failure and use a project viewport capture. Desktop crops can include other windows.
+
 ## Rules
 
 - Reuse prior results only when the relevant code, assets, engine/provider, inputs and settings still match. Record the revision or worktree changes and the evidence path. Rerun only affected checks before expanding to batch regression.

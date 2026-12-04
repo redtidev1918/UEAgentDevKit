@@ -1,5 +1,21 @@
 # 支持矩阵
 
+## 扩展验收 · 2026-12-04
+
+Windows x64，UE 5.8.4。以下均为可选工作流。安装、调用和停止条件见[运行诊断](../Guides/DIAGNOSTICS.md)，许可证见[第三方说明](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md)。
+
+| 实现来源与入口 | 现场验收与边界 |
+| --- | --- |
+| UE 的 UBT/UHT、LLVM clangd | 游戏编辑器目标编译数据库有 702 条命令。clangd 19.1.5 在模块入口建 AST，0 项错误。另一工具链检查游戏模式时出现内建函数冲突和重构自检错误。 |
+| UE Insights，命令行 Trace 与 CSV 导出 | 同一 D3D12 回放导出 8,274 条计时器统计；这次固定步长录制不衡量玩家帧率。 |
+| 项目联机用例、UE 网络模拟 | 专用服务端进程和两个客户端，75 ms 延迟、2% 丢包，检查权威、远端位置、更正和离开。使用编辑器二进制和 NullRHI。Gauntlet、打包版重连另需验收。 |
+| 项目打包版 Listen Server 用例 | Development 包运行一个主机和两个 D3D12 客户端。两路实际采样 110 与 105 帧，重叠 9.824 秒。两路游戏主混音均有声；完整并排片和按客户端 2 音频对齐的 6.79 秒成片均通过解码。 |
+| Editor Python、Asset Registry | 枚举到 54 个游戏骨骼网格，从一个实际载入的网格读回骨架引用和材质槽。 |
+| DevKit media、FFmpeg/FFprobe | 两次实机视口回放各 60 张，20 帧/秒导出。标签与时间叠加、裁剪、拼接、解码、缩略图及哈希均实测。两次回放共用输入和起始模拟帧。 |
+| Win32 与 FFmpeg gfxcapture | 打包游戏精确 EXE、PID、HWND 枚举成功。Windows 拒绝采集（0x80070005）。此入口为实验性；禁止改为截取屏幕坐标。 |
+| restic 0.20.0 | 测试输入经本地快照、全量读取检查及异目录恢复，SHA-256 一致。远端后端须另测。 |
+| PresentMon、RenderDoc | PresentMon 1.8 在 ETW 权限检查处停止；RenderDoc 为按需人工诊断指南。 |
+
 开发工作流 Skill 是 Markdown，可随 CLI 安装。Learning First、本地文档站和多人开发规则由项目按需启用。Node.js、VitePress 和多人模式均不是 Skill 的安装或运行依赖。 [安装与升级](../Agent/GETTING_STARTED.md)
 
 | 环境 | 已验证 |

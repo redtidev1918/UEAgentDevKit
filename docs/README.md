@@ -30,9 +30,9 @@ landing:
       command: ueagent scenario
       link: '/Reference/PROJECT_PROFILE.html#scenario'
     - name: 对照两段录像
-      description: 按相同时间点抽帧并排查看，可为每段录像设置时间偏移。
-      command: ueagent media compare
-      link: '/Reference/CLI.html#ueagent-media-compare-help'
+      description: 按测试事件对齐两个视角，导出带标签、时间和慢放的 MP4。
+      command: ueagent media compare-video
+      link: /Guides/DIAGNOSTICS.html
     - name: 诊断工程
       description: 检查引擎和构建环境，探测 MCP 插件及监听服务。
       command: ueagent doctor --mcp

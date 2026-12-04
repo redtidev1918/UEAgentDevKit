@@ -20,6 +20,10 @@ Read the project's AGENTS.md and current handoff. Follow their product goals, ac
 - Before implementing or changing a ported feature, read the upstream code, configuration and assets for that feature at the reference revision. Observe the feature in the running original. Use descriptions and screenshots to direct the investigation, and base implementation on the actual design, data and behavior.
 - Choose Unreal-native mechanisms that preserve the observed intent. In the existing porting notes, record upstream paths and key behavior, the Unreal classes and assets, the reasons for material differences, and the actual side-by-side checks. Use comparable inputs or viewpoints and record any verification limits. Apply this to the feature being changed.
 
+## Choose a diagnostic
+
+Generate UE C++ compile commands with UBT `-Mode=GenerateClangDatabase` for the actual target. Confirm clangd used that entry. For frame timing, export a bounded Unreal Insights trace. For multiplayer, reuse the project's existing role assertions or Gauntlet node. Keep build SHA, project, role, scenario input and event times alongside each result. [Commands and evidence](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html)
+
 ## Choose one implementation and one data owner
 
 - Start with the smallest appropriate Unreal feature. Use Gameplay Framework classes, components or Subsystems for ownership and lifecycle. Prefer Blueprint and AnimGraph for editable orchestration, Enhanced Input for bindings, UMG for UI, and Material, Niagara or MetaSounds for presentation. Keep core algorithms, lifecycle, authority and demonstrated performance hotspots in C++ where appropriate.

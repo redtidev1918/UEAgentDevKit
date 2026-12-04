@@ -1,5 +1,23 @@
 # Execution and source guide
 
+Skills guide tool selection. The CLI owns project context and evidence. Development checks cover the current change, Diagnosis adds observations for a reproducible problem, and Release checks packaging, network behavior and recovery as needed for delivery. The private wrapper pins the public implementation. Games own inputs, assets and assertions. External tools use their native formats. Extend the CLI where project identity or evidence linkage needs code.
+
+```mermaid
+flowchart TD
+  Agent --> Skills
+  Skills --> CLI[ueagent CLI]
+  CLI --> Connect[connect / project and PID]
+  Connect --> Editor[Editor provider]
+  CLI --> Automation[run / UBT and native Automation]
+  CLI --> Scenario[scenario / rendered PIE]
+  Scenario --> Capture[record and mux]
+  Capture --> Media[media / FFmpeg]
+  Automation --> Reports[run reports and logs]
+  Scenario --> Reports
+  Media --> Reports
+  CLI --> Hygiene[hygiene / preflight and recovery]
+```
+
 
 ```text
 ueagent.py → Project Profile → disk budget → engine / project inspection

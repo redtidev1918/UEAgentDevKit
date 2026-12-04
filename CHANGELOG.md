@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.
+
 ## [0.7.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.6.1...v0.7.0) (2026-12-03)
 
 

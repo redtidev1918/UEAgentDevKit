@@ -1,5 +1,21 @@
 # Support matrix
 
+## Extension evidence · 2026-12-04
+
+Windows x64, UE 5.8.4. These are optional workflows. See [runtime diagnostics](../Guides/DIAGNOSTICS.md) for invocation and [third-party notices](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md) for licenses.
+
+| Implementation and entry | Observed result and scope |
+| --- | --- |
+| UE UBT/UHT and LLVM clangd | The editor target produced 702 compilation entries. clangd 19.1.5 built the module entry AST with zero errors. A second toolchain reported a builtin conflict and refactoring self-check errors on the game mode. |
+| UE Insights trace and CSV export | 8,274 timer statistics rows exported from the D3D12 replay. Fixed-step capture does not measure player frame pacing. |
+| Project multiplayer test and UE network emulation | One dedicated server process and two clients, 75 ms lag and 2% loss. The test checked authority, remote motion, corrections and disconnect with editor binaries and NullRHI. Gauntlet and packaged reconnection need separate acceptance. |
+| Project packaged listen-server test | Development package with one host and two rendered D3D12 clients. Captured 110 and 105 source frames, 9.824 s overlap. Both local game mixes contained sound. The full paired video and a 6.79 s export aligned to client 2 audio decoded successfully. |
+| Editor Python and Asset Registry | Returned 54 game skeletal meshes. Loaded one mesh and read its actual skeleton reference and material slots. |
+| DevKit media and FFmpeg/FFprobe | Two viewport replays, 60 sampled frames each, encoded at 20 fps. Verified labels, clock, trim, concatenation, decode, contact sheets and digests. Both runs shared gameplay inputs and a starting simulation frame. |
+| Win32 and FFmpeg gfxcapture | Resolved the exact packaged EXE, PID and HWND. Windows refused capture (0x80070005). Experimental. A screen-coordinate crop can collect other windows. |
+| restic 0.20.0 | Local snapshot, full data check and separate restore produced matching SHA-256 for a test input. Remote backends need separate verification. |
+| PresentMon and RenderDoc | PresentMon 1.8 stopped at the ETW permission check. RenderDoc is guidance for manual diagnosis. |
+
 The development workflow skill is Markdown and installs with the CLI. Projects opt into Learning First, a local documentation site and multiplayer workflow as needed. The skill works without Node.js, VitePress or multiplayer. [Install and upgrade](../Agent/GETTING_STARTED.md)
 
 | Environment | Verified |

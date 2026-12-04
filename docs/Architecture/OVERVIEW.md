@@ -1,5 +1,23 @@
 # 运行调用链与源码导读
 
+Skills 帮助 Agent 选择检查；CLI 管理工程上下文与证据。Development 运行受改动影响的最小检查，Diagnosis 在可复现问题上采集有针对性的证据，Release 才按交付范围验证打包、联机和恢复。私有仓库通过子模块固定公开实现；游戏持有输入、资产和业务断言。外部工具直接读写其原生格式。只有缺少工程身份或证据关联时才增加 DevKit 代码。
+
+```mermaid
+flowchart TD
+  Agent --> Skills
+  Skills --> CLI[ueagent CLI]
+  CLI --> Connect[connect / project and PID]
+  Connect --> Editor[Editor provider]
+  CLI --> Automation[run / UBT and native Automation]
+  CLI --> Scenario[scenario / rendered PIE]
+  Scenario --> Capture[record and mux]
+  Capture --> Media[media / FFmpeg]
+  Automation --> Reports[run reports and logs]
+  Scenario --> Reports
+  Media --> Reports
+  CLI --> Hygiene[hygiene / preflight and recovery]
+```
+
 
 ```text
 ueagent.py → Project Profile → disk budget → engine / project inspection
