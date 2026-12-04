@@ -46,7 +46,7 @@ Verified on the Epic endpoint: PID matching, system and emitter readback, system
 
 ## v0.3.0 feature parity
 
-The two public repositories own the reusable implementation. The game owns its scenarios, asset paths and assertions. ReleaseGraph checks the [acceptance record](../../Reference/parity-evidence.json) before building the next release or repairing its PyPI publication. The [source comparison](../../Reference/COMPATIBILITY.md) identifies the private implementation, public entry point and verification method for each capability.
+The two public repositories own the reusable implementation. The game owns its scenarios, asset paths and assertions. ReleaseGraph checks the [acceptance record](/Reference/parity-evidence.json) before building the next release or repairing its PyPI publication. The [source comparison](../../Reference/COMPATIBILITY.md) identifies the private implementation, public entry point and verification method for each capability.
 
 | Surface | Runtime evidence on UE 5.8.4 |
 | --- | --- |
@@ -97,7 +97,7 @@ Historical UE 5.4.4 / PinWright tests covered BPIR incremental edits and rollbac
 
 ## Project scenarios and recording
 
-The [Scenario command](./PROJECT_PROFILE.md#scenario) was exercised in a separate copy of IronVolley at `ea0544f` on Windows with UE 5.8.4 and Monolith 0.25.0. It launched battlefield PIE in the initialized editor, injected W through PlayerController, and stopped its PIE session afterward. See the [run evidence](../../Reference/scenario-evidence.json).
+The [Scenario command](./PROJECT_PROFILE.md#scenario) was exercised in a separate copy of IronVolley at `ea0544f` on Windows with UE 5.8.4 and Monolith 0.25.0. It launched battlefield PIE in the initialized editor, injected W through PlayerController, and stopped its PIE session afterward. See the [run evidence](/Reference/scenario-evidence.json).
 
 | Check | Observed result |
 | --- | --- |

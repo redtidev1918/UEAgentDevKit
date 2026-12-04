@@ -46,9 +46,9 @@ Epic 原生端点已验证 PID 匹配、系统与发射器读回、基于模板�
 
 ## v0.3.0 功能对齐验收
 
-公开 DevKit 和公开 unreal-editor-mcp 维护通用实现。下游负责自己的场景、输入、断言和资产。ReleaseGraph 的构建及 PyPI 修复流程检查同一份[逐项实测记录](./parity-evidence.json)。仍有待验项时，候选版本不能发布。
+公开 DevKit 和公开 unreal-editor-mcp 维护通用实现。下游负责自己的场景、输入、断言和资产。ReleaseGraph 的构建及 PyPI 修复流程检查同一份[逐项实测记录](/Reference/parity-evidence.json)。仍有待验项时，候选版本不能发布。
 
-[本轮运行数据](./parity-run.json)包含提供方返回的编译状态、重启后的图连线、相同输入的位移、实际帧率、录音参数和独立运行轨迹大小。公开录像用测试工程生成。
+[本轮运行数据](/Reference/parity-run.json)包含提供方返回的编译状态、重启后的图连线、相同输入的位移、实际帧率、录音参数和独立运行轨迹大小。公开录像用测试工程生成。
 
 对照基线为公开 DevKit `6324207`、私有 DevKit `11cdec1`、公开 MCP `2e46a5d` 和私有 MCP `b5af5fb`。私有 DevKit 当时实际固定的 MCP 为 `9aa6d3e`。私有 MCP 后续仅改 README。公开 MCP 保留路由、握手、登记、激活和测试，删去了本机案例路径与证据文件。
 
@@ -121,7 +121,7 @@ UE 5.4.4 / PinWright 1.0.0 的私有历史验证覆盖 BPIR 增量编辑与非�
 
 ## 通用试玩与录制
 
-在 Windows、UE 5.8.4 和 Monolith 0.25.0 下，用 IronVolley `ea0544f` 的独立副本验证 [Scenario](./PROJECT_PROFILE.md#scenario)。使用已完成初始化的编辑器启动战场 PIE，W 键由 PlayerController 注入，运行后关闭本轮 PIE。查看[本轮实测数据](./scenario-evidence.json)。
+在 Windows、UE 5.8.4 和 Monolith 0.25.0 下，用 IronVolley `ea0544f` 的独立副本验证 [Scenario](./PROJECT_PROFILE.md#scenario)。使用已完成初始化的编辑器启动战场 PIE，W 键由 PlayerController 注入，运行后关闭本轮 PIE。查看[本轮实测数据](/Reference/scenario-evidence.json)。
 
 | 项目 | 实测结果 |
 | --- | --- |
