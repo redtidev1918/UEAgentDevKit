@@ -1,5 +1,7 @@
 # 快速开始
 
+第一次连接先读回一个蓝图。完成后可以[运行原生测试](Tutorials/FIRST_AUTOMATION.md)、[重放项目输入](Reference/PROJECT_PROFILE.md#scenario)，或[诊断一次实际运行](Guides/DIAGNOSTICS.md)。
+
 准备一台 Windows x64 电脑、Python 3.11+，以及一个能用本机 Unreal Editor 正常打开的工程。完成下面三步，你就能让 Agent 读取一个已有蓝图，无需修改资产。
 
 ## 1. 安装 CLI

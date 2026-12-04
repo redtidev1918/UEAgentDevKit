@@ -30,9 +30,9 @@ landing:
       command: ueagent scenario
       link: '/en/Reference/PROJECT_PROFILE.html#scenario'
     - name: Compare two recordings
-      description: View matching frames side by side with optional time offsets for each clip.
-      command: ueagent media compare
-      link: '/en/Reference/CLI.html#ueagent-media-compare-help'
+      description: Align two views at a test event and export a labelled MP4 with elapsed time and optional slow motion.
+      command: ueagent media compare-video
+      link: /en/Guides/DIAGNOSTICS.html
     - name: Diagnose a project
       description: Check the engine, build tools, MCP plugins, and running endpoints.
       command: ueagent doctor --mcp

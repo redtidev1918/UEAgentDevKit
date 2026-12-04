@@ -3,6 +3,7 @@
   - [第一次原生测试](/Tutorials/FIRST_AUTOMATION.md)
 
 - 使用指南
+  - [运行诊断与视频对照](/Guides/DIAGNOSTICS.md)
   - [环境诊断与文件关联](/Guides/ENVIRONMENT.md)
   - [探测 MCP 服务](/Guides/MCP.md)
   - [磁盘预算、缓存与 Git LFS](/Guides/HYGIENE.md)

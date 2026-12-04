@@ -2,7 +2,7 @@
 
 ## Public entry points
 
-On the feature parity branch, use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
+Use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
 
 The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Installation requires the target editor to be closed and checks the package hash and Build ID. Use `--build-source` to authorize a pinned BlueprintMCP UAT build for UE 5.4 or `--no-install` to use existing installs only.
@@ -328,12 +328,18 @@ options:
 ### `ueagent media --help`
 
 ```text
-usage: ueagent [-h] {record,extract,compare,check-frames} ...
+usage: ueagent [-h]
+                  {windows,window,analyze,compare-video,record,extract,compare,check-frames}
+                  ...
 
 Record, extract, or compare local video evidence.
 
 positional arguments:
-  {record,extract,compare,check-frames}
+  {windows,window,analyze,compare-video,record,extract,compare,check-frames}
+    windows             List visible Unreal HWNDs for an exact executable
+    window              Record a specific Windows Graphics Capture target
+    analyze             Probe, decode, hash and sample a clip
+    compare-video       Render two event-aligned panels with elapsed time
     compare             Compare two clips at matching video time offsets
     check-frames        Validate capture or replay engine-frame continuity
 
@@ -483,6 +489,72 @@ options:
   --fixed-fps FIXED_FPS
                         Check the declared simulation step in per-frame replay
                         JSONL
+```
+
+### `ueagent media windows --help`
+
+```text
+usage: ueagent windows [-h] --exe EXE
+
+options:
+  -h, --help  show this help message and exit
+  --exe EXE
+```
+
+### `ueagent media window --help`
+
+```text
+usage: ueagent window [-h] --exe EXE --pid PID --hwnd HWND [--fps 1..120]
+                         [--width WIDTH]
+                         [--encoder {libx264,h264_nvenc,h264_amf,h264_qsv}]
+                         --seconds SECONDS --run RUN
+
+options:
+  -h, --help            show this help message and exit
+  --exe EXE
+  --pid PID
+  --hwnd HWND
+  --fps 1..120
+  --width WIDTH
+  --encoder {libx264,h264_nvenc,h264_amf,h264_qsv}
+  --seconds SECONDS
+  --run RUN
+```
+
+### `ueagent media analyze --help`
+
+```text
+usage: ueagent analyze [-h] --run RUN video
+
+positional arguments:
+  video
+
+options:
+  -h, --help  show this help message and exit
+  --run RUN
+```
+
+### `ueagent media compare-video --help`
+
+```text
+usage: ueagent compare-video [-h] [--before-offset BEFORE_OFFSET]
+                                [--after-offset AFTER_OFFSET]
+                                [--labels LABELS LABELS] [--speed SPEED]
+                                --seconds SECONDS --run RUN
+                                before after
+
+positional arguments:
+  before
+  after
+
+options:
+  -h, --help            show this help message and exit
+  --before-offset BEFORE_OFFSET
+  --after-offset AFTER_OFFSET
+  --labels LABELS LABELS
+  --speed SPEED
+  --seconds SECONDS     Duration on the source timeline
+  --run RUN
 ```
 
 ### `ueagent hygiene preflight --help`

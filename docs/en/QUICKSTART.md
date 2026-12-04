@@ -1,5 +1,7 @@
 # Quick start
 
+Start by reading a Blueprint. After that, run a [native test](Tutorials/FIRST_AUTOMATION.md), [replay project inputs](Reference/PROJECT_PROFILE.md#scenario), or [inspect an actual run](Guides/DIAGNOSTICS.md).
+
 You'll need Windows x64, Python 3.11+, and a project that already opens in Unreal Editor on this computer. In three steps, you'll have an agent read an existing Blueprint without editing it.
 
 ## 1. Install the CLI

@@ -19,6 +19,10 @@ export default {
       "text": "使用指南",
       "items": [
         {
+          "text": "运行诊断与视频对照",
+          "link": "/Guides/DIAGNOSTICS"
+        },
+        {
           "text": "环境诊断与文件关联",
           "link": "/Guides/ENVIRONMENT"
         },
@@ -106,6 +110,10 @@ export default {
     {
       "text": "Guides",
       "items": [
+        {
+          "text": "Runtime diagnostics and video comparison",
+          "link": "/en/Guides/DIAGNOSTICS"
+        },
         {
           "text": "Environment and file associations",
           "link": "/en/Guides/ENVIRONMENT"

@@ -3,6 +3,7 @@
   - [First native test](/en/Tutorials/FIRST_AUTOMATION.md)
 
 - Guides
+  - [Runtime diagnostics and video comparison](/en/Guides/DIAGNOSTICS.md)
   - [Environment and file associations](/en/Guides/ENVIRONMENT.md)
   - [Probe an MCP service](/en/Guides/MCP.md)
   - [Storage, caches, and Git LFS](/en/Guides/HYGIENE.md)

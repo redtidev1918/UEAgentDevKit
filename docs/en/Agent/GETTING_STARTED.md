@@ -1,5 +1,7 @@
 # Agent workflow and Skills
 
+Start with the active project, target build and the behavior to verify. For project indexing, profiling, multiplayer, asset inspection and video comparison, select one path in [Runtime diagnostics](../Guides/DIAGNOSTICS.md). Record the observed result and a reproducible command before switching tasks.
+
 Run `ueagent setup --skills-dir "your client's skills directory"` and reload the client. The source tree, wheel and source distribution include the four skills below.
 
 Run setup again after upgrading to add missing skills. If an existing skill differs, install to a temporary directory first, compare the files, and merge local customizations before reloading the client.

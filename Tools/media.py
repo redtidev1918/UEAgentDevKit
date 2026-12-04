@@ -95,6 +95,26 @@ def comparison_offsets(args, parser):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     opts = p.add_subparsers(dest="action", required=True)
+    inventory = opts.add_parser("windows", help="List visible Unreal HWNDs for an exact executable")
+    inventory.add_argument("--exe", type=Path, required=True)
+    window = opts.add_parser("window", help="Record a specific Windows Graphics Capture target")
+    window.add_argument("--exe", type=Path, required=True)
+    window.add_argument("--pid", type=int, required=True)
+    window.add_argument("--hwnd", type=int, required=True)
+    window.add_argument("--fps", type=int, choices=range(1, 121), default=30, metavar="1..120")
+    window.add_argument("--width", type=int, default=1280)
+    window.add_argument("--encoder", choices=["libx264", "h264_nvenc", "h264_amf", "h264_qsv"], default="libx264")
+    window.add_argument("--seconds", type=float, required=True)
+    analyze = opts.add_parser("analyze", help="Probe, decode, hash and sample a clip")
+    analyze.add_argument("video", type=Path)
+    render = opts.add_parser("compare-video", help="Render two event-aligned panels with elapsed time")
+    render.add_argument("before", type=Path)
+    render.add_argument("after", type=Path)
+    render.add_argument("--before-offset", type=float, default=0)
+    render.add_argument("--after-offset", type=float, default=0)
+    render.add_argument("--labels", nargs=2, default=["Before", "After"])
+    render.add_argument("--speed", type=float, default=1)
+    render.add_argument("--seconds", type=float, required=True, help="Duration on the source timeline")
     clip = opts.add_parser("record")
     clip.add_argument("--scene", required=True)
     clip.add_argument("--seconds", type=float, default=10)
@@ -117,16 +137,25 @@ def main():
     check.add_argument("--first", type=int, help="First sample frame, inclusive")
     check.add_argument("--last", type=int, help="Last sample frame, inclusive")
     check.add_argument("--fixed-fps", type=float, help="Check the declared simulation step in per-frame replay JSONL")
-    for s in (clip, extract, compare):
+    for s in (clip, extract, compare, window, analyze, render):
         s.add_argument("--run", type=Path, required=True)
     a = p.parse_args()
+    from Tools import media_diagnostics
+    if a.action == "windows":
+        print(json.dumps(media_diagnostics.windows(a.exe), indent=2))
+        return 0
+    if a.action == "window" and (a.width < 2 or a.width > 8192 or a.width % 2 or min(a.pid, a.hwnd) <= 0):
+        p.error("Supply a positive PID/HWND and even width from 2 to 8192")
+    if a.action == "compare-video" and (not 0.125 <= a.speed <= 8 or not 0 < a.seconds <= 3600
+            or any(not isfinite(t) or t < 0 for t in (a.before_offset, a.after_offset))):
+        p.error("Expected nonnegative finite offsets, duration up to 3600 s and speed from 0.125 to 8")
     if a.action == "check-frames":
         from Tools.capture_check import check_frames
         print(json.dumps(check_frames(a.input, a.first, a.last, a.fixed_fps), indent=2))
         return 0
-    offsets = comparison_offsets(a, p) if a.action == "compare" else [a.seconds]
+    offsets = comparison_offsets(a, p) if a.action == "compare" else [getattr(a, "seconds", 0)]
     if (not a.run.is_dir() or any(not isfinite(t) or t < 0 for t in offsets)
-            or (a.action == "record" and not 0 < a.seconds <= 3600)):
+            or (a.action in ("record", "window") and not 0 < a.seconds <= 3600)):
         p.error("Expected existing run and a valid duration")
     if a.action == "compare" and (
             any(not isfinite(v) for v in (a.before_offset, a.after_offset))
@@ -152,7 +181,13 @@ def main():
         else:
             import imageio_ffmpeg
             ff = imageio_ffmpeg.get_ffmpeg_exe()
-            if a.action == "compare":
+            if a.action == "window":
+                media_diagnostics.capture(ff, a, dest, info)
+            elif a.action == "compare-video":
+                media_diagnostics.render(ff, a, dest.resolve(), info)
+            elif a.action == "analyze":
+                media_diagnostics.analyze(ff, a.video.resolve(strict=True), dest, info)
+            elif a.action == "compare":
                 compare_frames(ff, a.before.resolve(strict=True), a.after.resolve(strict=True),
                                offsets, dest, info, a.before_offset, a.after_offset)
             else:

@@ -1,6 +1,8 @@
 # UEAgentDevKit
 
-UEAgentDevKit connects AI agents to Unreal Editor. Start by reading a Blueprint, then run native UE tests or use your project's inputs and assertions to replay, record, and compare gameplay.
+UEAgentDevKit helps AI agents develop and verify changes in a running Unreal project. It identifies the editor that owns the project, replays the game's inputs and keeps assertions, footage and build records together for the next developer.
+
+Start with the Blueprint readback below. For a hitch, a multiplayer state mismatch or a visual defect, choose a check by the problem you see. [Runtime diagnostics and video comparison](docs/en/Guides/DIAGNOSTICS.md)
 
 [简体中文](README.md) · [Quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) · [Latest release](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [PyPI](https://pypi.org/project/ueagentdevkit/) · [MIT](LICENSE)
 
