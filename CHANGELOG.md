@@ -6,6 +6,19 @@
 
 - Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.
 
+## [0.9.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.8.2...v0.9.0) (2026-12-04)
+
+
+### Features
+
+* manage incremental build storage and accepted Shipping stages ([29b75c4](https://github.com/redtidev1918/UEAgentDevKit/commit/29b75c4c0600a55bd99fe934ef99afb253e4c523))
+
+
+### Documentation
+
+* improve bilingual README structure and quickstart ([ed49632](https://github.com/redtidev1918/UEAgentDevKit/commit/ed496327e4dc7d293abc77b9b534de6b01f1bcdf))
+* refresh download page (v0.8.2) ([9f885a9](https://github.com/redtidev1918/UEAgentDevKit/commit/9f885a9a38eb24fdec36e1b74f0ba110a56efd69))
+
 ## [0.8.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.8.1...v0.8.2) (2026-12-04)
 
 
