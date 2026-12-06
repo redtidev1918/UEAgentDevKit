@@ -1,5 +1,7 @@
 # Diagnose a running game
 
+On the Mac parity branch, use `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` to list the exact live Provider schema. Apple Silicon UE 5.8.4 returned 31 Monolith tools after the CLI checked the project, PID and listener. The optional Inspector package may report a Node version advisory.
+
 ## Choose a diagnostic by the question
 
 | Question | First check | Evidence to keep |

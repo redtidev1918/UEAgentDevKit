@@ -16,3 +16,5 @@ Stop when the affected consumer passes the project's acceptance check. Save the 
 [Repeat a project diagnosis](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html). The installed distribution also includes `share/ueagentdevkit/manual/Guides/DIAGNOSTICS.md`.
 
 For Mac viewport capture work, keep the rendered host, final MP4 and detection logs on the SSD. Record the source frame rate, game-audio evidence and freeze detections separately from the mux result. For macOS external recording, verify the OBS window ID, PID and executable, ensure global audio inputs are disabled, and verify game audio cues and silent intervals. Independent ScreenCaptureKit is experimental. Compare the native and encoded frame counts when video ends early.
+
+For Mac rendered input evidence, pass the SSD engine with `ueagent pie --engine` when needed. Keep `result.json`, `events.jsonl`, selected frames and the teardown event.

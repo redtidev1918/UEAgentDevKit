@@ -199,8 +199,9 @@ options:
 ### `ueagent pie --help`
 
 ```text
-usage: pie_behavior.py [-h] --project PROJECT [--profile PROFILE]
-                       [--min-cm MIN_CM] [--ready-timeout READY_TIMEOUT]
+usage: pie_behavior.py [-h] --project PROJECT [--engine ENGINE]
+                       [--profile PROFILE] [--min-cm MIN_CM]
+                       [--ready-timeout READY_TIMEOUT]
                        [--fixture-bindings {on,off}]
 
 Drive one Monolith PIE capture in an explicitly selected isolated test
@@ -210,6 +211,7 @@ options:
   -h, --help            show this help message and exit
   --project PROJECT     Dedicated lab project; may launch an editor and load a
                         map
+  --engine ENGINE       Explicit Unreal Engine root
   --profile PROFILE
   --min-cm MIN_CM
   --ready-timeout READY_TIMEOUT
@@ -341,8 +343,8 @@ Record, extract, or compare local video evidence.
 
 positional arguments:
   {windows,window,analyze,compare-video,record,extract,compare,check-frames}
-    windows             List visible Unreal HWNDs for an exact executable
-    window              Record a specific Windows Graphics Capture target
+    windows             List visible Unreal window IDs for an exact executable
+    window              Record a specific Unreal window on Windows or macOS
     analyze             Probe, decode, hash and sample a clip
     compare-video       Render two event-aligned panels with elapsed time
     compare             Compare two clips at matching video time offsets

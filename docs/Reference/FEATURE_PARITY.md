@@ -9,9 +9,9 @@
 | 文件关联和桌面脚本，`association`、Connect、Test-Play | 注册表、Shell verb、junction、cmd、PowerShell | 待评估 Launch Services 和原生选择器，保留 Windows 脚本和入口。 |
 | 原生 UBT、`run --native`、`check-report` | UBT 入口、编辑器路径及进程组清理 | 真实 UE 5.8.4、Xcode 27.2 编译链接通过，NullRHI 执行 `DevKit.Observation.ActorLocation` 成功并导出 JSON，编辑器正常退出。 |
 | Provider 发现和编辑器复用，`doctor --mcp`、`connect` | CIM、TCP 监听归属、参数身份、网关文件、Saved 日志 | 开发分支已在 UE 5.8.4 上通过 Epic MCP 的工程参数、编辑器路径、回环监听 PID 和工具调用验证。其他 Provider 待验收。 |
-| Provider 启用、安装与回退，`connect --auto-enable/--build-source/--no-install` | 平台白名单、Win64 目录、Build ID、RunUAT、回滚和路由 | 待实现。优先引擎自带 Epic MCP，缺少 Mac 发布物时评估固定源码构建。 |
+| Provider 启用、安装与回退，`connect --auto-enable/--build-source/--no-install` | 平台白名单、Win64 目录、Build ID、RunUAT、回滚和路由 | Mac UE 5.8.4 已验证 UmgMcp 固定源码安装和 Epic 到 Monolith 的实机回退，其余覆盖见各 Provider。 |
 | Provider 注册和传输 | Codex/Claude、HTTP、stdio、鉴权文件、动态端口 | 需验证客户端加载、工程归属与真实工具调用。覆盖 Epic MCP、Monolith、PinWright、BlueprintMCP、UmgMcp 和已登记可选 Provider。 |
-| 编辑器控制与输入，`pie-lab`、`pie`、`scenario`、`uap-lab` | Editor MCP、UnrealAgentPlayer、Remote Control、启动与 PID 归属 | 待验收真实 PIE 生命周期和 Gameplay 读回。 |
+| 编辑器控制与输入，`pie-lab`、`pie`、`scenario`、`uap-lab` | Editor MCP、UnrealAgentPlayer、Remote Control、启动与 PID 归属 | Apple Silicon UE 5.8.4 的 `pie` 经 Monolith 在渲染模式实测，W 输入移动默认 Pawn 839.47 cm，生成 14 帧并清理 PIE 世界。多人和 UAP 传输待验。 |
 | 蓝图、动画图、动画资产、运行时姿态与 `verify-animation` | Provider 读回、资产路径、Profile | 待按 Windows 证据对照连线、输出姿态和运行时断言。 |
 | Niagara、UMG、材质、关卡、数据表和资产、Control Rig | UE 原生 Toolsets 和第三方能力门禁 | 待逐项真实读回，保留 Provider 限制。 |
 | 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | 待验收 Mac 资产命令行和 PCK 分发回归，保留安全门禁。 |
@@ -47,7 +47,7 @@
 | Provider | macOS 路线与证据 |
 | --- | --- |
 | Epic MCP | 引擎内置实验插件，Mac 已实测相机读回与 Niagara 模板概要。 |
-| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，Mac 源码 BuildPlugin 成功，制品已在隔离宿主加载。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。自动安装和实机回退待验。 |
+| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，Mac 源码 BuildPlugin 成功，制品已在隔离宿主加载。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。已验证编辑器能力实机回退到 Monolith。Monolith 自动源码安装路径待验。 |
 | PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。 |
 | BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。 |
 | UmgMcp | 保留 Win64 制品。Apple Silicon UE 5.8.4 已实测固定源码 1.0.12 构建、安装、加载和隔离 Codex 配置登记。真实 stdio 工具创建 VerticalBox 和 TextBlock，写入并读回文本并保存 Widget Blueprint。重启 UE 后，DevKit CLI 在新 PID 下读回已保存的控件树。 |
@@ -68,4 +68,4 @@
 | Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，已通过自动启用、冷启动和 GetSystemSummary，读回 DirectionalBurst 的两个发射器。已创建工程内系统、读取发射器拓扑、将 Spawn Count 从 20 改为 47，确认 UpToDate 并保存。重启编辑器读回 47。 |
 | UMG | UmgMcp 提供控件树读写 | 已用 macOS UmgMcp 在一次性测试工程中实测 Widget Blueprint，见 Provider 行。 |
 | 数据表、资产、材质、骨骼和静态网格、曲线、纹理、字符串 | 按 Provider 能力目录 | Epic 已列出对应工具集，真实结果和编辑待验。 |
-| Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Apple Silicon 已验 UmgMcp 固定源码安装、工程内 stdio 和 Codex CLI 登记。真实跨 Provider 回退和 Codex 会话调用待验。 |
+| Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Apple Silicon 已验 UmgMcp 固定源码安装、工程内 stdio 和 Codex CLI 登记。实机验证了 Epic 端点不可用时回退到 Monolith、读回蓝图图并登记 Codex CLI，通过登记的 URL 调用了工具。Codex Agent 会话内调用待验。 |

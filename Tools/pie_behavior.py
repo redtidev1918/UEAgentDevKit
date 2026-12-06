@@ -1,6 +1,7 @@
 """Drive one Monolith PIE capture in an explicitly selected isolated test project."""
 import argparse
 import asyncio
+from datetime import timedelta
 import json
 import math
 from pathlib import Path
@@ -10,8 +11,7 @@ import time
 import uuid
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-from mcp_readback import call
+from mcp_readback import call, http_transport
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -153,14 +153,19 @@ async def run(args):
                 and profile["min_cm"] > 0):
             raise ValueError("Invalid scenario timing or movement threshold")
         budget(folder,256*1024**2)
-        proc = subprocess.run([sys.executable, "-X","utf8", str(ROOT / "Tools/connect_editor.py"), "--project",
-            str(project), "--capability","animgraph","--client","codex","--no-register"],capture_output=True,timeout=360)
+        command = [sys.executable, "-X","utf8", str(ROOT / "Tools/connect_editor.py"), "--project",
+                   str(project), "--capability","animgraph","--client","codex","--no-register"]
+        if args.engine:
+            command.extend(["--engine", str(args.engine)])
+        proc = subprocess.run(command,capture_output=True,timeout=360)
         link = json.loads(proc.stdout)
         write(folder / "connection.json", link)
         if proc.returncode or not link.get("identity", {}).get("verified") or link["provider"] != "monolith":
             raise ValueError("Monolith connection failed")
         log_start = editor_log.stat()
-        async with streamablehttp_client(link["endpoint"]) as streams, ClientSession(*streams[:2]) as session:
+        async with http_transport(link["endpoint"]) as streams, ClientSession(
+            *streams[:2], read_timeout_seconds=timedelta(seconds=30)
+        ) as session:
             await session.initialize()
             await drive(session, project, folder, profile, result, args.fixture_bindings)
     except Exception as error:
@@ -189,6 +194,7 @@ async def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True, help="Dedicated lab project; may launch an editor and load a map")
+    parser.add_argument("--engine", type=Path, help="Explicit Unreal Engine root")
     parser.add_argument("--profile", type=Path, default=ROOT / "Tools/TestHost/PIEMovement.json")
     parser.add_argument("--min-cm", type=float)
     parser.add_argument("--ready-timeout", type=float)

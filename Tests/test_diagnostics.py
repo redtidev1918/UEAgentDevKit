@@ -5,6 +5,7 @@ import pytest
 from Tools import optional_diagnostics as diag
 
 def test_inspector_rejects_reowned_port(tmp_path, monkeypatch):
+    monkeypatch.setattr(diag.sys, "platform", "win32")
     project = tmp_path / "Isolated.uproject"
     project.write_text("{}")
     report = tmp_path / "connect.json"
