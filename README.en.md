@@ -28,6 +28,8 @@ The development branch tracks Mac screenshots, viewport video, master mix, and e
 
 See the [feature parity matrix](docs/en/Reference/FEATURE_PARITY.md) for upcoming Windows and macOS work and runtime evidence.
 
+On the parity branch, OBS captured a real macOS Unreal window and two game audio cues. Independent ScreenCaptureKit window recording is experimental while video duration and freeze checks remain open. The parity branch also exercises the pinned UmgMcp 1.0.12 build and widget-tree persistence on Mac, and provides the ARM64 Shipping candidate and recording archive workflows.
+
 ### 1. Install and check your environment
 
 Run the following in PowerShell from your project directory, replacing `MyGame.uproject` and the Skills directory for your agent client:

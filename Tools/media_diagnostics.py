@@ -6,10 +6,16 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import time
 
 
 def windows(executable):
+    if sys.platform == "darwin":
+        from Tools.mac_capture import window_matches
+
+        return [identity for identity, _ in window_matches(executable)]
+
     import ctypes
     from ctypes import wintypes
     try:
@@ -55,6 +61,16 @@ def capture(ff, args, dest, info):
         raise ValueError("Selected Unreal window disappeared or changed owner. Run media windows again.")
     probe_executable()
     info.update(target=targets[0], fps_limit=args.fps, encoder=args.encoder, requested_seconds=args.seconds)
+    if sys.platform == "darwin":
+        from Tools.mac_capture import record_window
+
+        record_window(ff, args, dest, info)
+        analyze(ff, dest / "window.mp4", dest, info)
+        if info["metadata"]["seconds"] + max(0.25, 2 / args.fps) < args.seconds:
+            raise ValueError("Target window did not supply the requested duration")
+        if not any(stream["codec_type"] == "audio" for stream in info["metadata"]["streams"]):
+            raise ValueError("ScreenCaptureKit did not produce an audio track")
+        return
     graph = (f"gfxcapture=hwnd={args.hwnd}:display_border=1:capture_cursor=0:max_framerate={args.fps},"
              "hwdownload,format=bgra,scale=" + str(args.width) + ":-2,format=yuv420p")
     target = dest / "window.mp4"
@@ -79,9 +95,27 @@ def obs_target(client, scene, target):
     item = items[0]
     source = client.get_input_settings(item["sourceName"])
     settings = source.input_settings
-    if source.input_kind == "game_capture":
+    if sys.platform == "darwin":
+        selector = target["hwnd"]
+        if source.input_kind != "screen_capture" or settings.get("type") != 1 or settings.get("window") != selector:
+            raise ValueError("OBS must use macOS Screen Capture in Window Capture mode with the exact window ID")
+        if client.get_input_mute(item["sourceName"]).input_muted:
+            raise ValueError("Unmute the macOS Screen Capture source to record its audio")
+    else:
+        selector = obs_windows_selector(source.input_kind, settings, target)
+    audio = client.get_special_inputs()
+    if any(getattr(audio, key) for key in ("desktop1","desktop2","mic1","mic2","mic3","mic4")):
+        raise ValueError("Disable global audio inputs in the dedicated OBS profile")
+    transform = item["sceneItemTransform"]
+    if min(transform["sourceWidth"], transform["sourceHeight"]) <= 0:
+        raise ValueError("OBS source has no captured surface. Check screen capture permissions in OBS.")
+    return {"source":item["sourceName"], "kind":source.input_kind, "selector":selector}
+
+
+def obs_windows_selector(kind, settings, target):
+    if kind == "game_capture":
         valid = settings.get("capture_mode") == "window"
-    elif source.input_kind == "window_capture":
+    elif kind == "window_capture":
         valid = settings.get("method") == 2  # WGC. Auto can select BitBlt.
     else:
         valid = False
@@ -91,18 +125,17 @@ def obs_target(client, scene, target):
     # libobs/util/windows/window-helpers.h: CLASS=0, TITLE=1, EXE=2.
     if not valid or settings.get("priority") != 1 or settings.get("window", "").casefold() != selector.casefold():
         raise ValueError("OBS must use specific-window Game Capture or explicit WGC with exact title priority")
-    audio = client.get_special_inputs()
-    if any(getattr(audio, key) for key in ("desktop1","desktop2","mic1","mic2","mic3","mic4")):
-        raise ValueError("Disable global audio inputs in the dedicated OBS profile")
-    transform = item["sceneItemTransform"]
-    if min(transform["sourceWidth"], transform["sourceHeight"]) <= 0:
-        raise ValueError("OBS source has no captured surface. Check game capture access or WGC consent in OBS.")
-    return {"source":item["sourceName"], "kind":source.input_kind, "selector":selector}
+    return selector
 
 
 def unique_obs_window(executable, pid, hwnd):
-    import win32gui
     matches = [w for w in windows(executable) if w["pid"] == pid and w["hwnd"] == hwnd]
+    if sys.platform == "darwin":
+        if len(matches) != 1:
+            raise ValueError("Selected Unreal window disappeared or changed owner. Run media windows again.")
+        return matches[0]
+
+    import win32gui
     if len(matches) != 1 or not matches[0]["title"].strip():
         raise ValueError("Selected Unreal window has gone away or has no title")
     target = matches[0]
@@ -126,6 +159,20 @@ def probe_executable():
 
 def wait_for_obs_output(path, timeout=10):
     """Wait for the OBS muxer to close its writer after StopRecord acknowledges."""
+    if sys.platform == "darwin":
+        deadline = time.monotonic() + timeout
+        while True:
+            if path.is_file() and path.stat().st_size:
+                handles = subprocess.run(["/usr/sbin/lsof", "-F", "a", "--", str(path)],
+                                         capture_output=True, text=True, timeout=5)
+                if handles.returncode in (0, 1) and not handles.stderr and not {
+                    "aw", "au"
+                }.intersection(handles.stdout.splitlines()):
+                    return
+            if time.monotonic() >= deadline:
+                raise ValueError("OBS muxer did not finalize the recording within the timeout")
+            time.sleep(0.1)
+
     import pywintypes
     import win32con
     import win32file

@@ -78,10 +78,10 @@ def policy(project=None):
 class VolumeBudget:
     """Sample the volumes used by a native build, including the host temp directory."""
 
-    def __init__(self, project, run):
+    def __init__(self, project, run, *extra_volumes):
         self.settings = policy(project)
         self.volumes = {}
-        for path in (project.parent, run, Path(tempfile.gettempdir())):
+        for path in (project.parent, run, Path(tempfile.gettempdir()), *extra_volumes):
             self.volumes.setdefault(path.stat().st_dev, path)
         self.minimum = {}
         self.initial = {}

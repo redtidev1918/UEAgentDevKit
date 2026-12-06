@@ -147,6 +147,13 @@ def build_mac_source(engine, descriptor, output):
             raise ValueError("Pinned UmgMcp discovery directory changed")
         bridge.write_text(code.replace(original,
             'FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("UmgMcp"), TEXT("instances"))'), encoding="utf-8")
+        blueprint = inputs / "Source/UmgMcp/Private/Blueprint/UmgBlueprintFunctionSubsystem.cpp"
+        code = blueprint.read_text(encoding="utf-8-sig")
+        loop = ("for (UEdGraphNode* NextNode : NextNodes)\n"
+                "            {\n                Current = NextNode;\n                break;\n            }")
+        if code.count(loop) != 1:
+            raise ValueError("Pinned UmgMcp single-node traversal changed")
+        blueprint.write_text(code.replace(loop, "Current = *NextNodes.CreateConstIterator();"), encoding="utf-8")
     log_dir = output.parent.parent / "Saved/ProviderBuilds"
     log_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=log_dir, prefix=descriptor.stem + "-", suffix=".log", delete=False) as log:

@@ -16,3 +16,5 @@ Use the development [platform parity matrix](https://redtidev1918.github.io/UEAg
 Stop probing when identity and capability are established. If readback fails, retain the provider and error stage and use its diagnostic instructions.
 
 [Provider-specific readbacks](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html). The installed distribution also includes `share/ueagentdevkit/manual/Guides/MCP.md`.
+
+For Mac UE 5.8 UmgMcp, use the pinned source build on a disposable SSD host. Verify the project and PID via stdio and require `connect --capability umg --widget` to return the expected root. Use the same alias for setup and readback. A transport-only result leaves widget capability unverified.

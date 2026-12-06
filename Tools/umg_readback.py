@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp_readback import call
@@ -32,6 +33,14 @@ async def probe(project, pid, alias, widget=None):
         if len(matches) != 1:
             raise ValueError("No unique live UMG instance for the target path and PID")
         instance = matches[0]
+        if sys.platform == "darwin":
+            listeners = subprocess.run(
+                ["/usr/sbin/lsof", "-nP", "-a", f"-iTCP:{int(instance['port'])}", "-sTCP:LISTEN", "-Fp"],
+                capture_output=True, text=True, timeout=10,
+            )
+            owners = {line for line in listeners.stdout.splitlines() if line.startswith("p")}
+            if listeners.returncode or owners != {f"p{pid}"}:
+                raise ValueError("UMG listener ownership changed")
         binding = await call(session, "connect_umg_mcp", dict(host=instance["host"], port=instance["port"], exclusive=False))
         if binding.get("server_instance_id") != instance["server_instance_id"]:
             raise ValueError("UMG instance changed")

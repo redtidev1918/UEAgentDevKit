@@ -16,11 +16,11 @@
 | Niagara、UMG、材质、关卡、数据表和资产、Control Rig | UE 原生 Toolsets 和第三方能力门禁 | 待逐项真实读回，保留 Provider 限制。 |
 | 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | 待验收 Mac 资产命令行和 PCK 分发回归，保留安全门禁。 |
 | 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 已在 Apple Silicon UE 5.8.4 渲染 PIE 编译运行共享插件，验证截图、H.264/AAC 解码和主混音静音区间。约 6 秒含 107 个不同源帧，平均 17.84 fps。编码片尾触发冻结检测，严格引擎帧连续性未通过，视觉与同步验收仍开放。 |
-| 窗口枚举和采集，`windows`、`media windows/window/record` | HWND、Win32 归属和句柄、OBS、实验性 WGC | 待评估 ScreenCaptureKit 和 OBS，验证准确选窗与权限。Windows WGC 维持实验性。 |
+| 窗口枚举和采集，`windows`、`media windows/window/record` | Win32/WGC、macOS ScreenCaptureKit、OBS WebSocket | Apple Silicon UE 5.8.4 已核对可执行文件、PID 和窗口 ID。OBS 录出 6.2 秒、30 fps，含两次游戏音效与间隔静音，起始冻结待复核。ScreenCaptureKit 已录到应用声音，但多次未达到请求的视频时长。Windows WGC 仍属实验性。 |
 | 时间线、视频对照、逐帧与视觉校验，`timeline`、`compare`、`media analyze/check-frames/compare-video` | FFmpeg/FFprobe、时间归一、清单和接触表 | 待使用真实 Mac 采集验证音轨、帧顺序、解码和事件对齐。 |
-| Cook、构建、Win64 Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | 待实现 Mac UAT 和应用包检查，实测 Cook、Shipping 启动及接受/拒绝。 |
+| Cook、构建、Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | Apple Silicon UE 5.8.4 原生编译、Cook 和分阶段打包通过。本地签名的 ARM64 TestHost 独立启动并渲染模板地图。候选包接受与失败候选拒绝已验证，分发签名与旧包安全回收待验。 |
 | 磁盘策略、预检、卷预留、运行和缓存生命周期 | Windows 文件锁和句柄、UBA、移动盘、Zen/DDC | 已验收 SSD 预检、原生运行、显式 Zen 与文件系统 DDC 落盘。日志轮转、清理、跨卷行为待验收。 |
-| 审计、LFS 保护、去重、迁移、归档、验证、释放和恢复 | Git/LFS、重解析点、Windows 排他锁、已分配空间及设备名 | 待按 POSIX/APFS 实现，保留清单、哈希与删除保护，在实际移动盘验收。 |
+| 审计、LFS 保护、去重、迁移、归档、验证、释放和恢复 | Git/LFS、重解析点、文件排他访问和实际分配空间 | macOS 已在 SSD 对真实 UE 采集缓冲区完成计划、归档、验证与恢复，字节及 SHA-256 一致。自动释放仍需补齐活动写入者和文件归属门禁。 |
 | 诊断、多人、Insights、代码导航、渲染计时 | Gauntlet、clangd、Insights、D3D12/RenderDoc/ETW/PresentMon | 待使用 UE 原生能力和 macOS 工具复验。等价替代与仍缺失的测量分开记录。 |
 
 共享路由、插件计划、协议和报告。平台层负责可执行文件与模块路径、进程和监听归属、文件句柄、原生采集与打包。Provider 验收需确认 PID、工程、引擎和实际工具结果。
@@ -50,7 +50,7 @@
 | Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，Mac 源码 BuildPlugin 成功，制品已在隔离宿主加载。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。自动安装和实机回退待验。 |
 | PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。 |
 | BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。 |
-| UmgMcp | 保留 Win64 制品。开发分支已有固定源码 Mac 构建和工程内 stdio 环境，Mac 编译、登记与控件树均待实测。 |
+| UmgMcp | 保留 Win64 制品。Apple Silicon UE 5.8.4 已实测固定源码 1.0.12 构建、安装、加载和隔离 Codex 配置登记。真实 stdio 工具创建 VerticalBox 和 TextBlock，写入并读回文本并保存 Widget Blueprint。重启 UE 后，DevKit CLI 在新 PID 下读回已保存的控件树。 |
 | Nwiro | 商业分发，需确认厂商 Mac 支持或等价方案。 |
 | GeneralBlueprint | 用户自装，分发权利与 Mac 实机能力未核实。 |
 
@@ -66,6 +66,6 @@
 | 蓝图 | Monolith 和兼容 Provider 提供图读回 | Epic BlueprintTools 已创建 Actor 蓝图、函数图和 ParityCount 变量，编译并保存成功。重新启动编辑器后读回同一函数图与变量。执行连线与玩法待验。 |
 | AnimBP | Monolith 提供节点级图和运行时动画读回 | Epic 已列出引擎内 TutorialTPP AnimBP 的 AnimGraph 和 EventGraph，但图 DSL 返回空。Monolith 已验证根输出连线和两个图节点，渲染 PIE 的分层混合、状态机和 Montage 验收均通过。 |
 | Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，已通过自动启用、冷启动和 GetSystemSummary，读回 DirectionalBurst 的两个发射器。已创建工程内系统、读取发射器拓扑、将 Spawn Count 从 20 改为 47，确认 UpToDate 并保存。重启编辑器读回 47。 |
-| UMG | UmgMcp 提供控件树读写 | 等价路线及实际控件树读回待验。 |
+| UMG | UmgMcp 提供控件树读写 | 已用 macOS UmgMcp 在一次性测试工程中实测 Widget Blueprint，见 Provider 行。 |
 | 数据表、资产、材质、骨骼和静态网格、曲线、纹理、字符串 | 按 Provider 能力目录 | Epic 已列出对应工具集，真实结果和编辑待验。 |
-| Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Epic 工程归属与连接已验。Codex CLI 已在隔离配置中通过登记和读回。第三方安装、回退及新 Codex 会话的真实工具调用待验。 |
+| Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Apple Silicon 已验 UmgMcp 固定源码安装、工程内 stdio 和 Codex CLI 登记。真实跨 Provider 回退和 Codex 会话调用待验。 |

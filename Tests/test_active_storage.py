@@ -1,5 +1,6 @@
 """Exercise storage failures with small staged files and real Windows file handles."""
 import json
+import plistlib
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,6 +9,22 @@ import uuid
 import pytest
 
 from Tools.Hygiene import storage
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS app-bundle permissions")
+def test_mac_stage_resolves_project_bundle(tmp_path, monkeypatch):
+    from Tools.Hygiene import packages, recovery
+
+    monkeypatch.setattr(recovery, "ART", tmp_path)
+    for name in ("OtherApp", "Game"):
+        contents = tmp_path / "stage/Mac" / (name + ".app") / "Contents"
+        launcher = contents / "MacOS/ActualBinary"
+        launcher.parent.mkdir(parents=True)
+        launcher.touch(mode=0o755)
+        (contents / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": launcher.name}))
+    assert packages.mac_launcher(tmp_path / "stage", "Game") == launcher
+    with pytest.raises(ValueError, match="one runnable"):
+        packages.mac_launcher(tmp_path / "stage", "Unknown")
 
 
 def test_policy_precedence_and_budget(tmp_path, monkeypatch):

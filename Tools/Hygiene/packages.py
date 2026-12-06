@@ -1,12 +1,15 @@
-"""Build an isolated Win64 Shipping stage and promote an explicitly accepted candidate."""
+"""Build an isolated Shipping stage and promote an explicitly accepted candidate."""
 
 from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
+import plistlib
 import re
+import signal
 import subprocess
+import sys
 import uuid
 
 from Tools.environment import inspect, read_json
@@ -53,6 +56,27 @@ def inventory(root):
     return result
 
 
+def mac_launcher(stage, project_name):
+    candidates = []
+    for app in sorted((stage / "Mac").glob("*.app")):
+        contents = guarded(app / "Contents")
+        plist = guarded(contents / "Info.plist")
+        if not plist.is_file():
+            continue
+        with plist.open("rb") as stream:
+            executable = plistlib.load(stream).get("CFBundleExecutable")
+        if not isinstance(executable, str) or Path(executable).name != executable:
+            continue
+        launcher = guarded(contents / "MacOS" / executable)
+        if launcher.is_file() and os.access(launcher, os.X_OK):
+            if app.stem == project_name:
+                return launcher
+            candidates.append(launcher)
+    if len(candidates) != 1:
+        raise ValueError("Expected one runnable project app bundle in the Mac stage")
+    return candidates[0]
+
+
 def build(project, root, args, history):
     env = inspect(project, args.engine)
     if env["editors"]:
@@ -60,36 +84,61 @@ def build(project, root, args, history):
     key = uuid.uuid4().hex
     run = guarded(root / key)
     stage = run / "stage"
-    argv = [env["paths"]["uat"], "BuildCookRun", f"-project={project}", "-platform=Win64",
+    mac = sys.platform == "darwin"
+    argv = [*(["/bin/bash"] if mac else []), env["paths"]["uat"], "BuildCookRun",
+            f"-project={project}", "-platform=Mac" if mac else "-platform=Win64",
             "-clientconfig=Shipping", "-build", "-cook", "-stage", "-pak", "-package",
             "-unattended", f"-stagingdirectory={stage}"]
-    if any(re.search(r'[&|<>^%!"\r\n]', arg) for arg in argv):
+    if mac:
+        cache = root.parent.parent
+        zen = Path(os.environ.get("UE-ZenDataPath", cache / "ZenData")).resolve()
+        ddc = Path(os.environ.get("UE-LocalDataCachePath", cache / "DDC")).resolve()
+        argv.append("-clientarchitecture=arm64")
+    elif any(re.search(r'[&|<>^%!"\r\n]', arg) for arg in argv):
         raise ValueError("Unsupported Windows batch path character")
     if args.peak_gib is None:
         args.peak_gib = policy(project)["packagePeakGiB"]
     if args.peak_gib <= 0:
         raise ValueError("Supply a positive estimated peak size")
-    monitor = VolumeBudget(project, root)
+    if mac:
+        zen.mkdir(parents=True, exist_ok=True)
+        ddc.mkdir(parents=True, exist_ok=True)
+    monitor = VolumeBudget(project, root, *([Path(env["engine"]), zen, ddc] if mac else []))
     monitor.check(args.peak_gib * 1024**3)
     run.mkdir()
-    begin(run, project, "shipping-candidate", {"engine": env["engine"], "argv": argv})
+    options = {"engine": env["engine"], "argv": argv}
+    if mac:
+        options.update(zen=str(zen), ddc=str(ddc))
+    begin(run, project, "shipping-candidate", options)
     history["candidate"] = key
     save(root / "history.json", history)
     try:
         monitor.acquire()
         monitor.check(args.peak_gib * 1024**3)
         logs = build_logs(run, Path(env["engine"]) / "Engine")
+        native_env = dict(os.environ, uebp_LogFolder=str(logs), uebp_FinalLogFolder=str(logs))
+        if mac:
+            native_env.update({"UE-ZenDataPath": str(zen), "UE-LocalDataCachePath": str(ddc)})
         with (run / "build.log").open("wb") as log:
             process = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT,
-                                       env=dict(os.environ, uebp_LogFolder=str(logs), uebp_FinalLogFolder=str(logs)))
+                                       env=native_env, start_new_session=mac)
             try:
                 code = monitor.wait(process, args.timeout)
             finally:
                 if process.poll() is None:
-                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=True)
+                    if mac:
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        process.wait()
+                    else:
+                        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=True)
         if code:
             raise ValueError(f"UAT exited {code}, inspect {run}")
-        if not (stage / "Windows" / (project.stem + ".exe")).is_file():
+        if mac:
+            launcher = mac_launcher(stage, project.stem)
+        elif not (stage / "Windows" / (project.stem + ".exe")).is_file():
             raise ValueError("Expected the project launcher in the Windows stage")
         manifest = inventory(stage)
         save(run / "files.json", manifest)
@@ -103,10 +152,16 @@ def build(project, root, args, history):
         raise
     finally:
         monitor.close()
-    return {"candidate": key, "stage": str(stage)}
+    result = {"candidate": key, "stage": str(stage)}
+    if mac:
+        result["launcher"] = str(launcher)
+    return result
 
 
 def retire(root, key):
+    # ponytail: Keep Mac stages until retirement can exclude running bundle processes and writers.
+    if sys.platform == "darwin":
+        return "retained: macOS package retirement pending"
     if not re.fullmatch("[0-9a-f]{32}", key):
         raise ValueError("Invalid package identity")
     run = guarded(root / key)

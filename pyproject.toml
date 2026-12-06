@@ -23,7 +23,12 @@ Releases = "https://github.com/redtidev1918/UEAgentDevKit/releases"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.17,<2"]
-media = ["imageio-ffmpeg>=0.6,<1", "obsws-python>=1.7,<2"]
+media = [
+    "imageio-ffmpeg>=0.6,<1",
+    "obsws-python>=1.7,<2",
+    "pyobjc-framework-Quartz>=11,<14; sys_platform == 'darwin'",
+    "pyobjc-framework-ScreenCaptureKit>=11,<14; sys_platform == 'darwin'",
+]
 windows = ["pywinauto==0.6.9"]
 
 [dependency-groups]

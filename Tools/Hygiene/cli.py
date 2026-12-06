@@ -204,8 +204,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     op = args.action
     try:
-        if sys.platform == "darwin" and (op.startswith("package-") or op in {"plan", "archive", "verify", "restore", "release"}):
-            raise ValueError("Managed package and recovery operations require Windows")
+        if sys.platform == "darwin" and op == "release":
+            raise ValueError("Managed recording scratch release requires Windows")
         if op.startswith("package-"):
             from Tools.Hygiene.packages import manage
             print(json.dumps(manage(args), indent=2))

@@ -77,9 +77,9 @@ printf '%s\\n' '{report}' > "$report_dir/index.json"
     assert json.loads(invoke("check-report", str(folder / "Automation/index.json"), "--test", case))["status"] == "PASS"
 
 
-def test_mac_windows_archive_plan_has_actionable_error(tmp_path):
+def test_mac_managed_release_has_actionable_error(tmp_path):
     source = Path(__file__).resolve().parents[1] / "ueagent.py"
-    result = subprocess.run([sys.executable, str(source), "hygiene", "plan", str(tmp_path)],
+    result = subprocess.run([sys.executable, str(source), "hygiene", "release", str(tmp_path), "--approve", "fixture"],
                             capture_output=True, text=True)
     assert result.returncode == 1
-    assert "recovery operations require Windows" in result.stderr
+    assert "scratch release requires Windows" in result.stderr

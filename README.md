@@ -28,6 +28,8 @@
 
 Windows / macOS 的后续开发与验收见 [功能对等矩阵](docs/Reference/FEATURE_PARITY.md)。
 
+对等开发分支上的 OBS 已录到真实 macOS UE 窗口和两次游戏音效。独立 ScreenCaptureKit 录制仍属实验性，视频时长与冻结验收待完成。 对等开发分支也已在 Mac 实测固定源码 UmgMcp 1.0.12 与控件树持久化，并提供 ARM64 Shipping 候选包及录制归档流程。
+
 ### 1. 安装与环境检查
 
 在游戏工程目录打开 PowerShell，将 `MyGame.uproject` 和 Skills 目录替换为本机实际路径：

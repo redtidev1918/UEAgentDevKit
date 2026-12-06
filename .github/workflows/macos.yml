@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - run: python -m pip install . pytest
+      - run: python -m pip install '.[media]' pytest
       - name: Verify the installed Apple Silicon CLI
         run: |
           test "$(uname -m)" = arm64
@@ -21,5 +21,7 @@ jobs:
           ueagent --help
           ueagent doctor --help
           ueagent run --help
+          ueagent media window --help
+          python -c 'from Tools import mac_capture'
       - name: Run regression tests including the installed CLI fixture
         run: UEAGENT_TEST_CLI="$(command -v ueagent)" python -m pytest -q

@@ -124,6 +124,9 @@ def plan(run):
 
 
 def allocated(path):
+    if os.name != "nt":
+        return path.stat().st_blocks * 512
+
     from ctypes import wintypes as w
     import msvcrt
 
@@ -232,7 +235,7 @@ def operate(action, plan_path, approval=None):
             if hashlib.file_digest(stream, "sha256").hexdigest() != key:
                 raise ValueError("Archive verification failed")
         if action == "restore" and not p.exists():
-            # Publish atomically without replacing another writer's file (Win64).
+            # Publish atomically without replacing another writer's file.
             p.parent.mkdir(parents=True, exist_ok=True)
             temp = p.parent / uuid.uuid4().hex
             try:
@@ -244,7 +247,10 @@ def operate(action, plan_path, approval=None):
                     shutil.copyfileobj(src, out)
                 if digest(temp) != key:
                     raise ValueError("Restored hash mismatch")
-                temp.rename(p)
+                if os.name == "nt":
+                    temp.rename(p)
+                else:
+                    os.link(temp, p, follow_symlinks=False)
             finally:
                 temp.unlink(missing_ok=True)
         if action == "release" and p.exists():
