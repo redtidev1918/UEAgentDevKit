@@ -1,0 +1,36 @@
+# Windows real UE release regression
+
+Run on Windows x64 with UE 5.8.4, the configured UE C++ toolchain, the release-candidate CLI with the media and Windows extras, and FFprobe. Keep the exact Git SHA, package hash, UE Build ID, Provider versions, project revision, project input profile and artifacts. Run against disposable hosts and project-owned fixtures. For the published release, repeat installation and package identity checks from the actual distribution channels.
+
+From the checkout, run the [PowerShell driver](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1). Supply an existing disposable native TestHost. Run the editor batch with the intended project and its fixtures. Use a distinct, closed project for Shipping. Run media batches against the prepared game window after launch.
+
+```powershell
+$common = @{
+    Engine = 'E:\Epic Games\UE_5.8'
+    TestHost = 'E:\Labs\Native\AgentDevTestHost.uproject'
+    Artifacts = 'E:\UEAgentDevKit\Artifacts'
+}
+$driver = '.\scripts\windows-real-ue-regression.ps1'
+& $driver @common -Batch native
+& $driver @common -Batch editor -Project $parityProject -Scenario $scenarioProfile `
+    -Blueprint $blueprint -AnimBP $animBP -Niagara $niagara -Widget $widget
+& $driver @common -Batch package -ShippingProject $shippingProject
+& $driver @common -Batch obs -WindowExe $exe -WindowPID $gamePid -WindowID $hwnd -ObsScene $scene
+& $driver @common -Batch wgc -WindowExe $exe -WindowPID $gamePid -WindowID $hwnd
+```
+
+Run each batch in a fresh PowerShell process when an automation caller must collect its exit code. Supply the OBS password through the existing `OBS_PASSWORD` environment variable. Keep profile credentials out of the evidence. `COMMAND_OK` indicates a zero return code. Mark each row below with its own result, evidence path and reason for any failure or missing host.
+
+| Gate | Required evidence |
+| --- | --- |
+| Install, identity and native Automation | Package hash and installed CLI identity. Load the installed Skills in the intended client. Verify exact engine, project and architecture, native build and normal editor exit. Confirm the named ActorLocation result in both Automation JSON and DevKit report. Exercise project picker and existing Windows shell entries. |
+| MCP install, discovery, registration and fallback | Exercise each supported Provider and UE version in the parity matrix against its appropriate project. Record pinned archive/hash, Build ID, correct owner PID and listener, actual tool result, client registration readback and an invocation from a fresh client. Verify preferred Provider absence triggers the expected fallback. Verify wrong project, wrong listener and unsupported tools fail. Use a controlled project when installing or enabling plugins. |
+| Editor and assets | With project-owned fixtures, edit an actor or asset, connect Blueprint execution pins, compile, save and restart. Read the same graph, AnimBP nodes/links/pose, Niagara topology/value and UMG tree/property. Retain tool inputs, outputs and asset digests. Record the remaining asset types listed in the matrix individually. |
+| Gameplay and multiplayer | Keep input profile and project-owned assertions. Validate PIE teardown, input routing to the intended player, server authority and remote displacement or replication. Where supported, run the packaged Gauntlet scenario and keep both client reports and the test exit status. Verify UAP input and standalone trace on the intended host. |
+| Internal and OBS media | Keep a moving scene with two game audio and visual cues and silent intervals. Measure source FPS/gaps, MP4 PTS, freeze and black intervals, actual audio track and cue offsets against the project's tolerance. Verify exact OBS owner, permission and duration, fully decode and hash the clip, then check timeline, comparison and selected frames. |
+| Experimental WGC | Verify exact executable, PID and HWND. Log consent, captured surface and decode results. Label the observed scope and preserve failures, including blank or denied captures. |
+| Cook and Shipping | Launch the staged program independently. Verify map/gameplay, build configuration and manifest. Use `hygiene package-accept` only with real launch evidence. Exercise reject with a separate disposable failed candidate and confirm current is preserved. |
+| Disk and recovery | Prepare a verified disposable recording. Perform plan, archive and verify. Check hash and active writer refusals. Release only the approved plan, restore and compare bytes. Verify Git/LFS protection, run retention, volume budgets and package rollover on test data. |
+| Diagnostics | Retain the Inspector schema and runtime Asset Registry output. Check the platform tools and paths in the matrix. For performance and graphics use the same input and record driver, renderer, trace scope and frame statistics. |
+
+Release requires the completed Windows and macOS runtime reports and the latest CI. Keep ordinary CI results separate from the runtime rows.

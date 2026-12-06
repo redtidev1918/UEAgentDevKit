@@ -23,6 +23,7 @@
   - [CLI 命令](/Reference/CLI.md)
   - [当前能力矩阵](/Reference/COMPATIBILITY.md)
   - [双平台功能对等](/Reference/FEATURE_PARITY.md)
+  - [Windows 实机回归](/Reference/WINDOWS_RUNTIME_REGRESSION.md)
   - [历史实机验收](/Reference/ACCEPTANCE_HISTORY.md)
 
 - 开发者与架构

@@ -23,6 +23,7 @@
   - [CLI commands](/en/Reference/CLI.md)
   - [Current support matrix](/en/Reference/COMPATIBILITY.md)
   - [Platform feature parity](/en/Reference/FEATURE_PARITY.md)
+  - [Windows real UE regression](/en/Reference/WINDOWS_RUNTIME_REGRESSION.md)
   - [Historical runtime acceptance](/en/Reference/ACCEPTANCE_HISTORY.md)
 
 - Developer architecture

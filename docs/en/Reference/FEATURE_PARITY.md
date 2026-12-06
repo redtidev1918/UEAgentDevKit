@@ -31,6 +31,8 @@ Proceed through provider discovery and installation, editor and asset tools, ren
 
 See the [current support matrix](COMPATIBILITY.md) and [historical Windows runtime acceptance](ACCEPTANCE_HISTORY.md).
 
+Use the [Windows runtime regression driver and checklist](WINDOWS_RUNTIME_REGRESSION.md) for final Windows acceptance.
+
 ## v0.11.0 milestones
 
 | Milestone | Scope |

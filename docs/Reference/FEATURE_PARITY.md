@@ -29,6 +29,8 @@
 
 见[当前兼容性矩阵](COMPATIBILITY.md)与[历史 Windows 实机验收](ACCEPTANCE_HISTORY.md)。
 
+Windows 终验执行 [实机回归脚本与清单](WINDOWS_RUNTIME_REGRESSION.md)。
+
 ## v0.11.0 里程碑
 
 | 里程碑 | 范围 |
