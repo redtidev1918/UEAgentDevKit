@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | CLI、Skills 与离线手册，`setup --skills-dir` | Python wheel、sdist 和客户端 Skills 目录 | 已在 Apple Silicon 安装 GitHub wheel 与 PyPI 版本并校验报告。Skills 有 CI，待验证真实客户端加载。 |
 | 引擎及工程识别，`doctor` 与 Profile | 注册表、Launcher、编辑器进程与 PowerShell | 已用 UE 5.8.4 验证指定工程和引擎。`doctor` 和 `connect --dry-run` 已通过 Unreal 安装登记自动找到 SSD 上的 UE 5.8.4。原生选择器实测选中同一个 TestHost。Launcher 清单路径有回归覆盖，本机清单没有 UE 5.8 的有效条目。 |
-| 文件关联和桌面脚本，`association`、Connect、Test-Play | 注册表、Shell verb、junction、cmd、PowerShell | `association` 已通过 Launch Services 实查到 Epic UnrealEditorServices。`open` 启动了 Epic 的引擎选择对话框，其中列出 SSD 上的 UE 5.8。此次取消选择，Finder 修复、实际打开及桌面入口待验。 |
+| 文件关联和桌面脚本，`association`、Connect、Test-Play | 注册表、Shell verb、junction、cmd、PowerShell | `association` 已通过 Launch Services 实查到 Epic UnrealEditorServices。`open` 启动了 Epic 的引擎选择对话框，其中列出 SSD 上的 UE 5.8。选择 5.8 后已核对实际启动的编辑器路径与 TestHost 工程参数。Finder 修复及桌面入口待验。 |
 | 原生 UBT、`run --native`、`check-report` | UBT 入口、编辑器路径及进程组清理 | 真实 UE 5.8.4、Xcode 27.2 编译链接通过，NullRHI 执行 `DevKit.Observation.ActorLocation` 成功并导出 JSON，编辑器正常退出。 |
 | Provider 发现和编辑器复用，`doctor --mcp`、`connect` | CIM、TCP 监听归属、参数身份、网关文件、Saved 日志 | 开发分支已在 UE 5.8.4 上通过 Epic MCP 的工程参数、编辑器路径、回环监听 PID 和工具调用验证。其他 Provider 待验收。 |
 | Provider 启用、安装与回退，`connect --auto-enable/--build-source/--no-install` | 平台白名单、Win64 目录、Build ID、RunUAT、回滚和路由 | Mac UE 5.8.4 已验证 UmgMcp 固定源码安装和 Epic 到 Monolith 的实机回退，其余覆盖见各 Provider。 |
@@ -19,7 +19,7 @@
 | 窗口枚举和采集，`windows`、`media windows/window/record` | Win32/WGC、macOS ScreenCaptureKit、OBS WebSocket | Apple Silicon UE 5.8.4 已核对可执行文件、PID 和窗口 ID。OBS 录出 6.2 秒、30 fps，含两次游戏音效与间隔静音，起始冻结待复核。录制器不切换前台后，ScreenCaptureKit 实测交付 181 个完整源帧、6.14 秒、29.5 fps，含两次游戏音效及静音。原生与成片帧数一致，时间戳单调。后续双事件测试在原生和转码成片各解出 180 帧，两次声音都在，但两份文件均只检出第一次画面标记。首事件音频落后成片画面约 83 ms。第二次标记与画面相似度告警重叠，持续运动和双事件同步验收仍开放。Windows WGC 仍属实验性。 |
 | 时间线、视频对照、逐帧与视觉校验，`timeline`、`compare`、`media analyze/check-frames/compare-video` | FFmpeg/FFprobe、时间归一、清单和接触表 | Mac 已用真实 ScreenCaptureKit 原片和转码成片运行 `media compare` 与 `media compare-video`，输出三组指定时间的配对帧和 5.75 秒并排视频。两份输入音轨均成功解码。时间线已在同一实机运行中索引两个引擎帧事件和三组图像，未报输入警告。玩法事件画面对齐和视口严格引擎帧连续性仍待验。 |
 | Cook、构建、Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | Apple Silicon UE 5.8.4 原生编译、Cook 和分阶段打包通过。本地签名的 ARM64 TestHost 独立启动并渲染模板地图。候选包接受与失败候选拒绝已验证，已实测拒绝回收正在运行的候选包副本，退出后回收成功。分发签名待验。 |
-| 磁盘策略、预检、卷预留、运行和缓存生命周期 | Windows 文件锁和句柄、UBA、移动盘、Zen/DDC | 已验收 SSD 预检、原生运行、显式 Zen 与文件系统 DDC 落盘。Mac 日志轮转和卷占用互斥已通过回归。`hygiene volumes` 实机识别出两个不同的 APFS 文件系统。跨卷预留与并发行为待验。 |
+| 磁盘策略、预检、卷预留、运行和缓存生命周期 | Windows 文件锁和句柄、UBA、移动盘、Zen/DDC | 已验收 SSD 预检、原生运行、显式 Zen 与文件系统 DDC 落盘。Mac 日志轮转和卷占用互斥已通过回归。`hygiene volumes` 实机识别出两个不同的 APFS 文件系统。已在两个 APFS 卷实测容量预留拒绝、跨进程互斥和释放后重新取得锁。 |
 | 审计、LFS 保护、去重、迁移、归档、验证、释放和恢复 | Git/LFS、重解析点、文件排他访问和实际分配空间 | macOS 已在 SSD 对真实 UE 采集缓冲区完成计划、归档、验证与恢复，字节及 SHA-256 一致。Mac 手动释放已在 SSD 实测拒绝打开的文件，关闭后释放并还原相同字节。旧包安全回收已实测。把已恢复的真实 UE 缓冲区复制到独立 APFS 卷后，`hygiene migration` 通过。改动副本时报告不一致，重新复制后 SHA-256 一致。另把归档、已验证成片和归属记录复制到该独立卷，重定位计划后使用原生 restore 恢复相同字节，并确认拒绝覆盖不同内容。该验收采用迁移后同卷恢复。 |
 | 诊断、多人、Insights、代码导航、渲染计时 | Gauntlet、clangd、Insights、D3D12/RenderDoc/ETW/PresentMon | Mac Unreal Insights 对真实 UAP NullRHI trace 无界面导出计时 CSV，含 4,676 条数据。工具导出后请求退出，进程超过了本次 45 秒上限。UBT 生成原生编译数据库，clangd 读到了实际命令并定位 UE 定义，宏内重构检查仍报 1 项。打包多人、Metal 帧诊断和等价的呈现帧计时待验。 |
 
@@ -71,3 +71,17 @@ Windows 终验执行 [实机回归脚本与清单](WINDOWS_RUNTIME_REGRESSION.md
 | UMG | UmgMcp 提供控件树读写 | 已用 macOS UmgMcp 在一次性测试工程中实测 Widget Blueprint，见 Provider 行。 |
 | 数据表、资产、材质、骨骼和静态网格、曲线、纹理、字符串 | 按 Provider 能力目录 | Epic 已列出对应工具集，真实结果和编辑待验。 |
 | Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Apple Silicon 已验 UmgMcp 固定源码安装、工程内 stdio 和 Codex CLI 登记。实机验证了 Epic 端点不可用时回退到 Monolith、读回蓝图图并登记 Codex CLI，通过登记的 URL 调用了工具。Codex Agent 会话内调用待验，本机账号拒绝了两次测试所用的模型。 |
+
+## 候选版本剩余验收
+
+下表记录候选审查时的验收范围。证据路径相对于 SSD 上的 `UEAgentDevKit-mac-verify.0AMwih`。冻结候选提交后仍按以下门禁验收正式发版。
+
+| 分类 | 条目 | 复现、通过条件与已有证据 |
+| --- | --- | --- |
+| 本机已关闭 | 双人 PIE、选择器、安装发现 | 在现有 UAP 宿主运行 `multiplayer-targeted-20261206T123004Z/multiplayer.py`，要求定向 W 只驱动客户端，服务端位移复制给客户端，最后退出 PIE。已通过。运行 `ueagent connect --dry-run` 选择 SSD TestHost，再运行 `ueagent doctor --project PROJECT`。选择器和安装登记均已通过，见 `picker-evidence/selection.json` 和 `association-evidence/registered-engine.json`。 |
+| 本机已关闭 | 两个 APFS 卷的预留、竞争、迁移与恢复 | 重新挂载测试映像，对 SSD 目录和映像卷运行 `hygiene volumes`、`cross-volume-budget.py` 与 `hygiene migration SOURCE COPY`。低容量卷必须拒绝预留，进程在两个卷上均需互斥并可重新取得锁。重新定位的归档需恢复同一 SHA-256 且拒绝覆盖异内容。证据见 `recovery-cross-volume-20261206T122113Z` 下的 `volume-budget.json`、`portable-restore.json` 和 `refused-overwrite.log`。 |
+| 本机仍开放 | 窗口与视口媒体质量 | 按 `Artifacts/Runs/sck-sync-20261206T121843Z/run-editor.sh` 启动现有宿主，用两个都在可视区的标记触发游戏音效。对同一会话批量运行 `ueagent media window`、OBS 的 `ueagent media record` 及视口录制。要求两次标记和音效均可解码、核对各自偏移，并保留严格 `media check-frames` 验收。已有 `sync-result.json` 与 `freeze-frame-evidence.json`。第二次画面标记在原生与编码文件均缺失，告警区间的解码帧各异且时间戳单调。视口连续帧门禁仍未通过。 |
+| 本机仍开放 | macOS 桌面入口、M2 剩余工具及 Monolith 自动源码安装 | 用 `ueagent association` 与 `open PROJECT` 验证实际启动已通过，见 `association-evidence/official-editor-process.txt`。Finder 修复与对应桌面流程仍需验收。通过 `ueagent connect PROJECT --capability ROLE --provider PROVIDER --verbose` 与 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 逐项验剩余编辑器工具、Blueprint 执行连线及资产操作，写入后编译并重启读回。空白一次性宿主用 `ueagent connect PROJECT --provider monolith --capability editor --build-source` 验证从安装到真实调用。已有原生 Monolith 制品、实机回退及已通过的资产验收沿用上表。 |
+| 本机仍开放 | 诊断与独立打包多人 | 使用产物目录的 `export.rsp` 和 `UnrealInsights.app/Contents/MacOS/UnrealInsights -OpenTraceFile=TRACE -NoUI -AutoQuit -ExecOnAnalysisCompleteCmd=@=RSP`。CSV 已导出，进程按时无界面退出仍待验证。使用真实 Metal 帧诊断记录呈现间隔与 GPU 证据。独立打包多人由项目 Gauntlet 节点验证多个角色、权威状态、客户端状态及断开，参见诊断指南。已有 `diagnostics-parity` 与双人 PIE 证据。 |
+| 环境阻塞 | Windows 实机、Codex/Claude 客户端与 Skills、旧引擎及分发签名 | Windows 环境恢复后执行已有实机脚本。Mac 使用可用客户端账号在隔离配置运行真实 MCP 工具并确认 Skills 加载，已有 `codex-agent-parity*/codex.jsonl` 的模型拒绝记录。UE 5.4/5.4.4 与 5.7 等验收沿用匹配引擎，当前 Mac 只保留 5.8.4。`hygiene package-status PROJECT` 核对现有包，分发签名与公证需可用凭据及 Gatekeeper 验收。本地签名 Shipping 证据已通过。 |
+| 第三方阻塞 | 可选 Provider 与外部平台工具 | PinWright 需要兼容的 Mac 构建与动态 Bearer 网关验收，BlueprintMCP 需要 5.4 Mac UAT 制品及 stdio/TCP 读回。Nwiro 需厂商支持与授权制品，GeneralBlueprint 需能合法使用的 Mac 制品。逐项用 `ueagent connect PROJECT --provider PROVIDER --capability ROLE` 验证真实工具及工程归属，替代 Provider 只继承已逐项验证的能力。D3D12、RenderDoc、ETW 与 PresentMon 的 Windows 路径仍按原门禁运行，Mac 替代证据见诊断行。 |
