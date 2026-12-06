@@ -79,6 +79,9 @@ def mac_launcher(stage, project_name):
 
 
 def build(project, root, args, history):
+    from Tools.Hygiene.lfs import require_assets
+
+    require_assets(project)
     env = inspect(project, args.engine)
     if env["editors"]:
         raise ValueError("Close active editors before a Shipping build")

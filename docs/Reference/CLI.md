@@ -57,12 +57,17 @@ options:
 ### `ueagent setup --help`
 
 ```text
-usage: ueagent setup [-h] [--umg-plugin UMG_PLUGIN] [--umg-alias UMG_ALIAS]
+usage: ueagent setup [-h] [--install-lfs] [--init-lfs]
+                        [--umg-plugin UMG_PLUGIN] [--umg-alias UMG_ALIAS]
                         [--skills-dir SKILLS_DIR]
                         [--capture-project CAPTURE_PROJECT]
 
 options:
   -h, --help            show this help message and exit
+  --install-lfs         Install official Git LFS through the platform package
+                        manager
+  --init-lfs            Initialize Git LFS filters without changing repository
+                        hooks
   --umg-plugin UMG_PLUGIN
                         Locally installed UmgMcp.uplugin
   --umg-alias UMG_ALIAS
@@ -646,7 +651,8 @@ options:
 ### `ueagent hygiene lfs-audit --help`
 
 ```text
-usage: ueagent lfs-audit [-h] [--verify-content] [target]
+usage: ueagent lfs-audit [-h] [--verify-content | --current | --recover]
+                            [target]
 
 positional arguments:
   target
@@ -654,6 +660,9 @@ positional arguments:
 options:
   -h, --help        show this help message and exit
   --verify-content
+  --current         Report current checkout coverage and missing Git LFS bytes
+  --recover         Preflight, pull from origin and verify current Git LFS
+                    assets
 ```
 
 ### `ueagent hygiene dedup --help`

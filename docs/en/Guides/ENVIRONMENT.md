@@ -1,5 +1,11 @@
 # Environment and file associations
 
+### Git LFS projects
+
+By default, `ueagent setup` reports Git LFS and filter status. Explicitly use `ueagent setup --install-lfs` to install through Homebrew on Mac or WinGet on Windows. Use `ueagent setup --init-lfs` to initialize user Git filters with the official conflict safeguards. Existing hooks and authentication are preserved. With smudge enabled, a normal clone checks out LFS objects automatically.
+
+`ueagent doctor --project PROJECT` reports unresolved Unreal asset pointers. Inspect missing objects and disk requirements with `ueagent hygiene lfs-audit PROJECT --current`. After authorizing recovery, run `ueagent hygiene lfs-audit PROJECT --recover` to check the worktree and cache volumes, pull through Git LFS from origin, then verify the assets. Use `git lfs fsck --dry-run` for a separate integrity check.
+
 
 ```powershell
 ueagent doctor --project .\MyGame.uproject

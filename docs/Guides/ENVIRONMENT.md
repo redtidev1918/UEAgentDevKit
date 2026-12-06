@@ -1,5 +1,11 @@
 # 环境诊断与文件关联
 
+### Git LFS 工程
+
+默认 `ueagent setup` 只读报告 Git LFS 安装与过滤器状态。需要安装时显式执行 `ueagent setup --install-lfs`，Mac 使用 Homebrew，Windows 使用 WinGet。用 `ueagent setup --init-lfs` 初始化 Git 用户过滤器。初始化沿用官方冲突保护。现有钩子和认证配置保持原样。启用 smudge 后，正常克隆自动检出 LFS 对象。
+
+`ueagent doctor --project PROJECT` 报告未恢复的 UE 包指针。用 `ueagent hygiene lfs-audit PROJECT --current` 查看当前检出缺失对象和容量。获得授权后执行 `ueagent hygiene lfs-audit PROJECT --recover`，按实际工作树及对象缓存卷预检，再通过官方 Git LFS 从 origin 恢复和校验。可用 `git lfs fsck --dry-run` 单独检查完整性。
+
 
 ```powershell
 ueagent doctor --project .\MyGame.uproject

@@ -1,5 +1,7 @@
 # UEAgentDevKit
 
+Check Git LFS projects with `ueagent doctor --project PROJECT`. Use `ueagent hygiene lfs-audit PROJECT --current` for missing objects and download size. Add `--recover` explicitly to preflight, restore and verify assets.
+
 **An Unreal Engine development and verification toolkit for AI agents.**
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)

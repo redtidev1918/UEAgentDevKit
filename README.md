@@ -1,5 +1,7 @@
 # UEAgentDevKit
 
+含 Git LFS 的工程先运行 `ueagent doctor --project PROJECT`。通过 `ueagent hygiene lfs-audit PROJECT --current` 查看缺失对象与下载量，显式加 `--recover` 才执行预检、恢复和校验。
+
 **面向 AI Agent 的 Unreal Engine 开发与验证工具包。**
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)

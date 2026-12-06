@@ -250,6 +250,8 @@ def auto(args):
     import routing
 
     project = args.project.resolve(strict=True)
+    from Tools.Hygiene.lfs import require_assets
+    require_assets(project)
     engine = find_engine(read_json(project)["EngineAssociation"], args.engine)
     snapshot = discover.discover(project, engine)
     errors = [msg for msg in snapshot["errors"] if snapshot["editor_pids"] or

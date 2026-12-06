@@ -35,6 +35,8 @@ def summarize_doctor(env):
         module_count=len(env.get("modules", [])),
         plugin_count=len(env.get("declared_plugins", [])),
     )
+    if lfs := env.get("lfs"):
+        summary["lfs"] = lfs
     if git := env.get("git"):
         summary["git_sha"] = git.get("sha", "")[:12]
         summary["git_dirty"] = bool(git.get("status", "").strip())
@@ -54,6 +56,8 @@ def summarize_doctor(env):
 
 def execute(args):
     project = args.project.resolve()
+    from Tools.Hygiene.lfs import require_assets
+    require_assets(project)
     mac = sys.platform == "darwin"
     from Tools.Hygiene.recovery import ART
     folder = ART / "Runs" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:8])
@@ -237,6 +241,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
     setup = subs.add_parser("setup", help="Inspect dependencies and configure local providers")
+    setup.add_argument("--install-lfs", action="store_true", help="Install official Git LFS through the platform package manager")
+    setup.add_argument("--init-lfs", action="store_true", help="Initialize Git LFS filters without changing repository hooks")
     setup.add_argument("--umg-plugin", type=Path, help="Locally installed UmgMcp.uplugin")
     setup.add_argument("--umg-alias", default="umg58")
     setup.add_argument("--skills-dir", type=Path, help="Install DevKit agent skills into this directory")
@@ -283,7 +289,9 @@ def main():
             from importlib.util import find_spec
             packages = {name: bool(find_spec(name)) for name in ("mcp", "imageio_ffmpeg", "obsws_python", "pywinauto")}
             from Tools.setup import umg_bridge, install_skills, install_capture
-            print(json.dumps(dict(provider_scripts=str(PROVIDER), packages=packages,
+            from Tools.Hygiene.lfs import configure
+            lfs = configure(Path.cwd(), args.install_lfs, args.init_lfs)
+            print(json.dumps(dict(provider_scripts=str(PROVIDER), packages=packages, lfs=lfs,
                                   umg=umg_bridge(args.umg_plugin, args.umg_alias) if args.umg_plugin else None,
                                   skills=install_skills(args.skills_dir) if args.skills_dir else None,
                                   capture=install_capture(args.capture_project) if args.capture_project else None,
@@ -341,6 +349,10 @@ function run(args) {
             print(json.dumps({"status":state,"test":args.test}))
             return int(state != "PASS")
         env = inspect(args.project.resolve(), args.engine)
+        from Tools.Hygiene.lfs import environment as lfs_environment, project_pointers
+        pointers = project_pointers(args.project.resolve())
+        env["lfs"] = {**lfs_environment(args.project.resolve().parent), "unresolved_assets": len(pointers),
+                      "examples": pointers[:5]}
         if args.mcp:
             script = PROVIDER / "discover.py"
             inventory = subprocess.check_output([sys.executable, "-X", "utf8", str(script),
@@ -353,7 +365,7 @@ function run(args) {
             print(json.dumps(env, ensure_ascii=False, indent=2))
         else:
             print(json.dumps(summarize_doctor(env), ensure_ascii=False))
-        return int(bool(env["missing"] or env.get("mcp_inventory", {}).get("errors")))
+        return int(bool(pointers or env["missing"] or env.get("mcp_inventory", {}).get("errors")))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(json.dumps({"status":"ERROR","error":str(error)}))
         return 1

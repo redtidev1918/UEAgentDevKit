@@ -200,7 +200,10 @@ def main(argv=None):
         if op == "release":
             p.add_argument("--approve", required=True)
         if op == "lfs-audit":
-            p.add_argument("--verify-content", action="store_true")
+            mode = p.add_mutually_exclusive_group()
+            mode.add_argument("--verify-content", action="store_true")
+            mode.add_argument("--current", action="store_true", help="Report current checkout coverage and missing Git LFS bytes")
+            mode.add_argument("--recover", action="store_true", help="Preflight, pull from origin and verify current Git LFS assets")
     args = parser.parse_args(argv)
     op = args.action
     try:
@@ -304,7 +307,14 @@ def main(argv=None):
         if op == "discover":
             data = discover(root)
         elif op == "lfs-audit":
-            data = git_report(root, args.verify_content)
+            if args.current or args.recover:
+                from Tools.Hygiene.lfs import inventory, invoke, recover
+
+                repo = Path(invoke(root, "rev-parse", "--show-toplevel").stdout.strip()).resolve(strict=True)
+                project = args.target.resolve() if args.target.suffix.lower() == ".uproject" else None
+                data = recover(repo, project) if args.recover else inventory(repo)
+            else:
+                data = git_report(root, args.verify_content)
         elif op == "plan":
             data = plan(root)
         elif op == "migration":

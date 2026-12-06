@@ -20,3 +20,5 @@ Stop probing when identity and capability are established. If readback fails, re
 For Mac UE 5.8 UmgMcp, use the pinned source build on a disposable SSD host. Verify the project and PID via stdio and require `connect --capability umg --widget` to return the expected root. Use the same alias for setup and readback. A transport-only result leaves widget capability unverified.
 
 For Mac HTTP fallback, keep the attempted-provider report and the exact live owner. Use `ueagent inspector` with the verified connect report to snapshot a Provider schema.
+
+Check `ueagent doctor --project PROJECT` before first launch from a new checkout. Resolve reported Git LFS asset pointers through the project hygiene skill before connecting. Keep installation, global initialization and content recovery explicit.
