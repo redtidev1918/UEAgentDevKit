@@ -4,7 +4,7 @@ pageClass: command-home-page
 landing:
   name: UEAgentDevKit
   title: "An Unreal Engine development toolkit for AI agents."
-  description: "Follow a change from its gameplay class or editor asset to a repeatable playtest and a result another developer can inspect."
+  description: "Run Unreal Automation tests, replay player input in PIE, and compare the results after an edit."
   start: "Start in your project"
   startUrl: "/en/QUICKSTART.html"
   repository: "https://github.com/redtidev1918/UEAgentDevKit"
@@ -16,11 +16,11 @@ landing:
     - command: 'ueagent doctor --project MyGame.uproject'
   commands:
     - name: "Inspect the project and editor"
-      description: "Identify the project, engine and provider needed for readback."
+      description: "Check the project, engine path, and missing tools or assets."
       command: "ueagent doctor"
-      link: "/en/Guides/MCP.html"
+      link: "/en/Guides/ENVIRONMENT.html"
     - name: "Run a focused test"
-      description: "Check the actual result of one named UE test."
+      description: "Run a named UE Automation test and export its report."
       command: "ueagent run --native"
       link: "/en/Tutorials/FIRST_AUTOMATION.html"
     - name: "Replay gameplay input"

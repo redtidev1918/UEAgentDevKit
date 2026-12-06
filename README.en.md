@@ -10,17 +10,17 @@
 
 [简体中文](https://github.com/redtidev1918/UEAgentDevKit/blob/main/README.md) · [Documentation](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Quickstart](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) · [CLI Reference](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/CLI.html) · [Support Matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html) · [PyPI](https://pypi.org/project/ueagentdevkit/)
 
-Give AI agents a closed loop in real Unreal Engine projects: **identify the project → make the edit → verify in-game → hand off reproducible evidence**. Unreal Editor MCP exposes editor operations; UEAgentDevKit verifies the project and editor process around those operations, runs project-owned tests and playtest inputs, captures side-by-side recordings and diagnostics, and keeps the results ready for the next developer.
+Use UEAgentDevKit to identify an Unreal project, run its Automation tests, and replay player input in Play In Editor (PIE). Connect an Unreal Editor MCP provider to edit assets, then use reports and recordings to check the result.
 
 ![A live Unreal Editor capture and a comparison of the same movement input before and after a Blueprint edit](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
 
-> **Demo highlight**: Replaying the same `W` movement input in the test map moved the pawn **0 m before the Blueprint edit and 16 m afterward**. The clip combines a live editor capture with the before/after replay comparison. View the [comparison image](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [run data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json).
+In the same test map, replaying the same `W` input moved the pawn 0 m before the Blueprint edit and 16 m afterward.
 
----
+[comparison image](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [run data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json).
 
 ## Quickstart
 
-Windows x64 and macOS Apple Silicon both use Python 3.11+. Start with a project that opens locally and use an exact test name from that project.
+Windows x64 and macOS Apple Silicon both use Python 3.11+. Replace the project path and test name with values from a project that opens locally. Check the `doctor` output and close the editor before running native Automation. On macOS, close all Unreal Editor instances.
 
 ### Windows · PowerShell
 
@@ -44,49 +44,24 @@ ueagent setup --skills-dir "$HOME/.codex/skills"
 ueagent run --native --project ./MyGame.uproject --test MyGame.Smoke
 ```
 
-Mac runtime evidence for v0.11.0 covers selected UE 5.8.4 workflows. Mac capture is experimental. Windows passed this release’s CI, with historical real-UE evidence recorded separately.
+For v0.11.0, selected workflows passed real UE 5.8.4 tests on Apple Silicon. Capture on macOS is experimental. Windows passed CI for this release. The compatibility matrix lists historical Windows results and engine and provider coverage.
 
 [First session](docs/en/QUICKSTART.md) · [Git LFS checks and recovery](docs/en/Guides/ENVIRONMENT.md#git-lfs) · [Compatibility and runtime evidence](docs/en/Reference/COMPATIBILITY.md)
 
----
+## Commands by task
 
-## Core Capabilities & Commands
+| Task | Command | Guide |
+| --- | --- | --- |
+| Understand & edit assets | `ueagent connect` | [Editor Connection](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html) |
+| Native tests & playtesting | `ueagent run --native`<br>`ueagent scenario` | [First Native Test](https://redtidev1918.github.io/UEAgentDevKit/en/Tutorials/FIRST_AUTOMATION.html) · [Scenario Format](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) |
+| Diagnose & compare | `ueagent media compare-video`<br>`ueagent timeline` | [Diagnostics](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html) · [Media](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MEDIA.html) |
+| Hygiene & handoff | `ueagent hygiene preflight`<br>`ueagent hygiene audit` | [Project Hygiene](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html) |
 
-Choose the `ueagent` entry point that matches your development task:
+## Agent Skills
 
-| Task | How it works | Key Commands | Guide |
-| --- | --- | --- | --- |
-| **Understand & edit assets** | Match the target project and editor PID, route to a supported MCP provider for Blueprint, AnimGraph, UMG, or Niagara, and read back edits after saving. | `ueagent connect` | [Editor Connection](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html) |
-| **Native tests & playtesting** | Run a named native UE Automation test, or replay project-owned inputs and assertions in rendered PIE. | `ueagent run --native`<br>`ueagent scenario` | [First Native Test](https://redtidev1918.github.io/UEAgentDevKit/en/Tutorials/FIRST_AUTOMATION.html) · [Scenario Format](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/PROJECT_PROFILE.html#scenario) |
-| **Diagnose & compare** | Align observations on a shared timeline: inspect Unreal Insights for hitches, RenderDoc for GPU defects, or side-by-side recordings for behavior changes. | `ueagent media compare-video`<br>`ueagent timeline` | [Diagnostics](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html) · [Media](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MEDIA.html) |
-| **Hygiene & handoff** | Check volume budgets, promote accepted Shipping candidates, and audit Git LFS and recovery paths before cleanup. | `ueagent hygiene preflight`<br>`ueagent hygiene audit` | [Project Hygiene](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html) |
+`ueagent setup --skills-dir <dir>` installs four Skills for the development workflow, editor connections, test evidence, and project hygiene.
 
----
-
-## Bundled Agent Skills
-
-Running `ueagent setup --skills-dir <dir>` installs four focused Skills so your agent picks the right workflow automatically:
-
-- **`ue-development-workflow`**: Start from the active map and gameplay class, reproduce before editing, and leave a clear handoff after verification.
-- **`ue-editor-connection`**: Verify project path, editor PID, and provider capability, and always read back authored changes after compile and save.
-- **`ue-automation-evidence`**: Match evidence depth to the task—**Development** for focused checks, **Diagnosis** for reproducible faults, and **Release** for packaged deliverables and recovery checks.
-- **`ue-project-hygiene`**: Verify disk budgets, active processes, Git LFS state, and restore paths before large builds, recordings, or cleanups.
-
-See [Agent Getting Started](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/GETTING_STARTED.html) and [Verification Modes](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html).
-
----
-
-## Engine Support & Boundaries
-
-- **Tested engines & providers**: Verified on **UE 5.8.4** (Epic Niagara Toolsets, Monolith, UmgMcp) and **UE 5.4.4** (PinWright, BlueprintMCP). Other versions probe locally installed compatible providers and confirm capability via live readback.
-- **Clear ownership**:
-  - **Unreal Engine** owns the build system, editor, and test runtime.
-  - **UEAgentDevKit** owns project/process verification, MCP routing, Automation and PIE Scenario orchestration, media comparison, and project hygiene.
-  - **Your game project** owns maps, assets, playtest inputs, and pass conditions—the toolkit contains zero game-specific hardcoding.
-
-Read the [Architecture Overview](https://redtidev1918.github.io/UEAgentDevKit/en/Architecture/OVERVIEW.html), [Support Matrix](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html), and [Third-Party Notices](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md).
-
----
+[Agent guide](docs/en/Agent/GETTING_STARTED.md) · [Verification modes](docs/en/Agent/VERIFICATION.md) · [Architecture](docs/en/Architecture/OVERVIEW.md) · [Third-party notices](THIRD_PARTY.md)
 
 ## Community & License
 

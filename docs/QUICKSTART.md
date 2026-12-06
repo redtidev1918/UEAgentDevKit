@@ -2,6 +2,10 @@
 
 使用 Python 3.11+ 及能在本机打开的 UE 工程。Windows C++ 目标需要匹配的 Visual Studio 与 Windows SDK。Apple Silicon 使用 arm64 Python、Mac 版 UE 及匹配的 Xcode 和 Metal Toolchain。
 
+将示例路径和 `MyGame.Smoke` 换成实际的 `.uproject` 路径和工程里已有的完整测试名。先执行到 `doctor`，检查引擎路径、`missing` 和 `lfs.unresolved_assets`。找不到引擎时，给 `doctor` 和 `run` 都加上 `--engine`，传入包含 `Engine/` 的目录。测试前先[恢复缺失的 Git LFS 资产](Guides/ENVIRONMENT.md#git-lfs)。
+
+执行 `run --native` 前保存工程并关闭目标编辑器。macOS 需关闭所有 Unreal Editor 实例。
+
 ## Windows · PowerShell
 
 ```powershell
@@ -26,27 +30,30 @@ ueagent setup --skills-dir "$HOME/.codex/skills"
 ueagent run --native --project "$project" --test MyGame.Smoke
 ```
 
-替换工程路径和测试名。先运行到 `doctor`，核对引擎路径、`missing` 和 `lfs.unresolved_assets`。识别不到引擎时，给 `doctor` 和 `run` 加上 `--engine`，传入包含 `Engine/` 的根目录。若有未恢复的资产，先完成 [Git LFS 恢复](Guides/ENVIRONMENT.md#git-lfs)。
+## 核对测试结果 {#check-result}
 
-原生运行前保存并关闭所需编辑器。macOS 要关闭所有 Unreal Editor 实例。运行后第一行给出报告目录。核对 `result.json` 为 `PASS`，再用 `ueagent check-report REPORT --test MyGame.Smoke` 验证，其中 `REPORT` 是 `Automation/index.json` 的路径。按客户端实际路径安装 Skills 后重新加载客户端。
+`ueagent run` 在第一行打印报告目录。确认 `result.json` 的结果为 `PASS`，将 `REPORT` 换成导出的 `Automation/index.json` 路径后运行以下命令。
 
-| 首次任务 | 操作与成功条件 |
-| --- | --- |
-| 理解 Gameplay 改动 | 从地图实际选用的类或资产找到消费者。[Agent 指南](Agent/GETTING_STARTED.md) |
-| 验证 C++ 行为 | 把 `ueagent run --native --project $project --test MyGame.Smoke` 中的测试名替换为工程已有的完整名称，核对报告中的该项结果。[第一个原生测试](Tutorials/FIRST_AUTOMATION.md) |
-| 读取编辑器资产 | 按下例预览 Provider，连接后核对一个具体属性。 |
-| 重放玩家输入 | 选择游戏维护的 Scenario 并检查其断言。[Scenario 格式](Reference/PROJECT_PROFILE.md#scenario) |
+```sh
+ueagent check-report "REPORT" --test MyGame.Smoke
+```
+
+测试名与 `run` 使用的名称一致。将 Skills 安装到客户端的 Skills 目录后，重新加载客户端。
+
+[第一个原生测试](Tutorials/FIRST_AUTOMATION.md) · [重放玩家输入](Reference/PROJECT_PROFILE.md#scenario) · [Agent 指南](Agent/GETTING_STARTED.md)
 
 ## 读回已有蓝图 {#read-blueprint}
+
+先用 Unreal Editor 打开工程，再将资产路径换成已有的蓝图。
 
 ~~~powershell
 ueagent connect $project --capability blueprint --dry-run
 ueagent connect $project --capability blueprint --no-install --asset /Game/Blueprints/BP_Player
 ~~~
 
-macOS 使用同样的命令，将 `$project` 写成 `"$project"`。
+macOS 使用同样的命令，变量写成 `"$project"`。
 
-把资产路径替换为工程里实际存在的蓝图。核对工程、编辑器 PID、Provider 与蓝图读回。如果预览缺少匹配的 Provider，按[编辑器连接指南](Guides/MCP.md)配置。预览仅给出连接路线。
+`--dry-run` 会预览可用的 Provider。连接后核对工程、编辑器 PID、Provider 和读回的蓝图属性。若预览找不到匹配项，见[编辑器连接指南](Guides/MCP.md)。
 
 ## 排查问题 {#troubleshooting}
 
