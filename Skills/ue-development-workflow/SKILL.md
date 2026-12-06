@@ -20,3 +20,5 @@ For Mac viewport capture work, keep the rendered host, final MP4 and detection l
 For Mac rendered input evidence, pass the SSD engine with `ueagent pie --engine` when needed. Keep `result.json`, `events.jsonl`, selected frames and the teardown event.
 
 For the pinned Mac UAP smoke, keep rendered PIE movement and standalone NullRHI trace results individually scoped.
+
+On Mac, distinguish capture-clock frame cadence from the CFR output rate and from measured audio/visual cue offsets.

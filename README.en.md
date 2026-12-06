@@ -28,7 +28,7 @@ The development branch tracks Mac screenshots, viewport video, master mix, and e
 
 See the [feature parity matrix](docs/en/Reference/FEATURE_PARITY.md) for upcoming Windows and macOS work and runtime evidence.
 
-On the parity branch, OBS captured a real macOS Unreal window and two game audio cues. Independent ScreenCaptureKit window recording is experimental while video duration and freeze checks remain open. The parity branch also exercises the pinned UmgMcp 1.0.12 build and widget-tree persistence on Mac, and provides the ARM64 Shipping candidate and recording archive and guarded scratch release workflows. The Mac parity branch also verifies live fallback to Monolith, rendered PIE input and the Inspector schema snapshot. The pinned UAP smoke and Asset Registry commandlet also ran against real UE on Mac.
+On the parity branch, OBS captured a real macOS Unreal window and two game audio cues. Independent ScreenCaptureKit window recording is experimental while video duration and freeze checks remain open. The parity branch also exercises the pinned UmgMcp 1.0.12 build and widget-tree persistence on Mac, and provides the ARM64 Shipping candidate and recording archive and guarded scratch release workflows. The Mac parity branch also verifies live fallback to Monolith, rendered PIE input and the Inspector schema snapshot. The pinned UAP smoke and Asset Registry commandlet also ran against real UE on Mac. The macOS viewport sampler keeps 30 fps deadlines on the capture clock. Actual source cadence and sync measurements are tracked in the matrix.
 
 ### 1. Install and check your environment
 

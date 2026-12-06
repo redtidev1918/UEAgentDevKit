@@ -15,7 +15,7 @@
 | 蓝图、动画图、动画资产、运行时姿态与 `verify-animation` | Provider 读回、资产路径、Profile | 待按 Windows 证据对照连线、输出姿态和运行时断言。 |
 | Niagara、UMG、材质、关卡、数据表和资产、Control Rig | UE 原生 Toolsets 和第三方能力门禁 | 待逐项真实读回，保留 Provider 限制。 |
 | 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | Mac Asset Registry 命令行已在 SSD 宿主枚举保存的 UMG 资产及引用关系，PCK 分发回归单独验证。 |
-| 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 已在 Apple Silicon UE 5.8.4 渲染 PIE 编译运行共享插件，验证截图、H.264/AAC 解码和主混音静音区间。约 6 秒含 107 个不同源帧，平均 17.84 fps。编码片尾触发冻结检测，严格引擎帧连续性未通过，画面质量仍待复核。独立双事件标记实验测得音频落后解码画面 101.7 ms 与 28.4 ms。同步容差和双平台验收待完成。 |
+| 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 已在 Apple Silicon UE 5.8.4 渲染 PIE 编译运行共享插件，验证截图、H.264/AAC 解码和主混音静音区间。约 6 秒含 107 个不同源帧，平均 17.84 fps。编码片尾触发冻结检测，严格引擎帧连续性未通过，画面质量仍待复核。独立双事件标记实验测得音频落后解码画面 101.7 ms 与 28.4 ms。Mac 改用采集时钟调度后，同一标记测试由 19.74 提升到 29.83 源帧每秒，复测偏移为 144.4 ms 与 28.4 ms。同步容差和双平台验收待完成。 |
 | 窗口枚举和采集，`windows`、`media windows/window/record` | Win32/WGC、macOS ScreenCaptureKit、OBS WebSocket | Apple Silicon UE 5.8.4 已核对可执行文件、PID 和窗口 ID。OBS 录出 6.2 秒、30 fps，含两次游戏音效与间隔静音，起始冻结待复核。ScreenCaptureKit 已录到应用声音，但多次未达到请求的视频时长。Windows WGC 仍属实验性。 |
 | 时间线、视频对照、逐帧与视觉校验，`timeline`、`compare`、`media analyze/check-frames/compare-video` | FFmpeg/FFprobe、时间归一、清单和接触表 | 待使用真实 Mac 采集验证音轨、帧顺序、解码和事件对齐。 |
 | Cook、构建、Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | Apple Silicon UE 5.8.4 原生编译、Cook 和分阶段打包通过。本地签名的 ARM64 TestHost 独立启动并渲染模板地图。候选包接受与失败候选拒绝已验证，分发签名与旧包安全回收待验。 |
