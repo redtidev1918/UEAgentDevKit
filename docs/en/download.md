@@ -12,15 +12,15 @@ GitHub Actions generates this page from release assets. If the page has not been
 
 [Release notes and checksums](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.11.0)
 
-**Public Preview.** Check the [validation scope](/en/Reference/COMPATIBILITY.md) before installing.
+**Cross-Platform Support** covers Windows x64 and selected macOS Apple Silicon workflows. See the [compatibility matrix](/en/Reference/COMPATIBILITY.md) and [first session guide](/en/QUICKSTART.md).
 
-Install the public preview from [PyPI](https://pypi.org/project/ueagentdevkit/).
+Install from [PyPI](https://pypi.org/project/ueagentdevkit/) in an active Python environment.
 
-```powershell
-uv tool install ueagentdevkit
+```sh
+python -m pip install -U ueagentdevkit
 ```
 
-For a manual download, compare `Get-FileHash -Algorithm SHA256 <file>` with `SHA256SUMS` from the same GitHub Release.
+For manual downloads, use `Get-FileHash -Algorithm SHA256 FILE` on Windows or `shasum -a 256 FILE` on macOS. Compare the result with `SHA256SUMS` from the same GitHub Release.
 
 | Platform | File | Size | Download |
 |---|---|---|---|

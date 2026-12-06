@@ -1,5 +1,7 @@
 # 第一次原生测试
 
+macOS Apple Silicon 的 UE 5.8.4 实机基准使用 C++ TestHost。按[环境指南](../Guides/ENVIRONMENT.md#macos-apple-silicon)从 v0.11.0 源码准备宿主，运行 `DevKit.Observation.ActorLocation` 并核对报告。以下 PowerShell 示例使用 Blueprint-only 工程。
+
 用 Unreal Engine 5.8 跑一个引擎自带的 Automation 用例。这个示例不需要 MCP 插件，也不需要编写测试代码。
 
 ## 准备示例
