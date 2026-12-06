@@ -36,6 +36,16 @@ def restore_uap(dest, archive):
     with tarfile.open(archive) as tar:
         tar.extractall(dest,filter="data")
     (dest/"LICENSE").write_bytes(subprocess.check_output(["git","-C",str(upstream),"show",PIN+":LICENSE"]))
+    if sys.platform == "darwin":
+        descriptor = dest / "UnrealAgentPlayer.uplugin"
+        plugin = json.loads(descriptor.read_text(encoding="utf-8-sig"))
+        allowlists = [plugin["SupportedTargetPlatforms"],
+                      *[module["PlatformAllowList"] for module in plugin["Modules"]]]
+        if not all(platforms == ["Win64"] for platforms in allowlists):
+            raise ValueError("Pinned UnrealAgentPlayer platform declarations changed")
+        for platforms in allowlists:
+            platforms.append("Mac")
+        descriptor.write_text(json.dumps(plugin, indent=2) + "\n", encoding="utf8")
 
 
 def main():

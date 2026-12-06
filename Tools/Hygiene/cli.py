@@ -257,7 +257,13 @@ def main(argv=None):
             from Tools.environment import find_engine
             from Tools.environment import editors
 
-            if any(Path(e["project"]).resolve() == project for e in editors()):
+            mac = sys.platform == "darwin"
+            if mac:
+                sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provider/scripts"))
+                from enable_plugins import require_closed
+
+                require_closed(project)
+            elif any(Path(e["project"]).resolve() == project for e in editors()):
                 raise ValueError("Close the lab editor before Asset Registry scan")
             engine = find_engine(
                 json.loads(project.read_text(encoding="utf-8-sig"))[
@@ -268,17 +274,28 @@ def main(argv=None):
             REPORTS.mkdir(parents=True, exist_ok=True)
             output = REPORTS / ("assets-" + uuid.uuid4().hex + ".json")
             script = Path(__file__).with_name("registry_scan.py")
+            editor = engine / ("Engine/Binaries/Mac/UnrealEditor-Cmd" if mac
+                               else "Engine/Binaries/Win64/UnrealEditor-Cmd.exe")
+            cache_args = []
+            if mac:
+                for flag, name in (("ZenDataPath", "ZenData"), ("LocalDataCachePath", "DDC")):
+                    cache = Path(os.environ.get("UE-" + flag, ART / name)).resolve()
+                    cache.mkdir(parents=True, exist_ok=True)
+                    cache_args.append(f"-{flag}={cache}")
+                cache_args.append(f"-abslog={output.with_suffix('.log')}")
             subprocess.run(
                 [
-                    str(engine / "Engine/Binaries/Win64/UnrealEditor-Cmd.exe"),
+                    str(editor),
                     str(project),
                     "-run=pythonscript",
                     f"-script={script}",
                     "-unattended",
                     "-nullrhi",
                     "-nosound",
+                    *cache_args,
                 ],
                 env=dict(os.environ, DEVKIT_ASSET_REPORT=str(output)),
+                stdout=sys.stderr if mac else None,
                 check=True,
                 timeout=900,
             )

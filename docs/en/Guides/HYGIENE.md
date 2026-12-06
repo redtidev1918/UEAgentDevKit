@@ -1,5 +1,7 @@
 # Storage budgets, caches and Git LFS
 
+On Mac, run `ueagent hygiene assets PROJECT` in a closed disposable lab. Set `UE5_ROOT` if automatic engine discovery cannot find the SSD installation. The report lists Asset Registry references. Dynamic loads and entry maps remain protected.
+
 ## Verifying removable-drive archives
 
 Check the source inventory, linked Git directories, local LFS objects and external engine dependencies before handoff. Stop build, capture and sync writers affecting the source. For a Store backup, run `7z a -t7z -mx=0 -snl -snh -sse <destination.7z> <source-folder>` from the source parent. Put the archive and any working directory on the destination. Include hidden and ignored files. Check the source inventory against the archive listing and record any changes during the copy. A Windows device name can become a zero-byte entry in a structurally valid archive. For that mismatch, read the source through its extended path and keep the original bytes under a portable name with the digest, original path and restore instructions.

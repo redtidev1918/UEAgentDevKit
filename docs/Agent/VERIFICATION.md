@@ -1,5 +1,7 @@
 # 工具副作用与验收契约
 
+macOS 对等分支可用 `ueagent uap-lab --engine ENGINE --video --standalone-trace` 在 SSD 宿主运行固定版本 UnrealAgentPlayer。保留渲染 PIE 的结果与视频，并单独保留独立 NullRHI 追踪和日志。
+
 ## 工作模式（默认 Development）
 
 | 模式 | 适用场景 | 执行范围与停止条件 |

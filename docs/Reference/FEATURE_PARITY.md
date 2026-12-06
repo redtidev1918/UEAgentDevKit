@@ -11,10 +11,10 @@
 | Provider 发现和编辑器复用，`doctor --mcp`、`connect` | CIM、TCP 监听归属、参数身份、网关文件、Saved 日志 | 开发分支已在 UE 5.8.4 上通过 Epic MCP 的工程参数、编辑器路径、回环监听 PID 和工具调用验证。其他 Provider 待验收。 |
 | Provider 启用、安装与回退，`connect --auto-enable/--build-source/--no-install` | 平台白名单、Win64 目录、Build ID、RunUAT、回滚和路由 | Mac UE 5.8.4 已验证 UmgMcp 固定源码安装和 Epic 到 Monolith 的实机回退，其余覆盖见各 Provider。 |
 | Provider 注册和传输 | Codex/Claude、HTTP、stdio、鉴权文件、动态端口 | 需验证客户端加载、工程归属与真实工具调用。覆盖 Epic MCP、Monolith、PinWright、BlueprintMCP、UmgMcp 和已登记可选 Provider。 |
-| 编辑器控制与输入，`pie-lab`、`pie`、`scenario`、`uap-lab` | Editor MCP、UnrealAgentPlayer、Remote Control、启动与 PID 归属 | Apple Silicon UE 5.8.4 的 `pie` 经 Monolith 在渲染模式实测，W 输入移动默认 Pawn 839.47 cm，生成 14 帧并清理 PIE 世界。多人和 UAP 传输待验。 |
+| 编辑器控制与输入，`pie-lab`、`pie`、`scenario`、`uap-lab` | Editor MCP、UnrealAgentPlayer、Remote Control、启动与 PID 归属 | Apple Silicon UE 5.8.4 的 `pie` 经 Monolith 在渲染模式实测，W 输入移动默认 Pawn 839.47 cm，生成 14 帧并清理 PIE 世界。固定版本 UAP 的两个 Mac 模块已原生编译并加载，渲染 PIE 注入 W 后移动 1,166.32 cm，生成视频和独立 NullRHI 追踪。多人待验。 |
 | 蓝图、动画图、动画资产、运行时姿态与 `verify-animation` | Provider 读回、资产路径、Profile | 待按 Windows 证据对照连线、输出姿态和运行时断言。 |
 | Niagara、UMG、材质、关卡、数据表和资产、Control Rig | UE 原生 Toolsets 和第三方能力门禁 | 待逐项真实读回，保留 Provider 限制。 |
-| 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | 待验收 Mac 资产命令行和 PCK 分发回归，保留安全门禁。 |
+| 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | Mac Asset Registry 命令行已在 SSD 宿主枚举保存的 UMG 资产及引用关系，PCK 分发回归单独验证。 |
 | 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 已在 Apple Silicon UE 5.8.4 渲染 PIE 编译运行共享插件，验证截图、H.264/AAC 解码和主混音静音区间。约 6 秒含 107 个不同源帧，平均 17.84 fps。编码片尾触发冻结检测，严格引擎帧连续性未通过，视觉与同步验收仍开放。 |
 | 窗口枚举和采集，`windows`、`media windows/window/record` | Win32/WGC、macOS ScreenCaptureKit、OBS WebSocket | Apple Silicon UE 5.8.4 已核对可执行文件、PID 和窗口 ID。OBS 录出 6.2 秒、30 fps，含两次游戏音效与间隔静音，起始冻结待复核。ScreenCaptureKit 已录到应用声音，但多次未达到请求的视频时长。Windows WGC 仍属实验性。 |
 | 时间线、视频对照、逐帧与视觉校验，`timeline`、`compare`、`media analyze/check-frames/compare-video` | FFmpeg/FFprobe、时间归一、清单和接触表 | 待使用真实 Mac 采集验证音轨、帧顺序、解码和事件对齐。 |

@@ -1,5 +1,7 @@
 # Tool side effects and verification
 
+The Mac parity branch runs the pinned UnrealAgentPlayer in a disposable SSD host with `ueagent uap-lab --engine ENGINE --video --standalone-trace`. Keep the rendered PIE result and video together with the separate standalone NullRHI trace and log.
+
 ## Operating modes (Development by default)
 
 | Mode | When to use | Scope and stop condition |
