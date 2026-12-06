@@ -1,7 +1,5 @@
 # UEAgentDevKit
 
-**Give AI coding agents a way to develop, test, and verify games in real Unreal Engine projects.**
-
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit)](https://pypi.org/project/ueagentdevkit/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://pypi.org/project/ueagentdevkit/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-blue)](docs/en/Reference/COMPATIBILITY.md)
@@ -9,11 +7,7 @@
 
 [简体中文](README.md) · [Documentation](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Quickstart](docs/en/QUICKSTART.md) · [Download](docs/en/download.md)
 
-UEAgentDevKit is an open-source CLI and collection of Agent Skills for Unreal Engine development. It helps AI coding agents go beyond editing code: connect to the editor, run tests, replay player input, and check whether changes actually work in-game.
-
-![Live Unreal Editor capture comparing movement before and after a Blueprint edit](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
-
-Same map, same W key input: 0 m of movement before the Blueprint edit, 16 m afterward. [Comparison image](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [Run data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+UEAgentDevKit is an open-source development toolkit for Unreal Engine, combining a CLI, MCP integrations, and Agent Skills on Windows and macOS. Developers and AI agents can use the same tools to connect to the editor, work with assets, run automated tests, verify gameplay, and manage projects.
 
 ## Features
 
@@ -22,6 +16,12 @@ Same map, same W key input: 0 m of movement before the Blueprint edit, 16 m afte
 - **Visual comparison and diagnostics** — Capture screenshots and audiovisual recordings, compare behavior before and after edits, and assist performance and rendering investigations.
 - **Project management** — Discover engine installations, detect and recover Git LFS assets, check disk space, and manage build artifacts and backups.
 - **Agent Skills** — Reusable workflows for UE development, editor connections, testing, and project maintenance.
+
+## Demo
+
+![Unreal Engine editor operations and automated playtesting](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+
+[Blueprint before/after comparison](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [Test data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
 
 ## Installation
 
