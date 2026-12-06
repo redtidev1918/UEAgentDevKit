@@ -23,7 +23,7 @@ Use a flat JSON object in `%LOCALAPPDATA%/UEAgentDevKit/storage.json` for machin
 
 On the macOS parity branch, the same candidate commands target Apple Silicon and use the returned `launcher` inside the staged app. Set `UEAGENT_ARTIFACTS` and `TMPDIR` to SSD directories. Mac packaging uses SSD cache folders below the artifact directory by default. The existing `UE-ZenDataPath` and `UE-LocalDataCachePath` environment values override those locations. Test the staged game before promotion. Keep older Mac stages pending retirement validation.
 
-On macOS, `hygiene plan`, `archive`, `verify` and `restore` use the same owned-run hashes and archive objects. Restore publishes without replacing an existing file. The manual scratch release gate remains Windows-only.
+On macOS, `hygiene plan`, `archive`, `verify` and `restore` use the same owned-run hashes and archive objects. Restore publishes without replacing an existing file. Mac scratch release requires the approved plan digest, a decoded and hash-verified run, a verified archive restore, an idle writer check and the original file identity. An open reader or writer blocks release.
 
 UBT text logs accept `-Log=`. Installed UE 5.8 rotates its shared UBA trace before parsing that argument. UAT accepts child environment variables `uebp_LogFolder` and `uebp_FinalLogFolder`. Use a fresh run-owned directory because UAT can clear its log folder at startup. Win32 32/33 indicates a sharing or lock conflict. Identify active writers. For Win32 5, inspect effective delete access on the named file, parent directory policy and security events at the time of failure. Retry from a development session with normal project build access. Record a log initialization failure as a build environment failure.
 

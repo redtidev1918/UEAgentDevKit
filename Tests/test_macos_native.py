@@ -77,9 +77,25 @@ printf '%s\\n' '{report}' > "$report_dir/index.json"
     assert json.loads(invoke("check-report", str(folder / "Automation/index.json"), "--test", case))["status"] == "PASS"
 
 
-def test_mac_managed_release_has_actionable_error(tmp_path):
+def test_mac_managed_release_requires_a_plan(tmp_path):
     source = Path(__file__).resolve().parents[1] / "ueagent.py"
     result = subprocess.run([sys.executable, str(source), "hygiene", "release", str(tmp_path), "--approve", "fixture"],
                             capture_output=True, text=True)
     assert result.returncode == 1
-    assert "scratch release requires Windows" in result.stderr
+    assert str(tmp_path) in result.stderr
+
+
+def test_mac_release_refuses_a_replaced_file(tmp_path, monkeypatch):
+    from Tools.Hygiene import recovery
+
+    monkeypatch.setattr(recovery, "ART", tmp_path)
+    original = tmp_path / "original"
+    scratch = tmp_path / "scratch"
+    scratch.write_bytes(b"capture")
+    with recovery.locked(scratch) as (_, remove):
+        scratch.rename(original)
+        scratch.write_bytes(b"replacement")
+        with pytest.raises(ValueError, match="identity"):
+            remove()
+    assert scratch.read_bytes() == b"replacement"
+    assert original.read_bytes() == b"capture"

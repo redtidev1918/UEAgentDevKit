@@ -204,8 +204,6 @@ def main(argv=None):
     args = parser.parse_args(argv)
     op = args.action
     try:
-        if sys.platform == "darwin" and op == "release":
-            raise ValueError("Managed recording scratch release requires Windows")
         if op.startswith("package-"):
             from Tools.Hygiene.packages import manage
             print(json.dumps(manage(args), indent=2))

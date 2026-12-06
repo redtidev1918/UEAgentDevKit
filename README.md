@@ -28,7 +28,7 @@
 
 Windows / macOS 的后续开发与验收见 [功能对等矩阵](docs/Reference/FEATURE_PARITY.md)。
 
-对等开发分支上的 OBS 已录到真实 macOS UE 窗口和两次游戏音效。独立 ScreenCaptureKit 录制仍属实验性，视频时长与冻结验收待完成。 对等开发分支也已在 Mac 实测固定源码 UmgMcp 1.0.12 与控件树持久化，并提供 ARM64 Shipping 候选包及录制归档流程。 实机还覆盖回退到 Monolith、渲染 PIE 输入和 Inspector 工具清单。 固定版本 UAP 冒烟测试与 Asset Registry 命令行也已在 Mac 使用真实 UE 验证。
+对等开发分支上的 OBS 已录到真实 macOS UE 窗口和两次游戏音效。独立 ScreenCaptureKit 录制仍属实验性，视频时长与冻结验收待完成。 对等开发分支也已在 Mac 实测固定源码 UmgMcp 1.0.12 与控件树持久化，并提供 ARM64 Shipping 候选包及录制归档与受保护的暂存文件释放流程。 实机还覆盖回退到 Monolith、渲染 PIE 输入和 Inspector 工具清单。 固定版本 UAP 冒烟测试与 Asset Registry 命令行也已在 Mac 使用真实 UE 验证。
 
 ### 1. 安装与环境检查
 
