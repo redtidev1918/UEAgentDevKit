@@ -31,7 +31,7 @@ host="$drive/UEAgentLabs/AgentDevTestHost"
 # 将构建输出、报告、临时文件和 UE 本地缓存保存在 SSD。
 export UEAGENT_ARTIFACTS="$drive/UEAgentLabs/Artifacts"
 export TMPDIR="$drive/UEAgentLabs/tmp"
-mkdir -p "$TMPDIR" "$UEAGENT_ARTIFACTS"
+mkdir -p "$TMPDIR" "$UEAGENT_ARTIFACTS" "$drive/UEAgentLabs/DDC" "$drive/UEAgentLabs/ZenData"
 mkdir -p "$host"
 ueagent hygiene preflight "$host" --peak-gib 2
 if [ ! -f "$host/AgentDevTestHost.uproject" ]; then
@@ -39,7 +39,9 @@ if [ ! -f "$host/AgentDevTestHost.uproject" ]; then
   ditto Tools/TestHost/Source "$host/Source"
 fi
 ueagent doctor --project "$host/AgentDevTestHost.uproject" --engine "$engine" --verbose
-env "UE-LocalDataCachePath=$drive/UEAgentLabs/DDC" ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engine" \
+ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engine" \
+  --editor-arg="-ZenDataPath=$drive/UEAgentLabs/ZenData" \
+  --editor-arg="-LocalDataCachePath=$drive/UEAgentLabs/DDC" \
   --test DevKit.Observation.ActorLocation --timeout 900
 ```
 

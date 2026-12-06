@@ -7,7 +7,7 @@ description: Choose the next implementation and acceptance check when changing g
 
 Read the game's handoff and find the actual .uproject, map and consumer. On first use, run `ueagent doctor --project MyGame.uproject` and compare the resolved project and engine with the intended build. Reuse that identity until the environment changes.
 
-For the Apple Silicon preview, select the Mac UE root with `--engine` or `UE5_ROOT`, then use `ueagent run --native` for focused validation. Check `missing` before building and use the platform table to choose supported workflows.
+For the Apple Silicon preview, select the Mac UE root with `--engine` or `UE5_ROOT`, then use `ueagent run --native` for focused validation. Check `missing` before building and use the platform table to choose supported workflows. The Apple Silicon acceptance scope is the bundled TestHost with UE 5.8.4 using Editor Automation / NullRHI.
 
 Start with the failing behavior. Use source and UBT for C++, an attributed editor provider for authored assets, and the game's own input and assertions for behavior. Compare a known failing case with the same case after the change. A build alone verifies compilation.
 

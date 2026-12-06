@@ -7,7 +7,7 @@ Use Python 3.11+. The existing workflows and runtime evidence in the table below
 | Capability | Support and evidence |
 | --- | --- |
 | CLI install, explicit project and engine inspection, disk preflight | Covered by macOS CI. The real TestHost acceptance procedure also checks project identity and tool paths. |
-| Native Editor Automation and report validation | macOS CI uses a fixture to exercise Python orchestration. Run the [UE acceptance procedure](../Guides/ENVIRONMENT.md#macos-apple-silicon) for real compilation and Editor Automation / NullRHI evidence. |
+| Native Editor Automation and report validation | Verified on Apple Silicon with Epic UE 5.8.4 and Xcode 27.2. The native TestHost compiled, `DevKit.Observation.ActorLocation` returned `Success` with zero errors or warnings, and the CLI validated the exported report. Scope is Editor Automation / NullRHI. macOS CI uses a fixture for Python orchestration. See the [acceptance procedure](../Guides/ENVIRONMENT.md#macos-apple-silicon). |
 | Automatic MCP discovery and installation, window capture, Windows file associations and Shipping packaging | Use the existing Windows workflows. |
 
 ## Windows x64

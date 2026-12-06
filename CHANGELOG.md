@@ -2,13 +2,17 @@
 
 ## Unreleased
 
-Target version: 0.10.0.
-
-- Add an Apple Silicon preview for CLI installation, explicit UE project inspection, disk preflight, native Editor Automation, and report validation. Keep Windows workflows and Windows-only integration paths.
-
 - Add Lean Scenario defaults, incremental UBT checks, volume reservations and sampled disk use. Stage and accept Win64 Shipping candidates under Hygiene. Reuse verified PIE lab inputs and rotate registered logs of repeated successful Automation checks.
 
 - Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.
+
+## [0.10.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.9.0...v0.10.0) (2026-12-06)
+
+### Apple Silicon Preview
+
+- Add an Apple Silicon preview for CLI installation, explicit UE project inspection, disk preflight, native Editor Automation, and report validation. Keep Windows workflows and Windows-only integration paths.
+
+- Verify native C++ compilation and `DevKit.Observation.ActorLocation` with the bundled TestHost on Epic UE 5.8.4 and Xcode 27.2 (Editor Automation / NullRHI).
 
 ## [0.9.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.8.2...v0.9.0) (2026-12-04)
 

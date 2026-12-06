@@ -22,7 +22,7 @@ Give AI agents a closed loop in real Unreal Engine projects: **identify the proj
 
 **Windows prerequisites** are Windows x64, Python 3.11+, and an Unreal project that opens locally. C++ targets require a matching Visual Studio toolchain and Windows SDK.
 
-The **Apple Silicon preview** covers the Python CLI, explicit project inspection, and `run --native`. See [macOS setup and verification](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon) for source installation, UE and Xcode setup, and the smoke test host.
+The **Apple Silicon preview** covers the Python CLI, explicit project inspection, and `run --native`. The bundled TestHost passed native compilation and an Editor Automation / NullRHI test with UE 5.8.4 on Apple Silicon. See [macOS setup and verification](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon) for source installation, UE and Xcode setup, and the smoke test host.
 
 ### 1. Install and check your environment
 

@@ -22,7 +22,7 @@
 
 **Windows 环境要求**为 Windows x64、Python 3.11+ 和本机可正常打开的 Unreal 工程。编译 C++ 目标需要对应的 Visual Studio 与 Windows SDK。
 
-**Apple Silicon 预览**覆盖 Python CLI、指定工程识别和 `run --native`。从源码安装、配置 UE 与 Xcode、运行测试宿主的步骤见 [macOS 环境与验收](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)。
+**Apple Silicon 预览**覆盖 Python CLI、指定工程识别和 `run --native`。随附的 TestHost 已在 Apple Silicon 的 UE 5.8.4 上通过原生编译及一项 Editor Automation / NullRHI 测试。从源码安装、配置 UE 与 Xcode、运行测试宿主的步骤见 [macOS 环境与验收](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)。
 
 ### 1. 安装与环境检查
 
