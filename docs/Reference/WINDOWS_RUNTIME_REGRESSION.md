@@ -1,0 +1,36 @@
+# Windows 真实 UE 发版回归
+
+在 Windows x64、UE 5.8.4、已配置的 UE C++ 工具链、带 media 和 windows 扩展的候选版 CLI，以及 FFprobe 环境中执行。保留 Git SHA、安装制品哈希、引擎 Build ID、Provider 版本、工程版本、工程输入配置和产物。使用一次性宿主及工程自有测试资产。正式发布后，从实际分发渠道复验安装与制品身份。
+
+在检出目录运行 [PowerShell 驱动脚本](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1)。传入现有的一次性原生 TestHost。编辑器批次使用实际目标工程和自带测试资产。Shipping 使用独立且已关闭的工程。游戏启动后，再对指定窗口运行媒体批次。
+
+```powershell
+$common = @{
+    Engine = 'E:\Epic Games\UE_5.8'
+    TestHost = 'E:\Labs\Native\AgentDevTestHost.uproject'
+    Artifacts = 'E:\UEAgentDevKit\Artifacts'
+}
+$driver = '.\scripts\windows-real-ue-regression.ps1'
+& $driver @common -Batch native
+& $driver @common -Batch editor -Project $parityProject -Scenario $scenarioProfile `
+    -Blueprint $blueprint -AnimBP $animBP -Niagara $niagara -Widget $widget
+& $driver @common -Batch package -ShippingProject $shippingProject
+& $driver @common -Batch obs -WindowExe $exe -WindowPID $gamePid -WindowID $hwnd -ObsScene $scene
+& $driver @common -Batch wgc -WindowExe $exe -WindowPID $gamePid -WindowID $hwnd
+```
+
+自动化调用方需要收集退出码时，每批用独立 PowerShell 进程启动。OBS 密码使用现有 `OBS_PASSWORD` 环境变量。证据不得包含配置凭据。`COMMAND_OK` 表示命令退出码为零。下表逐项记录结论、证据路径及失败或缺少实机的原因。
+
+| 门禁 | 验收证据 |
+| --- | --- |
+| 安装、识别和原生 Automation | 校验安装包哈希与 CLI 身份，在实际客户端加载 Skills。核对引擎、工程、架构、原生构建和编辑器正常退出。Automation JSON 与 DevKit 报告均需命中 ActorLocation。验收工程选择器及现有 Windows 桌面入口。 |
+| MCP 安装、发现、注册与回退 | 按对等矩阵逐个验收支持范围内的 Provider 和 UE 版本，保留固定制品及哈希、Build ID、PID 和监听归属、工具实际结果、客户端注册读回及新客户端调用。首选服务不可用时验证回退，错误工程、端点和不支持工具应拒绝。仅在受控工程安装或启用插件。 |
+| 编辑器与资产 | 用工程自有测试资产修改 actor 或资产、连接 Blueprint 执行针脚、编译保存并重启。读回同一图、AnimBP 节点连线和姿态、Niagara 拓扑参数、UMG 树与属性。保留工具入参、结果与资产哈希。矩阵中的其他资产类型逐项记录。 |
+| PIE 与多人 | 保留输入配置与工程断言。验收 PIE 退出、目标玩家输入路由、服务器权威与远端位移或复制。支持时跑打包版 Gauntlet 场景，保留两个客户端报告及测试退出码。核对 UAP 输入和独立 trace。 |
+| 内部采集与 OBS | 使用具有持续动作、两次音画标记和静音间隔的真实场景。核对源帧率、间隔、成片 PTS、黑屏、冻结、实际音轨与偏移是否符合工程容差。检查 OBS 窗口归属、权限和时长，完整解码并校验哈希，再验时间线、对照与选帧。 |
+| 实验性 WGC | 核对可执行文件、PID 与 HWND。记录同意、捕获表面及解码结果，明确适用范围并保留拒绝或空画面的失败证据。 |
+| Cook 与 Shipping | 独立启动暂存游戏，核对地图、玩法、构建配置及清单。仅凭真实启动证据执行 `hygiene package-accept`。用独立失败候选验拒绝，核对 current 保留。 |
+| 磁盘与恢复 | 使用已校验的一次性录制，执行 plan、archive 和 verify。验证哈希错误及活动写入者时的拒绝。仅按批准计划释放，恢复后按字节对比。对测试数据验证 Git/LFS 保护、日志留存、卷预算和候选包轮换。 |
+| 诊断 | 保留 Inspector 工具清单与实际 Asset Registry 输出。核对矩阵所列平台工具及路径。性能和画面诊断采用同一输入，记录驱动、渲染器、trace 范围与帧统计。 |
+
+发版要求 Windows 与 macOS 实机报告完整，且最新 CI 通过。普通 CI 与实机条目分别记录。

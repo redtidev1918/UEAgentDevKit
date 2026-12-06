@@ -79,7 +79,9 @@ def register_codex(report):
     existing = get()
     action = "reused"
     config = os.path.normcase(str(Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).resolve()))
-    receipts = Path(os.environ["LOCALAPPDATA"]) / "UEAgentDevKit/registrations" / sha256(config.encode()).hexdigest()[:16]
+    app_data = (Path.home() / "Library/Application Support" if sys.platform == "darwin"
+                else Path(os.environ["LOCALAPPDATA"]))
+    receipts = app_data / "UEAgentDevKit/registrations" / sha256(config.encode()).hexdigest()[:16]
     receipt = receipts / (name + ".json")
     def fingerprint(entry):
         return sha256(json.dumps(entry, sort_keys=True).encode()).hexdigest()
@@ -138,7 +140,13 @@ def verify_and_register(args, report, env, check_identity=None):
     if report.get("ok") and not args.dry_run and report["provider"] == "epic-mcp":
         sys.path.insert(0, str(SCRIPTS))
         from connect import probe_command
-        if args.capability == "niagara":
+        if sys.platform == "darwin" and args.capability == "blueprint":
+            command = [*probe_command(), str(SCRIPTS / "probe.py"), "--epic-blueprint",
+                       "--asset", args.asset, "http", report["endpoint"]]
+            probe = subprocess.run(command, capture_output=True, encoding="utf-8", timeout=60, env=env)
+            report["graph"] = (json.loads(probe.stdout.strip().splitlines()[-1]) if not probe.returncode
+                               else {"verified": False, "error": "Epic Blueprint graph probe did not complete"})
+        elif args.capability == "niagara":
             command = [*probe_command(), str(SCRIPTS / "probe.py"), "--epic-niagara"]
             if asset := getattr(args, "asset", None):
                 command.extend(["--asset", asset])
@@ -242,6 +250,8 @@ def auto(args):
     import routing
 
     project = args.project.resolve(strict=True)
+    from Tools.Hygiene.lfs import require_assets
+    require_assets(project)
     engine = find_engine(read_json(project)["EngineAssociation"], args.engine)
     snapshot = discover.discover(project, engine)
     errors = [msg for msg in snapshot["errors"] if snapshot["editor_pids"] or
@@ -251,11 +261,16 @@ def auto(args):
     v = snapshot["build_version"]
     version = ".".join(str(v[k]) for k in ("MajorVersion", "MinorVersion", "PatchVersion"))
     model = routing.load()
-    module_file = Path("Binaries/Win64/UnrealEditor.modules")
+    platform = "Mac" if sys.platform == "darwin" else "Win64"
+    module_file = Path("Binaries") / platform / "UnrealEditor.modules"
     engine_modules = engine / "Engine" / module_file
     engine_build = read_json(engine_modules).get("BuildId") if engine_modules.is_file() else None
     def assert_closed():
-        if launch_editor.running_editors(project):
+        if sys.platform == "darwin":
+            from enable_plugins import require_closed
+
+            require_closed(project)
+        elif launch_editor.running_editors(project):
             raise ValueError("Close the target editor before installing or enabling providers")
 
     roles = ("editor", "blueprint", "animgraph", "umg") if args.capability == "auto" else (args.capability,)
@@ -277,9 +292,14 @@ def auto(args):
                           and package_for("monolith", version) is not None)
         if trial_monolith and "monolith" not in names:
             names.append("monolith")
+        epic_blueprint = (sys.platform == "darwin" and role == "blueprint"
+                          and getattr(args, "asset", None) and routing.engine_key(version) == "5.8")
+        if epic_blueprint:
+            names = ["epic-mcp", *[name for name in names if name != "epic-mcp"]]
         if args.provider != "auto":
             if (args.provider not in {p["provider"] for p in route["candidates"]}
-                    and not (trial_monolith and args.provider == "monolith")):
+                    and not (trial_monolith and args.provider == "monolith")
+                    and not (epic_blueprint and args.provider == "epic-mcp")):
                 raise ValueError(f"{args.provider} is not verified for {role} on UE {version}")
             names = [args.provider]
         row = dict(role=role, provider=names[0] if names else None, state="unavailable", attempts=[])
@@ -655,16 +675,24 @@ def main():
         if not args.local_ddc.is_dir():
             parser.error("--local-ddc must be an existing directory")
     if args.project is None:
-        picker = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
-                  "Add-Type -AssemblyName System.Windows.Forms;"
-                  "$d=New-Object Windows.Forms.OpenFileDialog;"
-                  "$d.Filter='Unreal project (*.uproject)|*.uproject';"
-                  "try { if($d.ShowDialog() -eq 'OK'){$d.FileName} } finally {$d.Dispose()}")
-        selected = subprocess.check_output(["powershell.exe", "-NoProfile", "-STA", "-Command", picker],
-                                           encoding="utf8").strip()
+        if sys.platform == "darwin":
+            picker = ('try\n'
+                      'return POSIX path of (choose file with prompt "Choose an Unreal project")\n'
+                      'on error number -128\nreturn ""\nend try')
+            command = ["/usr/bin/osascript", "-e", picker]
+        else:
+            picker = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
+                      "Add-Type -AssemblyName System.Windows.Forms;"
+                      "$d=New-Object Windows.Forms.OpenFileDialog;"
+                      "$d.Filter='Unreal project (*.uproject)|*.uproject';"
+                      "try { if($d.ShowDialog() -eq 'OK'){$d.FileName} } finally {$d.Dispose()}")
+            command = ["powershell.exe", "-NoProfile", "-STA", "-Command", picker]
+        selected = subprocess.check_output(command, encoding="utf8").strip()
         if not selected:
             return 2
         args.project = Path(selected)
+        if args.project.suffix.lower() != ".uproject":
+            parser.error("Choose an Unreal .uproject file")
     if args.capability == "auto" and args.provider != "auto":
         parser.error("Select --capability with an explicit provider")
     if args.asset and args.capability not in ("blueprint", "animgraph", "niagara"):

@@ -1,10 +1,12 @@
 # UEAgentDevKit
 
+Check Git LFS projects with `ueagent doctor --project PROJECT`. Use `ueagent hygiene lfs-audit PROJECT --current` for missing objects and download size. Add `--recover` explicitly to preflight, restore and verify assets.
+
 **An Unreal Engine development and verification toolkit for AI agents.**
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://pypi.org/project/ueagentdevkit/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64%20preview-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html)
 [![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-EN%20%7C%20中文-black)](https://redtidev1918.github.io/UEAgentDevKit/en/)
 
@@ -22,7 +24,7 @@ Give AI agents a closed loop in real Unreal Engine projects: **identify the proj
 
 **Windows prerequisites** are Windows x64, Python 3.11+, and an Unreal project that opens locally. C++ targets require a matching Visual Studio toolchain and Windows SDK.
 
-The **Apple Silicon preview** covers the Python CLI, explicit project inspection, and `run --native`. The bundled TestHost passed native compilation and an Editor Automation / NullRHI test with UE 5.8.4 on Apple Silicon. See [macOS setup and verification](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon) for source installation, UE and Xcode setup, and the smoke test host.
+**v0.11.0 — Cross-Platform Support** adds scoped Apple Silicon support for native engineering workflows, selected MCP providers, managed Shipping staging and storage hygiene. The real-engine acceptance scope is UE 5.8.4. Mac capture remains experimental. Windows x64 workflows are supported, with CI rerun for this release and real-engine results from the historical acceptance record. [Compatibility and evidence](docs/en/Reference/COMPATIBILITY.md) · [macOS setup](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon)
 
 ### 1. Install and check your environment
 

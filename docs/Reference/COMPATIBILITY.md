@@ -2,15 +2,18 @@
 
 Python 需要 3.11+。下表中的既有工作流与实机证据适用于 Windows x64。引擎小版本、具体输入、测量和例外保存在[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
-## Apple Silicon 预览
+## macOS Apple Silicon
 
-| 能力 | 支持范围与证据 |
+| 状态 | 能力与证据 |
 | --- | --- |
-| CLI 安装、指定工程与引擎识别、磁盘预检 | macOS CI 覆盖。真实 TestHost 验收还会检查工程身份和工具路径。 |
-| 原生 Editor Automation 与报告判定 | 已在 Apple Silicon、Epic UE 5.8.4 和 Xcode 27.2 上实测。TestHost 原生编译成功，`DevKit.Observation.ActorLocation` 为 `Success`，零错误、零警告，导出的报告通过 CLI 校验。范围为 Editor Automation / NullRHI。macOS CI 使用替身引擎覆盖 Python 调用流程。见 [实机验收步骤](../Guides/ENVIRONMENT.md#macos-apple-silicon)。 |
-| 自动 MCP 发现与安装、窗口采集、Windows 文件关联和 Shipping 打包 | 使用既有 Windows 工作流。 |
+| 正式支持 | CLI、原生工程选择器、已登记引擎发现、原生 Automation 和报告校验。真实 TestHost 使用 Apple Silicon、Epic UE 5.8.4 与 Xcode 27.2。 |
+| 限定范围正式支持 | UE 5.8.4 上已实测的 Epic MCP、Monolith 0.25.0 和 UmgMcp 1.0.12 工作流、渲染联机 PIE、本地 ARM64 Shipping 暂存与启动、带保护的存储恢复。见[实机矩阵](FEATURE_PARITY.md)。 |
+| 实验性 | 视口与游戏音频采集、OBS 和独立 ScreenCaptureKit。已有真实音视频样本，持续运动质量和时序仍需验收。 |
+| 待验 | 打包多人、分发签名、尚未验证的 Provider 能力及旧版引擎。 |
 
 ## Windows x64
+
+Windows 既有工作流继续支持。v0.11.0 本轮验证 Windows CI，以下真实 UE 结果为历史证据。后续沿用[实机回归清单](WINDOWS_RUNTIME_REGRESSION.md)。
 
 | 能力 | 交付方式与证据 | 边界 |
 | --- | --- | --- |

@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ueagentdevkit"
-version = "0.10.0"
+version = "0.11.0"
 description = "An Unreal Engine development toolkit for AI agents."
 readme = "README.en.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["mcp>=1.17,<2"]
+dependencies = ["mcp>=1.17,<2", "psutil>=7.2,<8; sys_platform == 'darwin'"]
 
 [project.scripts]
 ueagent = "ueagent:main"
@@ -23,7 +23,12 @@ Releases = "https://github.com/redtidev1918/UEAgentDevKit/releases"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.17,<2"]
-media = ["imageio-ffmpeg>=0.6,<1", "obsws-python>=1.7,<2"]
+media = [
+    "imageio-ffmpeg>=0.6,<1",
+    "obsws-python>=1.7,<2",
+    "pyobjc-framework-Quartz>=11,<14; sys_platform == 'darwin'",
+    "pyobjc-framework-ScreenCaptureKit>=11,<14; sys_platform == 'darwin'",
+]
 windows = ["pywinauto==0.6.9"]
 
 [dependency-groups]

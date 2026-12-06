@@ -83,6 +83,14 @@ export default {
           "link": "/Reference/COMPATIBILITY"
         },
         {
+          "text": "双平台功能对等",
+          "link": "/Reference/FEATURE_PARITY"
+        },
+        {
+          "text": "Windows 实机回归",
+          "link": "/Reference/WINDOWS_RUNTIME_REGRESSION"
+        },
+        {
           "text": "历史实机验收",
           "link": "/Reference/ACCEPTANCE_HISTORY"
         }
@@ -186,6 +194,14 @@ export default {
         {
           "text": "Current support matrix",
           "link": "/en/Reference/COMPATIBILITY"
+        },
+        {
+          "text": "Platform feature parity",
+          "link": "/en/Reference/FEATURE_PARITY"
+        },
+        {
+          "text": "Windows real UE regression",
+          "link": "/en/Reference/WINDOWS_RUNTIME_REGRESSION"
         },
         {
           "text": "Historical runtime acceptance",

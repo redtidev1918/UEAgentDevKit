@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## [0.11.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.10.0...v0.11.0) (2026-12-06)
+
+### Cross-Platform Support
+
+- Expand Apple Silicon support to native project selection, registered engine discovery, selected UE 5.8.4 MCP workflows, managed ARM64 Shipping staging, and guarded storage operations.
+- Add Git LFS readiness checks, an Unreal asset pointer gate and explicit, volume-preflighted recovery with checksum verification.
+- Verify a real two-player rendered PIE scenario, scoped Blueprint execution wiring, and native Insights export on Mac. Keep viewport and external recording experimental while quality gates remain open.
+- Keep Windows workflows and provider routes. This release reran Windows CI. Prior Windows runtime evidence and the real-engine regression checklist remain available.
+- See the compatibility matrix for engine, provider and workflow boundaries.
 
 - Add Lean Scenario defaults, incremental UBT checks, volume reservations and sampled disk use. Stage and accept Win64 Shipping candidates under Hygiene. Reuse verified PIE lab inputs and rotate registered logs of repeated successful Automation checks.
 

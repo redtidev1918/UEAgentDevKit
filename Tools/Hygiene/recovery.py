@@ -6,7 +6,9 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
+import sys
 import uuid
 import tempfile
 import zipfile
@@ -124,6 +126,9 @@ def plan(run):
 
 
 def allocated(path):
+    if os.name != "nt":
+        return path.stat().st_blocks * 512
+
     from ctypes import wintypes as w
     import msvcrt
 
@@ -152,6 +157,49 @@ def allocated(path):
 
 @contextmanager
 def locked(p):
+    if sys.platform == "darwin":
+        import fcntl
+
+        p = guarded(p)
+        with os.fdopen(os.open(p, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            original = os.fstat(stream.fileno())
+            if not stat.S_ISREG(original.st_mode) or original.st_nlink != 1:
+                raise ValueError("Expected an unlinked regular scratch file")
+
+            def check_handles(path):
+                result = subprocess.run(["/usr/sbin/lsof", "-t", "--", str(path)], capture_output=True,
+                                        text=True, timeout=15)
+                if result.stderr or result.returncode not in (0, 1) or set(result.stdout.split()) - {str(os.getpid())}:
+                    raise ValueError("Potential active scratch reader or writer")
+
+            def remove():
+                check_handles(p)
+                # POSIX locks are advisory. Stage the entry atomically and verify the moved inode.
+                parent = Path(tempfile.mkdtemp(prefix=".ueagent-release-", dir=p.parent))
+                staged = parent / p.name
+                try:
+                    current = p.lstat()
+                    if not os.path.samestat(current, original) or current.st_nlink != 1:
+                        raise ValueError("Scratch identity changed")
+                    p.rename(staged)
+                    try:
+                        moved = staged.lstat()
+                        if (not os.path.samestat(moved, original) or moved.st_nlink != 1
+                                or (moved.st_size, moved.st_mtime_ns) != (original.st_size, original.st_mtime_ns)):
+                            raise ValueError("Scratch changed during release")
+                        check_handles(staged)
+                    except (OSError, ValueError, subprocess.SubprocessError):
+                        os.link(staged, p, follow_symlinks=False)
+                        staged.unlink()
+                        raise
+                    staged.unlink()
+                finally:
+                    if not staged.exists() and not staged.is_symlink():
+                        parent.rmdir()
+            yield stream, remove
+        return
+
     # Deny concurrent opens and delete the very same verified NT handle.
     from ctypes import wintypes as w
     import msvcrt
@@ -232,7 +280,7 @@ def operate(action, plan_path, approval=None):
             if hashlib.file_digest(stream, "sha256").hexdigest() != key:
                 raise ValueError("Archive verification failed")
         if action == "restore" and not p.exists():
-            # Publish atomically without replacing another writer's file (Win64).
+            # Publish atomically without replacing another writer's file.
             p.parent.mkdir(parents=True, exist_ok=True)
             temp = p.parent / uuid.uuid4().hex
             try:
@@ -244,7 +292,10 @@ def operate(action, plan_path, approval=None):
                     shutil.copyfileobj(src, out)
                 if digest(temp) != key:
                     raise ValueError("Restored hash mismatch")
-                temp.rename(p)
+                if os.name == "nt":
+                    temp.rename(p)
+                else:
+                    os.link(temp, p, follow_symlinks=False)
             finally:
                 temp.unlink(missing_ok=True)
         if action == "release" and p.exists():
@@ -280,6 +331,18 @@ def operate(action, plan_path, approval=None):
 
 
 def check_idle(run):
+    if sys.platform == "darwin":
+        import psutil
+
+        names = re.compile(r"^(UnrealEditor.*|UnrealBuildTool|AutomationTool|dotnet|clang.*|UnrealPak|ShaderCompileWorker|ffmpeg.*|Uba.*)$", re.I)
+        for proc in psutil.process_iter(("name", "cmdline")):
+            name = proc.info["name"] or ""
+            if names.fullmatch(name):
+                command = proc.info["cmdline"]
+                if not command or any(str(run) in arg for arg in command):
+                    raise ValueError("Potential active writer: " + name)
+        return
+
     query = """$ErrorActionPreference='Stop'
 $p=@(Get-CimInstance Win32_Process | Where-Object {$_.Name -match '^(UnrealEditor.*|UnrealBuildTool|AutomationTool|dotnet|cl|link|ffmpeg.*|UnrealPak|ShaderCompileWorker|Uba.*)[.]exe$'} | Select-Object Name,CommandLine)
 ConvertTo-Json -InputObject $p -Compress"""

@@ -1,12 +1,16 @@
-"""Build an isolated Win64 Shipping stage and promote an explicitly accepted candidate."""
+"""Build an isolated Shipping stage and promote an explicitly accepted candidate."""
 
 from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
+import plistlib
 import re
+import shutil
+import signal
 import subprocess
+import sys
 import uuid
 
 from Tools.environment import inspect, read_json
@@ -18,6 +22,14 @@ from Tools.Hygiene.storage import VolumeBudget, policy, build_logs
 
 @contextmanager
 def exclusive(path):
+    if os.name != "nt":
+        import fcntl
+
+        with guarded(path).open("a+b") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            yield
+        return
+
     import msvcrt
 
     with guarded(path).open("a+b") as handle:
@@ -45,43 +57,96 @@ def inventory(root):
     return result
 
 
+def mac_launcher(stage, project_name):
+    candidates = []
+    for app in sorted((stage / "Mac").glob("*.app")):
+        contents = guarded(app / "Contents")
+        plist = guarded(contents / "Info.plist")
+        if not plist.is_file():
+            continue
+        with plist.open("rb") as stream:
+            executable = plistlib.load(stream).get("CFBundleExecutable")
+        if not isinstance(executable, str) or Path(executable).name != executable:
+            continue
+        launcher = guarded(contents / "MacOS" / executable)
+        if launcher.is_file() and os.access(launcher, os.X_OK):
+            if app.stem == project_name:
+                return launcher
+            candidates.append(launcher)
+    if len(candidates) != 1:
+        raise ValueError("Expected one runnable project app bundle in the Mac stage")
+    return candidates[0]
+
+
 def build(project, root, args, history):
+    from Tools.Hygiene.lfs import require_assets
+
+    require_assets(project)
     env = inspect(project, args.engine)
     if env["editors"]:
         raise ValueError("Close active editors before a Shipping build")
     key = uuid.uuid4().hex
     run = guarded(root / key)
     stage = run / "stage"
-    argv = [env["paths"]["uat"], "BuildCookRun", f"-project={project}", "-platform=Win64",
+    mac = sys.platform == "darwin"
+    argv = [*(["/bin/bash"] if mac else []), env["paths"]["uat"], "BuildCookRun",
+            f"-project={project}", "-platform=Mac" if mac else "-platform=Win64",
             "-clientconfig=Shipping", "-build", "-cook", "-stage", "-pak", "-package",
             "-unattended", f"-stagingdirectory={stage}"]
-    if any(re.search(r'[&|<>^%!"\r\n]', arg) for arg in argv):
+    if mac:
+        cache = root.parent.parent
+        zen = Path(os.environ.get("UE-ZenDataPath", cache / "ZenData")).resolve()
+        ddc = Path(os.environ.get("UE-LocalDataCachePath", cache / "DDC")).resolve()
+        if any('"' in str(path) for path in (zen, ddc)):
+            raise ValueError("Unsupported quote in the Mac cache path")
+        # UAT strips trailing quotes from AdditionalCookerOptions.
+        argv.extend(["-clientarchitecture=arm64",
+                     f'-AdditionalCookerOptions=-ZenDataPath="{zen}" -LocalDataCachePath="{ddc}" -stdout'])
+    elif any(re.search(r'[&|<>^%!"\r\n]', arg) for arg in argv):
         raise ValueError("Unsupported Windows batch path character")
     if args.peak_gib is None:
         args.peak_gib = policy(project)["packagePeakGiB"]
     if args.peak_gib <= 0:
         raise ValueError("Supply a positive estimated peak size")
-    monitor = VolumeBudget(project, root)
+    if mac:
+        zen.mkdir(parents=True, exist_ok=True)
+        ddc.mkdir(parents=True, exist_ok=True)
+    monitor = VolumeBudget(project, root, *([Path(env["engine"]), zen, ddc] if mac else []))
     monitor.check(args.peak_gib * 1024**3)
     run.mkdir()
-    begin(run, project, "shipping-candidate", {"engine": env["engine"], "argv": argv})
+    options = {"engine": env["engine"], "argv": argv}
+    if mac:
+        options.update(zen=str(zen), ddc=str(ddc))
+    begin(run, project, "shipping-candidate", options)
     history["candidate"] = key
     save(root / "history.json", history)
     try:
         monitor.acquire()
         monitor.check(args.peak_gib * 1024**3)
         logs = build_logs(run, Path(env["engine"]) / "Engine")
+        native_env = dict(os.environ, uebp_LogFolder=str(logs), uebp_FinalLogFolder=str(logs))
+        if mac:
+            native_env.update({"UE-ZenDataPath": str(zen), "UE-LocalDataCachePath": str(ddc)})
         with (run / "build.log").open("wb") as log:
             process = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT,
-                                       env=dict(os.environ, uebp_LogFolder=str(logs), uebp_FinalLogFolder=str(logs)))
+                                       env=native_env, start_new_session=mac)
             try:
                 code = monitor.wait(process, args.timeout)
             finally:
                 if process.poll() is None:
-                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=True)
+                    if mac:
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        process.wait()
+                    else:
+                        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=True)
         if code:
             raise ValueError(f"UAT exited {code}, inspect {run}")
-        if not (stage / "Windows" / (project.stem + ".exe")).is_file():
+        if mac:
+            launcher = mac_launcher(stage, project.stem)
+        elif not (stage / "Windows" / (project.stem + ".exe")).is_file():
             raise ValueError("Expected the project launcher in the Windows stage")
         manifest = inventory(stage)
         save(run / "files.json", manifest)
@@ -95,7 +160,10 @@ def build(project, root, args, history):
         raise
     finally:
         monitor.close()
-    return {"candidate": key, "stage": str(stage)}
+    result = {"candidate": key, "stage": str(stage)}
+    if mac:
+        result["launcher"] = str(launcher)
+    return result
 
 
 def retire(root, key):
@@ -112,6 +180,33 @@ def retire(root, key):
     actual = inventory(stage) if stage.exists() else {}
     if any(manifest.get(name) != sha for name, sha in actual.items()):
         return "retained: contents changed"
+    if sys.platform == "darwin" and stage.exists():
+        from Tools.Hygiene.recovery import check_git_protection, check_idle
+
+        for name in actual:
+            check_git_protection(guarded(stage / name))
+
+        def check_open(folder):
+            opened = subprocess.run(["/usr/sbin/lsof", "-t", "+D", str(folder)],
+                                    capture_output=True, text=True, timeout=60)
+            if opened.stdout or opened.stderr or opened.returncode != 1:
+                raise ValueError("Potential active package process or open file")
+
+        check_idle(run)
+        check_open(stage)
+        staged = guarded(run / (".retiring-" + uuid.uuid4().hex))
+        stage.rename(staged)
+        try:
+            check_open(staged)
+            if inventory(staged) != actual:
+                raise ValueError("Package changed during retirement")
+        except (OSError, ValueError, subprocess.SubprocessError):
+            # Preserve the quarantined copy if another process recreated stage.
+            if not stage.exists() and not stage.is_symlink():
+                staged.rename(stage)
+            raise
+        shutil.rmtree(staged)
+        actual = {}
     # Acquire the executables first. A running game prevents exclusive access.
     from contextlib import ExitStack
     with ExitStack() as stack:
@@ -189,7 +284,7 @@ def manage(args):
             if not entry["pinned"] and entry.get("retention") != "retired":
                 try:
                     entry["retention"] = retire(root, entry["id"])
-                except (OSError, ValueError) as exc:
+                except (OSError, ValueError, subprocess.SubprocessError) as exc:
                     entry["retention"] = f"deferred: {exc}"
                 save(path, history)
         return history

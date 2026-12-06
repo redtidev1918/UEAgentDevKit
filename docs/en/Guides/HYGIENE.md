@@ -1,5 +1,7 @@
 # Storage budgets, caches and Git LFS
 
+On Mac, run `ueagent hygiene assets PROJECT` in a closed disposable lab. Set `UE5_ROOT` if automatic engine discovery cannot find the SSD installation. The report lists Asset Registry references. Dynamic loads and entry maps remain protected.
+
 ## Verifying removable-drive archives
 
 Check the source inventory, linked Git directories, local LFS objects and external engine dependencies before handoff. Stop build, capture and sync writers affecting the source. For a Store backup, run `7z a -t7z -mx=0 -snl -snh -sse <destination.7z> <source-folder>` from the source parent. Put the archive and any working directory on the destination. Include hidden and ignored files. Check the source inventory against the archive listing and record any changes during the copy. A Windows device name can become a zero-byte entry in a structurally valid archive. For that mismatch, read the source through its extended path and keep the original bytes under a portable name with the digest, original path and restore instructions.
@@ -18,6 +20,10 @@ Use a flat JSON object in `%LOCALAPPDATA%/UEAgentDevKit/storage.json` for machin
 2. Record the candidate ID and the actual acceptance check in JSON, for example `{"candidate":"<id>","status":"PASS","check":"Both clients entered the same session"}`. Add `"rebuildVerified":true` only after checking rebuild inputs.
 3. Run `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`. Use `--pin` for a milestone. The default `keepPlayablePackages` is one. Promotion commits the current pointer before retiring registered files and logs of reproducible older stages.
 4. For a failed or interrupted build, inspect its lifecycle, logs and current ID. Run `ueagent hygiene package-reject MyGame.uproject <id>` to dismiss the candidate and retain the incident. Source, plugin dependencies, Git/LFS and external deliveries stay under project ownership.
+
+On macOS, the same candidate commands target Apple Silicon and use the returned `launcher` inside the staged app. Set `UEAGENT_ARTIFACTS` and `TMPDIR` to SSD directories. Mac packaging uses SSD cache folders below the artifact directory by default. The existing `UE-ZenDataPath` and `UE-LocalDataCachePath` environment values override those locations. Test the staged game before promotion. Mac retirement checks manifest ownership and open files before moving the old stage out of its launch path and validating it again.
+
+On macOS, `hygiene plan`, `archive`, `verify` and `restore` use the same owned-run hashes and archive objects. Restore publishes without replacing an existing file. Mac scratch release requires the approved plan digest, a decoded and hash-verified run, a verified archive restore, an idle writer check and the original file identity. An open reader or writer blocks release. A retention check timeout defers cleanup. For cross-volume migrations, check volume identity with `hygiene volumes` and verify the copied tree and SHA-256 with `hygiene migration SOURCE COPY`.
 
 UBT text logs accept `-Log=`. Installed UE 5.8 rotates its shared UBA trace before parsing that argument. UAT accepts child environment variables `uebp_LogFolder` and `uebp_FinalLogFolder`. Use a fresh run-owned directory because UAT can clear its log folder at startup. Win32 32/33 indicates a sharing or lock conflict. Identify active writers. For Win32 5, inspect effective delete access on the named file, parent directory policy and security events at the time of failure. Retry from a development session with normal project build access. Record a log initialization failure as a build environment failure.
 

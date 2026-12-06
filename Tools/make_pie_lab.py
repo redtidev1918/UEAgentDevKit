@@ -36,7 +36,7 @@ def inputs(root, excluded, prefix=Path()):
         key = prefix / item.name
         if key.as_posix() in excluded:
             continue
-        if item.lstat().st_file_attributes & 1024:
+        if item.is_symlink() or getattr(item.lstat(), "st_file_attributes", 0) & 1024:
             raise ValueError(f"Refusing linked lab input {item}")
         if item.is_dir():
             rows.update(inputs(root, excluded, key))
@@ -50,8 +50,9 @@ with exclusive(dest.parent / (args.name + ".lock")):
     engine = find_engine(association, None) / "Engine"
     excluded = {".git", "Saved", "Intermediate"}
     plugin_inputs = inputs(source.parent, excluded)
+    platform = "Mac" if sys.platform == "darwin" else "Win64"
     identity = dict(source=str(source), plugin=plugin_inputs, providers=plugins, movement=args.movement_fixture,
-                    engine=str(engine), build=digest(engine / "Binaries/Win64/UnrealEditor.modules"))
+                    engine=str(engine), build=digest(engine / "Binaries" / platform / "UnrealEditor.modules"))
     generated = {"Saved", "Intermediate", "DerivedDataCache", "Plugins/Monolith/Intermediate",
                  "Plugins/Monolith/Saved", "lifecycle.json", "disk-budget.json", "lab-inputs.json"}
     if dest.exists():

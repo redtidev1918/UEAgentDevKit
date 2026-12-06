@@ -1,5 +1,7 @@
 # 连接工程与读取编辑器资产
 
+在 macOS 对等开发分支中，可对 UE 5.8 的已知蓝图运行 `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example`。先用 Epic 读回图引用，读回失败时仍可尝试其他兼容 Provider。以报告中的实际 Provider 为准。见[平台实机证据](../Reference/FEATURE_PARITY.md)。
+
 先运行 `ueagent connect MyGame.uproject --dry-run` 查看连接方案。普通蓝图选 `--capability blueprint`，动画图选 `--capability animgraph`。连接可自动安装目录中兼容的开源包，校验哈希和 Build ID。使用 `--build-source` 授权编译受支持的源码版，`--no-install` 仅使用已装插件。关闭目标编辑器后可授权 `--auto-enable` 启用插件。商业插件由厂商提供。[安装与兼容性](../Reference/COMPATIBILITY.md)
 
 使用 UMG 的 stdio 提供方时，首次配置运行 `ueagent setup --umg-plugin "插件目录\UmgMcp.uplugin"`。它使用插件自带锁文件安装 Python 前端依赖，并将启动命令登记到 Codex。别名冲突时可在 setup 和 connect 两处使用相同的 `--umg-alias`。再运行 `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu`，把路径换成已有控件蓝图。读回结果应包含已知根控件与子控件。
@@ -14,6 +16,8 @@
 | Zen 数据路径无效 | 查看日志中的缓存目录。用 `--local-ddc <现有可写目录>` 为本次冷启动选择文件系统缓存。 |
 | transport-only | 在已登记的客户端读取具体资产，核对事件连线、Output Pose 或控件树 |
 | 配置已登记，当前 Agent 仍无工具 | 重载客户端配置，用该客户端实际发起查询 |
+
+对等开发分支允许通过 `--build-source` 构建固定版本的 Monolith 与 UmgMcp 源码。请指定 SSD 上的可清理工程和 UE 5.8 Mac 引擎。构建日志保存在工程的 `Saved/ProviderBuilds`，实机结果见功能对等矩阵。
 
 ## Niagara 原生编辑练习
 

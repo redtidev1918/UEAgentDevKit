@@ -1,5 +1,7 @@
 # 诊断运行中的游戏
 
+在 macOS 对等分支上，用 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 保存实际 Provider 工具清单。Apple Silicon UE 5.8.4 核对工程、PID 和监听者后，读到 31 个 Monolith 工具。可选的 Inspector 包可能提示 Node 版本建议。
+
 ## 按问题选择诊断方法
 
 | 要回答的问题 | 第一步 | 要保留的证据 |

@@ -40,7 +40,7 @@ UE project inspection, isolated Automation, and offline report validation.
 positional arguments:
   {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
     setup               Inspect dependencies and configure local providers
-    association         Inspect the Windows .uproject file association as JSON
+    association         Inspect the .uproject file association as JSON
     uap-lab             Build the pinned UnrealAgentPlayer and exercise a
                         disposable rendered host
     pie                 Run rendered PIE movement and evidence capture in a
@@ -57,12 +57,17 @@ options:
 ### `ueagent setup --help`
 
 ```text
-usage: ueagent setup [-h] [--umg-plugin UMG_PLUGIN] [--umg-alias UMG_ALIAS]
+usage: ueagent setup [-h] [--install-lfs] [--init-lfs]
+                        [--umg-plugin UMG_PLUGIN] [--umg-alias UMG_ALIAS]
                         [--skills-dir SKILLS_DIR]
                         [--capture-project CAPTURE_PROJECT]
 
 options:
   -h, --help            show this help message and exit
+  --install-lfs         Install official Git LFS through the platform package
+                        manager
+  --init-lfs            Initialize Git LFS filters without changing repository
+                        hooks
   --umg-plugin UMG_PLUGIN
                         Locally installed UmgMcp.uplugin
   --umg-alias UMG_ALIAS
@@ -199,8 +204,9 @@ options:
 ### `ueagent pie --help`
 
 ```text
-usage: pie_behavior.py [-h] --project PROJECT [--profile PROFILE]
-                       [--min-cm MIN_CM] [--ready-timeout READY_TIMEOUT]
+usage: pie_behavior.py [-h] --project PROJECT [--engine ENGINE]
+                       [--profile PROFILE] [--min-cm MIN_CM]
+                       [--ready-timeout READY_TIMEOUT]
                        [--fixture-bindings {on,off}]
 
 Drive one Monolith PIE capture in an explicitly selected isolated test
@@ -210,6 +216,7 @@ options:
   -h, --help            show this help message and exit
   --project PROJECT     Dedicated lab project; may launch an editor and load a
                         map
+  --engine ENGINE       Explicit Unreal Engine root
   --profile PROFILE
   --min-cm MIN_CM
   --ready-timeout READY_TIMEOUT
@@ -341,8 +348,8 @@ Record, extract, or compare local video evidence.
 
 positional arguments:
   {windows,window,analyze,compare-video,record,extract,compare,check-frames}
-    windows             List visible Unreal HWNDs for an exact executable
-    window              Record a specific Windows Graphics Capture target
+    windows             List visible Unreal window IDs for an exact executable
+    window              Record a specific Unreal window on Windows or macOS
     analyze             Probe, decode, hash and sample a clip
     compare-video       Render two event-aligned panels with elapsed time
     compare             Compare two clips at matching video time offsets
@@ -644,7 +651,8 @@ options:
 ### `ueagent hygiene lfs-audit --help`
 
 ```text
-usage: ueagent lfs-audit [-h] [--verify-content] [target]
+usage: ueagent lfs-audit [-h] [--verify-content | --current | --recover]
+                            [target]
 
 positional arguments:
   target
@@ -652,6 +660,9 @@ positional arguments:
 options:
   -h, --help        show this help message and exit
   --verify-content
+  --current         Report current checkout coverage and missing Git LFS bytes
+  --recover         Preflight, pull from origin and verify current Git LFS
+                    assets
 ```
 
 ### `ueagent hygiene dedup --help`

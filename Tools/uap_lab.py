@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 import uuid
 import tarfile
 import tempfile
@@ -35,6 +36,16 @@ def restore_uap(dest, archive):
     with tarfile.open(archive) as tar:
         tar.extractall(dest,filter="data")
     (dest/"LICENSE").write_bytes(subprocess.check_output(["git","-C",str(upstream),"show",PIN+":LICENSE"]))
+    if sys.platform == "darwin":
+        descriptor = dest / "UnrealAgentPlayer.uplugin"
+        plugin = json.loads(descriptor.read_text(encoding="utf-8-sig"))
+        allowlists = [plugin["SupportedTargetPlatforms"],
+                      *[module["PlatformAllowList"] for module in plugin["Modules"]]]
+        if not all(platforms == ["Win64"] for platforms in allowlists):
+            raise ValueError("Pinned UnrealAgentPlayer platform declarations changed")
+        for platforms in allowlists:
+            platforms.append("Mac")
+        descriptor.write_text(json.dumps(plugin, indent=2) + "\n", encoding="utf8")
 
 
 def main():
@@ -48,6 +59,12 @@ def main():
     if not math.isfinite(args.min_cm) or args.min_cm < 0:
         parser.error("--min-cm must be finite and nonnegative")
     engine = find_engine("5.8", args.engine) / "Engine"
+    mac = sys.platform == "darwin"
+    platform = "Mac" if mac else "Win64"
+    build = (["/bin/bash", str(engine / "Build/BatchFiles/Mac/Build.sh")] if mac
+             else [str(engine / "Build/BatchFiles/Build.bat")])
+    editor = engine / ("Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac
+                       else "Binaries/Win64/UnrealEditor.exe")
     run = ART / "Runs" / ("uap-" + uuid.uuid4().hex)
     run.mkdir(parents=True)
     print(run, flush=True)
@@ -66,7 +83,7 @@ def main():
             desc["Plugins"].append({"Name":"ViewportCapture","Enabled":True})
         project.write_text(json.dumps(desc))
         with (run/"build.log").open("w") as log:
-            subprocess.run([str(engine/"Build/BatchFiles/Build.bat"),"AgentDevTestHostEditor","Win64",
+            subprocess.run([*build,"AgentDevTestHostEditor",platform,
                 "Development","-Project="+str(project),"-NoHotReloadFromIDE",
                 "-NoHotReload","-WaitMutex"],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=900)
         startup = host / "Content/Python"
@@ -76,7 +93,13 @@ def main():
             shutil.copyfile(ROOT / "Tools/Capture/session.py", startup / "devkit_capture.py")
         env = dict(os.environ, DEVKIT_UAP_HOST=str(project), DEVKIT_UAP_OUTPUT=str(run),
                    DEVKIT_UAP_MIN_CM=str(args.min_cm), DEVKIT_UAP_AUDIO=str(int(args.audio)))
-        subprocess.run([str(engine/"Binaries/Win64/UnrealEditor.exe"),str(project),
+        cache_args = []
+        if mac:
+            for flag, name in (("ZenDataPath", "ZenData"), ("LocalDataCachePath", "DDC")):
+                cache = ART / name
+                cache.mkdir(exist_ok=True)
+                cache_args.append(f"-{flag}={cache}")
+        subprocess.run([str(editor),str(project), *cache_args,
             "/Engine/Maps/Templates/Template_Default","-unattended","-nosplash",
             "-ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False",
             "-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.LevelEditorMiscSettings]:bAllowBackgroundAudio=True,[/Script/UnrealEd.LevelEditorPlaySettings]:EnableGameSound=True",
@@ -89,7 +112,7 @@ def main():
                 sock.bind(("127.0.0.1", 0))
                 port = sock.getsockname()[1]
             log = run / "standalone.log"
-            proc = subprocess.run([str(engine/"Binaries/Win64/UnrealEditor.exe"),str(project),
+            proc = subprocess.run([str(editor),str(project), *cache_args,
                 "/Engine/Maps/Templates/Template_Default","-game","-nullrhi","-nosound","-unattended",
                 "-benchmark","-seconds=12","-RCWebControlEnable",f"-UAPRCPort={port}","-trace=cpu,frame",
                 "-tracefile="+str(trace),"-abslog="+str(log)],timeout=180,check=True)

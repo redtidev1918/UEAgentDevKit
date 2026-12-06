@@ -1,5 +1,6 @@
 """PIE viewport and master-submix capture. Load inside the editor's Python VM."""
 from pathlib import Path
+import sys
 import time
 
 import unreal
@@ -18,6 +19,8 @@ class Capture:
             raise RuntimeError("ViewportCapture requires a live PIE viewport")
         self.started = time.perf_counter()
         self.previous = -1.0
+        self.next_sample = 0
+        self.mac_cadence = sys.platform == "darwin"
         self.auto_disable = None
         if self.audio:
             # Idle submixes may skip render blocks, shortening WAVs across silent passages.
@@ -40,8 +43,11 @@ class Capture:
         if not self.video:
             return
         elapsed = time.perf_counter() - self.started
-        if elapsed - self.previous >= 1 / 30:
+        slot = int(elapsed * 30)
+        if (slot >= self.next_sample if self.mac_cadence else elapsed - self.previous >= 1 / 30):
             unreal.ViewportFrames.take_frame(elapsed)
+            # Keep the Mac sampling deadlines on the capture clock across variable Slate ticks.
+            self.next_sample = slot + 1
             self.previous = elapsed
 
     def finish(self):

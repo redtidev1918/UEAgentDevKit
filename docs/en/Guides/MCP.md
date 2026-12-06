@@ -1,5 +1,7 @@
 # Connect to a project and read assets
 
+On macOS, use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example` with a known UE 5.8 Blueprint. Epic provides the first graph-reference probe. Other compatible providers remain candidates if that readback fails. The report identifies which provider passed. See [platform evidence](../Reference/FEATURE_PARITY.md).
+
 Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Connect can install compatible catalog packages after checking their hash and Build ID. Use `--build-source` to authorize a supported source build or `--no-install` to use existing plugins. Close the target editor before authorizing `--auto-enable`. Obtain commercial plugins from the vendor. [Installation and compatibility](../Reference/COMPATIBILITY.md)
 
 If the startup log reports an invalid Zen data path, use `--local-ddc <existing writable directory>` to select a filesystem cache for that launch.
@@ -11,6 +13,8 @@ For Epic's official Unreal Engine Skills for Claude Code, enable `ModelContextPr
 If the listener owner differs from the project PID, check the exact project path and run the connection from the editor's Windows session. After registration, reload the client and read a graph edge, the Output Pose or a widget tree. A transport-only result still needs that asset check.
 
 If startup times out, consult `startup.editor_log` and `startup.launch_log`. A nonzero `turnkey_sdk_exit_code` points to the AutomationTool log and the launching user's access to the shared Build.bat lock. If startup fails from a checkout-local virtual environment, retry with a separate installation using `uv tool install ueagentdevkit`.
+
+v0.11.0 accepts `--build-source` for pinned Monolith and UmgMcp sources on UE 5.8 Mac. Use an explicit disposable project and engine root on the SSD. Build logs are retained under the project’s `Saved/ProviderBuilds`. Check the feature parity matrix for live verification.
 
 ## Edit a Niagara system with Epic's toolset
 

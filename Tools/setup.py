@@ -16,8 +16,12 @@ def umg_bridge(descriptor, alias):
     entry = (bridge / "UmgMcpServer.py").resolve(strict=True)
     lock = (bridge / "uv.lock").read_bytes()
     key = hashlib.sha256(os.fsencode(entry) + lock).hexdigest()[:16]
-    location = Path(os.environ["LOCALAPPDATA"]) / "UEAgentDevKit/bridges" / key
-    python = location / "Scripts/python.exe"
+    if sys.platform == "darwin":
+        location = descriptor.parent.parent.parent / "Saved/UEAgentDevKit/bridges" / key
+        python = location / "bin/python"
+    else:
+        location = Path(os.environ["LOCALAPPDATA"]) / "UEAgentDevKit/bridges" / key
+        python = location / "Scripts/python.exe"
     launcher = Path(__file__).resolve().parent / "provider/scripts/run_bridge.py"
     args = ["-u", str(launcher), str(entry)]
     codex = shutil.which("codex")
@@ -104,7 +108,12 @@ def install_capture(project):
     project = project.resolve(strict=True)
     if project.suffix.casefold() != ".uproject":
         raise ValueError("Select an existing .uproject")
-    if any(not entry["project"] or Path(entry["project"]).resolve() == project for entry in editors()):
+    if sys.platform == "darwin":
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "provider/scripts"))
+        from enable_plugins import require_closed
+
+        require_closed(project)
+    elif any(not entry["project"] or Path(entry["project"]).resolve() == project for entry in editors()):
         raise ValueError("Close the target editor before installing ViewportCapture")
     engine = find_engine(read_json(project)["EngineAssociation"], None)
     source = Path(__file__).resolve().parent / "Capture/ViewportCapture"

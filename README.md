@@ -1,10 +1,12 @@
 # UEAgentDevKit
 
+含 Git LFS 的工程先运行 `ueagent doctor --project PROJECT`。通过 `ueagent hygiene lfs-audit PROJECT --current` 查看缺失对象与下载量，显式加 `--recover` 才执行预检、恢复和校验。
+
 **面向 AI Agent 的 Unreal Engine 开发与验证工具包。**
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://pypi.org/project/ueagentdevkit/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64%20preview-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)
 [![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-中文%20%7C%20EN-black)](https://redtidev1918.github.io/UEAgentDevKit/)
 
@@ -22,7 +24,7 @@
 
 **Windows 环境要求**为 Windows x64、Python 3.11+ 和本机可正常打开的 Unreal 工程。编译 C++ 目标需要对应的 Visual Studio 与 Windows SDK。
 
-**Apple Silicon 预览**覆盖 Python CLI、指定工程识别和 `run --native`。随附的 TestHost 已在 Apple Silicon 的 UE 5.8.4 上通过原生编译及一项 Editor Automation / NullRHI 测试。从源码安装、配置 UE 与 Xcode、运行测试宿主的步骤见 [macOS 环境与验收](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)。
+**v0.11.0 — Cross-Platform Support** 在 Apple Silicon 上正式支持限定范围的原生开发、指定 MCP Provider、Shipping 暂存和存储管理，实机使用 UE 5.8.4。Mac 媒体采集仍属实验性。Windows x64 既有流程继续支持，本轮执行 CI 回归，真实 UE 证据沿用历史记录。[兼容性与实机证据](docs/Reference/COMPATIBILITY.md) · [macOS 环境](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)
 
 ### 1. 安装与环境检查
 

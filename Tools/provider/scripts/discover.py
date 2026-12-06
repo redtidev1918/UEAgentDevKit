@@ -1,10 +1,11 @@
-"""Read-only Windows UE MCP inventory; does not install, register or call MCP."""
+"""Read-only UE MCP inventory; does not install, register or call MCP."""
 import argparse
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 from urllib.parse import urlsplit
 
 PROVIDERS = ("ModelContextProtocol", "ToolsetRegistry", "AllToolsets", "EditorToolset",
@@ -76,7 +77,24 @@ def project_matches(command, project):
     return False
 
 
+def process_projects(process):
+    if "ProjectArguments" in process:
+        return [Path(item) for item in process["ProjectArguments"]]
+    return project_paths(process.get("CommandLine"))
+
+
+def process_matches(process, project):
+    if "ProjectArguments" not in process:
+        return project_matches(process.get("CommandLine"), project)
+    paths = process_projects(process)
+    return len(paths) == 1 and paths[0].resolve() == project.resolve()
+
+
 def snapshot():
+    if sys.platform == "darwin":
+        from mac_processes import snapshot as mac_snapshot
+
+        return mac_snapshot()
     if os.name != "nt":
         raise RuntimeError("Windows process discovery unavailable")
     ps = r"""
@@ -147,7 +165,7 @@ def discover(project, explicit_engine=None):
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as exc:
         errors.append(f"Process/listener discovery failed: {exc}")
         snap = {"processes": [], "listeners": []}
-    matches = [p for p in snap["processes"] if project_matches(p.get("CommandLine"), project)]
+    matches = [p for p in snap["processes"] if process_matches(p, project)]
     pids = [int(p["ProcessId"]) for p in matches]
     live_engine = None
     if len(matches) == 1 and matches[0].get("ExecutablePath"):
@@ -205,6 +223,14 @@ def discover(project, explicit_engine=None):
                 inventory_warnings.append({"descriptor": str(file), "error": str(exc),
                                            "provider_name_candidate": is_provider_name(file.stem)})
     log = project.parent / "Saved/Logs" / (project.stem + ".log")
+    if len(matches) == 1 and "Arguments" in matches[0]:
+        overrides = dict(arg.partition("=")[::2] for arg in matches[0]["Arguments"] if "=" in arg)
+        if (absolute_log := overrides.get("-AbsLog")) and Path(absolute_log).is_absolute():
+            log = Path(absolute_log)
+        elif (user_dir := overrides.get("-UserDir")) and Path(user_dir).is_absolute():
+            log = Path(user_dir) / "Saved/Logs" / log.name
+        elif not log.is_file():
+            log = Path.home() / "Library/Logs/Unreal Engine" / (project.stem + "Editor") / log.name
     listeners = snap["listeners"]
     urls = {}
     if log.is_file():

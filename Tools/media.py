@@ -8,6 +8,7 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import sys
 import time
 import uuid
 
@@ -96,9 +97,9 @@ def comparison_offsets(args, parser):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     opts = p.add_subparsers(dest="action", required=True)
-    inventory = opts.add_parser("windows", help="List visible Unreal HWNDs for an exact executable")
+    inventory = opts.add_parser("windows", help="List visible Unreal window IDs for an exact executable")
     inventory.add_argument("--exe", type=Path, required=True)
-    window = opts.add_parser("window", help="Record a specific Windows Graphics Capture target")
+    window = opts.add_parser("window", help="Record a specific Unreal window on Windows or macOS")
     window.add_argument("--exe", type=Path, required=True)
     window.add_argument("--pid", type=int, required=True)
     window.add_argument("--hwnd", type=int, required=True)
@@ -149,7 +150,10 @@ def main():
             p.error("Pass --exe, --pid and --hwnd together")
     from Tools import media_diagnostics
     if a.action == "windows":
-        print(json.dumps(media_diagnostics.windows(a.exe), indent=2))
+        try:
+            print(json.dumps(media_diagnostics.windows(a.exe), indent=2))
+        except (OSError, ValueError) as exc:
+            p.error(str(exc))
         return 0
     if a.action == "window" and (a.width < 2 or a.width > 8192 or a.width % 2 or min(a.pid, a.hwnd) <= 0):
         p.error("Supply a positive PID/HWND and even width from 2 to 8192")
@@ -182,10 +186,20 @@ def main():
             if a.exe:
                 import imageio_ffmpeg
                 media_diagnostics.probe_executable()
+                if sys.platform == "darwin":
+                    output_dir = Path(client.get_record_directory().record_directory)
+                    if output_dir.stat().st_dev != a.run.stat().st_dev:
+                        raise ValueError("Set the OBS recording directory to the same volume as --run")
                 target = media_diagnostics.unique_obs_window(a.exe, a.pid, a.hwnd)
                 info.update(target=target, obs=media_diagnostics.obs_target(client, a.scene, target))
             client.start_record()
             try:
+                if a.exe and sys.platform == "darwin":
+                    startup_deadline = time.monotonic() + 5
+                    while not client.get_record_status().output_active:
+                        if time.monotonic() >= startup_deadline:
+                            raise ValueError("OBS did not start recording. Close any OBS dialogs and inspect its output log")
+                        time.sleep(0.1)
                 info.update(scene=a.scene, record_ack_ns=time.time_ns())
                 deadline = time.monotonic() + a.seconds
                 while (remaining := deadline - time.monotonic()) > 0:
@@ -202,6 +216,10 @@ def main():
                     raise ValueError("OBS stopped before returning a recording path; inspect its output log")
                 media_diagnostics.wait_for_obs_output(Path(info["video"]))
                 media_diagnostics.analyze(imageio_ffmpeg.get_ffmpeg_exe(), Path(info["video"]), dest, info)
+                if sys.platform == "darwin" and not any(
+                    stream["codec_type"] == "audio" for stream in info["metadata"]["streams"]
+                ):
+                    raise ValueError("OBS did not produce an audio track")
                 duration = info["metadata"]["seconds"]
                 if duration < a.seconds - max(0.25, a.seconds * 0.05):
                     raise ValueError("OBS video ended before the requested interval")

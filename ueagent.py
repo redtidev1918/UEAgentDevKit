@@ -35,6 +35,8 @@ def summarize_doctor(env):
         module_count=len(env.get("modules", [])),
         plugin_count=len(env.get("declared_plugins", [])),
     )
+    if lfs := env.get("lfs"):
+        summary["lfs"] = lfs
     if git := env.get("git"):
         summary["git_sha"] = git.get("sha", "")[:12]
         summary["git_dirty"] = bool(git.get("status", "").strip())
@@ -54,6 +56,8 @@ def summarize_doctor(env):
 
 def execute(args):
     project = args.project.resolve()
+    from Tools.Hygiene.lfs import require_assets
+    require_assets(project)
     mac = sys.platform == "darwin"
     from Tools.Hygiene.recovery import ART
     folder = ART / "Runs" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:8])
@@ -198,11 +202,11 @@ def execute(args):
         + json.dumps(result, ensure_ascii=False, indent=2) + "\n\nSee commands.jsonl, environment.json, build.log, editor.log, mcp.json and Automation/index.json for completed stages.\n", encoding="utf-8")
     print(json.dumps(result))
     finish(folder, result["status"], environment="environment.json", report="report.md")
-    if result["status"] == "PASS" and not mac:
+    if result["status"] == "PASS":
         from Tools.Hygiene.lifecycle import rotate_automation_logs
         try:
             rotate_automation_logs(folder, project, test, monitor.settings)
-        except (OSError, ValueError, KeyError) as error:
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
             print(f"Log retention deferred: {error}", file=sys.stderr)
     return 0 if result["status"] == "PASS" else 1
 
@@ -237,13 +241,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
     setup = subs.add_parser("setup", help="Inspect dependencies and configure local providers")
+    setup.add_argument("--install-lfs", action="store_true", help="Install official Git LFS through the platform package manager")
+    setup.add_argument("--init-lfs", action="store_true", help="Initialize Git LFS filters without changing repository hooks")
     setup.add_argument("--umg-plugin", type=Path, help="Locally installed UmgMcp.uplugin")
     setup.add_argument("--umg-alias", default="umg58")
     setup.add_argument("--skills-dir", type=Path, help="Install DevKit agent skills into this directory")
     setup.add_argument("--capture-project", type=Path, help="Install and enable the source viewport capture plugin")
     for name in ("connect", "timeline", "compare", "pie-lab", "mux", "record", "pck"):
         subs.add_parser(name)
-    association = subs.add_parser("association", help="Inspect the Windows .uproject file association as JSON")
+    association = subs.add_parser("association", help="Inspect the .uproject file association as JSON")
     modes = association.add_mutually_exclusive_group()
     modes.add_argument("--wizard", action="store_true", help="Open the interactive diagnosis and repair wizard")
     modes.add_argument("--launcher-reports-error", action="store_true",
@@ -279,15 +285,13 @@ def main():
         if sys.platform == "darwin":
             if args.action == "run" and not args.native:
                 raise ValueError("Use ueagent run --native on macOS")
-            if args.action == "doctor" and args.mcp:
-                raise ValueError("Automatic MCP discovery requires Windows")
-            if args.action == "association":
-                raise ValueError("Windows file association diagnostics require Windows")
         if args.action == "setup":
             from importlib.util import find_spec
             packages = {name: bool(find_spec(name)) for name in ("mcp", "imageio_ffmpeg", "obsws_python", "pywinauto")}
             from Tools.setup import umg_bridge, install_skills, install_capture
-            print(json.dumps(dict(provider_scripts=str(PROVIDER), packages=packages,
+            from Tools.Hygiene.lfs import configure
+            lfs = configure(Path.cwd(), args.install_lfs, args.init_lfs)
+            print(json.dumps(dict(provider_scripts=str(PROVIDER), packages=packages, lfs=lfs,
                                   umg=umg_bridge(args.umg_plugin, args.umg_alias) if args.umg_plugin else None,
                                   skills=install_skills(args.skills_dir) if args.skills_dir else None,
                                   capture=install_capture(args.capture_project) if args.capture_project else None,
@@ -295,6 +299,30 @@ def main():
                                   next="ueagent connect PROJECT.uproject --dry-run"), indent=2))
             return int(not packages["mcp"] or not (PROVIDER / "connect.py").is_file())
         if args.action == "association":
+            if sys.platform == "darwin":
+                if args.wizard or args.launcher_reports_error:
+                    raise ValueError("On macOS, use Finder Get Info > Open with to review or change the default app")
+                from tempfile import TemporaryDirectory
+
+                query = """
+ObjC.import("AppKit");
+function run(args) {
+    const project = $.NSURL.fileURLWithPath(args[0]);
+    const app = $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL(project);
+    const handler = app.isNil() ? null : ObjC.unwrap(app.path);
+    const bundle_id = handler ? ObjC.unwrap($.NSBundle.bundleWithURL(app).bundleIdentifier) : null;
+    return JSON.stringify({platform: "macos", extension: ".uproject", handler, bundle_id});
+}
+"""
+                with TemporaryDirectory() as directory:
+                    probe = Path(directory) / "DevKitProbe.uproject"
+                    probe.write_text('{"FileVersion":3}', encoding="utf-8")
+                    output = subprocess.check_output(
+                        ["/usr/bin/osascript", "-l", "JavaScript", "-e", query, str(probe)],
+                        encoding="utf-8", timeout=30,
+                    )
+                print(json.dumps(json.loads(output)))
+                return 0
             windows = Path(os.environ["SystemRoot"])
             system = windows / ("Sysnative" if (windows / "Sysnative").is_dir() else "System32")
             shell = shutil.which("pwsh.exe") or system / "WindowsPowerShell/v1.0/powershell.exe"
@@ -321,6 +349,10 @@ def main():
             print(json.dumps({"status":state,"test":args.test}))
             return int(state != "PASS")
         env = inspect(args.project.resolve(), args.engine)
+        from Tools.Hygiene.lfs import environment as lfs_environment, project_pointers
+        pointers = project_pointers(args.project.resolve())
+        env["lfs"] = {**lfs_environment(args.project.resolve().parent), "unresolved_assets": len(pointers),
+                      "examples": pointers[:5]}
         if args.mcp:
             script = PROVIDER / "discover.py"
             inventory = subprocess.check_output([sys.executable, "-X", "utf8", str(script),
@@ -333,7 +365,7 @@ def main():
             print(json.dumps(env, ensure_ascii=False, indent=2))
         else:
             print(json.dumps(summarize_doctor(env), ensure_ascii=False))
-        return int(bool(env["missing"] or env.get("mcp_inventory", {}).get("errors")))
+        return int(bool(pointers or env["missing"] or env.get("mcp_inventory", {}).get("errors")))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(json.dumps({"status":"ERROR","error":str(error)}))
         return 1

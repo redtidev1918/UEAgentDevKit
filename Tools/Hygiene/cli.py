@@ -200,12 +200,13 @@ def main(argv=None):
         if op == "release":
             p.add_argument("--approve", required=True)
         if op == "lfs-audit":
-            p.add_argument("--verify-content", action="store_true")
+            mode = p.add_mutually_exclusive_group()
+            mode.add_argument("--verify-content", action="store_true")
+            mode.add_argument("--current", action="store_true", help="Report current checkout coverage and missing Git LFS bytes")
+            mode.add_argument("--recover", action="store_true", help="Preflight, pull from origin and verify current Git LFS assets")
     args = parser.parse_args(argv)
     op = args.action
     try:
-        if sys.platform == "darwin" and (op.startswith("package-") or op in {"plan", "archive", "verify", "restore", "release"}):
-            raise ValueError("Managed package and recovery operations require Windows")
         if op.startswith("package-"):
             from Tools.Hygiene.packages import manage
             print(json.dumps(manage(args), indent=2))
@@ -257,7 +258,13 @@ def main(argv=None):
             from Tools.environment import find_engine
             from Tools.environment import editors
 
-            if any(Path(e["project"]).resolve() == project for e in editors()):
+            mac = sys.platform == "darwin"
+            if mac:
+                sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "provider/scripts"))
+                from enable_plugins import require_closed
+
+                require_closed(project)
+            elif any(Path(e["project"]).resolve() == project for e in editors()):
                 raise ValueError("Close the lab editor before Asset Registry scan")
             engine = find_engine(
                 json.loads(project.read_text(encoding="utf-8-sig"))[
@@ -268,17 +275,28 @@ def main(argv=None):
             REPORTS.mkdir(parents=True, exist_ok=True)
             output = REPORTS / ("assets-" + uuid.uuid4().hex + ".json")
             script = Path(__file__).with_name("registry_scan.py")
+            editor = engine / ("Engine/Binaries/Mac/UnrealEditor-Cmd" if mac
+                               else "Engine/Binaries/Win64/UnrealEditor-Cmd.exe")
+            cache_args = []
+            if mac:
+                for flag, name in (("ZenDataPath", "ZenData"), ("LocalDataCachePath", "DDC")):
+                    cache = Path(os.environ.get("UE-" + flag, ART / name)).resolve()
+                    cache.mkdir(parents=True, exist_ok=True)
+                    cache_args.append(f"-{flag}={cache}")
+                cache_args.append(f"-abslog={output.with_suffix('.log')}")
             subprocess.run(
                 [
-                    str(engine / "Engine/Binaries/Win64/UnrealEditor-Cmd.exe"),
+                    str(editor),
                     str(project),
                     "-run=pythonscript",
                     f"-script={script}",
                     "-unattended",
                     "-nullrhi",
                     "-nosound",
+                    *cache_args,
                 ],
                 env=dict(os.environ, DEVKIT_ASSET_REPORT=str(output)),
+                stdout=sys.stderr if mac else None,
                 check=True,
                 timeout=900,
             )
@@ -289,7 +307,14 @@ def main(argv=None):
         if op == "discover":
             data = discover(root)
         elif op == "lfs-audit":
-            data = git_report(root, args.verify_content)
+            if args.current or args.recover:
+                from Tools.Hygiene.lfs import inventory, invoke, recover
+
+                repo = Path(invoke(root, "rev-parse", "--show-toplevel").stdout.strip()).resolve(strict=True)
+                project = args.target.resolve() if args.target.suffix.lower() == ".uproject" else None
+                data = recover(repo, project) if args.recover else inventory(repo)
+            else:
+                data = git_report(root, args.verify_content)
         elif op == "plan":
             data = plan(root)
         elif op == "migration":

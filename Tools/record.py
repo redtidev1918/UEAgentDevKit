@@ -10,8 +10,7 @@ import sys
 import time
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-from mcp_readback import call
+from mcp_readback import call, http_transport
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS.parent))
@@ -94,7 +93,7 @@ async def capture(args):
         link = json.loads(subprocess.check_output(cmd, timeout=400))
         if link.get("provider") != "monolith" or not link.get("identity", {}).get("verified"):
             raise ValueError("Recording requires the Monolith editor provider and ViewportCapture")
-        async with streamablehttp_client(link["endpoint"]) as io, ClientSession(*io[:2]) as session:
+        async with http_transport(link["endpoint"]) as io, ClientSession(*io[:2]) as session:
             await session.initialize()
             async def action(name, **params):
                 return await call(session, "editor_query", {"action": name, "params": params})

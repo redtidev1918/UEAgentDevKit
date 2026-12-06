@@ -1,5 +1,7 @@
 # 磁盘预算、缓存与 Git LFS
 
+在 Mac 上，将一次性测试宿主关闭后，运行 `ueagent hygiene assets PROJECT`。引擎自动识别找不到 SSD 安装时，设置 `UE5_ROOT`。报告列出 Asset Registry 引用，动态加载和入口地图仍受保护。
+
 ## 移动硬盘归档核验
 
 换机前核对源目录清单、Git 工作树所指的公共目录、本地 LFS 实体和外部引擎依赖。停止会写入源目录的构建、录制与同步任务。需要快速存储时，从源目录的上一级执行 `7z a -t7z -mx=0 -snl -snh -sse <目标.7z> <源目录>`，将归档和工作目录放在目标盘。携带隐藏文件和 Git 忽略的资料。将归档列表与源清单对照，记录打包期间发生的变化。Windows 保留设备名可能在包内成为零字节条目，即使整包测试通过。出现这种差异时，按扩展路径读取源文件，用可移植名称随包保存原始字节、摘要、原路径和恢复方法。
@@ -18,6 +20,10 @@ Development 模式默认运行 Scenario 的输入和断言，显式的音视频�
 2. 验收人将候选 ID、实际检查和结果写入 JSON，例如 `{"candidate":"<id>","status":"PASS","check":"双端实机进入同一会话"}`。仅在重建输入已核实时添加 `"rebuildVerified":true`。
 3. 执行 `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`。可加 `--pin` 固定里程碑。默认 `keepPlayablePackages` 为 1。验收后先原子更新 current，再按文件清单回收可重建的旧包和已登记日志。
 4. 构建失败或中断后查看同一候选的生命周期、日志和 current。用 `ueagent hygiene package-reject MyGame.uproject <id>` 结束该候选，保留失败现场。工程源码、插件依赖、Git/LFS 和既有外部交付目录由原工程管理。
+
+在 macOS 上，同样的候选包命令面向 Apple Silicon。返回值中的 `launcher` 指向 app 包内的可执行文件。将 `UEAGENT_ARTIFACTS` 与 `TMPDIR` 设到移动 SSD。打包默认使用产物目录下的缓存，也可通过现有的 `UE-ZenDataPath` 与 `UE-LocalDataCachePath` 覆盖。先运行暂存游戏，再接受候选包。Mac 回收符合策略的旧候选包前检查清单归属和打开的文件，移出启动路径后再次验证。
+
+macOS 的 `hygiene plan`、`archive`、`verify` 和 `restore` 沿用归属清单、哈希及归档对象。恢复时保护目的位置的现有文件。Mac 手动释放要求批准计划哈希、已验成片和归档恢复、无活动写入者及原文件身份。仍有进程打开文件时拒绝释放。日志或旧包保留检查超时，延后旧数据的清理。跨卷迁移可先用 `hygiene volumes` 核对卷，再用 `hygiene migration SOURCE COPY` 核对复制后的文件路径及 SHA-256。
 
 UBT 的文本日志使用 `-Log=`。UE 5.8 安装版在读取该参数之前轮转共享的 UBA trace。UAT 使用子进程的 `uebp_LogFolder` 和 `uebp_FinalLogFolder`，目标必须是本次运行独占的目录，因为 UAT 启动时可能清空它。Win32 32/33 提示共享或锁冲突，先核对活跃写入者。Win32 5 表示当前执行身份的访问被拒绝。用同一身份检查命名文件的删除访问权、父目录策略和对应时段的安全事件；在具有正常工程构建权限的开发会话复跑同一命令。日志初始化阶段的失败应归为构建环境故障。
 
