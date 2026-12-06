@@ -14,6 +14,8 @@ If the listener owner differs from the project PID, check the exact project path
 
 If startup times out, consult `startup.editor_log` and `startup.launch_log`. A nonzero `turnkey_sdk_exit_code` points to the AutomationTool log and the launching user's access to the shared Build.bat lock. If startup fails from a checkout-local virtual environment, retry with a separate installation using `uv tool install ueagentdevkit`.
 
+The parity branch accepts `--build-source` for pinned Monolith and UmgMcp sources on UE 5.8 Mac. Use an explicit disposable project and engine root on the SSD. Build logs are retained under the project’s `Saved/ProviderBuilds`. Check the feature parity matrix for live verification.
+
 ## Edit a Niagara system with Epic's toolset
 
 Enable the bundled `ModelContextProtocol` and `NiagaraToolsets` for the Editor target in UE 5.8.4. Without `--asset`, the read-only probe uses the engine's DirectionalBurst template.

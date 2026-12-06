@@ -1,4 +1,4 @@
-"""Install only reviewed, pinned Win64 provider archives into a project."""
+"""Install reviewed, pinned provider packages into a project."""
 import hashlib
 import json
 import os
@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import time
 from urllib.request import urlopen
@@ -47,10 +48,26 @@ SOURCE_PACKAGES = {
     )
 }
 
+MAC_SOURCE_PACKAGES = {
+    ("monolith", "5.8"): (
+        "Monolith", "0.25.0",
+        "https://codeload.github.com/tumourlove/monolith/zip/1587b73176af70f87c9f3ff8284b7f6b6ef9177c",
+        "5341be5a69276487978f0d6ea99d5ef863e7ea10e2a3e66f0b613716f8e4f82d",
+    ),
+    ("umgmcp", "5.8"): (
+        "UmgMcp", "1.0.12",
+        "https://codeload.github.com/winyunq/UnrealMotionGraphicsMCP/zip/a0494ef819f03e3f75eda2a049078b2bedac4fec",
+        "559c7a54433e94ed2825f4899e01148a08422941960c7142c9895d85d2e6c8b9",
+    ),
+}
+
 
 def package_for(provider, version, source=False):
+    key = (provider, ".".join(version.split(".")[:2]))
+    if sys.platform == "darwin":
+        return MAC_SOURCE_PACKAGES.get(key) if source else None
     catalog = SOURCE_PACKAGES if source else PACKAGES
-    return catalog.get((provider, ".".join(version.split(".")[:2]))) if os.name == "nt" else None
+    return catalog.get(key) if os.name == "nt" else None
 
 
 def unpack(archive, destination):
@@ -109,10 +126,51 @@ def build_source(engine, descriptor, output):
     return output / descriptor.name
 
 
+def build_mac_source(engine, descriptor, output):
+    uat = engine / "Engine/Build/BatchFiles/RunUAT.sh"
+    if not uat.is_file():
+        raise ValueError("Unreal AutomationTool is required for source provider builds")
+    inputs = output.parent / "mac-source"
+    shutil.copytree(descriptor.parent, inputs)
+    staged = inputs / descriptor.name
+    if descriptor.stem == "UmgMcp":
+        data = json.loads(staged.read_text(encoding="utf-8-sig"))
+        module = next((row for row in data["Modules"] if row["Name"] == "UmgMcp"), None)
+        if not module or module.get("PlatformAllowList") != ["Win64"]:
+            raise ValueError("Pinned UmgMcp module allowlist changed")
+        module["PlatformAllowList"].append("Mac")
+        staged.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        bridge = inputs / "Source/UmgMcp/Private/Bridge/UmgMcpBridge.cpp"
+        original = 'FPaths::Combine(FPlatformProcess::UserSettingsDir(), TEXT("UmgMcp"), TEXT("instances"))'
+        code = bridge.read_text(encoding="utf-8-sig")
+        if code.count(original) != 1:
+            raise ValueError("Pinned UmgMcp discovery directory changed")
+        bridge.write_text(code.replace(original,
+            'FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("UmgMcp"), TEXT("instances"))'), encoding="utf-8")
+    log_dir = output.parent.parent / "Saved/ProviderBuilds"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=log_dir, prefix=descriptor.stem + "-", suffix=".log", delete=False) as log:
+        build = subprocess.run(
+            ["/bin/bash", str(uat), "BuildPlugin", f"-Plugin={staged}", f"-Package={output}",
+             "-TargetPlatforms=Mac", f"-Log={log.name}.uat"],
+            stdout=log, stderr=subprocess.STDOUT, timeout=3600,
+            env=dict(os.environ, TMPDIR=str(output.parent)),
+        )
+    if build.returncode:
+        raise ValueError(f"{descriptor.stem} source build failed; see {log.name}")
+    return output / descriptor.name
+
+
 def install(project, engine, package, assert_closed, source=False):
     name, version, url, digest = package
     folder = project.parent / "Plugins"
     assert_closed()
+    mac = sys.platform == "darwin"
+    if mac and source:
+        from Tools.Hygiene.lifecycle import space_budget
+        for location in (project.parent, engine):
+            if not space_budget(location, 40 * 1024**3)["allowed"]:
+                raise ValueError(f"Insufficient space for Mac provider source build on {location}")
     folder.mkdir(exist_ok=True)
     target = folder / name
     if target.exists():
@@ -141,11 +199,12 @@ def install(project, engine, package, assert_closed, source=False):
         descriptor = descriptors[0]
         if source:
             assert_closed()
-            descriptor = build_source(engine, descriptor, root / "built")
+            builder = build_mac_source if mac else build_source
+            descriptor = builder(engine, descriptor, root / "built")
         data = json.loads(descriptor.read_text(encoding="utf-8-sig"))
         if str(data.get("VersionName")) != version:
             raise ValueError("Unexpected provider version")
-        modules = Path("Binaries/Win64/UnrealEditor.modules")
+        modules = Path("Binaries") / ("Mac" if mac else "Win64") / "UnrealEditor.modules"
         def metadata(path):
             return json.loads(path.read_text(encoding="utf-8-sig"))
         binary = descriptor.parent / modules
@@ -160,6 +219,8 @@ def install(project, engine, package, assert_closed, source=False):
         for delay in (0.15, 0.3, 0.6, None):
             assert_closed()
             try:
+                if mac and target.exists():
+                    raise ValueError(f"Existing provider directory is preserved: {target}")
                 descriptor.parent.rename(target)
                 break
             except PermissionError as exc:

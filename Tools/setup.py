@@ -16,8 +16,12 @@ def umg_bridge(descriptor, alias):
     entry = (bridge / "UmgMcpServer.py").resolve(strict=True)
     lock = (bridge / "uv.lock").read_bytes()
     key = hashlib.sha256(os.fsencode(entry) + lock).hexdigest()[:16]
-    location = Path(os.environ["LOCALAPPDATA"]) / "UEAgentDevKit/bridges" / key
-    python = location / "Scripts/python.exe"
+    if sys.platform == "darwin":
+        location = descriptor.parent.parent.parent / "Saved/UEAgentDevKit/bridges" / key
+        python = location / "bin/python"
+    else:
+        location = Path(os.environ["LOCALAPPDATA"]) / "UEAgentDevKit/bridges" / key
+        python = location / "Scripts/python.exe"
     launcher = Path(__file__).resolve().parent / "provider/scripts/run_bridge.py"
     args = ["-u", str(launcher), str(entry)]
     codex = shutil.which("codex")

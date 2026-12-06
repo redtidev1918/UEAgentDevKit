@@ -264,7 +264,11 @@ def auto(args):
     engine_modules = engine / "Engine" / module_file
     engine_build = read_json(engine_modules).get("BuildId") if engine_modules.is_file() else None
     def assert_closed():
-        if launch_editor.running_editors(project):
+        if sys.platform == "darwin":
+            from enable_plugins import require_closed
+
+            require_closed(project)
+        elif launch_editor.running_editors(project):
             raise ValueError("Close the target editor before installing or enabling providers")
 
     roles = ("editor", "blueprint", "animgraph", "umg") if args.capability == "auto" else (args.capability,)

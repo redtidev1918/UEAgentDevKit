@@ -10,9 +10,8 @@ import traceback
 import uuid
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
 
-from mcp_readback import call
+from mcp_readback import call, http_transport
 from scenario import connect_monolith
 from Tools.Hygiene.lifecycle import begin, finish, save
 from Tools.Hygiene.recovery import ART
@@ -34,7 +33,7 @@ async def verify(connection, run):
         with (run / "calls.jsonl").open("a", encoding="utf8") as file:
             file.write(json.dumps(dict(action=action, detail=detail, monotonic=time.monotonic())) + "\n")
 
-    async with streamablehttp_client(connection["endpoint"]) as io, ClientSession(*io[:2]) as session:
+    async with http_transport(connection["endpoint"]) as io, ClientSession(*io[:2]) as session:
         assert (await session.initialize()).serverInfo.name.lower() == "monolith"
 
         async def rpc(tool, action, **params):

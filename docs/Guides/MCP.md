@@ -17,6 +17,8 @@
 | transport-only | 在已登记的客户端读取具体资产，核对事件连线、Output Pose 或控件树 |
 | 配置已登记，当前 Agent 仍无工具 | 重载客户端配置，用该客户端实际发起查询 |
 
+对等开发分支允许通过 `--build-source` 构建固定版本的 Monolith 与 UmgMcp 源码。请指定 SSD 上的可清理工程和 UE 5.8 Mac 引擎。构建日志保存在工程的 `Saved/ProviderBuilds`，实机结果见功能对等矩阵。
+
 ## Niagara 原生编辑练习
 
 UE 5.8.4 在编辑器目标启用引擎自带的 `ModelContextProtocol` 和 `NiagaraToolsets`。省略 `--asset` 时，连接会用引擎的 DirectionalBurst 模板做只读探针。

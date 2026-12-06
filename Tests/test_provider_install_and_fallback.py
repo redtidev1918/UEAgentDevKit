@@ -11,6 +11,7 @@ from Tools import provider_install
 
 
 def test_installer_checks_build_and_publishes_pinned_package(tmp_path, monkeypatch):
+    monkeypatch.setattr(provider_install.sys, "platform", "win32")
     project = tmp_path / "Game/Game.uproject"
     project.parent.mkdir()
     project.write_text("{}")
@@ -38,6 +39,44 @@ def test_installer_checks_build_and_publishes_pinned_package(tmp_path, monkeypat
     assert Path(result["descriptor"]).is_file()
     with pytest.raises(ValueError, match="preserved"):
         provider_install.install(project, engine, package, lambda: None)
+
+
+def test_mac_source_install_checks_mac_modules_and_engine_build(tmp_path, monkeypatch):
+    import Tools.Hygiene.lifecycle
+
+    monkeypatch.setattr(provider_install.sys, "platform", "darwin")
+    monkeypatch.setattr(Tools.Hygiene.lifecycle, "space_budget", lambda *_: {"allowed": True})
+    project = tmp_path / "Game.uproject"
+    project.write_text("{}")
+    engine = tmp_path / "UE"
+    modules = engine / "Engine/Binaries/Mac/UnrealEditor.modules"
+    modules.parent.mkdir(parents=True)
+    modules.write_text('{"BuildId":"engine"}')
+    archive = io.BytesIO()
+    with ZipFile(archive, "w") as package:
+        package.writestr("Fixture/Fixture.uplugin", '{"VersionName":"1.0"}')
+    payload = archive.getvalue()
+    monkeypatch.setattr(provider_install, "urlopen", lambda *a, **kw: io.BytesIO(payload))
+
+    def build(selected, descriptor, output):
+        assert selected == engine
+        assert descriptor.name == "Fixture.uplugin"
+        binaries = output / "Binaries/Mac"
+        binaries.mkdir(parents=True)
+        (binaries / "UnrealEditor.modules").write_text(
+            '{"BuildId":"engine","Modules":{"Fixture":"libFixture.dylib"}}')
+        (binaries / "libFixture.dylib").touch()
+        manifest = output / descriptor.name
+        manifest.write_bytes(descriptor.read_bytes())
+        return manifest
+
+    monkeypatch.setattr(provider_install, "build_mac_source", build)
+    pinned = ("Fixture", "1.0", "https://example.invalid/source.zip", hashlib.sha256(payload).hexdigest())
+    result = provider_install.install(project, engine, pinned, lambda: None, source=True)
+    assert result["source_build"]
+    assert (Path(result["descriptor"]).parent / "Binaries/Mac/libFixture.dylib").is_file()
+    assert provider_install.package_for("monolith", "5.8.4") is None
+    assert provider_install.package_for("monolith", "5.8.4", source=True)
 
 
 def test_archive_blocks_paths_outside_project(tmp_path):

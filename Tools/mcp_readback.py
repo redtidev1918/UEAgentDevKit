@@ -2,6 +2,8 @@
 import argparse
 import asyncio
 import json
+import sys
+from urllib.parse import urlsplit
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -9,6 +11,14 @@ from mcp.client.streamable_http import streamablehttp_client
 
 SKY = "/Engine/EngineSky/BP_Sky_Sphere"
 ANIM = "/Engine/Tutorial/SubEditors/TutorialAssets/Character/TutorialTPP_AnimBlueprint"
+
+
+def http_transport(url, **options):
+    if sys.platform == "darwin" and urlsplit(url).hostname in {"127.0.0.1", "localhost", "::1"}:
+        import httpx
+
+        options["httpx_client_factory"] = lambda **kwargs: httpx.AsyncClient(trust_env=False, **kwargs)
+    return streamablehttp_client(url, **options)
 
 
 async def call(session, name, args):
@@ -48,7 +58,7 @@ async def graph(url, provider, capability=None, asset=None, token_file=None):
                                                   "include_anim_graph": True}}
     headers = ({"Authorization": "Bearer " + token_file.read_text(encoding="utf-8-sig").strip()}
                if token_file else None)
-    async with streamablehttp_client(url, headers=headers) as streams, ClientSession(*streams[:2]) as session:
+    async with http_transport(url, headers=headers) as streams, ClientSession(*streams[:2]) as session:
         init = await session.initialize()
         if init.serverInfo.name.lower() != provider:
             raise ValueError("Provider identity changed")
