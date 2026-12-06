@@ -9,7 +9,7 @@
 
 [简体中文](README.md) · [Documentation](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Quickstart](docs/en/QUICKSTART.md) · [Download](docs/en/download.md)
 
-UEAgentDevKit is an open-source CLI and collection of Agent Skills for Unreal Engine development. It helps AI coding agents such as Codex go beyond editing code: connect to the editor, run tests, replay player input, and check whether changes actually work in-game.
+UEAgentDevKit is an open-source CLI and collection of Agent Skills for Unreal Engine development. It helps AI coding agents go beyond editing code: connect to the editor, run tests, replay player input, and check whether changes actually work in-game.
 
 ![Live Unreal Editor capture comparing movement before and after a Blueprint edit](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
 
@@ -44,21 +44,13 @@ ueagent doctor --project MyGame.uproject
 ueagent connect MyGame.uproject --capability blueprint --dry-run
 ```
 
-Using Codex? Install the bundled Skills:
-
-**macOS (zsh / Bash)**
+Install the bundled Skills into your AI agent's Skills directory:
 
 ```sh
-ueagent setup --skills-dir "$HOME/.codex/skills"
+ueagent setup --skills-dir "<skills-directory>"
 ```
 
-**Windows (PowerShell)**
-
-```powershell
-ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
-```
-
-Reload your agent client and ask it to inspect the project and select the appropriate development and verification workflow. For other clients, plugin setup and your first test, see the [Quickstart](docs/en/QUICKSTART.md) and [Agent guide](docs/en/Agent/GETTING_STARTED.md).
+Reload your client to get started. For client-specific configuration, plugin setup and your first test, see the [Agent guide](docs/en/Agent/GETTING_STARTED.md) and [Quickstart](docs/en/QUICKSTART.md).
 
 ## Documentation
 
