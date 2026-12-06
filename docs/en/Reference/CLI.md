@@ -5,6 +5,8 @@
 Use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
 
+On Apple Silicon, use an explicit project and engine with `ueagent doctor` and `ueagent run --native`. See the [macOS setup and verification guide](../Guides/ENVIRONMENT.md#macos-apple-silicon).
+
 The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Installation requires the target editor to be closed and checks the package hash and Build ID. Use `--build-source` to authorize a pinned BlueprintMCP UAT build for UE 5.4 or `--no-install` to use existing installs only.
 
 For `blueprint` or `animgraph`, use `--asset` to select a readback target. A capability request exits with zero only after readback passes. See the [support matrix](./COMPATIBILITY.md).
@@ -30,7 +32,8 @@ The output below is generated from the public CLI.
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report} ...
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
+                  ...
 
 UE project inspection, isolated Automation, and offline report validation.
 
@@ -331,7 +334,8 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {windows,window,analyze,compare-video,record,extract,compare,check-frames} ...
+                  {windows,window,analyze,compare-video,record,extract,compare,check-frames}
+                  ...
 
 Record, extract, or compare local video evidence.
 
@@ -351,8 +355,8 @@ options:
 ### `ueagent timeline --help`
 
 ```text
-usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID
-                   --output OUTPUT
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
+                   OUTPUT
 
 Index the observations and images actually present in one saved run.
 
@@ -430,7 +434,8 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {package-build,package-accept,package-reject,package-status,preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets} ...
+                  {package-build,package-accept,package-reject,package-status,preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
+                  ...
 
 UEAgentDevKit project hygiene CLI and interactive menu.
 

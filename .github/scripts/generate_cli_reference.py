@@ -1,6 +1,7 @@
 """Render the public CLI help in both language versions of the reference."""
 
 import argparse
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,8 @@ INTRO = {
 
 使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
 录制与媒体导出使用 `ueagentdevkit[media]`，窗口清单使用 `ueagentdevkit[windows]`。
+
+在 Apple Silicon 上，使用 `ueagent doctor` 和 `ueagent run --native` 时请指定工程与引擎。见 [macOS 配置和验收步骤](../Guides/ENVIRONMENT.md#macos-apple-silicon)。
 
 Win64 自动安装目录提供 PinWright 1.0.0（UE 5.4）、Monolith 0.25.0（UE 5.7/5.8）和 UmgMcp 1.0.12（UE 5.8）。目标编辑器应关闭，下载的插件包需通过哈希和 Build ID 校验。`--build-source` 允许 UAT 编译固定版本的 BlueprintMCP（UE 5.4）。用 `--no-install` 只使用本机安装。
 
@@ -51,6 +54,8 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 Use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
+
+On Apple Silicon, use an explicit project and engine with `ueagent doctor` and `ueagent run --native`. See the [macOS setup and verification guide](../Guides/ENVIRONMENT.md#macos-apple-silicon).
 
 The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Installation requires the target editor to be closed and checks the package hash and Build ID. Use `--build-source` to authorize a pinned BlueprintMCP UAT build for UE 5.4 or `--no-install` to use existing installs only.
 
@@ -84,7 +89,7 @@ def main():
     for words in (*COMMANDS, *(("hygiene", name) for name in HYGIENE)):
         output = subprocess.check_output(
             [sys.executable, str(ROOT / "ueagent.py"), *words, "--help"],
-            cwd=ROOT, text=True, encoding="utf-8",
+            cwd=ROOT, text=True, encoding="utf-8", env=dict(os.environ, COLUMNS="80"),
         ).rstrip().replace("usage: ueagent.py", "usage: ueagent")
         command = " ".join(("ueagent", *words, "--help"))
         sections.append(f"### `{command}`\n\n```text\n{output}\n```")
