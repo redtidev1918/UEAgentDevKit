@@ -64,7 +64,14 @@ ueagent setup --skills-dir "<skills-directory>"
 
 ## 兼容性
 
-支持 Windows x64 和 Apple Silicon macOS。Mac 已在 UE 5.8.4 验证指定工作流，媒体采集仍属实验性；Windows 本版通过 CI，真实 UE 验收沿用历史记录。编辑器操作取决于所安装的 MCP 插件及引擎版本。详见[兼容性矩阵](docs/Reference/COMPATIBILITY.md)。
+| 项目 | 支持范围 |
+| --- | --- |
+| 操作系统 | Windows x64、macOS arm64（Apple Silicon） |
+| Python | 3.11+ |
+| Unreal Engine | Windows 已测试 UE 5.4.4、5.8.4；macOS 已测试 UE 5.8.4（具体功能因版本而异） |
+| MCP 插件 | 按引擎版本、操作系统和插件能力选择 |
+
+macOS 音视频采集仍为实验性功能。其他 UE 版本及插件组合尚未全面验证。详见[兼容性矩阵](docs/Reference/COMPATIBILITY.md)。
 
 ## 参与贡献
 
