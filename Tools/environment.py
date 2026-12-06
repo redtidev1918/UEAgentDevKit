@@ -21,11 +21,20 @@ def find_engine(association, explicit):
     if explicit or os.getenv("UE5_ROOT"):
         return Path(explicit or os.environ["UE5_ROOT"]).resolve()
     if sys.platform == "darwin":
-        if re.fullmatch(r"\d+\.\d+", association):
+        from configparser import ConfigParser
+
+        epic = Path.home() / "Library/Application Support/Epic"
+        installs = ConfigParser(interpolation=None, delimiters=("=",), strict=False)
+        installs.read(epic / "UnrealEngine/Install.ini", encoding="utf-8-sig")
+        registered = installs["Installations"] if installs.has_section("Installations") else {}
+        numeric = re.fullmatch(r"\d+\.\d+", association)
+        candidates = set()
+        if numeric:
             app = "UE_" + association
             default = Path("/Users/Shared/Epic Games") / app
-            manifest = Path.home() / "Library/Application Support/Epic/UnrealEngineLauncher/LauncherInstalled.dat"
-            candidates = {default.resolve()} if (default / "Engine/Build/Build.version").is_file() else set()
+            manifest = epic / "UnrealEngineLauncher/LauncherInstalled.dat"
+            if (default / "Engine/Build/Build.version").is_file():
+                candidates.add(default.resolve())
             if manifest.is_file():
                 for entry in read_json(manifest).get("InstallationList", []):
                     location = entry.get("InstallLocation")
@@ -33,10 +42,23 @@ def find_engine(association, explicit):
                         root = Path(location).resolve()
                         if (root / "Engine/Build/Build.version").is_file():
                             candidates.add(root)
-            if len(candidates) == 1:
-                return candidates.pop()
-            if candidates:
-                raise ValueError("Multiple macOS engines match EngineAssociation; specify --engine")
+        key = association.strip("{}").casefold()
+        for identifier, location in registered.items():
+            if not Path(location).is_absolute() or (not numeric and identifier.strip("{}").casefold() != key):
+                continue
+            root = Path(location).resolve()
+            version = root / "Engine/Build/Build.version"
+            if not version.is_file():
+                continue
+            if numeric:
+                build = read_json(version)
+                if f'{build["MajorVersion"]}.{build["MinorVersion"]}' != association:
+                    continue
+            candidates.add(root)
+        if len(candidates) == 1:
+            return candidates.pop()
+        if candidates:
+            raise ValueError("Multiple macOS engines match EngineAssociation; specify --engine")
         raise ValueError("Supply --engine or set UE5_ROOT for this EngineAssociation on macOS")
     if sys.platform != "win32":
         raise ValueError("Unreal project inspection requires Windows or macOS")

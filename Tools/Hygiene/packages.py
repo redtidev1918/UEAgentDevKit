@@ -281,7 +281,7 @@ def manage(args):
             if not entry["pinned"] and entry.get("retention") != "retired":
                 try:
                     entry["retention"] = retire(root, entry["id"])
-                except (OSError, ValueError) as exc:
+                except (OSError, ValueError, subprocess.SubprocessError) as exc:
                     entry["retention"] = f"deferred: {exc}"
                 save(path, history)
         return history

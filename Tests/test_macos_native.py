@@ -28,6 +28,20 @@ def test_mac_launcher_reads_mounted_install_and_ignores_stale_rows(tmp_path, mon
     assert environment.find_engine("9.17", None) == engine
 
 
+def test_mac_registered_engine_matches_version_and_guid(tmp_path, monkeypatch):
+    monkeypatch.delenv("UE5_ROOT", raising=False)
+    monkeypatch.setattr(environment.Path, "home", lambda: tmp_path)
+    engine = tmp_path / "external drive"
+    version = engine / "Engine/Build/Build.version"
+    version.parent.mkdir(parents=True)
+    version.write_text('{"MajorVersion":9,"MinorVersion":17}')
+    registry = tmp_path / "Library/Application Support/Epic/UnrealEngine/Install.ini"
+    registry.parent.mkdir(parents=True)
+    registry.write_text(f"[Installations]\nABCD-5678={engine}\n")
+    assert environment.find_engine("9.17", None) == engine
+    assert environment.find_engine("{ABCD-5678}", None) == engine
+
+
 def test_mac_editor_pid_with_spaces(monkeypatch):
     monkeypatch.setattr(environment, "command", lambda *argv: (
         "14 /Volumes/Build Drive/UE_5.8/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor\n"

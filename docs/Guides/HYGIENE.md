@@ -23,7 +23,7 @@ Development 模式默认运行 Scenario 的输入和断言，显式的音视频�
 
 在 macOS 对等分支上，同样的候选包命令面向 Apple Silicon。返回值中的 `launcher` 指向 app 包内的可执行文件。将 `UEAGENT_ARTIFACTS` 与 `TMPDIR` 设到移动 SSD。打包默认使用产物目录下的缓存，也可通过现有的 `UE-ZenDataPath` 与 `UE-LocalDataCachePath` 覆盖。先运行暂存游戏，再接受候选包。Mac 回收符合策略的旧候选包前检查清单归属和打开的文件，移出启动路径后再次验证。
 
-macOS 的 `hygiene plan`、`archive`、`verify` 和 `restore` 沿用归属清单、哈希及归档对象。恢复时保护目的位置的现有文件。Mac 手动释放要求批准计划哈希、已验成片和归档恢复、无活动写入者及原文件身份。仍有进程打开文件时拒绝释放。
+macOS 的 `hygiene plan`、`archive`、`verify` 和 `restore` 沿用归属清单、哈希及归档对象。恢复时保护目的位置的现有文件。Mac 手动释放要求批准计划哈希、已验成片和归档恢复、无活动写入者及原文件身份。仍有进程打开文件时拒绝释放。日志或旧包保留检查超时，延后旧数据的清理。跨卷迁移可先用 `hygiene volumes` 核对卷，再用 `hygiene migration SOURCE COPY` 核对复制后的文件路径及 SHA-256。
 
 UBT 的文本日志使用 `-Log=`。UE 5.8 安装版在读取该参数之前轮转共享的 UBA trace。UAT 使用子进程的 `uebp_LogFolder` 和 `uebp_FinalLogFolder`，目标必须是本次运行独占的目录，因为 UAT 启动时可能清空它。Win32 32/33 提示共享或锁冲突，先核对活跃写入者。Win32 5 表示当前执行身份的访问被拒绝。用同一身份检查命名文件的删除访问权、父目录策略和对应时段的安全事件；在具有正常工程构建权限的开发会话复跑同一命令。日志初始化阶段的失败应归为构建环境故障。
 

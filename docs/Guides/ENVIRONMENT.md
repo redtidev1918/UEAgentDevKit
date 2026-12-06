@@ -8,7 +8,7 @@ ueagent association
 
 `doctor` 读取 `EngineAssociation` 和本机注册信息。需覆盖引擎时使用 `--engine` 指向安装根目录。确认 `missing` 以及同项目编辑器状态，再执行构建或 Automation。
 
-默认 `association` 只读。确需修复时，通过 `ueagent association --wizard` 查看交互选项并确认 Windows 变更。修复后实际打开指定项目，单凭注册表输出只能确认关联配置。
+默认 `association` 只读。在 macOS 对等分支，命令通过 Launch Services 返回默认应用路径和 Bundle ID。用 Finder 的「显示简介 > 打开方式」检查或修改关联。确需修复时，通过 `ueagent association --wizard` 查看交互选项并确认 Windows 变更。修复后实际打开指定项目，单凭注册表输出只能确认关联配置。
 
 若测试无报告，优先查看 `editor.log` 和 `console.log`。有原生构建时另外看 `build.log`。已有 Editor 时关闭正确实例，避免结束其他项目进程。
 
@@ -16,7 +16,7 @@ ueagent association
 
 先完成 Xcode 首次启动配置，并确认 `xcrun metal --version` 可运行。若缺少 Metal Toolchain，请通过 Xcode 安装该组件。
 
-使用 arm64 Python 3.11+、Mac 版 UE 和该引擎版本支持的 Xcode。`--engine` 指向包含 `Engine/` 的安装根目录，也可设置 `UE5_ROOT`。项目的数字 `EngineAssociation` 必须匹配 UE 主次版本。省略引擎路径时会尝试 `/Users/Shared/Epic Games/UE_<版本>`。
+使用 arm64 Python 3.11+、Mac 版 UE 和该引擎版本支持的 Xcode。`--engine` 指向包含 `Engine/` 的安装根目录，也可设置 `UE5_ROOT`。项目的数字 `EngineAssociation` 必须匹配 UE 主次版本。省略引擎路径时会核对 Epic Launcher 清单、Unreal 的 `Install.ini` 安装登记及默认安装目录。匹配到多个安装时用 `--engine` 指定。
 
 在 DevKit 源码根目录运行以下命令。首次仅复制测试宿主的描述文件与源码，以后复用同一宿主。开始前关闭所有 Unreal Editor 实例。macOS 的进程检查会列出编辑器 PID，隔离运行需要编辑器全部关闭。
 

@@ -13,6 +13,15 @@ import pytest
 from Tools.Hygiene import storage
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS Launch Services")
+def test_mac_association_reports_current_handler():
+    cli = Path(__file__).resolve().parents[1] / "ueagent.py"
+    result = json.loads(subprocess.check_output([sys.executable, str(cli), "association"], timeout=40))
+    assert result["extension"] == ".uproject"
+    assert result["platform"] == "macos"
+    assert result["handler"] is None or Path(result["handler"]).is_absolute()
+
+
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS app-bundle permissions")
 def test_mac_stage_resolves_project_bundle(tmp_path, monkeypatch):
     from Tools.Hygiene import packages, recovery

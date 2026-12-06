@@ -202,7 +202,7 @@ def execute(args):
         from Tools.Hygiene.lifecycle import rotate_automation_logs
         try:
             rotate_automation_logs(folder, project, test, monitor.settings)
-        except (OSError, ValueError, KeyError) as error:
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
             print(f"Log retention deferred: {error}", file=sys.stderr)
     return 0 if result["status"] == "PASS" else 1
 
@@ -243,7 +243,7 @@ def main():
     setup.add_argument("--capture-project", type=Path, help="Install and enable the source viewport capture plugin")
     for name in ("connect", "timeline", "compare", "pie-lab", "mux", "record", "pck"):
         subs.add_parser(name)
-    association = subs.add_parser("association", help="Inspect the Windows .uproject file association as JSON")
+    association = subs.add_parser("association", help="Inspect the .uproject file association as JSON")
     modes = association.add_mutually_exclusive_group()
     modes.add_argument("--wizard", action="store_true", help="Open the interactive diagnosis and repair wizard")
     modes.add_argument("--launcher-reports-error", action="store_true",
@@ -279,8 +279,6 @@ def main():
         if sys.platform == "darwin":
             if args.action == "run" and not args.native:
                 raise ValueError("Use ueagent run --native on macOS")
-            if args.action == "association":
-                raise ValueError("Windows file association diagnostics require Windows")
         if args.action == "setup":
             from importlib.util import find_spec
             packages = {name: bool(find_spec(name)) for name in ("mcp", "imageio_ffmpeg", "obsws_python", "pywinauto")}
@@ -293,6 +291,30 @@ def main():
                                   next="ueagent connect PROJECT.uproject --dry-run"), indent=2))
             return int(not packages["mcp"] or not (PROVIDER / "connect.py").is_file())
         if args.action == "association":
+            if sys.platform == "darwin":
+                if args.wizard or args.launcher_reports_error:
+                    raise ValueError("On macOS, use Finder Get Info > Open with to review or change the default app")
+                from tempfile import TemporaryDirectory
+
+                query = """
+ObjC.import("AppKit");
+function run(args) {
+    const project = $.NSURL.fileURLWithPath(args[0]);
+    const app = $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL(project);
+    const handler = app.isNil() ? null : ObjC.unwrap(app.path);
+    const bundle_id = handler ? ObjC.unwrap($.NSBundle.bundleWithURL(app).bundleIdentifier) : null;
+    return JSON.stringify({platform: "macos", extension: ".uproject", handler, bundle_id});
+}
+"""
+                with TemporaryDirectory() as directory:
+                    probe = Path(directory) / "DevKitProbe.uproject"
+                    probe.write_text('{"FileVersion":3}', encoding="utf-8")
+                    output = subprocess.check_output(
+                        ["/usr/bin/osascript", "-l", "JavaScript", "-e", query, str(probe)],
+                        encoding="utf-8", timeout=30,
+                    )
+                print(json.dumps(json.loads(output)))
+                return 0
             windows = Path(os.environ["SystemRoot"])
             system = windows / ("Sysnative" if (windows / "Sysnative").is_dir() else "System32")
             shell = shutil.which("pwsh.exe") or system / "WindowsPowerShell/v1.0/powershell.exe"

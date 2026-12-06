@@ -40,7 +40,7 @@ UE project inspection, isolated Automation, and offline report validation.
 positional arguments:
   {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
     setup               Inspect dependencies and configure local providers
-    association         Inspect the Windows .uproject file association as JSON
+    association         Inspect the .uproject file association as JSON
     uap-lab             Build the pinned UnrealAgentPlayer and exercise a
                         disposable rendered host
     pie                 Run rendered PIE movement and evidence capture in a
