@@ -2,6 +2,8 @@
 
 使用 Python 3.11+ 及能在本机打开的 UE 工程。Windows C++ 目标需要匹配的 Visual Studio 与 Windows SDK。Apple Silicon 使用 arm64 Python、Mac 版 UE 及匹配的 Xcode 和 Metal Toolchain。
 
+工程还没有 Automation 测试？先按[第一个原生测试](Tutorials/FIRST_AUTOMATION.md)用示例跑一次。
+
 将示例路径和 `MyGame.Smoke` 换成实际的 `.uproject` 路径和工程里已有的完整测试名。先执行到 `doctor`，检查引擎路径、`missing` 和 `lfs.unresolved_assets`。找不到引擎时，给 `doctor` 和 `run` 都加上 `--engine`，传入包含 `Engine/` 的目录。测试前先[恢复缺失的 Git LFS 资产](Guides/ENVIRONMENT.md#git-lfs)。
 
 执行 `run --native` 前保存工程并关闭目标编辑器。macOS 需关闭所有 Unreal Editor 实例。
