@@ -30,12 +30,14 @@ Windows workflows remain supported. v0.11.0 reran Windows CI. Real Windows UE ev
 | restic and Gitleaks | Verified external workflows | Local restore and scoped Git history scan respectively. Remote restore needs independent evidence. |
 | Blender headless, porting research and additional supply-chain checks | Documentation guidance | Select an upstream tool when an actual asset, source or distribution question requires it. |
 
+Git LFS readiness and explicit recovery are available on Windows and macOS. This release verified recovery on a Windborne checkout on Apple Silicon, with Windows coverage from CI. See the [environment guide](../Guides/ENVIRONMENT.md#git-lfs).
+
 ## Engine and provider compatibility
 
 | Environment | Exercised route |
 | --- | --- |
 | UE 5.8.4 | Epic MCP and Niagara toolsets for native Niagara readback and edits. Monolith for supported Blueprint, AnimGraph and runtime animation queries. UmgMcp for project-bound widget operations. |
-| UE 5.4.4 | PinWright local HTTP route and Blueprint readback. The optional BlueprintMCP stdio bridge has separate installation and coverage. |
+| UE 5.4.4 · Windows historical | PinWright local HTTP route and Blueprint readback. The optional BlueprintMCP stdio bridge has separate installation and coverage. |
 | Other engine builds or commercial integrations | Detect an installed compatible provider. Read back the actual requested asset or graph before accepting support. |
 
 The [editor guide](../Guides/MCP.md) covers provider selection. The [diagnostics guide](../Guides/DIAGNOSTICS.md) covers permissions and recovery. The [dependency notices](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md) identify separate installations and licenses.

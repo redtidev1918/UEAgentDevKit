@@ -1,7 +1,5 @@
 # UEAgentDevKit
 
-Check Git LFS projects with `ueagent doctor --project PROJECT`. Use `ueagent hygiene lfs-audit PROJECT --current` for missing objects and download size. Add `--recover` explicitly to preflight, restore and verify assets.
-
 **An Unreal Engine development and verification toolkit for AI agents.**
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)
@@ -22,45 +20,33 @@ Give AI agents a closed loop in real Unreal Engine projects: **identify the proj
 
 ## Quickstart
 
-**Windows prerequisites** are Windows x64, Python 3.11+, and an Unreal project that opens locally. C++ targets require a matching Visual Studio toolchain and Windows SDK.
+Windows x64 and macOS Apple Silicon both use Python 3.11+. Start with a project that opens locally and use an exact test name from that project.
 
-**v0.11.0 — Cross-Platform Support** adds scoped Apple Silicon support for native engineering workflows, selected MCP providers, managed Shipping staging and storage hygiene. The real-engine acceptance scope is UE 5.8.4. Mac capture remains experimental. Windows x64 workflows are supported, with CI rerun for this release and real-engine results from the historical acceptance record. [Compatibility and evidence](docs/en/Reference/COMPATIBILITY.md) · [macOS setup](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon)
-
-### 1. Install and check your environment
-
-Run the following in PowerShell from your project directory, replacing `MyGame.uproject` and the Skills directory for your agent client:
+### Windows · PowerShell
 
 ```powershell
-# Install the core CLI (or use: uv tool install ueagentdevkit)
-python -m pip install ueagentdevkit
-
-# Inspect the project, engine path, and local dependencies
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install ueagentdevkit==0.11.0
 ueagent doctor --project .\MyGame.uproject
-
-# Install the bundled Agent Skills for your client
 ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
-```
-
-Install optional extras when you need video capture/comparison or Windows window enumeration:
-
-```powershell
-python -m pip install "ueagentdevkit[media]"
-python -m pip install "ueagentdevkit[windows]"
-```
-
-### 2. Run your first check
-
-Reload your agent client and ask it to locate the map and gameplay class affected by your change, then run the smallest relevant check—or run a command directly:
-
-```powershell
-# Preview the editor MCP route for Blueprint read/write
-ueagent connect .\MyGame.uproject --capability blueprint --dry-run
-
-# Run one named native UE Automation test
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke
 ```
 
-See the [First Session Guide](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) for the full walkthrough.
+### macOS · zsh / Bash
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install ueagentdevkit==0.11.0
+ueagent doctor --project ./MyGame.uproject
+ueagent setup --skills-dir "$HOME/.codex/skills"
+ueagent run --native --project ./MyGame.uproject --test MyGame.Smoke
+```
+
+Mac runtime evidence for v0.11.0 covers selected UE 5.8.4 workflows. Mac capture is experimental. Windows passed this release’s CI, with historical real-UE evidence recorded separately.
+
+[First session](docs/en/QUICKSTART.md) · [Git LFS checks and recovery](docs/en/Guides/ENVIRONMENT.md#git-lfs) · [Compatibility and runtime evidence](docs/en/Reference/COMPATIBILITY.md)
 
 ---
 

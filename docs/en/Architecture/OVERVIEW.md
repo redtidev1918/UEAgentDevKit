@@ -11,7 +11,7 @@ flowchart TD
   A["Agent + Skills"] --> C["ueagent CLI"]
   A --> N["UBT / clangd / Insights / RenderDoc / Gauntlet"]
   C --> P["Project Profile + environment"]
-  P --> B["Build.bat + native Automation"]
+  P --> B["UBT + native Automation"]
   C --> R["connect: Unreal Editor MCP router"]
   R --> E["Project editor + installed provider"]
   C --> S["Scenario: game input + assertions"]
@@ -36,6 +36,8 @@ flowchart TD
 | Evidence / Hygiene | Run directories retain identity, commands, reports and selected media. Preflight checks the destination volume. Archive verification and restoration protect retained inputs. | `Tools/Hygiene`, [artifact layout](ARTIFACTS.md) |
 
 Editor tools live in the provider or UE plugin. Epic exposes engine toolsets, Monolith supports specific Blueprint and animation operations, and UmgMcp supplies widget operations. Availability depends on engine build and readback. OBS owns its source and encoder. DevKit checks the selected target and output. clangd, Insights, RenderDoc and Gauntlet use their native interfaces, directed by the agent. [Support matrix](../Reference/COMPATIBILITY.md)
+
+Windows and macOS share reports, provider routing, and storage checks. Build and launch use the platform’s UE entry points. Window capture selects the platform backend. Git LFS recovery invokes official Git LFS and verifies the worktree contents. See the [environment guide](../Guides/ENVIRONMENT.md#git-lfs).
 
 ## From local change to release
 

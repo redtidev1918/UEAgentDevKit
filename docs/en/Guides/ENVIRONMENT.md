@@ -1,12 +1,5 @@
 # Environment and file associations
 
-### Git LFS projects
-
-By default, `ueagent setup` reports Git LFS and filter status. Explicitly use `ueagent setup --install-lfs` to install through Homebrew on Mac or WinGet on Windows. Use `ueagent setup --init-lfs` to initialize user Git filters with the official conflict safeguards. Existing hooks and authentication are preserved. With smudge enabled, a normal clone checks out LFS objects automatically.
-
-`ueagent doctor --project PROJECT` reports unresolved Unreal asset pointers. Inspect missing objects and disk requirements with `ueagent hygiene lfs-audit PROJECT --current`. After authorizing recovery, run `ueagent hygiene lfs-audit PROJECT --recover` to check the worktree and cache volumes, pull through Git LFS from origin, then verify the assets. Use `git lfs fsck --dry-run` for a separate integrity check.
-
-
 ```powershell
 ueagent doctor --project .\MyGame.uproject
 ueagent association
@@ -16,7 +9,7 @@ ueagent association
 
 Default `association` is read-only. On macOS it reports the Launch Services handler and bundle ID. Use Finder’s Get Info > Open with to inspect or change the default app. Use `ueagent association --wizard` to review and confirm Windows changes when repair is needed. Open the intended project afterwards to verify the repaired association end to end.
 
-If Automation produced no report, check `editor.log` and `console.log`. Read `build.log` when a native build was needed. If an editor is already open, close the intended instance and leave other projects running.
+If Automation produced no report, check `editor.log` and `console.log`. Read `build.log` when a native build was needed. Close the intended editor on Windows. On macOS, close all Unreal Editor instances before an isolated run.
 
 ## macOS Apple Silicon
 
@@ -50,3 +43,12 @@ ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engi
 ```
 
 `doctor` reports the project, version, tool paths, and `missing`. The run prints the report directory first. For acceptance, confirm `PASS` in `result.json` and `Success` for the exact test in `Automation/index.json`. Keep `report.md`, `environment.json`, `build.log`, and `editor.log`. Set `run` to the reported directory to recheck with `ueagent check-report "$run/Automation/index.json" --test DevKit.Observation.ActorLocation`. This Editor Automation / NullRHI test reads back an actor position from C++. Keep Automation logs for acceptance review.
+
+## Git LFS projects {#git-lfs}
+
+Use a Git worktree with access to `origin`. With Git installed, plain `ueagent setup` reports the LFS executable, filter status and skip-smudge environment flag. Explicitly use `ueagent setup --install-lfs` when installation is needed. It calls Homebrew on Mac and WinGet on Windows. Reopen the shell if the installer changed PATH. Use `ueagent setup --init-lfs` to initialize user filters with Git LFS conflict checks and leave repository hooks intact. A normal clone checks out LFS objects when smudge is enabled and the remote is accessible.
+
+1. Run `ueagent doctor --project PROJECT` with the actual .uproject path. Quote paths containing spaces. Check `lfs.unresolved_assets`. The scan covers `.uasset`, `.umap`, `.ubulk` and `.uexp` pointers in project and plugin Content directories. Connect, native Automation and package builds stop when those pointers remain.
+2. Run `ueagent hygiene lfs-audit PROJECT --current`. Open the printed JSON report for `missing_objects`, deduplicated `download_bytes`, `pending_paths`, `checkout_bytes` and `object_cache`. A complete cache can still leave pointers in the checkout. Use `ueagent hygiene volumes PATH1 PATH2` to identify the checkout and cache volumes and `hygiene preflight --peak-gib N PATH` to check headroom when needed.
+3. Authorize recovery with `ueagent hygiene lfs-audit PROJECT --recover`. It budgets the checkout and object cache volumes before downloading, combining both estimates when they share a volume. Insufficient space stops recovery. It pulls current checkout objects from `origin` with existing credentials and cache, ignoring LFS fetch path filters for this pull. Keep the existing clone.
+4. Confirm `PASS` and no missing objects or pending paths in the recovery report, then rerun `doctor`. Recovery runs read-only `git lfs fsck --dry-run` and verifies checkout SHA-256 digests. You can run the fsck command separately at the repo root. Pointer detection also works in exported trees. Recovery requires a Git repository and access to its LFS remote.

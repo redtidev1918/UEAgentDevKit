@@ -13,7 +13,7 @@ landing:
   copyCommand: "python -m pip install ueagentdevkit"
   terminal:
     - command: python -m pip install ueagentdevkit
-    - command: 'ueagent doctor --project .\MyGame.uproject'
+    - command: 'ueagent doctor --project MyGame.uproject'
   commands:
     - name: "Inspect the project and editor"
       description: "Identify the project, engine and provider needed for readback."
@@ -41,7 +41,7 @@ landing:
       link: "/en/Guides/HYGIENE.html"
   demoAlt: "Same W input before and after a Blueprint change in the test map"
   demoCaption: "Blueprint playtest · Before 0 m / after 16 m. View run data."
-  platform: "Windows x64 · Python 3.11+ · MIT"
+  platform: "Windows x64 · macOS Apple Silicon · Python 3.11+ · MIT"
   support: { name: "Current support", link: /en/Reference/COMPATIBILITY.html }
   related: { name: "Unreal Editor MCP", link: "https://redtidev1918.github.io/unreal-editor-mcp/en/" }
 ---

@@ -8,7 +8,7 @@
 | 引擎及工程识别，`doctor` 与 Profile | 注册表、Launcher、编辑器进程与 PowerShell | 已用 UE 5.8.4 验证指定工程和引擎。`doctor` 和 `connect --dry-run` 已通过 Unreal 安装登记自动找到 SSD 上的 UE 5.8.4。原生选择器实测选中同一个 TestHost。Launcher 清单路径有回归覆盖，本机清单没有 UE 5.8 的有效条目。 |
 | 文件关联和桌面脚本，`association`、Connect、Test-Play | 注册表、Shell verb、junction、cmd、PowerShell | `association` 已通过 Launch Services 实查到 Epic UnrealEditorServices。`open` 启动了 Epic 的引擎选择对话框，其中列出 SSD 上的 UE 5.8。选择 5.8 后已核对实际启动的编辑器路径与 TestHost 工程参数。Finder 修复及桌面入口待验。 |
 | 原生 UBT、`run --native`、`check-report` | UBT 入口、编辑器路径及进程组清理 | 真实 UE 5.8.4、Xcode 27.2 编译链接通过，NullRHI 执行 `DevKit.Observation.ActorLocation` 成功并导出 JSON，编辑器正常退出。 |
-| Provider 发现和编辑器复用，`doctor --mcp`、`connect` | CIM、TCP 监听归属、参数身份、网关文件、Saved 日志 | 开发分支已在 UE 5.8.4 上通过 Epic MCP 的工程参数、编辑器路径、回环监听 PID 和工具调用验证。其他 Provider 待验收。 |
+| Provider 发现和编辑器复用，`doctor --mcp`、`connect` | CIM、TCP 监听归属、参数身份、网关文件、Saved 日志 | v0.11.0 实机在 UE 5.8.4 上通过 Epic MCP 的工程参数、编辑器路径、回环监听 PID 和工具调用验证。其他 Provider 待验收。 |
 | Provider 启用、安装与回退，`connect --auto-enable/--build-source/--no-install` | 平台白名单、Win64 目录、Build ID、RunUAT、回滚和路由 | Mac UE 5.8.4 已验证 UmgMcp 固定源码安装和 Epic 到 Monolith 的实机回退，其余覆盖见各 Provider。 |
 | Provider 注册和传输 | Codex/Claude、HTTP、stdio、鉴权文件、动态端口 | 需验证客户端加载、工程归属与真实工具调用。覆盖 Epic MCP、Monolith、PinWright、BlueprintMCP、UmgMcp 和已登记可选 Provider。 |
 | 编辑器控制与输入，`pie-lab`、`pie`、`scenario`、`uap-lab` | Editor MCP、UnrealAgentPlayer、Remote Control、启动与 PID 归属 | Apple Silicon UE 5.8.4 的 `pie` 经 Monolith 在渲染模式实测，W 输入移动默认 Pawn 839.47 cm，生成 14 帧并清理 PIE 世界。固定版本 UAP 的两个 Mac 模块已原生编译并加载，渲染 PIE 注入 W 后移动 1,166.32 cm，生成视频和独立 NullRHI 追踪。双人网络 PIE 已验证 Listen Server 与 Client 建连、两端 Pawn 可接收输入并退出会话。定向 W 输入将客户端本地 Pawn 移动 659.96 cm，服务端本地 Pawn 保持静止。随后在服务端移动 Pawn，客户端副本与服务器坐标相差 0.01 cm。两项断言通过，PIE 会话正常退出。独立打包多人待验。 |
@@ -49,7 +49,7 @@ Windows 终验执行 [实机回归脚本与清单](WINDOWS_RUNTIME_REGRESSION.md
 | Provider | macOS 路线与证据 |
 | --- | --- |
 | Epic MCP | 引擎内置实验插件，Mac 已实测相机读回与 Niagara 模板概要。 |
-| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，Mac 源码 BuildPlugin 和空白宿主的 CLI 自动源码安装均通过，安装后真实 MCP 调用成功。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。已验证编辑器能力实机回退到 Monolith。已验证执行连线、编译、保存与重启读回。 |
+| Monolith | 保留 Win64 制品。Mac 源码 BuildPlugin 和空白宿主的 CLI 自动源码安装均通过，安装后真实 MCP 调用成功。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。已验证编辑器能力实机回退到 Monolith。已验证执行连线、编译、保存与重启读回。 |
 | PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。本机仅有 UE 5.8.4，缺少匹配的 5.4.4 验收引擎。 |
 | BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。本机缺少 UE 5.4 验收引擎。 |
 | UmgMcp | 保留 Win64 制品。Apple Silicon UE 5.8.4 已实测固定源码 1.0.12 构建、安装、加载和隔离 Codex 配置登记。真实 stdio 工具创建 VerticalBox 和 TextBlock，写入并读回文本并保存 Widget Blueprint。重启 UE 后，DevKit CLI 在新 PID 下读回已保存的控件树。 |

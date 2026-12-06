@@ -1,5 +1,7 @@
 # First native test
 
+The Apple Silicon UE 5.8.4 runtime reference uses the C++ TestHost. Follow the [macOS environment guide](../Guides/ENVIRONMENT.md#macos-apple-silicon) with the v0.11.0 source to run `DevKit.Observation.ActorLocation` and verify its report. The PowerShell example below uses a Blueprint-only project.
+
 Run a built-in Automation test with Unreal Engine 5.8. This example needs neither an MCP plugin nor any test code of your own.
 
 ## Get the sample

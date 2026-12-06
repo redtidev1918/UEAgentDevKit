@@ -30,12 +30,14 @@ Windows 既有工作流继续支持。v0.11.0 本轮验证 Windows CI，以下�
 | restic 与 Gitleaks | 已实测的外部工作流 | 分别验证本地恢复和限定 Git 历史扫描。远端恢复需另有实证。 |
 | Blender 无界面检查、跨引擎研究及额外供应链检查 | 仅文档指导 | 出现具体资产、源码或分发问题时选择上游工具。 |
 
+Git LFS 检测和显式恢复适用于 Windows 与 macOS。本轮实机恢复使用 Apple Silicon 上的 Windborne 检出，Windows 覆盖为 CI。详见[环境指南](../Guides/ENVIRONMENT.md#git-lfs)。
+
 ## 引擎与 Provider
 
 | 环境 | 实测路线 |
 | --- | --- |
 | UE 5.8.4 | Epic MCP 与 Niagara toolsets 读写 Niagara。Monolith 用于支持的蓝图、AnimGraph 和运行时动画查询。UmgMcp 用于按工程绑定的控件操作。 |
-| UE 5.4.4 | PinWright 本地 HTTP 与蓝图读回。可选 BlueprintMCP stdio 桥有独立的安装步骤及验证范围。 |
+| UE 5.4.4 · Windows 历史实机 | PinWright 本地 HTTP 与蓝图读回。可选 BlueprintMCP stdio 桥有独立的安装步骤及验证范围。 |
 | 其他引擎版本或商业集成 | 探测本地已装的兼容 Provider，实际读回所需资产或图后再确认能力。 |
 
 路由见[编辑器指南](../Guides/MCP.md)，权限和恢复见[诊断指南](../Guides/DIAGNOSTICS.md)，独立安装的依赖及许可见[第三方说明](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md)。

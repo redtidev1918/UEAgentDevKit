@@ -13,7 +13,7 @@ landing:
   copyCommand: "python -m pip install ueagentdevkit"
   terminal:
     - command: python -m pip install ueagentdevkit
-    - command: 'ueagent doctor --project .\MyGame.uproject'
+    - command: 'ueagent doctor --project MyGame.uproject'
   commands:
     - name: "识别工程与编辑器"
       description: "确认工程、引擎及实际读回所需的 Provider。"
@@ -41,7 +41,7 @@ landing:
       link: "/Guides/HYGIENE.html"
   demoAlt: "同一测试地图、同一段 W 输入，蓝图修改前后的实际画面对照"
   demoCaption: "蓝图试玩对照 · 修改前移动 0 米，修改后移动 16 米。查看实测数据。"
-  platform: "Windows x64 · Python 3.11+ · MIT"
+  platform: "Windows x64 · macOS Apple Silicon · Python 3.11+ · MIT"
   support: { name: "当前支持范围", link: /Reference/COMPATIBILITY.html }
   related: { name: "Unreal Editor MCP", link: "https://redtidev1918.github.io/unreal-editor-mcp/" }
 ---

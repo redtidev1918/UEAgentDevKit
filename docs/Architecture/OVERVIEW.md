@@ -11,7 +11,7 @@ flowchart TD
   A["Agent 与 Skills"] --> C["ueagent CLI"]
   A --> N["UBT / clangd / Insights / RenderDoc / Gauntlet"]
   C --> P["工程配置与环境识别"]
-  P --> B["Build.bat 与原生 Automation"]
+  P --> B["UBT 与原生 Automation"]
   C --> R["connect 与编辑器 MCP 路由"]
   R --> E["目标编辑器与已装 Provider"]
   C --> S["Scenario 项目输入与断言"]
@@ -36,6 +36,8 @@ flowchart TD
 | Evidence / Hygiene | 运行目录保存身份、命令、报告和选定媒体。预检检查目标卷，通过归档验证和恢复保全输入。 | `Tools/Hygiene`、[产物布局](ARTIFACTS.md) |
 
 编辑器操作由 Provider 或 UE 插件实现。Epic 提供引擎 toolsets，Monolith 支持特定的蓝图和动画操作，UmgMcp 提供控件操作。可用性取决于引擎构建与实际读回。OBS 管理源和编码，DevKit 核对目标与输出。clangd、Insights、RenderDoc 与 Gauntlet 由 Agent 直接调用原生接口。[支持矩阵](../Reference/COMPATIBILITY.md)
+
+Windows 和 macOS 共用报告、Provider 路由和存储检查。引擎启动分别使用平台 UBT 入口，窗口采集按平台选择后端。Git LFS 恢复调用官方 Git LFS，并验证工作树内容。详见[环境指南](../Guides/ENVIRONMENT.md#git-lfs)。
 
 ## 从本地改动到发行
 

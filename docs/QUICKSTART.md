@@ -1,22 +1,34 @@
 # 首次使用
 
-准备 Windows x64、Python 3.11+ 和能用对应 Unreal Editor 正常打开的工程。C++ 目标还需要匹配的编译器和 Windows SDK。工程识别可以在编辑器关闭时执行。
+使用 Python 3.11+ 及能在本机打开的 UE 工程。Windows C++ 目标需要匹配的 Visual Studio 与 Windows SDK。Apple Silicon 使用 arm64 Python、Mac 版 UE 及匹配的 Xcode 和 Metal Toolchain。
 
-~~~powershell
-python -m pip install ueagentdevkit
+## Windows · PowerShell
+
+```powershell
 $project = 'D:\Projects\MyGame\MyGame.uproject'
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install ueagentdevkit==0.11.0
 ueagent doctor --project $project
-~~~
-
-核对返回的工程、引擎路径及缺失依赖。使用 uv 时可执行 `uv tool install ueagentdevkit` 做隔离安装。机器上存在多个版本时，用 `Get-Command ueagent -All` 确认实际入口。
-
-## 给 Agent 安装工具
-
-~~~powershell
 ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
-~~~
+ueagent run --native --project $project --test MyGame.Smoke
+```
 
-重新加载 Agent 客户端，然后按要观察的结果选择下一步。
+## macOS · zsh / Bash
+
+```sh
+project="/Volumes/ExternalSSD/MyGame/MyGame.uproject"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install ueagentdevkit==0.11.0
+ueagent doctor --project "$project"
+ueagent setup --skills-dir "$HOME/.codex/skills"
+ueagent run --native --project "$project" --test MyGame.Smoke
+```
+
+替换工程路径和测试名。先运行到 `doctor`，核对引擎路径、`missing` 和 `lfs.unresolved_assets`。识别不到引擎时，给 `doctor` 和 `run` 加上 `--engine`，传入包含 `Engine/` 的根目录。若有未恢复的资产，先完成 [Git LFS 恢复](Guides/ENVIRONMENT.md#git-lfs)。
+
+原生运行前保存并关闭所需编辑器。macOS 要关闭所有 Unreal Editor 实例。运行后第一行给出报告目录。核对 `result.json` 为 `PASS`，再用 `ueagent check-report REPORT --test MyGame.Smoke` 验证，其中 `REPORT` 是 `Automation/index.json` 的路径。按客户端实际路径安装 Skills 后重新加载客户端。
 
 | 首次任务 | 操作与成功条件 |
 | --- | --- |
@@ -31,6 +43,8 @@ ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
 ueagent connect $project --capability blueprint --dry-run
 ueagent connect $project --capability blueprint --no-install --asset /Game/Blueprints/BP_Player
 ~~~
+
+macOS 使用同样的命令，将 `$project` 写成 `"$project"`。
 
 把资产路径替换为工程里实际存在的蓝图。核对工程、编辑器 PID、Provider 与蓝图读回。如果预览缺少匹配的 Provider，按[编辑器连接指南](Guides/MCP.md)配置。预览仅给出连接路线。
 

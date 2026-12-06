@@ -1,7 +1,5 @@
 # UEAgentDevKit
 
-含 Git LFS 的工程先运行 `ueagent doctor --project PROJECT`。通过 `ueagent hygiene lfs-audit PROJECT --current` 查看缺失对象与下载量，显式加 `--recover` 才执行预检、恢复和校验。
-
 **面向 AI Agent 的 Unreal Engine 开发与验证工具包。**
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)
@@ -22,45 +20,33 @@
 
 ## 快速开始
 
-**Windows 环境要求**为 Windows x64、Python 3.11+ 和本机可正常打开的 Unreal 工程。编译 C++ 目标需要对应的 Visual Studio 与 Windows SDK。
+Windows x64 与 macOS Apple Silicon 均使用 Python 3.11+。从可在本机打开的 UE 工程开始，使用工程中已有的完整测试名。
 
-**v0.11.0 — Cross-Platform Support** 在 Apple Silicon 上正式支持限定范围的原生开发、指定 MCP Provider、Shipping 暂存和存储管理，实机使用 UE 5.8.4。Mac 媒体采集仍属实验性。Windows x64 既有流程继续支持，本轮执行 CI 回归，真实 UE 证据沿用历史记录。[兼容性与实机证据](docs/Reference/COMPATIBILITY.md) · [macOS 环境](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)
-
-### 1. 安装与环境检查
-
-在游戏工程目录打开 PowerShell，将 `MyGame.uproject` 和 Skills 目录替换为本机实际路径：
+### Windows · PowerShell
 
 ```powershell
-# 安装核心 CLI（也可使用 uv tool install ueagentdevkit）
-python -m pip install ueagentdevkit
-
-# 识别工程、引擎路径与本地依赖
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install ueagentdevkit==0.11.0
 ueagent doctor --project .\MyGame.uproject
-
-# 安装内置 Agent Skills（按你使用的 Agent 客户端替换为对应目录）
 ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
-```
-
-需要录屏、视频抽帧与前后画面对照时，安装媒体扩展；需要枚举窗口清单时，安装 Windows 扩展：
-
-```powershell
-python -m pip install "ueagentdevkit[media]"
-python -m pip install "ueagentdevkit[windows]"
-```
-
-### 2. 完成首次验证
-
-重新加载 Agent 客户端，可以直接让它定位本次改动影响的地图与 Gameplay 类并跑最小检查，也可以先手动跑一条验证命令：
-
-```powershell
-# 预览蓝图读写所需的编辑器 MCP 路由
-ueagent connect .\MyGame.uproject --capability blueprint --dry-run
-
-# 运行一条工程内已有的原生 UE Automation 测试
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke
 ```
 
-完整上手步骤见 [首次使用指南](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html)。
+### macOS · zsh / Bash
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install ueagentdevkit==0.11.0
+ueagent doctor --project ./MyGame.uproject
+ueagent setup --skills-dir "$HOME/.codex/skills"
+ueagent run --native --project ./MyGame.uproject --test MyGame.Smoke
+```
+
+v0.11.0 的 Mac 实机覆盖 UE 5.8.4 的指定工作流，媒体采集仍属实验性。本轮 Windows 通过 CI，真实 UE 结果沿用历史记录。
+
+[首次运行](docs/QUICKSTART.md) · [Git LFS 检测与恢复](docs/Guides/ENVIRONMENT.md#git-lfs) · [兼容性与实机证据](docs/Reference/COMPATIBILITY.md)
 
 ---
 
