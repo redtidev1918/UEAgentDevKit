@@ -1,7 +1,5 @@
 # UEAgentDevKit
 
-**让 AI 编程助手在真实 Unreal Engine 工程中开发、测试和验证游戏。**
-
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit)](https://pypi.org/project/ueagentdevkit/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://pypi.org/project/ueagentdevkit/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-blue)](docs/Reference/COMPATIBILITY.md)
@@ -9,11 +7,7 @@
 
 [English](README.en.md) · [文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](docs/QUICKSTART.md) · [下载](docs/download.md)
 
-UEAgentDevKit 是面向 Unreal Engine 开发的开源 CLI 和 Agent Skills 工具包。它让 Codex 等 AI 编程助手不仅能修改代码，还能连接编辑器、运行测试、重放玩家操作，并检查改动在游戏中是否真正生效。
-
-![Unreal Editor 实录：蓝图修改前后的移动对比](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
-
-同一地图、同一段 W 键输入：修改蓝图前移动 0 米，修改后移动 16 米。[对比截图](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [运行记录](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+UEAgentDevKit 是一套面向 Unreal Engine 的开源开发工具，提供命令行接口（CLI）、MCP 集成和 Agent Skills，支持 Windows 与 macOS。开发者和 AI Agent 可以使用同一套工具连接编辑器、操作资产、运行自动化测试、验证游戏行为及管理工程。
 
 ## 功能
 
@@ -22,6 +16,12 @@ UEAgentDevKit 是面向 Unreal Engine 开发的开源 CLI 和 Agent Skills 工�
 - **视觉对比与诊断** — 采集画面和音视频，对比修改前后的表现，辅助性能与渲染问题排查。
 - **工程管理** — 识别引擎、检测和恢复 Git LFS 资产、检查磁盘空间、管理构建产物与备份。
 - **Agent Skills** — 为 AI 助手提供可复用的 UE 开发、编辑器连接、测试与工程维护工作流。
+
+## 演示
+
+![Unreal Engine 编辑器操作与自动化试玩演示](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+
+[蓝图修改前后对比](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [测试数据](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
 
 ## 安装
 
@@ -44,21 +44,13 @@ ueagent doctor --project MyGame.uproject
 ueagent connect MyGame.uproject --capability blueprint --dry-run
 ```
 
-使用 Codex？安装内置 Skills：
-
-**macOS（zsh / Bash）**
+为你的 AI Agent 安装内置 Skills，将路径替换为客户端实际使用的 Skills 目录：
 
 ```sh
-ueagent setup --skills-dir "$HOME/.codex/skills"
+ueagent setup --skills-dir "<skills-directory>"
 ```
 
-**Windows（PowerShell）**
-
-```powershell
-ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
-```
-
-重新加载 Agent 客户端后，便可让它检查工程并选择适合的开发与验证流程。其他客户端配置、插件安装和首次测试见[快速开始](docs/QUICKSTART.md)及 [Agent 指南](docs/Agent/GETTING_STARTED.md)。
+重新加载客户端即可开始使用。具体客户端配置、插件安装和首次测试见 [Agent 指南](docs/Agent/GETTING_STARTED.md)与[快速开始](docs/QUICKSTART.md)。
 
 ## 文档
 
