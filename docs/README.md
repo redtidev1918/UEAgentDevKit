@@ -4,7 +4,7 @@ pageClass: command-home-page
 landing:
   name: UEAgentDevKit
   title: "面向 AI Agent 的 Unreal Engine 开发工具包。"
-  description: "从实际使用的 Gameplay 类或编辑器资产入手，把一次改动验证为可以重放、可以交接的结果。"
+  description: "编辑 Unreal 工程后，运行 Automation 测试，在 PIE 中重放玩家输入，再对照改动前后的结果。"
   start: "在自己的工程开始"
   startUrl: "/QUICKSTART.html"
   repository: "https://github.com/redtidev1918/UEAgentDevKit"
@@ -16,11 +16,11 @@ landing:
     - command: 'ueagent doctor --project MyGame.uproject'
   commands:
     - name: "识别工程与编辑器"
-      description: "确认工程、引擎及实际读回所需的 Provider。"
+      description: "检查工程、引擎路径以及缺失的工具或资产。"
       command: "ueagent doctor"
-      link: "/Guides/MCP.html"
+      link: "/Guides/ENVIRONMENT.html"
     - name: "运行一次定向测试"
-      description: "检查一个具名 UE 测试的真实结果。"
+      description: "运行指定的 UE Automation 测试并导出报告。"
       command: "ueagent run --native"
       link: "/Tutorials/FIRST_AUTOMATION.html"
     - name: "重放游戏输入"

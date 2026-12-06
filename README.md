@@ -1,93 +1,45 @@
 # UEAgentDevKit
 
-**面向 AI Agent 的 Unreal Engine 开发与验证工具包。**
+[English](README.en.md) · [中文文档](https://redtidev1918.github.io/UEAgentDevKit/) · [下载](docs/download.md)
 
-[![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://pypi.org/project/ueagentdevkit/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)
-[![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE)
-[![Docs](https://img.shields.io/badge/Docs-中文%20%7C%20EN-black)](https://redtidev1918.github.io/UEAgentDevKit/)
+UEAgentDevKit 是给 Unreal Engine 项目用的命令行工具。你可以自己在终端运行，也可以让 Codex 这样的 AI 助手调用它。它能找到工程用的是哪个引擎、运行已有测试，以及重放一段操作来对比改动前后的游戏表现。
 
-[English](https://github.com/redtidev1918/UEAgentDevKit/blob/main/README.en.md) · [中文文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](https://redtidev1918.github.io/UEAgentDevKit/QUICKSTART.html) · [CLI 参考](https://redtidev1918.github.io/UEAgentDevKit/Reference/CLI.html) · [支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) · [PyPI](https://pypi.org/project/ueagentdevkit/)
+比如你改了角色移动蓝图，想知道按住 W 能不能往前走。你可以在改动前后各重放一次同样的输入，再看两段录像。在下面的演示里，同一张地图、同一段输入，改动前角色移动了 0 米，改动后移动了 16 米。
 
-让 AI Agent 在真实的 Unreal 工程里完成**定位工程 → 实施改动 → 进游戏验证 → 留存证据**的完整闭环。Unreal Editor MCP 负责编辑器内的读写操作，UEAgentDevKit 负责核对工程与编辑器进程、执行项目自有测试与试玩输入、采集对照录像与诊断产物，把可复现的结果交接给下一位开发者。
+![同样按住 W，蓝图修改前角色原地不动，修改后向前移动](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
 
-![真实 Unreal Editor 录制，以及修改蓝图前后重放相同移动输入的对照](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+[对比截图](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [运行记录](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
 
-> **演示说明**：在同一测试地图中重放同一段 `W` 键输入，修改蓝图后角色位移从 **0 米**变为 **16 米**。短片组合了实录编辑器画面与前后重放对照。查看 [静态对照图](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [实测运行数据](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)。
+## 第一次用，先检查你的工程
 
----
+准备 Python 3.11 或更新版本，以及一个能在本机打开的 Unreal 工程。打开终端，进入放着 `.uproject` 文件的目录，把下面的 `MyGame.uproject` 换成你的文件名。
 
-## 快速开始
-
-Windows x64 与 macOS Apple Silicon 均使用 Python 3.11+。从可在本机打开的 UE 工程开始，使用工程中已有的完整测试名。
-
-### Windows · PowerShell
+### Windows（PowerShell）
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install ueagentdevkit==0.11.0
-ueagent doctor --project .\MyGame.uproject
-ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
-ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke
+.\.venv\Scripts\python.exe -m pip install ueagentdevkit==0.11.0
+.\.venv\Scripts\ueagent.exe doctor --project ".\MyGame.uproject"
 ```
 
-### macOS · zsh / Bash
+### macOS（终端）
 
 ```sh
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install ueagentdevkit==0.11.0
-ueagent doctor --project ./MyGame.uproject
-ueagent setup --skills-dir "$HOME/.codex/skills"
-ueagent run --native --project ./MyGame.uproject --test MyGame.Smoke
+./.venv/bin/python -m pip install ueagentdevkit==0.11.0
+./.venv/bin/ueagent doctor --project "./MyGame.uproject"
 ```
 
-v0.11.0 的 Mac 实机覆盖 UE 5.8.4 的指定工作流，媒体采集仍属实验性。本轮 Windows 通过 CI，真实 UE 结果沿用历史记录。
+这一步只检查工程，可以在关着编辑器时执行，也无需安装编辑器插件。看到 `engine` 指向你要用的 Unreal 安装目录、`missing` 是空数组，就说明工具找到了引擎及所需的工具。若 `lfs.unresolved_assets` 大于 0，先[恢复 Git LFS 资产](docs/Guides/ENVIRONMENT.md#git-lfs)。引擎路径不对时，按[快速开始](docs/QUICKSTART.md)手动指定。
 
-[首次运行](docs/QUICKSTART.md) · [Git LFS 检测与恢复](docs/Guides/ENVIRONMENT.md#git-lfs) · [兼容性与实机证据](docs/Reference/COMPATIBILITY.md)
+## 检查完了，接下来做什么？
 
----
+- **想跑一个测试？** 跟着[第一个原生测试](docs/Tutorials/FIRST_AUTOMATION.md)用示例宿主跑一次。自己的工程已有 Automation 测试时，按[快速开始](docs/QUICKSTART.md)填入测试全名。运行结束后看报告中的 `PASS`。
+- **想让 AI 助手读取或修改蓝图？** 打开工程，按[编辑器连接指南](docs/Guides/MCP.md)装好并连接支持该操作的插件。先读一个现有蓝图属性，确认连的是正确的工程。[AI 助手配置与 Skills](docs/Agent/GETTING_STARTED.md)
+- **想重放按键并对比画面？** 按[试玩场景指南](docs/Reference/PROJECT_PROFILE.md#scenario)指定地图、输入和通过条件，再用[录像对比指南](docs/Guides/MEDIA.md)检查两个版本的表现。
 
-## 核心能力与命令入口
+## 支持范围
 
-按开发阶段选择对应的 `ueagent` 入口：
+v0.11.0 支持 Windows x64 和 Apple Silicon Mac。Apple Silicon 已用 UE 5.8.4 实测部分工作流，macOS 录制仍属实验性。Windows 本轮通过 CI，真实引擎结果来自历史验收。[引擎、插件与实机验收记录](docs/Reference/COMPATIBILITY.md)
 
-| 开发任务 | 核心做法 | 常用命令 | 详细文档 |
-| --- | --- | --- | --- |
-| **理解与编辑资产** | 核对目标工程与编辑器 PID，路由到支持的 MCP Provider 读写蓝图、AnimGraph、UMG 或 Niagara，改动后读回确认。 | `ueagent connect` | [编辑器连接](https://redtidev1918.github.io/UEAgentDevKit/Guides/MCP.html) |
-| **原生测试与试玩** | 运行具名原生 UE Automation 测试，或在渲染 PIE 中按项目配置重放玩家输入并执行业务断言。 | `ueagent run --native`<br>`ueagent scenario` | [第一个原生测试](https://redtidev1918.github.io/UEAgentDevKit/Tutorials/FIRST_AUTOMATION.html) · [Scenario 格式](https://redtidev1918.github.io/UEAgentDevKit/Reference/PROJECT_PROFILE.html#scenario) |
-| **诊断与画面对照** | 按时间线对齐观测结果：性能卡顿看 Unreal Insights，绘制异常看 RenderDoc，行为变化用同输入录像并排对照。 | `ueagent media compare-video`<br>`ueagent timeline` | [诊断指南](https://redtidev1918.github.io/UEAgentDevKit/Guides/DIAGNOSTICS.html) · [媒体操作](https://redtidev1918.github.io/UEAgentDevKit/Guides/MEDIA.html) |
-| **工程治理与交接** | 构建前检查磁盘预算，按验收结果轮换 Shipping 候选包，清理前核对 Git LFS 与恢复路径。 | `ueagent hygiene preflight`<br>`ueagent hygiene audit` | [工程治理](https://redtidev1918.github.io/UEAgentDevKit/Guides/HYGIENE.html) |
-
----
-
-## 内置 Agent Skills
-
-执行 `ueagent setup --skills-dir <目录>` 会安装 4 个职责分明的 Skill，让 Agent 自动按场景切换策略：
-
-- **`ue-development-workflow`**：从实际生效的地图与 Gameplay 类切入，先复现再修改，验证通过后整理交接记录。
-- **`ue-editor-connection`**：校验工程路径、编辑器 PID 与 Provider 能力，确保每次读写和保存后都做读回核对。
-- **`ue-automation-evidence`**：根据任务选择验证级别——日常改动用 **Development** 做定向检查，可复现缺陷用 **Diagnosis** 采集定向证据，交付验收用 **Release** 核对打包与恢复路径。
-- **`ue-project-hygiene`**：大型构建、录制或清理前检查目标卷磁盘预算、运行中进程、Git LFS 与可恢复性。
-
-详见 [Agent 使用指南](https://redtidev1918.github.io/UEAgentDevKit/Agent/GETTING_STARTED.html) 与 [验证模式说明](https://redtidev1918.github.io/UEAgentDevKit/Agent/VERIFICATION.html)。
-
----
-
-## 引擎支持与职责边界
-
-- **引擎与 Provider**：已在 **UE 5.8.4**（Epic Niagara Toolsets、Monolith、UmgMcp）与 **UE 5.4.4**（PinWright、BlueprintMCP）实测通过；其他引擎版本可自动探测本机兼容 Provider 并以实际读回为准。
-- **职责划分**：
-  - **Unreal Engine**：提供构建系统、编辑器与测试运行时。
-  - **UEAgentDevKit**：提供工程/进程识别、MCP 路由、原生测试与 PIE Scenario 编排、录像对照和工程治理。
-  - **游戏工程本身**：拥有地图、资产、试玩输入与通过条件，工具包不包含任何特定游戏硬编码。
-
-查看 [架构说明](https://redtidev1918.github.io/UEAgentDevKit/Architecture/OVERVIEW.html)、[当前支持矩阵](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html) 与 [第三方依赖说明](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md)。
-
----
-
-## 社区与许可
-
-[在线文档](https://redtidev1918.github.io/UEAgentDevKit/) · [参与贡献](https://github.com/redtidev1918/UEAgentDevKit/blob/main/CONTRIBUTING.md) · [问题反馈](https://github.com/redtidev1918/UEAgentDevKit/issues) · [最新发布](https://github.com/redtidev1918/UEAgentDevKit/releases/latest) · [MIT License](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE)
+[命令手册](docs/Reference/CLI.md) · [工程清理与备份](docs/Guides/HYGIENE.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/redtidev1918/UEAgentDevKit/issues) · [MIT 许可](LICENSE)

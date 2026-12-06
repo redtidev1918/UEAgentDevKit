@@ -48,9 +48,16 @@ ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engi
 
 ## Git LFS 工程 {#git-lfs}
 
-使用 Git 工作树及可访问的 `origin`。已安装 Git 的环境中，`ueagent setup` 默认只读，报告 LFS 可执行文件、过滤器及跳过 smudge 的环境变量。需要安装时显式执行 `ueagent setup --install-lfs`，Mac 调用 Homebrew，Windows 调用 WinGet。安装后若找不到 LFS，重开终端刷新 PATH。用 `ueagent setup --init-lfs` 显式初始化用户过滤器。沿用 Git LFS 的冲突保护，不更新仓库钩子。启用 smudge 并能访问远端时，正常克隆会检出 LFS 对象。
+运行 `ueagent setup`，检查 Git LFS 是否已安装、过滤器是否已配置，以及环境变量是否让 Git 跳过 smudge。这项检查是只读的。
 
-1. 执行 `ueagent doctor --project PROJECT`。用实际 .uproject 路径替换 `PROJECT`，有空格时加引号。查看 `lfs.unresolved_assets`。检测范围包括 Content 和插件 Content 下的 `.uasset`、`.umap`、`.ubulk` 与 `.uexp` 指针。检测到指针时，连接、原生运行和打包构建入口会阻止启动。
-2. 执行 `ueagent hygiene lfs-audit PROJECT --current`。命令输出 JSON 报告路径，报告包含 `missing_objects`、去重后的 `download_bytes`、`pending_paths`、`checkout_bytes` 和 `object_cache`。缓存完整时，工作树仍可能留有指针。用 `ueagent hygiene volumes PATH1 PATH2` 核对工作树和缓存所在卷，按需用 `hygiene preflight --peak-gib N PATH` 评估剩余空间。
-3. 获得授权后执行 `ueagent hygiene lfs-audit PROJECT --recover`。恢复前分别检查工作树与缓存卷的预算，同卷合计。空间不足会中止。使用现有认证和缓存从 `origin` 拉取本次检出所需对象。本次拉取忽略 LFS 路径过滤器，无需重新克隆。
-4. 确认恢复报告为 `PASS`，对象和待检出路径均已清零，再运行 `doctor`。恢复使用只读 `git lfs fsck --dry-run` 并核对工作树文件 SHA-256。也可在仓库根单独运行该 fsck 命令。归档中缺少 Git 工作树时，仍可检测 UE 指针，恢复需要可访问的 Git 仓库。
+- 需要安装时，执行 `ueagent setup --install-lfs`。Windows 使用 WinGet，macOS 使用 Homebrew。安装后若仍找不到 `git lfs`，重新打开终端刷新 PATH。
+- 需要初始化用户级 LFS 过滤器时，执行 `ueagent setup --init-lfs`。Git LFS 会检查配置冲突并保留仓库钩子。启用 smudge 且远端可访问时，正常克隆会检出 LFS 对象。
+
+对已有的检出目录，将命令中的 `PROJECT` 换成实际的 `.uproject` 路径。
+
+1. 执行 `ueagent doctor --project "PROJECT"`，查看 `lfs.unresolved_assets`。检测覆盖工程和插件 Content 目录下的 `.uasset`、`.umap`、`.ubulk` 与 `.uexp` 指针。仍有这些指针时，连接、原生测试和打包入口会中止。
+2. 执行 `ueagent hygiene lfs-audit "PROJECT" --current`，打开输出的 JSON 报告。用 `missing_objects` 和 `download_bytes` 核对缺失对象与去重后的下载量，用 `pending_paths` 和 `checkout_bytes` 核对待写入文件及大小。缓存齐全时，工作树仍可能留有指针。根据 `object_cache`，用 `ueagent hygiene volumes PATH1 PATH2` 确认工作树和缓存所在的卷，再用 `ueagent hygiene preflight --peak-gib N PATH` 检查余量。
+3. 获得下载授权后，执行 `ueagent hygiene lfs-audit "PROJECT" --recover`。恢复前会核对两个卷的余量。同卷时合计预算，空间不足则中止。命令沿用现有认证和缓存，从 `origin` 拉取当前检出所需的对象。本次拉取忽略 LFS 路径过滤器，无需重新克隆。
+4. 确认报告为 `PASS`，且缺失对象和待检出路径均已清零，再运行 `doctor`。恢复会执行 `git lfs fsck --dry-run` 并核对恢复文件的 SHA-256。也可在仓库根目录单独执行这条只读 fsck 命令。
+
+导出的工程也能检测指针。恢复需要 Git 工作树及可访问的 LFS 远端。

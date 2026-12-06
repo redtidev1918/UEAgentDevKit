@@ -46,9 +46,16 @@ ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engi
 
 ## Git LFS projects {#git-lfs}
 
-Use a Git worktree with access to `origin`. With Git installed, plain `ueagent setup` reports the LFS executable, filter status and skip-smudge environment flag. Explicitly use `ueagent setup --install-lfs` when installation is needed. It calls Homebrew on Mac and WinGet on Windows. Reopen the shell if the installer changed PATH. Use `ueagent setup --init-lfs` to initialize user filters with Git LFS conflict checks and leave repository hooks intact. A normal clone checks out LFS objects when smudge is enabled and the remote is accessible.
+Run `ueagent setup` to check whether Git LFS is installed, its filters are configured, and the environment skips smudging. This check is read-only.
 
-1. Run `ueagent doctor --project PROJECT` with the actual .uproject path. Quote paths containing spaces. Check `lfs.unresolved_assets`. The scan covers `.uasset`, `.umap`, `.ubulk` and `.uexp` pointers in project and plugin Content directories. Connect, native Automation and package builds stop when those pointers remain.
-2. Run `ueagent hygiene lfs-audit PROJECT --current`. Open the printed JSON report for `missing_objects`, deduplicated `download_bytes`, `pending_paths`, `checkout_bytes` and `object_cache`. A complete cache can still leave pointers in the checkout. Use `ueagent hygiene volumes PATH1 PATH2` to identify the checkout and cache volumes and `hygiene preflight --peak-gib N PATH` to check headroom when needed.
-3. Authorize recovery with `ueagent hygiene lfs-audit PROJECT --recover`. It budgets the checkout and object cache volumes before downloading, combining both estimates when they share a volume. Insufficient space stops recovery. It pulls current checkout objects from `origin` with existing credentials and cache, ignoring LFS fetch path filters for this pull. Keep the existing clone.
-4. Confirm `PASS` and no missing objects or pending paths in the recovery report, then rerun `doctor`. Recovery runs read-only `git lfs fsck --dry-run` and verifies checkout SHA-256 digests. You can run the fsck command separately at the repo root. Pointer detection also works in exported trees. Recovery requires a Git repository and access to its LFS remote.
+- To install Git LFS, run `ueagent setup --install-lfs`. It uses WinGet on Windows and Homebrew on macOS. If the shell still cannot find `git lfs`, reopen it to refresh PATH.
+- To initialize the user’s LFS filters, run `ueagent setup --init-lfs`. Git LFS checks for conflicting settings and leaves repository hooks intact. A normal clone checks out LFS objects when smudging is enabled and the remote is accessible.
+
+For an existing checkout, replace `PROJECT` with your `.uproject` path:
+
+1. Run `ueagent doctor --project "PROJECT"` and check `lfs.unresolved_assets`. For both project and plugin Content, `doctor` checks `.uasset`, `.umap`, `.ubulk`, and `.uexp` files for LFS pointers. Connect, native Automation, and package builds stop when any of these pointers remain.
+2. Run `ueagent hygiene lfs-audit "PROJECT" --current` and open the JSON report. Check `missing_objects` and `download_bytes` for missing objects and download size, counting each object once. Check `pending_paths` and `checkout_bytes` for files that still need to be written. A complete object cache can coexist with pointers in the worktree. Use `object_cache` and `ueagent hygiene volumes PATH1 PATH2` to identify the two volumes. Check available space with `ueagent hygiene preflight --peak-gib N PATH`.
+3. Once you authorize the download, run `ueagent hygiene lfs-audit "PROJECT" --recover`. Recovery checks free space on both volumes and adds the estimates if they share a volume. It stops if space is insufficient. It uses the existing credentials and cache to fetch the current checkout’s objects from `origin`, ignoring LFS fetch path filters for this pull. Keep the existing clone.
+4. Confirm `PASS` and verify that no missing objects or pending paths remain. Then rerun `doctor`. Recovery runs `git lfs fsck --dry-run` and checks the SHA-256 of the recovered files. You can also run that read-only fsck command at the repository root.
+
+Pointer detection also works in an exported project. Recovery requires a Git worktree with access to its LFS remote.
