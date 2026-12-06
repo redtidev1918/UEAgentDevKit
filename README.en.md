@@ -1,45 +1,81 @@
 # UEAgentDevKit
 
-[简体中文](README.md) · [Documentation](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Download](docs/en/download.md)
+**Give AI coding agents a way to develop, test, and verify games in real Unreal Engine projects.**
 
-UEAgentDevKit is a command-line tool for Unreal Engine projects. Run it in your terminal or ask an AI assistant such as Codex to run it. It can find the engine your project uses, run existing tests, and replay player input to compare how the game behaves before and after a change.
+[![PyPI](https://img.shields.io/pypi/v/ueagentdevkit)](https://pypi.org/project/ueagentdevkit/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://pypi.org/project/ueagentdevkit/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-blue)](docs/en/Reference/COMPATIBILITY.md)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-Say you edit a movement Blueprint and want to see if holding W moves the character. Replay the same input before and after the edit, then compare the recordings. In the demo below, the same input on the same map moved the character 0 m before the edit and 16 m afterward.
+[简体中文](README.md) · [Documentation](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Quickstart](docs/en/QUICKSTART.md) · [Download](docs/en/download.md)
 
-![Holding W leaves the character still before the Blueprint edit and moves it forward afterward](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+UEAgentDevKit is an open-source CLI and collection of Agent Skills for Unreal Engine development. It helps AI coding agents such as Codex go beyond editing code: connect to the editor, run tests, replay player input, and check whether changes actually work in-game.
 
-[Comparison image](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [Run data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+![Live Unreal Editor capture comparing movement before and after a Blueprint edit](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
 
-## Start by checking your project
+Same map, same W key input: 0 m of movement before the Blueprint edit, 16 m afterward. [Comparison image](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [Run data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
 
-You need Python 3.11 or later and an Unreal project that opens on your computer. Open a terminal in the folder containing your `.uproject` file. Replace `MyGame.uproject` with your filename.
+## Features
 
-### Windows (PowerShell)
+- **Editor integration** — Read and edit Blueprints, AnimBPs, Niagara and UMG through compatible MCP plugins.
+- **Automated testing and playtesting** — Run UE Automation tests, replay input in PIE, and check game state and multiplayer behavior.
+- **Visual comparison and diagnostics** — Capture screenshots and audiovisual recordings, compare behavior before and after edits, and assist performance and rendering investigations.
+- **Project management** — Discover engine installations, detect and recover Git LFS assets, check disk space, and manage build artifacts and backups.
+- **Agent Skills** — Reusable workflows for UE development, editor connections, testing, and project maintenance.
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ueagentdevkit==0.11.0
-.\.venv\Scripts\ueagent.exe doctor --project ".\MyGame.uproject"
-```
+## Installation
 
-### macOS (Terminal)
+Requires Python 3.11+, Windows x64 or an Apple Silicon Mac, and a local Unreal Engine project.
+
+Install in an isolated environment with [uv](https://docs.astral.sh/uv/):
 
 ```sh
-python3 -m venv .venv
-./.venv/bin/python -m pip install ueagentdevkit==0.11.0
-./.venv/bin/ueagent doctor --project "./MyGame.uproject"
+uv tool install ueagentdevkit
 ```
 
-This check works with the editor closed and requires no editor plugin. If `engine` points to the Unreal installation you want and `missing` is an empty list, the tool found the engine and its required tools. If `lfs.unresolved_assets` is above zero, [restore the Git LFS assets](docs/en/Guides/ENVIRONMENT.md#git-lfs) first. If the engine path is wrong, follow the [Quickstart](docs/en/QUICKSTART.md) to set it explicitly.
+Alternatively, use `python -m pip install ueagentdevkit` in a Python virtual environment.
 
-## What can I do next?
+## Quickstart
 
-- **Run a test.** Follow [Your first native test](docs/en/Tutorials/FIRST_AUTOMATION.md) to try the sample test host. If your project already has an Automation test, use its full name in the [Quickstart](docs/en/QUICKSTART.md). Look for `PASS` in the report.
-- **Read or change a Blueprint with an AI assistant.** Open your project, then use the [editor connection guide](docs/en/Guides/MCP.md) to connect a plugin that supports the operation. Read an existing Blueprint property first to confirm the connection is using the right project. [AI assistant setup and Skills](docs/en/Agent/GETTING_STARTED.md)
-- **Replay input and compare recordings.** Use the [playtest scenario guide](docs/en/Reference/PROJECT_PROFILE.md#scenario) to choose a map, inputs, and what counts as a pass. Then follow the [media guide](docs/en/Guides/MEDIA.md) to compare the recordings.
+From your game project directory, replacing the project filename as needed:
 
-## Platform support
+```sh
+ueagent doctor --project MyGame.uproject
+ueagent connect MyGame.uproject --capability blueprint --dry-run
+```
 
-v0.11.0 supports Windows x64 and Apple Silicon Macs. Selected workflows were tested on Apple Silicon with UE 5.8.4. Capture on macOS is experimental. Windows passed CI for this release, with real-engine results from earlier runs. [Engine and plugin coverage and runtime evidence](docs/en/Reference/COMPATIBILITY.md)
+Using Codex? Install the bundled Skills:
 
-[Command reference](docs/en/Reference/CLI.md) · [Project cleanup and backup](docs/en/Guides/HYGIENE.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/redtidev1918/UEAgentDevKit/issues) · [MIT License](LICENSE)
+**macOS (zsh / Bash)**
+
+```sh
+ueagent setup --skills-dir "$HOME/.codex/skills"
+```
+
+**Windows (PowerShell)**
+
+```powershell
+ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
+```
+
+Reload your agent client and ask it to inspect the project and select the appropriate development and verification workflow. For other clients, plugin setup and your first test, see the [Quickstart](docs/en/QUICKSTART.md) and [Agent guide](docs/en/Agent/GETTING_STARTED.md).
+
+## Documentation
+
+| | |
+| --- | --- |
+| [Editor integration](docs/en/Guides/MCP.md) | MCP plugins and asset operations |
+| [Automation](docs/en/Tutorials/FIRST_AUTOMATION.md) | Run your first UE test |
+| [Media and visual comparison](docs/en/Guides/MEDIA.md) | Capture, extract frames and compare |
+| [Project management](docs/en/Guides/HYGIENE.md) | Git LFS, storage and recovery |
+| [CLI reference](docs/en/Reference/CLI.md) | Commands and arguments |
+
+## Compatibility
+
+Supports Windows x64 and Apple Silicon macOS. Selected Mac workflows were verified on UE 5.8.4; media capture remains experimental. Windows passed CI for this release, with real-engine evidence from earlier runs. Editor operations depend on the installed MCP plugin and engine version. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
+
+## Contributing
+
+Issues and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md) and [issue tracker](https://github.com/redtidev1918/UEAgentDevKit/issues).
+
+[MIT License](LICENSE) · [Third-party dependencies](THIRD_PARTY.md)
