@@ -63,9 +63,9 @@
 | 传输与工程归属 | Epic HTTP 发现、目标客户端连接 | 已核对工程参数、编辑器路径和监听 PID，完成协议初始化并列出三个元工具。 |
 | 视口相机 | Epic EditorAppToolset 相机读回 | NullRHI 和渲染编辑器会话均实际返回位置、旋转和缩放。 |
 | 编辑器状态、日志、对象、Actor、场景 | Epic 与其他 Provider 各有能力 | 已列出工具集，待逐项验证读写和 PIE 操作。 |
-| 蓝图 | Monolith 和兼容 Provider 提供图读回 | Epic 已列出 BlueprintTools，待用已知资产验证图及连线。 |
+| 蓝图 | Monolith 和兼容 Provider 提供图读回 | Epic BlueprintTools 已创建 Actor 蓝图、函数图和 ParityCount 变量，编译并保存成功。重新启动编辑器后读回同一函数图与变量。执行连线与玩法待验。 |
 | AnimBP | Monolith 提供节点级图和运行时动画读回 | Mac 图与运行时证据待验。Epic 缺少的操作可由其他 Provider 补齐。 |
-| Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，已通过自动启用、冷启动和 GetSystemSummary，读回 DirectionalBurst 的两个发射器。拓扑、参数写回、编译和重开待验。 |
+| Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，已通过自动启用、冷启动和 GetSystemSummary，读回 DirectionalBurst 的两个发射器。已创建工程内系统、读取发射器拓扑、将 Spawn Count 从 20 改为 47，确认 UpToDate 并保存。重启编辑器读回 47。 |
 | UMG | UmgMcp 提供控件树读写 | 等价路线及实际控件树读回待验。 |
 | 数据表、资产、材质、骨骼和静态网格、曲线、纹理、字符串 | 按 Provider 能力目录 | Epic 已列出对应工具集，真实结果和编辑待验。 |
 | Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Epic 工程归属与连接已验。Codex CLI 已在隔离配置中通过登记和读回。第三方安装、回退及新 Codex 会话的真实工具调用待验。 |
