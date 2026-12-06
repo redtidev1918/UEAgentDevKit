@@ -49,10 +49,10 @@ Prefer native UE facilities, then mature open source, then a native platform bac
 | Provider | macOS route and evidence |
 | --- | --- |
 | Epic MCP | Engine-bundled experimental plugin; Mac editor camera readback verified. Niagara template summary verified on Mac. |
-| Monolith | Win64 archive in catalog; Mac packages or pinned source and real Blueprint/AnimBP reads remain open. |
+| Monolith | Win64 archive remains in the catalog. The development branch plans a pinned Mac source build. Full build, installation, AnimBP nodes and PIE pose must still pass. |
 | PinWright | UE 5.4.4 Win64 archive, dynamic gateway and bearer token; Mac build and authentication open. |
 | BlueprintMCP | Pinned UE 5.4 source and stdio bridge; Mac UAT build and TCP bridge acceptance open. |
-| UmgMcp | Win64 archive and Codex stdio registration; Mac build, widget readback and registration open. |
+| UmgMcp | Win64 archive remains in the catalog. The development branch has a pinned Mac source build path and project-local stdio environment. Mac build, registration and widget-tree evidence remain open. |
 | Nwiro | Commercial distribution; Mac vendor availability or equivalent route needs verification. |
 | GeneralBlueprint | User-installed provider; distribution rights and Mac runtime unverified. |
 

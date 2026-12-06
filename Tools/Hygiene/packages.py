@@ -18,6 +18,14 @@ from Tools.Hygiene.storage import VolumeBudget, policy, build_logs
 
 @contextmanager
 def exclusive(path):
+    if os.name != "nt":
+        import fcntl
+
+        with guarded(path).open("a+b") as handle:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            yield
+        return
+
     import msvcrt
 
     with guarded(path).open("a+b") as handle:

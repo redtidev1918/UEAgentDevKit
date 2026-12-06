@@ -47,10 +47,10 @@
 | Provider | macOS 路线与证据 |
 | --- | --- |
 | Epic MCP | 引擎内置实验插件，Mac 已实测相机读回与 Niagara 模板概要。 |
-| Monolith | 目录提供 Win64 制品，Mac 制品或固定源码构建及蓝图读回待验。 |
+| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，整包构建、安装、AnimBP 节点及 PIE 姿态待验。 |
 | PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。 |
 | BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。 |
-| UmgMcp | Win64 制品和 Codex stdio 登记，Mac 构建、控件读回和登记待验。 |
+| UmgMcp | 保留 Win64 制品。开发分支已有固定源码 Mac 构建和工程内 stdio 环境，Mac 编译、登记与控件树均待实测。 |
 | Nwiro | 商业分发，需确认厂商 Mac 支持或等价方案。 |
 | GeneralBlueprint | 用户自装，分发权利与 Mac 实机能力未核实。 |
 
