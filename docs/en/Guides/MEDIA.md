@@ -1,5 +1,7 @@
 # Visual and media evidence
 
+On the macOS parity branch, the shared ViewportCapture module and master submix were exercised in rendered UE 5.8.4 PIE. Keep the host and output on the SSD. Record the actual source frame rate and detector results even when video export succeeds. In the initial run, the encoded tail triggered the freeze detector and strict engine-frame continuity failed. See the [platform evidence matrix](../Reference/FEATURE_PARITY.md).
+
 Use the internal recorder when you need PIE viewport pixels and the game master mix. For an external game use the target-bound OBS workflow below. Save the input identity, event time, contact sheet and decoded output digest.
 
 ### Inspect, compare and edit footage

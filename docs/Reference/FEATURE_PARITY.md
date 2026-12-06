@@ -15,7 +15,7 @@
 | 蓝图、动画图、动画资产、运行时姿态与 `verify-animation` | Provider 读回、资产路径、Profile | 待按 Windows 证据对照连线、输出姿态和运行时断言。 |
 | Niagara、UMG、材质、关卡、数据表和资产、Control Rig | UE 原生 Toolsets 和第三方能力门禁 | 待逐项真实读回，保留 Provider 限制。 |
 | 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | 待验收 Mac 资产命令行和 PCK 分发回归，保留安全门禁。 |
-| 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 待在 Mac 编译共享插件并验证帧、音频、解码和哈希。 |
+| 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 已在 Apple Silicon UE 5.8.4 渲染 PIE 编译运行共享插件，验证截图、H.264/AAC 解码和主混音静音区间。约 6 秒含 107 个不同源帧，平均 17.84 fps。编码片尾触发冻结检测，严格引擎帧连续性未通过，视觉与同步验收仍开放。 |
 | 窗口枚举和采集，`windows`、`media windows/window/record` | HWND、Win32 归属和句柄、OBS、实验性 WGC | 待评估 ScreenCaptureKit 和 OBS，验证准确选窗与权限。Windows WGC 维持实验性。 |
 | 时间线、视频对照、逐帧与视觉校验，`timeline`、`compare`、`media analyze/check-frames/compare-video` | FFmpeg/FFprobe、时间归一、清单和接触表 | 待使用真实 Mac 采集验证音轨、帧顺序、解码和事件对齐。 |
 | Cook、构建、Win64 Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | 待实现 Mac UAT 和应用包检查，实测 Cook、Shipping 启动及接受/拒绝。 |
@@ -47,7 +47,7 @@
 | Provider | macOS 路线与证据 |
 | --- | --- |
 | Epic MCP | 引擎内置实验插件，Mac 已实测相机读回与 Niagara 模板概要。 |
-| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，整包构建、安装、AnimBP 节点及 PIE 姿态待验。 |
+| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，Mac 源码 BuildPlugin 成功，制品已在隔离宿主加载。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。自动安装和实机回退待验。 |
 | PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。 |
 | BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。 |
 | UmgMcp | 保留 Win64 制品。开发分支已有固定源码 Mac 构建和工程内 stdio 环境，Mac 编译、登记与控件树均待实测。 |
@@ -64,7 +64,7 @@
 | 视口相机 | Epic EditorAppToolset 相机读回 | NullRHI 和渲染编辑器会话均实际返回位置、旋转和缩放。 |
 | 编辑器状态、日志、对象、Actor、场景 | Epic 与其他 Provider 各有能力 | 已列出工具集，待逐项验证读写和 PIE 操作。 |
 | 蓝图 | Monolith 和兼容 Provider 提供图读回 | Epic BlueprintTools 已创建 Actor 蓝图、函数图和 ParityCount 变量，编译并保存成功。重新启动编辑器后读回同一函数图与变量。执行连线与玩法待验。 |
-| AnimBP | Monolith 提供节点级图和运行时动画读回 | Epic 已列出引擎内 TutorialTPP AnimBP 的 AnimGraph 和 EventGraph，但图 DSL 返回空。节点级图和运行时姿态仍需 Monolith 或等价 Provider 验证。 |
+| AnimBP | Monolith 提供节点级图和运行时动画读回 | Epic 已列出引擎内 TutorialTPP AnimBP 的 AnimGraph 和 EventGraph，但图 DSL 返回空。Monolith 已验证根输出连线和两个图节点，渲染 PIE 的分层混合、状态机和 Montage 验收均通过。 |
 | Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，已通过自动启用、冷启动和 GetSystemSummary，读回 DirectionalBurst 的两个发射器。已创建工程内系统、读取发射器拓扑、将 Spawn Count 从 20 改为 47，确认 UpToDate 并保存。重启编辑器读回 47。 |
 | UMG | UmgMcp 提供控件树读写 | 等价路线及实际控件树读回待验。 |
 | 数据表、资产、材质、骨骼和静态网格、曲线、纹理、字符串 | 按 Provider 能力目录 | Epic 已列出对应工具集，真实结果和编辑待验。 |

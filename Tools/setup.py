@@ -108,7 +108,12 @@ def install_capture(project):
     project = project.resolve(strict=True)
     if project.suffix.casefold() != ".uproject":
         raise ValueError("Select an existing .uproject")
-    if any(not entry["project"] or Path(entry["project"]).resolve() == project for entry in editors()):
+    if sys.platform == "darwin":
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "provider/scripts"))
+        from enable_plugins import require_closed
+
+        require_closed(project)
+    elif any(not entry["project"] or Path(entry["project"]).resolve() == project for entry in editors()):
         raise ValueError("Close the target editor before installing ViewportCapture")
     engine = find_engine(read_json(project)["EngineAssociation"], None)
     source = Path(__file__).resolve().parent / "Capture/ViewportCapture"

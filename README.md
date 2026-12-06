@@ -24,6 +24,8 @@
 
 **Apple Silicon 预览**覆盖 Python CLI、指定工程识别和 `run --native`。随附的 TestHost 已在 Apple Silicon 的 UE 5.8.4 上通过原生编译及一项 Editor Automation / NullRHI 测试。从源码安装、配置 UE 与 Xcode、运行测试宿主的步骤见 [macOS 环境与验收](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)。
 
+开发分支中的 Mac 媒体验收按截图、视口视频、主混音和外部窗口分别记录。
+
 Windows / macOS 的后续开发与验收见 [功能对等矩阵](docs/Reference/FEATURE_PARITY.md)。
 
 ### 1. 安装与环境检查

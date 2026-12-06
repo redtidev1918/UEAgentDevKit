@@ -24,6 +24,8 @@ Give AI agents a closed loop in real Unreal Engine projects: **identify the proj
 
 The **Apple Silicon preview** covers the Python CLI, explicit project inspection, and `run --native`. The bundled TestHost passed native compilation and an Editor Automation / NullRHI test with UE 5.8.4 on Apple Silicon. See [macOS setup and verification](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon) for source installation, UE and Xcode setup, and the smoke test host.
 
+The development branch tracks Mac screenshots, viewport video, master mix, and external windows as separate acceptance items.
+
 See the [feature parity matrix](docs/en/Reference/FEATURE_PARITY.md) for upcoming Windows and macOS work and runtime evidence.
 
 ### 1. Install and check your environment

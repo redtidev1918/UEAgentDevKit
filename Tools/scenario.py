@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 from datetime import timedelta
+import os
+import signal
 import hashlib
 import json
 import math
@@ -15,8 +17,7 @@ from urllib.parse import urlsplit
 import uuid
 
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
-from mcp_readback import call
+from mcp_readback import call, http_transport
 
 from pie_behavior import SAMPLE
 from record import collect_recording, start_recording
@@ -148,6 +149,23 @@ def close_editor(pid, timeout=30):
 
     A running editor (the user's session) is never launched here, so it is never closed.
     """
+    if sys.platform == "darwin":
+        import psutil
+
+        try:
+            editor = psutil.Process(pid)
+            if Path(editor.exe()).name != "UnrealEditor":
+                return {"pid": pid, "closed": "identity-changed"}
+            editor.send_signal(signal.SIGTERM)
+            try:
+                editor.wait(timeout)
+            except psutil.TimeoutExpired:
+                editor.kill()
+                editor.wait(10)
+                return {"pid": pid, "closed": "forced"}
+        except psutil.NoSuchProcess:
+            pass
+        return {"pid": pid, "closed": "requested"}
     subprocess.run(["taskkill", "/PID", str(pid)], capture_output=True)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -301,8 +319,6 @@ def resolve_options(args, profile, record_default=False):
 
 
 async def run(args, profile, probe, ffmpeg, options=None):
-    import msvcrt
-
     if options is None:
         options = resolve_options(args, profile)
     project = args.project.resolve(strict=True)
@@ -322,7 +338,14 @@ async def run(args, profile, probe, ffmpeg, options=None):
         with lock_path.open("a+b") as lock:
             lock.seek(0)
             try:
-                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                if os.name == "nt":
+                    import msvcrt
+
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError as exc:
                 raise ValueError("This project already has an active scenario") from exc
             if args.endpoint:
@@ -332,7 +355,7 @@ async def run(args, profile, probe, ffmpeg, options=None):
                 endpoint = link["endpoint"]
                 if link.get("launched") and not args.keep_editor:
                     launched_pid = link["identity"]["pid"]
-            async with streamablehttp_client(endpoint) as io, ClientSession(
+            async with http_transport(endpoint) as io, ClientSession(
                     *io[:2], read_timeout_seconds=timedelta(seconds=90)) as session:
                 identity = await session.initialize()
                 if identity.serverInfo.name.lower() != "monolith":

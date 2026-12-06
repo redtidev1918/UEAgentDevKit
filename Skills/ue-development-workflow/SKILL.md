@@ -14,3 +14,5 @@ Start with the failing behavior. Use source and UBT for C++, an attributed edito
 Stop when the affected consumer passes the project's acceptance check. Save the revision, input, report, remaining uncertainty and one resume step. For a port or learning project, follow its existing upstream provenance and editable-asset requirements.
 
 [Repeat a project diagnosis](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html). The installed distribution also includes `share/ueagentdevkit/manual/Guides/DIAGNOSTICS.md`.
+
+For Mac viewport capture work, keep the rendered host, final MP4 and detection logs on the SSD. Record the source frame rate, game-audio evidence and freeze detections separately from the mux result.
