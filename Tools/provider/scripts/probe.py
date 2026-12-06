@@ -112,6 +112,28 @@ async def read_epic_niagara(session, asset=None):
             "emitters": result["emitters"], "toolset": NIAGARA_TOOLS}
 
 
+async def read_epic_blueprint(session, asset):
+    group = "editor_toolset.toolsets.blueprint.BlueprintTools"
+    folder, _, leaf = (asset or "").rpartition("/")
+    if (folder != "/Game" and not folder.startswith("/Game/")) or not leaf:
+        return {"verified": False, "error": "Supply a known /Game Blueprint path"}
+    path = asset if "." in leaf else f"{asset}.{leaf}"
+    try:
+        result = await session.call_tool("call_tool", {
+            "toolset_name": group, "tool_name": "list_graphs",
+            "arguments": {"blueprint": {"refPath": path}},
+        })
+        raw = "\n".join(part.text for part in result.content if part.type == "text")
+        graphs = json.loads(raw)["returnValue"] if not result.isError else None
+        if (not isinstance(graphs, list) or not graphs
+                or not all(isinstance(graph, dict) and isinstance(graph.get("refPath"), str)
+                           and graph["refPath"].startswith(path + ":") for graph in graphs)):
+            raise ValueError("No readable Blueprint graphs")
+    except (KeyError, ValueError, TypeError) as error:
+        return {"verified": False, "asset": path, "error": str(error)}
+    return {"verified": True, "role": "blueprint", "asset": path, "graphs": graphs}
+
+
 async def probe(args):
     if args.transport == "http":
         options = {}
@@ -144,6 +166,8 @@ async def probe(args):
                         stream.write(json.dumps(record, ensure_ascii=False) + "\n")
             if args.epic_camera:
                 await read_epic_camera(session)
+            if args.epic_blueprint:
+                print(json.dumps(await read_epic_blueprint(session, args.asset)))
             if args.epic_niagara:
                 print(json.dumps(await read_epic_niagara(session, args.asset)))
 
@@ -152,7 +176,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--epic-camera", action="store_true", help="read the Epic HTTP editor viewport after discovery")
     parser.add_argument("--epic-niagara", action="store_true", help="read a system through the registered Niagara Toolset")
-    parser.add_argument("--asset", help="Niagara system to use for --epic-niagara")
+    parser.add_argument("--epic-blueprint", action="store_true", help="read graph references from a known Blueprint")
+    parser.add_argument("--asset", help="Known Niagara or Blueprint asset for the selected probe")
     parser.add_argument("--bearer-token-file", help="file holding a Bearer token for an authenticated HTTP endpoint")
     parser.add_argument("--bearer-token-env", help="environment variable holding a Bearer token")
     parser.add_argument("--bearer-raw", action="store_true",
@@ -162,7 +187,7 @@ if __name__ == "__main__":
     parser.add_argument("endpoint", help="URL or stdio executable")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args()
-    if (args.epic_camera or args.epic_niagara) and args.transport != "http":
+    if (args.epic_camera or args.epic_niagara or args.epic_blueprint) and args.transport != "http":
         parser.error("Epic toolset verification requires the http transport")
     if args.transport == "http" and args.arguments:
         parser.error("HTTP mode takes a single URL")

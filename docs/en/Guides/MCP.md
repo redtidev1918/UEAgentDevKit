@@ -1,5 +1,7 @@
 # Connect to a project and read assets
 
+On the macOS parity branch, use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example` with a known UE 5.8 Blueprint. Epic provides the first graph-reference probe. Other compatible providers remain candidates if that readback fails. The report identifies which provider passed. See [platform evidence](../Reference/FEATURE_PARITY.md).
+
 Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Connect can install compatible catalog packages after checking their hash and Build ID. Use `--build-source` to authorize a supported source build or `--no-install` to use existing plugins. Close the target editor before authorizing `--auto-enable`. Obtain commercial plugins from the vendor. [Installation and compatibility](../Reference/COMPATIBILITY.md)
 
 If the startup log reports an invalid Zen data path, use `--local-ddc <existing writable directory>` to select a filesystem cache for that launch.

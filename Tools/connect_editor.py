@@ -140,7 +140,13 @@ def verify_and_register(args, report, env, check_identity=None):
     if report.get("ok") and not args.dry_run and report["provider"] == "epic-mcp":
         sys.path.insert(0, str(SCRIPTS))
         from connect import probe_command
-        if args.capability == "niagara":
+        if sys.platform == "darwin" and args.capability == "blueprint":
+            command = [*probe_command(), str(SCRIPTS / "probe.py"), "--epic-blueprint",
+                       "--asset", args.asset, "http", report["endpoint"]]
+            probe = subprocess.run(command, capture_output=True, encoding="utf-8", timeout=60, env=env)
+            report["graph"] = (json.loads(probe.stdout.strip().splitlines()[-1]) if not probe.returncode
+                               else {"verified": False, "error": "Epic Blueprint graph probe did not complete"})
+        elif args.capability == "niagara":
             command = [*probe_command(), str(SCRIPTS / "probe.py"), "--epic-niagara"]
             if asset := getattr(args, "asset", None):
                 command.extend(["--asset", asset])
@@ -280,9 +286,14 @@ def auto(args):
                           and package_for("monolith", version) is not None)
         if trial_monolith and "monolith" not in names:
             names.append("monolith")
+        epic_blueprint = (sys.platform == "darwin" and role == "blueprint"
+                          and getattr(args, "asset", None) and routing.engine_key(version) == "5.8")
+        if epic_blueprint:
+            names = ["epic-mcp", *[name for name in names if name != "epic-mcp"]]
         if args.provider != "auto":
             if (args.provider not in {p["provider"] for p in route["candidates"]}
-                    and not (trial_monolith and args.provider == "monolith")):
+                    and not (trial_monolith and args.provider == "monolith")
+                    and not (epic_blueprint and args.provider == "epic-mcp")):
                 raise ValueError(f"{args.provider} is not verified for {role} on UE {version}")
             names = [args.provider]
         row = dict(role=role, provider=names[0] if names else None, state="unavailable", attempts=[])
