@@ -46,7 +46,7 @@
 
 | Provider | macOS 路线与证据 |
 | --- | --- |
-| Epic MCP | 引擎内置实验插件，Mac 已实测相机读回，Niagara 待验收。 |
+| Epic MCP | 引擎内置实验插件，Mac 已实测相机读回与 Niagara 模板概要。 |
 | Monolith | 目录提供 Win64 制品，Mac 制品或固定源码构建及蓝图读回待验。 |
 | PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。 |
 | BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。 |
@@ -65,7 +65,7 @@
 | 编辑器状态、日志、对象、Actor、场景 | Epic 与其他 Provider 各有能力 | 已列出工具集，待逐项验证读写和 PIE 操作。 |
 | 蓝图 | Monolith 和兼容 Provider 提供图读回 | Epic 已列出 BlueprintTools，待用已知资产验证图及连线。 |
 | AnimBP | Monolith 提供节点级图和运行时动画读回 | Mac 图与运行时证据待验。Epic 缺少的操作可由其他 Provider 补齐。 |
-| Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，本次相机测试未启用。待实测概要、拓扑、参数写回、编译和重开。 |
+| Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，已通过自动启用、冷启动和 GetSystemSummary，读回 DirectionalBurst 的两个发射器。拓扑、参数写回、编译和重开待验。 |
 | UMG | UmgMcp 提供控件树读写 | 等价路线及实际控件树读回待验。 |
 | 数据表、资产、材质、骨骼和静态网格、曲线、纹理、字符串 | 按 Provider 能力目录 | Epic 已列出对应工具集，真实结果和编辑待验。 |
-| Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Epic 工程归属与连接已验。第三方安装、回退和客户端注册待验。 |
+| Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Epic 工程归属与连接已验。Codex CLI 已在隔离配置中通过登记和读回。第三方安装、回退及新 Codex 会话的真实工具调用待验。 |

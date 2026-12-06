@@ -48,7 +48,7 @@ Prefer native UE facilities, then mature open source, then a native platform bac
 
 | Provider | macOS route and evidence |
 | --- | --- |
-| Epic MCP | Engine-bundled experimental plugin; Mac editor camera readback verified. Niagara open. |
+| Epic MCP | Engine-bundled experimental plugin; Mac editor camera readback verified. Niagara template summary verified on Mac. |
 | Monolith | Win64 archive in catalog; Mac packages or pinned source and real Blueprint/AnimBP reads remain open. |
 | PinWright | UE 5.4.4 Win64 archive, dynamic gateway and bearer token; Mac build and authentication open. |
 | BlueprintMCP | Pinned UE 5.4 source and stdio bridge; Mac UAT build and TCP bridge acceptance open. |
@@ -67,7 +67,7 @@ Engine is Epic UE 5.8.4 (CL 58902052), Apple Silicon, disposable TestHost. Cover
 | Editor state, logs, object, actor and scene | Epic and other providers cover different operations | Toolsets advertised. Verify each needed read/write and PIE operation on real project state. |
 | Blueprint | Monolith and compatibility providers cover graph readback | Epic BlueprintTools advertised. Need a known graph and round-trip graph proof. |
 | AnimBP | Monolith supplies node-level graph and runtime animation queries | Mac graph and runtime evidence pending. Use a complementary provider where the Epic schema lacks the operation. |
-| Niagara | Windows has a scoped native Niagara Toolset workflow | Engine ships NiagaraToolsets. The editor-only test did not enable it. Verify summary, topology, parameter edit, compile and re-open on Mac. |
+| Niagara | Windows has a scoped native Niagara Toolset workflow | Engine ships NiagaraToolsets. Cold launch with automatic plugin activation and GetSystemSummary verified on the DirectionalBurst template (two emitters). Topology, parameter edit, compile and re-open remain open. |
 | UMG | UmgMcp provides typed widget tree operations | Equivalent route and real tree readback pending. |
 | Data tables, assets, materials, skeletal and static meshes, curves, textures, strings | Per-provider capability catalog | Epic toolsets advertised in this host. Actual results and edits pending. |
-| Provider install, fallback and client registration | Pinned Windows catalog and capability gates | Project-attributed Epic attachment verified. Third-party installation, fallback and client registration remain open. |
+| Provider install, fallback and client registration | Pinned Windows catalog and capability gates | Project-attributed Epic attachment verified. Codex CLI registration round-trip verified in an isolated configuration. Third-party installation, fallback and a fresh Codex session tool call remain open. |

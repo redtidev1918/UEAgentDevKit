@@ -79,7 +79,9 @@ def register_codex(report):
     existing = get()
     action = "reused"
     config = os.path.normcase(str(Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).resolve()))
-    receipts = Path(os.environ["LOCALAPPDATA"]) / "UEAgentDevKit/registrations" / sha256(config.encode()).hexdigest()[:16]
+    app_data = (Path.home() / "Library/Application Support" if sys.platform == "darwin"
+                else Path(os.environ["LOCALAPPDATA"]))
+    receipts = app_data / "UEAgentDevKit/registrations" / sha256(config.encode()).hexdigest()[:16]
     receipt = receipts / (name + ".json")
     def fingerprint(entry):
         return sha256(json.dumps(entry, sort_keys=True).encode()).hexdigest()

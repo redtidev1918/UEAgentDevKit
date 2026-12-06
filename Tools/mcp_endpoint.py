@@ -27,7 +27,7 @@ def probe(url):
     async def discover():
         async with asyncio.timeout(10):
             options = {}
-            if sys.platform == "darwin":
+            if sys.platform == "darwin" and address.hostname in {"127.0.0.1", "localhost", "::1"}:
                 options["httpx_client_factory"] = lambda **kwargs: httpx.AsyncClient(trust_env=False, **kwargs)
             async with streamablehttp_client(url, **options) as streams, ClientSession(*streams[:2]) as session:
                 initialized = await session.initialize()
