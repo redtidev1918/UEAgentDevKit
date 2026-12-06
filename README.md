@@ -9,7 +9,7 @@
 
 [English](README.en.md) · [文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](docs/QUICKSTART.md) · [下载](docs/download.md)
 
-UEAgentDevKit 是面向 Unreal Engine 开发的开源 CLI 和 Agent Skills 工具包。它让 Codex 等 AI 编程助手不仅能修改代码，还能连接编辑器、运行测试、重放玩家操作，并检查改动在游戏中是否真正生效。
+UEAgentDevKit 是面向 Unreal Engine 开发的开源 CLI 和 Agent Skills 工具包。它让 AI 编程助手不仅能修改代码，还能连接编辑器、运行测试、重放玩家操作，并检查改动在游戏中是否真正生效。
 
 ![Unreal Editor 实录：蓝图修改前后的移动对比](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
 
@@ -44,21 +44,13 @@ ueagent doctor --project MyGame.uproject
 ueagent connect MyGame.uproject --capability blueprint --dry-run
 ```
 
-使用 Codex？安装内置 Skills：
-
-**macOS（zsh / Bash）**
+为你的 AI Agent 安装内置 Skills，将路径替换为客户端实际使用的 Skills 目录：
 
 ```sh
-ueagent setup --skills-dir "$HOME/.codex/skills"
+ueagent setup --skills-dir "<skills-directory>"
 ```
 
-**Windows（PowerShell）**
-
-```powershell
-ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
-```
-
-重新加载 Agent 客户端后，便可让它检查工程并选择适合的开发与验证流程。其他客户端配置、插件安装和首次测试见[快速开始](docs/QUICKSTART.md)及 [Agent 指南](docs/Agent/GETTING_STARTED.md)。
+重新加载客户端即可开始使用。具体客户端配置、插件安装和首次测试见 [Agent 指南](docs/Agent/GETTING_STARTED.md)与[快速开始](docs/QUICKSTART.md)。
 
 ## 文档
 
