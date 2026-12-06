@@ -10,7 +10,7 @@ readme = "README.en.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["mcp>=1.17,<2"]
+dependencies = ["mcp>=1.17,<2", "psutil>=7.2,<8; sys_platform == 'darwin'"]
 
 [project.scripts]
 ueagent = "ueagent:main"

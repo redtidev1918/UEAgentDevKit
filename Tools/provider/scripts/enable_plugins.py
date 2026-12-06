@@ -1,4 +1,4 @@
-"""Plan/apply installed UE MCP plugin activation in a closed Windows project."""
+"""Plan/apply installed UE MCP plugin activation in a closed Unreal project."""
 import argparse
 import hashlib
 import json
@@ -11,9 +11,9 @@ import sys
 import tempfile
 import uuid
 
-from discover import loads_ue_json, read_json, project_matches, snapshot
+from discover import loads_ue_json, read_json, process_matches, process_projects, snapshot
 
-PLATFORM = "Win64"
+PLATFORM = "Mac" if sys.platform == "darwin" else "Win64"
 TARGET = "Editor"
 
 
@@ -101,7 +101,7 @@ def make_plan(project, engine, names, raw):
             raise ValueError(f"{name}: declared EngineVersion {declared} conflicts with {actual}")
         platforms = desc.get("SupportedTargetPlatforms", [])
         if (platforms and PLATFORM not in platforms) or (desc.get("HasExplicitPlatforms") and not platforms):
-            raise ValueError(f"{name}: no verified Win64 support")
+            raise ValueError(f"{name}: no verified {PLATFORM} support")
         old = existing.get(key)
         if old and not applicable(old):
             raise ValueError(f"{name}: project reference excludes this platform/target")
@@ -135,8 +135,13 @@ def require_closed(project):
     # If process discovery fails or any editor identity is ambiguous, fail closed.
     for proc in snapshot()["processes"]:
         command = proc.get("CommandLine") or ""
-        if project_matches(command, project):
+        if process_matches(proc, project):
             raise RuntimeError("Target editor running; save and close it normally before applying")
+        if sys.platform == "darwin":
+            paths = process_projects(proc)
+            if len(paths) != 1 or not paths[0].is_file():
+                raise RuntimeError("An editor has ambiguous project identity; cannot safely apply")
+            continue
         if not re.search(r'(?i)(?:^|[\s"=])[A-Z]:[\\/][^"\r\n]+?\.uproject(?:$|[\s"])', command):
             raise RuntimeError("An editor has ambiguous project identity; cannot safely apply")
 

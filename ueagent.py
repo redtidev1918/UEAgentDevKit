@@ -279,8 +279,6 @@ def main():
         if sys.platform == "darwin":
             if args.action == "run" and not args.native:
                 raise ValueError("Use ueagent run --native on macOS")
-            if args.action == "doctor" and args.mcp:
-                raise ValueError("Automatic MCP discovery requires Windows")
             if args.action == "association":
                 raise ValueError("Windows file association diagnostics require Windows")
         if args.action == "setup":

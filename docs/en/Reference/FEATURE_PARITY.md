@@ -1,0 +1,73 @@
+# Windows and macOS feature parity
+
+Windows x64 and Apple Silicon are first-class targets for this development effort. The v0.10.0 release matrix describes current support. Each row below tracks implementation and acceptance independently. Windows evidence is scoped to the recorded engine, provider and scenario. A blank or pending macOS result is an open acceptance item. CI and fixtures verify regressions and packaging. Native UE features require a real run with logs and a report on each target.
+
+| Windows baseline and public entry points | Platform seam or dependency | macOS implementation and acceptance |
+| --- | --- | --- |
+| CLI and Skills install, `setup --skills-dir`, packaged manuals | Python wheel, sdist and data files, client Skills directory | CLI and report validation verified on Apple Silicon with the published wheel and PyPI package. Skills exercised in CI. Verify fresh real client loading. |
+| Engine and project identity, `doctor`, profiles | Registry, Launcher manifests, editor process probes, PowerShell | Explicit engine and project verified with UE 5.8.4. Launcher discovery, exact live project attribution and GUI picker remain open. |
+| File association and desktop entry scripts, `association`, Connect and Test-Play shortcuts | Registry, shell verbs, junctions, cmd and PowerShell | Open. Evaluate macOS Launch Services and native picker. Preserve existing Windows verbs and scripts. |
+| Native UBT, `run --native`, `check-report` | UBT entry point, editor binary, process-group cleanup | Real UE 5.8.4 TestHost compiled and linked with Xcode 27.2. `DevKit.Observation.ActorLocation` passed under NullRHI with exported JSON and normal exit. |
+| Provider discovery and editor reuse, `doctor --mcp`, `connect` | CIM and TCP owner mapping, PID and argument identity, gateway files, Saved logs | Development branch: verified Epic MCP on UE 5.8.4 with exact project arguments, executable, loopback listener PID, and real connection. Broader provider discovery remains open. |
+| Provider activation, installation and fallback, `connect --auto-enable/--build-source/--no-install` | Platform allowlists, Win64 catalog, Build ID, RunUAT, rollback and routing | Open. Prefer engine-bundled Epic MCP first. Evaluate pinned source builds where Mac binaries are unavailable. Never reuse Win64 binaries on macOS. |
+| Provider registration and transport | Codex and Claude registration, streamable HTTP, stdio, auth files and dynamic ports | Shared protocol and config paths require real client acceptance, exact project attribution and a tool invocation. Cover Epic MCP, Monolith, PinWright, BlueprintMCP, UmgMcp and registered optional providers against their documented capabilities. |
+| Editor control and gameplay input, `pie-lab`, `pie`, `scenario`, `uap-lab` | Editor MCP, UnrealAgentPlayer, loopback Remote Control, launch and PID ownership | Open. Use actual PIE lifecycle and gameplay readback in a disposable host. |
+| Blueprint, animation graph, animation assets and runtime pose | Provider readbacks, `verify-animation`, exact asset paths and profile data | Open. Compare graph connections, output pose and runtime assertions with Windows evidence. |
+| Niagara, UMG, materials, level, data tables/assets, Control Rig | Native Toolsets and third-party provider capability gates | Open. Require real readback for each supported action. Retain per-provider limitations. |
+| Asset Registry and Godot PCK inspection, `inspector`, `hygiene assets`, `pck` | Isolated UE commandlet, process guard, Windows path assumptions, offline parser | Open for Mac commandlet and packaged PCK regression. Keep reports and safety gates. |
+| In-editor screenshot, viewport video and master mix, `setup --capture-project`, `record`, `mux` | Shipped ViewportCapture C++ plugin, UE rendering and audio, FFmpeg | Open. Compile and run the shared plugin on Mac. Verify decoded frames, audio and hashes. |
+| Window discovery and capture, `windows`, `media windows/window/record` | HWND, Win32 process ownership and file handles, OBS and experimental WGC | Open. Evaluate ScreenCaptureKit and OBS with exact target selection and permission handling. Windows WGC stays experimental. |
+| Timeline, paired videos, frame selection, image checks, `timeline`, `compare`, `media analyze/check-frames/compare-video` | FFmpeg/FFprobe, timestamp normalization, evidence manifests and contact sheets | Shared code needs Mac package and real capture acceptance, including audio, ordering, decoded frames and event alignment. |
+| Cook, build and Win64 Shipping staging, `hygiene package-*` | RunUAT, target platform, app validation, stage locks and atomic acceptance | Open. Add Mac UAT and app-bundle semantics with real Cook, Shipping launch and accept/reject evidence. |
+| Storage policy, preflight, volume reservation, run and cache lifecycle | Windows handles/locks, UBA trace, cloud and removable volumes, Zen/DDC | SSD preflight and native run verified. Explicit Zen and filesystem DDC overrides verified on SSD. Log retention, cleanup and cross-volume behavior remain open. |
+| Audit, LFS protection, dedup, migration, archive, verify, release and restore | Git/LFS, links/reparse points, Win32 exclusive locks, allocated bytes and device names | Open. Use native POSIX/APFS semantics while retaining manifest, digest and deletion safeguards. Verify on real removable media. |
+| Diagnostics and external workflows, multiplayer, Insights, code navigation, graphics timing | Gauntlet, clangd, Insights, D3D12/RenderDoc/ETW/PresentMon | Open. Replay supported cases using UE-native and macOS tools. Record capability-equivalent replacements and unavailable measurements separately. |
+
+## Acceptance and implementation order
+
+Use shared routing, plugin planning, protocol and evidence logic. Give the platform boundary ownership of process identity, executable and module paths, listener ownership, file handles, capture and packaging. A successful protocol handshake only proves the endpoint. Require PID, project, engine and a real tool result before accepting a provider route.
+
+Proceed through provider discovery and installation, editor and asset tools, rendered evidence, Cook and lifecycle operations, then regression and performance. Use the existing macOS and Windows jobs. Retain build and editor logs, report JSON, input configuration and captured evidence on the appropriate test volume. A platform-specific blocker stays in its row with the equivalent candidate and remaining work.
+
+See the [current support matrix](COMPATIBILITY.md) and [historical Windows runtime acceptance](ACCEPTANCE_HISTORY.md).
+
+## v0.11.0 milestones
+
+| Milestone | Scope |
+| --- | --- |
+| M0 | Inventory Windows workflows, dependencies, tests and evidence. |
+| M1 | Platform adapters, provider discovery, activation, installation and fallback. |
+| M2 | Editor control, Blueprint, AnimBP and Niagara. |
+| M3 | Screenshots, recording, audio and visual analysis. |
+| M4 | Cook, Shipping, project hygiene, backup and recovery. |
+| M5 | Dual-platform real regression, documentation, performance and release. |
+
+Prefer native UE facilities, then mature open source, then a native platform backend when required. Extract a shared boundary when an actual coupling requires it. Account for both platforms when adding future formal capabilities.
+
+## Provider-specific status
+
+| Provider | macOS route and evidence |
+| --- | --- |
+| Epic MCP | Engine-bundled experimental plugin; Mac editor camera readback verified. Niagara open. |
+| Monolith | Win64 archive in catalog; Mac packages or pinned source and real Blueprint/AnimBP reads remain open. |
+| PinWright | UE 5.4.4 Win64 archive, dynamic gateway and bearer token; Mac build and authentication open. |
+| BlueprintMCP | Pinned UE 5.4 source and stdio bridge; Mac UAT build and TCP bridge acceptance open. |
+| UmgMcp | Win64 archive and Codex stdio registration; Mac build, widget readback and registration open. |
+| Nwiro | Commercial distribution; Mac vendor availability or equivalent route needs verification. |
+| GeneralBlueprint | User-installed provider; distribution rights and Mac runtime unverified. |
+
+## Epic MCP runtime coverage on macOS
+
+Engine is Epic UE 5.8.4 (CL 58902052), Apple Silicon, disposable TestHost. Coverage is per operation.
+
+| Capability | Windows comparison | Mac evidence and next acceptance |
+| --- | --- | --- |
+| Transport and project ownership | Epic HTTP discovery and targeted client attachment | Live editor argument, executable, listener PID, protocol initialization and three meta-tools verified. |
+| Viewport camera | Epic EditorAppToolset camera readback | Real GetCameraTransform returned location, rotation and scale in NullRHI and rendered editor sessions. |
+| Editor state, logs, object, actor and scene | Epic and other providers cover different operations | Toolsets advertised. Verify each needed read/write and PIE operation on real project state. |
+| Blueprint | Monolith and compatibility providers cover graph readback | Epic BlueprintTools advertised. Need a known graph and round-trip graph proof. |
+| AnimBP | Monolith supplies node-level graph and runtime animation queries | Mac graph and runtime evidence pending. Use a complementary provider where the Epic schema lacks the operation. |
+| Niagara | Windows has a scoped native Niagara Toolset workflow | Engine ships NiagaraToolsets. The editor-only test did not enable it. Verify summary, topology, parameter edit, compile and re-open on Mac. |
+| UMG | UmgMcp provides typed widget tree operations | Equivalent route and real tree readback pending. |
+| Data tables, assets, materials, skeletal and static meshes, curves, textures, strings | Per-provider capability catalog | Epic toolsets advertised in this host. Actual results and edits pending. |
+| Provider install, fallback and client registration | Pinned Windows catalog and capability gates | Project-attributed Epic attachment verified. Third-party installation, fallback and client registration remain open. |

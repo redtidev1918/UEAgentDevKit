@@ -1,6 +1,7 @@
 """Read-only discovery for an explicitly selected loopback MCP endpoint."""
 
 import asyncio
+import sys
 from urllib.parse import urlsplit
 
 
@@ -17,6 +18,7 @@ def probe(url):
     ):
         raise ValueError("Supply an HTTP loopback MCP endpoint with an explicit port")
     try:
+        import httpx
         from mcp import ClientSession
         from mcp.client.streamable_http import streamablehttp_client
     except ImportError as error:
@@ -24,7 +26,10 @@ def probe(url):
 
     async def discover():
         async with asyncio.timeout(10):
-            async with streamablehttp_client(url) as streams, ClientSession(*streams[:2]) as session:
+            options = {}
+            if sys.platform == "darwin":
+                options["httpx_client_factory"] = lambda **kwargs: httpx.AsyncClient(trust_env=False, **kwargs)
+            async with streamablehttp_client(url, **options) as streams, ClientSession(*streams[:2]) as session:
                 initialized = await session.initialize()
                 reply = await session.list_tools()
                 return {

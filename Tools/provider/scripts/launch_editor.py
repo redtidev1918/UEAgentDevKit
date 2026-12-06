@@ -18,6 +18,8 @@ import discover
 
 LAUNCHER_DATA = Path(os.environ.get("ProgramData", r"C:\ProgramData")) / \
     "Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+MAC_EDITOR = Path("Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor")
+WIN_EDITOR = Path("Engine/Binaries/Win64/UnrealEditor.exe")
 DEFAULT_TIMEOUT = 300
 NO_WINDOW = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
 
@@ -88,14 +90,22 @@ def candidate_engines(version=None, association=None, installs=None):
 
 def resolve_engine(project, explicit=None, installs=None):
     """Actual engine root for a project: explicit > launcher > registry association."""
+    if sys.platform == "darwin" and not explicit:
+        association = str(discover.read_json(project).get("EngineAssociation") or "")
+        explicit = os.environ.get("UE5_ROOT")
+        if not explicit and re.fullmatch(r"\d+\.\d+", association):
+            explicit = Path("/Users/Shared/Epic Games") / f"UE_{association}"
+        if not explicit:
+            raise LaunchError("engine", "Supply --engine or set UE5_ROOT on macOS")
     if explicit:
         try:
             engine = Path(explicit).resolve(strict=True)
         except OSError as exc:
             raise LaunchError("engine", f"Explicit engine path is unavailable: {exc}",
                               engine=str(explicit)) from exc
-        if not (engine / "Engine/Binaries/Win64/UnrealEditor.exe").is_file():
-            raise LaunchError("engine", "Explicit engine lacks UnrealEditor.exe", engine=str(engine))
+        executable = MAC_EDITOR if sys.platform == "darwin" else WIN_EDITOR
+        if not (engine / executable).is_file():
+            raise LaunchError("engine", f"Explicit engine lacks {executable.name}", engine=str(engine))
         return engine
     config = discover.read_json(project)
     association = str(config.get("EngineAssociation") or "").strip()
@@ -121,16 +131,15 @@ def running_editors(project, snap=None):
     snap = snap or discover.snapshot()
     return [{"pid": int(p["ProcessId"]), "exe": p.get("ExecutablePath"),
              "command_line": p.get("CommandLine")}
-            for p in snap["processes"] if discover.project_matches(p.get("CommandLine"), project)]
+            for p in snap["processes"] if discover.process_matches(p, project)]
 
 
 def ambiguous_listeners(project, snap, candidates, provider_hints=()):
     other_editors = set()
     for process in snap["processes"]:
-        command = process.get("CommandLine")
-        paths = discover.project_paths(command)
+        paths = discover.process_projects(process)
         if (len(paths) == 1 and paths[0].is_absolute() and paths[0].is_file()
-                and not discover.project_matches(command, project)):
+                and not discover.process_matches(process, project)):
             other_editors.add(int(process["ProcessId"]))
     # The target's old log can mention a local port now owned by another project.
     return [row["url"] for row in candidates
@@ -140,7 +149,7 @@ def ambiguous_listeners(project, snap, candidates, provider_hints=()):
 
 
 def launch_command(engine, project, extra=()):
-    exe = Path(engine) / "Engine/Binaries/Win64/UnrealEditor.exe"
+    exe = Path(engine) / (MAC_EDITOR if sys.platform == "darwin" else WIN_EDITOR)
     return [str(exe), str(project), "-log", *extra]
 
 
@@ -232,12 +241,20 @@ def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEO
         return {**report, "action": "planned"}
     inventory = discover.discover(project, engine)
     occupied = ambiguous_listeners(project, snap, inventory["http_candidates"], provider_hints)
-    if occupied or inventory["editor_pids"]:
+    unknown_mac_editor = sys.platform == "darwin" and any(
+        len(paths := discover.process_projects(process)) != 1 or not paths[0].is_file()
+        for process in snap["processes"]
+    )
+    if occupied or inventory["editor_pids"] or unknown_mac_editor:
         raise LaunchError("reuse", "Project discovery sees an active listener or editor but its process identity is ambiguous. Retry from the desktop session.", candidates=occupied)
     log_dir = project.parent / "Saved/MCPLaunch"
     log_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     launch_log = log_dir / f"{project.stem}-{stamp}.log"
+    editor_log = project.parent / "Saved/Logs" / (project.stem + ".log")
+    if sys.platform == "darwin":
+        editor_log.parent.mkdir(parents=True, exist_ok=True)
+        report["command"].append(f"-AbsLog={editor_log}")
     started_at = time.time()
     stream = launch_log.open("wb")
     try:
@@ -256,7 +273,6 @@ def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEO
     except LaunchError as exc:
         exc.details["launch_log"] = str(launch_log)
         exc.details["log_tail"] = log_tail(launch_log)
-        editor_log = project.parent / "Saved/Logs" / (project.stem + ".log")
         exc.details.update(startup_diagnostics(editor_log, started_at, engine_minor(version)))
         raise
     return {**report, **ready}

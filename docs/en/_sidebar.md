@@ -22,6 +22,7 @@
 - Reference
   - [CLI commands](/en/Reference/CLI.md)
   - [Current support matrix](/en/Reference/COMPATIBILITY.md)
+  - [Platform feature parity](/en/Reference/FEATURE_PARITY.md)
   - [Historical runtime acceptance](/en/Reference/ACCEPTANCE_HISTORY.md)
 
 - Developer architecture

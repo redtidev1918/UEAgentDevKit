@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
+from urllib.parse import urlsplit
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -112,7 +114,12 @@ async def read_epic_niagara(session, asset=None):
 
 async def probe(args):
     if args.transport == "http":
-        transport = streamablehttp_client(args.endpoint, headers=http_headers(args))
+        options = {}
+        if sys.platform == "darwin" and urlsplit(args.endpoint).hostname in {"127.0.0.1", "localhost", "::1"}:
+            import httpx
+
+            options["httpx_client_factory"] = lambda **kwargs: httpx.AsyncClient(trust_env=False, **kwargs)
+        transport = streamablehttp_client(args.endpoint, headers=http_headers(args), **options)
     else:
         transport = stdio_client(StdioServerParameters(command=args.endpoint, args=args.arguments))
     async with transport as streams:

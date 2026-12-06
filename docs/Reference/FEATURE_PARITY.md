@@ -1,0 +1,71 @@
+# Windows 与 macOS 功能对等
+
+专项将 Windows x64 和 Apple Silicon 都作为一等平台。发布版当前支持范围见兼容性矩阵。下表逐项记录平台实现与验收。Windows 证据仅适用于记录的引擎、Provider 和场景。待验收项目需在目标平台运行真实 UE，保留日志和报告。CI 与替身引擎用于回归和分发检查。
+
+| Windows 基准和公开入口 | 平台依赖 | macOS 实现与验收 |
+| --- | --- | --- |
+| CLI、Skills 与离线手册，`setup --skills-dir` | Python wheel、sdist 和客户端 Skills 目录 | 已在 Apple Silicon 安装 GitHub wheel 与 PyPI 版本并校验报告。Skills 有 CI，待验证真实客户端加载。 |
+| 引擎及工程识别，`doctor` 与 Profile | 注册表、Launcher、编辑器进程与 PowerShell | 已用 UE 5.8.4 验证指定工程和引擎。Launcher 发现、运行中工程身份及选择器待补齐。 |
+| 文件关联和桌面脚本，`association`、Connect、Test-Play | 注册表、Shell verb、junction、cmd、PowerShell | 待评估 Launch Services 和原生选择器，保留 Windows 脚本和入口。 |
+| 原生 UBT、`run --native`、`check-report` | UBT 入口、编辑器路径及进程组清理 | 真实 UE 5.8.4、Xcode 27.2 编译链接通过，NullRHI 执行 `DevKit.Observation.ActorLocation` 成功并导出 JSON，编辑器正常退出。 |
+| Provider 发现和编辑器复用，`doctor --mcp`、`connect` | CIM、TCP 监听归属、参数身份、网关文件、Saved 日志 | 开发分支已在 UE 5.8.4 上通过 Epic MCP 的工程参数、编辑器路径、回环监听 PID 和工具调用验证。其他 Provider 待验收。 |
+| Provider 启用、安装与回退，`connect --auto-enable/--build-source/--no-install` | 平台白名单、Win64 目录、Build ID、RunUAT、回滚和路由 | 待实现。优先引擎自带 Epic MCP，缺少 Mac 发布物时评估固定源码构建。 |
+| Provider 注册和传输 | Codex/Claude、HTTP、stdio、鉴权文件、动态端口 | 需验证客户端加载、工程归属与真实工具调用。覆盖 Epic MCP、Monolith、PinWright、BlueprintMCP、UmgMcp 和已登记可选 Provider。 |
+| 编辑器控制与输入，`pie-lab`、`pie`、`scenario`、`uap-lab` | Editor MCP、UnrealAgentPlayer、Remote Control、启动与 PID 归属 | 待验收真实 PIE 生命周期和 Gameplay 读回。 |
+| 蓝图、动画图、动画资产、运行时姿态与 `verify-animation` | Provider 读回、资产路径、Profile | 待按 Windows 证据对照连线、输出姿态和运行时断言。 |
+| Niagara、UMG、材质、关卡、数据表和资产、Control Rig | UE 原生 Toolsets 和第三方能力门禁 | 待逐项真实读回，保留 Provider 限制。 |
+| 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | 待验收 Mac 资产命令行和 PCK 分发回归，保留安全门禁。 |
+| 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 待在 Mac 编译共享插件并验证帧、音频、解码和哈希。 |
+| 窗口枚举和采集，`windows`、`media windows/window/record` | HWND、Win32 归属和句柄、OBS、实验性 WGC | 待评估 ScreenCaptureKit 和 OBS，验证准确选窗与权限。Windows WGC 维持实验性。 |
+| 时间线、视频对照、逐帧与视觉校验，`timeline`、`compare`、`media analyze/check-frames/compare-video` | FFmpeg/FFprobe、时间归一、清单和接触表 | 待使用真实 Mac 采集验证音轨、帧顺序、解码和事件对齐。 |
+| Cook、构建、Win64 Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | 待实现 Mac UAT 和应用包检查，实测 Cook、Shipping 启动及接受/拒绝。 |
+| 磁盘策略、预检、卷预留、运行和缓存生命周期 | Windows 文件锁和句柄、UBA、移动盘、Zen/DDC | 已验收 SSD 预检、原生运行、显式 Zen 与文件系统 DDC 落盘。日志轮转、清理、跨卷行为待验收。 |
+| 审计、LFS 保护、去重、迁移、归档、验证、释放和恢复 | Git/LFS、重解析点、Windows 排他锁、已分配空间及设备名 | 待按 POSIX/APFS 实现，保留清单、哈希与删除保护，在实际移动盘验收。 |
+| 诊断、多人、Insights、代码导航、渲染计时 | Gauntlet、clangd、Insights、D3D12/RenderDoc/ETW/PresentMon | 待使用 UE 原生能力和 macOS 工具复验。等价替代与仍缺失的测量分开记录。 |
+
+共享路由、插件计划、协议和报告。平台层负责可执行文件与模块路径、进程和监听归属、文件句柄、原生采集与打包。Provider 验收需确认 PID、工程、引擎和实际工具结果。
+
+按 Provider、编辑器与资产、视觉证据、Cook 与生命周期、性能和全量回归的次序推进。沿用两端 CI，留存真实日志、配置、JSON 和采集物。局部受阻时在对应行记录原因、替代方案和剩余工作。
+
+见[当前兼容性矩阵](COMPATIBILITY.md)与[历史 Windows 实机验收](ACCEPTANCE_HISTORY.md)。
+
+## v0.11.0 里程碑
+
+| 里程碑 | 范围 |
+| --- | --- |
+| M0 | 审计 Windows 工作流、依赖、测试及证据。 |
+| M1 | 平台适配、Provider 发现、启用、安装和回退。 |
+| M2 | 编辑器控制、蓝图、AnimBP 和 Niagara。 |
+| M3 | 截图、录制、音频和视觉分析。 |
+| M4 | Cook、Shipping、工程清理、备份和恢复。 |
+| M5 | 双平台实机回归、文档、性能与发布。 |
+
+优先使用 UE 原生能力，其次复用成熟开源实现，确有需要时编写原生平台后端。发现真实平台耦合时再提取共享边界。未来新增正式能力需同时考虑两端。
+
+## 各 Provider 状态
+
+| Provider | macOS 路线与证据 |
+| --- | --- |
+| Epic MCP | 引擎内置实验插件，Mac 已实测相机读回，Niagara 待验收。 |
+| Monolith | 目录提供 Win64 制品，Mac 制品或固定源码构建及蓝图读回待验。 |
+| PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。 |
+| BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。 |
+| UmgMcp | Win64 制品和 Codex stdio 登记，Mac 构建、控件读回和登记待验。 |
+| Nwiro | 商业分发，需确认厂商 Mac 支持或等价方案。 |
+| GeneralBlueprint | 用户自装，分发权利与 Mac 实机能力未核实。 |
+
+## Epic MCP 的 macOS 实机覆盖
+
+环境为 Apple Silicon、Epic UE 5.8.4（CL 58902052）及可清理 TestHost。证据按操作计。
+
+| 能力 | Windows 对照 | Mac 证据与待验项 |
+| --- | --- | --- |
+| 传输与工程归属 | Epic HTTP 发现、目标客户端连接 | 已核对工程参数、编辑器路径和监听 PID，完成协议初始化并列出三个元工具。 |
+| 视口相机 | Epic EditorAppToolset 相机读回 | NullRHI 和渲染编辑器会话均实际返回位置、旋转和缩放。 |
+| 编辑器状态、日志、对象、Actor、场景 | Epic 与其他 Provider 各有能力 | 已列出工具集，待逐项验证读写和 PIE 操作。 |
+| 蓝图 | Monolith 和兼容 Provider 提供图读回 | Epic 已列出 BlueprintTools，待用已知资产验证图及连线。 |
+| AnimBP | Monolith 提供节点级图和运行时动画读回 | Mac 图与运行时证据待验。Epic 缺少的操作可由其他 Provider 补齐。 |
+| Niagara | Windows 已验收特定原生 Niagara Toolset 工作流 | 引擎内含 NiagaraToolsets，本次相机测试未启用。待实测概要、拓扑、参数写回、编译和重开。 |
+| UMG | UmgMcp 提供控件树读写 | 等价路线及实际控件树读回待验。 |
+| 数据表、资产、材质、骨骼和静态网格、曲线、纹理、字符串 | 按 Provider 能力目录 | Epic 已列出对应工具集，真实结果和编辑待验。 |
+| Provider 安装、回退、客户端注册 | 固定 Windows 目录和能力门禁 | Epic 工程归属与连接已验。第三方安装、回退和客户端注册待验。 |

@@ -251,7 +251,8 @@ def auto(args):
     v = snapshot["build_version"]
     version = ".".join(str(v[k]) for k in ("MajorVersion", "MinorVersion", "PatchVersion"))
     model = routing.load()
-    module_file = Path("Binaries/Win64/UnrealEditor.modules")
+    platform = "Mac" if sys.platform == "darwin" else "Win64"
+    module_file = Path("Binaries") / platform / "UnrealEditor.modules"
     engine_modules = engine / "Engine" / module_file
     engine_build = read_json(engine_modules).get("BuildId") if engine_modules.is_file() else None
     def assert_closed():
@@ -655,16 +656,24 @@ def main():
         if not args.local_ddc.is_dir():
             parser.error("--local-ddc must be an existing directory")
     if args.project is None:
-        picker = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
-                  "Add-Type -AssemblyName System.Windows.Forms;"
-                  "$d=New-Object Windows.Forms.OpenFileDialog;"
-                  "$d.Filter='Unreal project (*.uproject)|*.uproject';"
-                  "try { if($d.ShowDialog() -eq 'OK'){$d.FileName} } finally {$d.Dispose()}")
-        selected = subprocess.check_output(["powershell.exe", "-NoProfile", "-STA", "-Command", picker],
-                                           encoding="utf8").strip()
+        if sys.platform == "darwin":
+            picker = ('try\n'
+                      'return POSIX path of (choose file with prompt "Choose an Unreal project")\n'
+                      'on error number -128\nreturn ""\nend try')
+            command = ["/usr/bin/osascript", "-e", picker]
+        else:
+            picker = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);"
+                      "Add-Type -AssemblyName System.Windows.Forms;"
+                      "$d=New-Object Windows.Forms.OpenFileDialog;"
+                      "$d.Filter='Unreal project (*.uproject)|*.uproject';"
+                      "try { if($d.ShowDialog() -eq 'OK'){$d.FileName} } finally {$d.Dispose()}")
+            command = ["powershell.exe", "-NoProfile", "-STA", "-Command", picker]
+        selected = subprocess.check_output(command, encoding="utf8").strip()
         if not selected:
             return 2
         args.project = Path(selected)
+        if args.project.suffix.lower() != ".uproject":
+            parser.error("Choose an Unreal .uproject file")
     if args.capability == "auto" and args.provider != "auto":
         parser.error("Select --capability with an explicit provider")
     if args.asset and args.capability not in ("blueprint", "animgraph", "niagara"):
