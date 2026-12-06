@@ -19,6 +19,6 @@ Prefer build intermediates from retired targets over those used for active incre
 
 For ambiguous files, duplicate debug symbols or a restore workspace ready for retirement, follow the [cleanup and recovery guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html). The installed distribution also includes `share/ueagentdevkit/manual/Guides/HYGIENE.md`.
 
-On the Mac parity branch, use the same package candidate commands and test the staged `launcher`. Keep the project, temporary directory, caches and output on the SSD. Verify a restored capture buffer against its archive digest. For Mac scratch release require the approved plan hash and revalidate the archived bytes, file identity and open handles. Mac package retirement still needs separate validation.
+On the Mac parity branch, use the same package candidate commands and test the staged `launcher`. Keep the project, temporary directory, caches and output on the SSD. Verify a restored capture buffer against its archive digest. For Mac scratch release require the approved plan hash and revalidate the archived bytes, file identity and open handles. For Mac package retirement verify the manifest and exclude running bundle processes and open stage files.
 
 Use the Mac Asset Registry scan in a closed disposable lab and keep the JSON report and commandlet log together on the SSD.

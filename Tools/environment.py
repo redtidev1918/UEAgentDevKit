@@ -22,9 +22,21 @@ def find_engine(association, explicit):
         return Path(explicit or os.environ["UE5_ROOT"]).resolve()
     if sys.platform == "darwin":
         if re.fullmatch(r"\d+\.\d+", association):
-            candidate = Path("/Users/Shared/Epic Games") / f"UE_{association}"
-            if (candidate / "Engine/Build/Build.version").is_file():
-                return candidate.resolve()
+            app = "UE_" + association
+            default = Path("/Users/Shared/Epic Games") / app
+            manifest = Path.home() / "Library/Application Support/Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+            candidates = {default.resolve()} if (default / "Engine/Build/Build.version").is_file() else set()
+            if manifest.is_file():
+                for entry in read_json(manifest).get("InstallationList", []):
+                    location = entry.get("InstallLocation")
+                    if entry.get("AppName") == app and location and Path(location).is_absolute():
+                        root = Path(location).resolve()
+                        if (root / "Engine/Build/Build.version").is_file():
+                            candidates.add(root)
+            if len(candidates) == 1:
+                return candidates.pop()
+            if candidates:
+                raise ValueError("Multiple macOS engines match EngineAssociation; specify --engine")
         raise ValueError("Supply --engine or set UE5_ROOT for this EngineAssociation on macOS")
     if sys.platform != "win32":
         raise ValueError("Unreal project inspection requires Windows or macOS")

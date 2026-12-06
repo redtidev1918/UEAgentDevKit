@@ -5,7 +5,7 @@
 | Windows 基准和公开入口 | 平台依赖 | macOS 实现与验收 |
 | --- | --- | --- |
 | CLI、Skills 与离线手册，`setup --skills-dir` | Python wheel、sdist 和客户端 Skills 目录 | 已在 Apple Silicon 安装 GitHub wheel 与 PyPI 版本并校验报告。Skills 有 CI，待验证真实客户端加载。 |
-| 引擎及工程识别，`doctor` 与 Profile | 注册表、Launcher、编辑器进程与 PowerShell | 已用 UE 5.8.4 验证指定工程和引擎。Launcher 发现、运行中工程身份及选择器待补齐。 |
+| 引擎及工程识别，`doctor` 与 Profile | 注册表、Launcher、编辑器进程与 PowerShell | 已用 UE 5.8.4 验证指定工程和引擎。Launcher 清单识别已实现并通过回归。本机清单缺少当前 UE 5.8.4 与其他已挂载引擎的有效条目，实机自动发现与交互选择器待验。 |
 | 文件关联和桌面脚本，`association`、Connect、Test-Play | 注册表、Shell verb、junction、cmd、PowerShell | 待评估 Launch Services 和原生选择器，保留 Windows 脚本和入口。 |
 | 原生 UBT、`run --native`、`check-report` | UBT 入口、编辑器路径及进程组清理 | 真实 UE 5.8.4、Xcode 27.2 编译链接通过，NullRHI 执行 `DevKit.Observation.ActorLocation` 成功并导出 JSON，编辑器正常退出。 |
 | Provider 发现和编辑器复用，`doctor --mcp`、`connect` | CIM、TCP 监听归属、参数身份、网关文件、Saved 日志 | 开发分支已在 UE 5.8.4 上通过 Epic MCP 的工程参数、编辑器路径、回环监听 PID 和工具调用验证。其他 Provider 待验收。 |
@@ -16,11 +16,11 @@
 | Niagara、UMG、材质、关卡、数据表和资产、Control Rig | UE 原生 Toolsets 和第三方能力门禁 | 待逐项真实读回，保留 Provider 限制。 |
 | 资产和 PCK 检查，`inspector`、`hygiene assets`、`pck` | 隔离 UE 命令行、进程保护、路径假设和离线解析 | Mac Asset Registry 命令行已在 SSD 宿主枚举保存的 UMG 资产及引用关系，PCK 分发回归单独验证。 |
 | 编辑器内截图、视口视频与混音，`setup --capture-project`、`record`、`mux` | ViewportCapture C++ 插件、UE 渲染和音频、FFmpeg | 已在 Apple Silicon UE 5.8.4 渲染 PIE 编译运行共享插件，验证截图、H.264/AAC 解码和主混音静音区间。约 6 秒含 107 个不同源帧，平均 17.84 fps。编码片尾触发冻结检测，严格引擎帧连续性未通过，画面质量仍待复核。独立双事件标记实验测得音频落后解码画面 101.7 ms 与 28.4 ms。Mac 改用采集时钟调度后，同一标记测试由 19.74 提升到 29.83 源帧每秒，复测偏移为 144.4 ms 与 28.4 ms。同步容差和双平台验收待完成。 |
-| 窗口枚举和采集，`windows`、`media windows/window/record` | Win32/WGC、macOS ScreenCaptureKit、OBS WebSocket | Apple Silicon UE 5.8.4 已核对可执行文件、PID 和窗口 ID。OBS 录出 6.2 秒、30 fps，含两次游戏音效与间隔静音，起始冻结待复核。ScreenCaptureKit 已录到应用声音，但多次未达到请求的视频时长。Windows WGC 仍属实验性。 |
+| 窗口枚举和采集，`windows`、`media windows/window/record` | Win32/WGC、macOS ScreenCaptureKit、OBS WebSocket | Apple Silicon UE 5.8.4 已核对可执行文件、PID 和窗口 ID。OBS 录出 6.2 秒、30 fps，含两次游戏音效与间隔静音，起始冻结待复核。录制器不切换前台后，ScreenCaptureKit 实测交付 181 个完整源帧、6.14 秒、29.5 fps，含两次游戏音效及静音。原生与成片帧数一致，时间戳单调。画面相似度告警与外部音画同步待验。Windows WGC 仍属实验性。 |
 | 时间线、视频对照、逐帧与视觉校验，`timeline`、`compare`、`media analyze/check-frames/compare-video` | FFmpeg/FFprobe、时间归一、清单和接触表 | 待使用真实 Mac 采集验证音轨、帧顺序、解码和事件对齐。 |
-| Cook、构建、Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | Apple Silicon UE 5.8.4 原生编译、Cook 和分阶段打包通过。本地签名的 ARM64 TestHost 独立启动并渲染模板地图。候选包接受与失败候选拒绝已验证，分发签名与旧包安全回收待验。 |
-| 磁盘策略、预检、卷预留、运行和缓存生命周期 | Windows 文件锁和句柄、UBA、移动盘、Zen/DDC | 已验收 SSD 预检、原生运行、显式 Zen 与文件系统 DDC 落盘。日志轮转、清理、跨卷行为待验收。 |
-| 审计、LFS 保护、去重、迁移、归档、验证、释放和恢复 | Git/LFS、重解析点、文件排他访问和实际分配空间 | macOS 已在 SSD 对真实 UE 采集缓冲区完成计划、归档、验证与恢复，字节及 SHA-256 一致。Mac 手动释放已在 SSD 实测拒绝打开的文件，关闭后释放并还原相同字节。旧包自动回收和跨卷恢复待验。 |
+| Cook、构建、Shipping 和 `hygiene package-*` | RunUAT、目标平台、包体验证、锁和接受流程 | Apple Silicon UE 5.8.4 原生编译、Cook 和分阶段打包通过。本地签名的 ARM64 TestHost 独立启动并渲染模板地图。候选包接受与失败候选拒绝已验证，已实测拒绝回收正在运行的候选包副本，退出后回收成功。分发签名待验。 |
+| 磁盘策略、预检、卷预留、运行和缓存生命周期 | Windows 文件锁和句柄、UBA、移动盘、Zen/DDC | 已验收 SSD 预检、原生运行、显式 Zen 与文件系统 DDC 落盘。Mac 日志轮转和卷占用互斥已通过回归。跨卷实机行为待验。 |
+| 审计、LFS 保护、去重、迁移、归档、验证、释放和恢复 | Git/LFS、重解析点、文件排他访问和实际分配空间 | macOS 已在 SSD 对真实 UE 采集缓冲区完成计划、归档、验证与恢复，字节及 SHA-256 一致。Mac 手动释放已在 SSD 实测拒绝打开的文件，关闭后释放并还原相同字节。旧包安全回收已实测。跨卷恢复待验。 |
 | 诊断、多人、Insights、代码导航、渲染计时 | Gauntlet、clangd、Insights、D3D12/RenderDoc/ETW/PresentMon | 待使用 UE 原生能力和 macOS 工具复验。等价替代与仍缺失的测量分开记录。 |
 
 共享路由、插件计划、协议和报告。平台层负责可执行文件与模块路径、进程和监听归属、文件句柄、原生采集与打包。Provider 验收需确认 PID、工程、引擎和实际工具结果。

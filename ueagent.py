@@ -198,7 +198,7 @@ def execute(args):
         + json.dumps(result, ensure_ascii=False, indent=2) + "\n\nSee commands.jsonl, environment.json, build.log, editor.log, mcp.json and Automation/index.json for completed stages.\n", encoding="utf-8")
     print(json.dumps(result))
     finish(folder, result["status"], environment="environment.json", report="report.md")
-    if result["status"] == "PASS" and not mac:
+    if result["status"] == "PASS":
         from Tools.Hygiene.lifecycle import rotate_automation_logs
         try:
             rotate_automation_logs(folder, project, test, monitor.settings)

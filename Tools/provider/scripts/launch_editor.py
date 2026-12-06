@@ -91,12 +91,13 @@ def candidate_engines(version=None, association=None, installs=None):
 def resolve_engine(project, explicit=None, installs=None):
     """Actual engine root for a project: explicit > launcher > registry association."""
     if sys.platform == "darwin" and not explicit:
+        from Tools.environment import find_engine
+
         association = str(discover.read_json(project).get("EngineAssociation") or "")
-        explicit = os.environ.get("UE5_ROOT")
-        if not explicit and re.fullmatch(r"\d+\.\d+", association):
-            explicit = Path("/Users/Shared/Epic Games") / f"UE_{association}"
-        if not explicit:
-            raise LaunchError("engine", "Supply --engine or set UE5_ROOT on macOS")
+        try:
+            explicit = find_engine(association, None)
+        except (OSError, ValueError) as exc:
+            raise LaunchError("engine", str(exc), association=association) from exc
     if explicit:
         try:
             engine = Path(explicit).resolve(strict=True)

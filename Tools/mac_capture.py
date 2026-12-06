@@ -12,7 +12,7 @@ try:
     import objc
     import Quartz
     import ScreenCaptureKit as SCK
-    from AppKit import NSApplication
+    from AppKit import NSApplication, NSApplicationActivationPolicyProhibited
     from Foundation import NSDate, NSObject, NSRunLoop, NSURL
 except ImportError as exc:
     raise ValueError("Install ueagentdevkit[media] for macOS window capture") from exc
@@ -65,12 +65,21 @@ def window_matches(executable):
     return matches
 
 
+def _owns_window(pid, window_id):
+    windows = Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionIncludingWindow, window_id)
+    return any(
+        window.get(Quartz.kCGWindowNumber) == window_id and window.get(Quartz.kCGWindowOwnerPID) == pid
+        for window in windows or ()
+    )
+
+
 def record_window(ff, args, dest, info):
     if not hasattr(SCK, "SCRecordingOutput"):
         raise ValueError("Independent ScreenCaptureKit recording requires macOS 15 or later")
     if args.encoder != "libx264":
         raise ValueError("Use --encoder libx264 on macOS")
-    NSApplication.sharedApplication()
+    # Initializing AppKit must leave the captured app active in Stage Manager.
+    NSApplication.sharedApplication().setActivationPolicy_(NSApplicationActivationPolicyProhibited)
     targets = [window for identity, window in window_matches(args.exe) if identity == info["target"]]
     if len(targets) != 1:
         raise ValueError("Selected Unreal window disappeared or changed owner")
@@ -135,7 +144,7 @@ def record_window(ff, args, dest, info):
         deadline = time.monotonic() + args.seconds
         while not delegate.finished.is_set() and (remaining := deadline - time.monotonic()) > 0:
             _wait(delegate.finished, min(0.5, remaining))
-            if not owner.is_running() or not any(identity == info["target"] for identity, _ in window_matches(args.exe)):
+            if not owner.is_running() or not _owns_window(args.pid, args.hwnd):
                 raise ValueError("Selected Unreal window disappeared or changed owner during capture")
         if delegate.finished.is_set():
             raise ValueError(delegate.failure or "ScreenCaptureKit stopped recording before the requested interval")

@@ -1,6 +1,8 @@
 """Exercise storage failures with small staged files and real Windows file handles."""
 import json
 import plistlib
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +27,32 @@ def test_mac_stage_resolves_project_bundle(tmp_path, monkeypatch):
     assert packages.mac_launcher(tmp_path / "stage", "Game") == launcher
     with pytest.raises(ValueError, match="one runnable"):
         packages.mac_launcher(tmp_path / "stage", "Unknown")
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS bundle retirement")
+def test_mac_retirement_preserves_live_stage(tmp_path, monkeypatch):
+    from Tools.Hygiene import packages, recovery
+    from Tools.Hygiene.lifecycle import save
+
+    monkeypatch.setattr(recovery, "ART", tmp_path)
+    key = uuid.uuid4().hex
+    run = tmp_path / key
+    stage = run / "stage"
+    launcher = stage / "Mac/Game.app/Contents/MacOS/Game"
+    launcher.parent.mkdir(parents=True)
+    shutil.copyfile("/bin/sleep", launcher)
+    launcher.chmod(0o755)
+    save(run / "lifecycle.json", dict(kind="shipping-candidate", state="READY", dirty=False, head="fixture"))
+    save(run / "files.json", packages.inventory(stage))
+    with subprocess.Popen([str(launcher), "60"]) as running:
+        try:
+            with pytest.raises(ValueError, match="active package"):
+                packages.retire(tmp_path, key)
+            assert launcher.exists()
+        finally:
+            running.terminate()
+    assert packages.retire(tmp_path, key) == "retired"
+    assert not stage.exists()
 
 
 def test_policy_precedence_and_budget(tmp_path, monkeypatch):
@@ -108,7 +136,7 @@ def test_rollover_and_failure(tmp_path, monkeypatch):
     assert (edited / "Example.exe").exists()
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="NT verified-handle removal")
+@pytest.mark.skipif(sys.platform not in {"win32", "darwin"}, reason="Native verified file removal")
 def test_bounded_verbose_logs(tmp_path, monkeypatch):
     from Tools.Hygiene import recovery, lifecycle
     monkeypatch.setattr(recovery, "ART", tmp_path)
@@ -129,7 +157,7 @@ def test_bounded_verbose_logs(tmp_path, monkeypatch):
     assert sizes[-1][1] - sizes[-2][1] < 1024
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="NT byte-range locking")
+@pytest.mark.skipif(sys.platform not in {"win32", "darwin"}, reason="Native volume locking")
 def test_volume_competition_and_release(tmp_path, monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     project = tmp_path / "Example.uproject"

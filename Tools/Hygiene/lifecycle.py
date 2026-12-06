@@ -112,9 +112,10 @@ def cache_review(host):
     """List compiler outputs for review after a successful isolated build."""
     errors = []
     entries = []
+    suffixes = {".pch", ".obj", ".o"} if sys.platform == "darwin" else {".pch", ".obj"}
     for path, size in files(host, errors, {".git", ".svn", "content", "saved", "sourceart"}):
         parts = [part.casefold() for part in path.relative_to(host).parts]
-        if path.suffix.lower() in {".pch", ".obj"} and ("intermediate", "build") in zip(parts, parts[1:]):
+        if path.suffix.lower() in suffixes and ("intermediate", "build") in zip(parts, parts[1:]):
             entries.append({"path": str(path), "bytes": size})
     return dict(host=str(host), entries=entries, logical_bytes=sum(x["bytes"] for x in entries),
                 status="incomplete" if errors else "pending review", scan_errors=errors)

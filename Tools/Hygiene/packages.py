@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import plistlib
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -163,9 +164,6 @@ def build(project, root, args, history):
 
 
 def retire(root, key):
-    # ponytail: Keep Mac stages until retirement can exclude running bundle processes and writers.
-    if sys.platform == "darwin":
-        return "retained: macOS package retirement pending"
     if not re.fullmatch("[0-9a-f]{32}", key):
         raise ValueError("Invalid package identity")
     run = guarded(root / key)
@@ -179,6 +177,33 @@ def retire(root, key):
     actual = inventory(stage) if stage.exists() else {}
     if any(manifest.get(name) != sha for name, sha in actual.items()):
         return "retained: contents changed"
+    if sys.platform == "darwin" and stage.exists():
+        from Tools.Hygiene.recovery import check_git_protection, check_idle
+
+        for name in actual:
+            check_git_protection(guarded(stage / name))
+
+        def check_open(folder):
+            opened = subprocess.run(["/usr/sbin/lsof", "-t", "+D", str(folder)],
+                                    capture_output=True, text=True, timeout=60)
+            if opened.stdout or opened.stderr or opened.returncode != 1:
+                raise ValueError("Potential active package process or open file")
+
+        check_idle(run)
+        check_open(stage)
+        staged = guarded(run / (".retiring-" + uuid.uuid4().hex))
+        stage.rename(staged)
+        try:
+            check_open(staged)
+            if inventory(staged) != actual:
+                raise ValueError("Package changed during retirement")
+        except (OSError, ValueError, subprocess.SubprocessError):
+            # Preserve the quarantined copy if another process recreated stage.
+            if not stage.exists() and not stage.is_symlink():
+                staged.rename(stage)
+            raise
+        shutil.rmtree(staged)
+        actual = {}
     # Acquire the executables first. A running game prevents exclusive access.
     from contextlib import ExitStack
     with ExitStack() as stack:

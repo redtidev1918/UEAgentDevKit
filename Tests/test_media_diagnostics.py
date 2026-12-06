@@ -10,6 +10,20 @@ from unittest.mock import Mock
 from Tools import media_diagnostics as media
 
 
+@pytest.mark.skipif(os.sys.platform != "darwin", reason="ScreenCaptureKit is macOS-only")
+def test_mac_window_owner_requires_exact_pid_and_id(monkeypatch):
+    pytest.importorskip("ScreenCaptureKit")
+    from Tools import mac_capture
+
+    quartz = mac_capture.Quartz
+    monkeypatch.setattr(quartz, "CGWindowListCopyWindowInfo", lambda *_: [
+        {quartz.kCGWindowNumber: 42, quartz.kCGWindowOwnerPID: 10},
+    ])
+    assert mac_capture._owns_window(10, 42)
+    assert not mac_capture._owns_window(11, 42)
+    assert not mac_capture._owns_window(10, 43)
+
+
 @pytest.mark.parametrize("kind", ["game_capture", "window_capture"])
 def test_obs_exact_window_guard(kind, monkeypatch):
     monkeypatch.setattr(media, "sys", SimpleNamespace(platform="win32"))

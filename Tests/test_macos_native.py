@@ -12,6 +12,22 @@ from Tools import environment
 pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="macOS CLI and process behavior")
 
 
+def test_mac_launcher_reads_mounted_install_and_ignores_stale_rows(tmp_path, monkeypatch):
+    monkeypatch.delenv("UE5_ROOT", raising=False)
+    monkeypatch.setattr(environment.Path, "home", lambda: tmp_path)
+    engine = tmp_path / "SSD/Epic Games/UE_9.17"
+    build = engine / "Engine/Build"
+    build.mkdir(parents=True)
+    (build / "Build.version").touch()
+    manifest = tmp_path / "Library/Application Support/Epic/UnrealEngineLauncher/LauncherInstalled.dat"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps({"InstallationList": [
+        {"AppName": "UE_9.17", "InstallLocation": str(tmp_path / "unmounted")},
+        {"AppName": "UE_9.17", "InstallLocation": str(engine)},
+    ]}))
+    assert environment.find_engine("9.17", None) == engine
+
+
 def test_mac_editor_pid_with_spaces(monkeypatch):
     monkeypatch.setattr(environment, "command", lambda *argv: (
         "14 /Volumes/Build Drive/UE_5.8/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor\n"
