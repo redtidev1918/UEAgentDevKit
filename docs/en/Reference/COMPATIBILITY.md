@@ -2,7 +2,15 @@
 
 Use Python 3.11+. The existing workflows and runtime evidence in the table below apply to Windows x64. The [historical acceptance record](ACCEPTANCE_HISTORY.md) preserves the engine versions, inputs, measurements and exceptions.
 
-The Apple Silicon preview covers CLI installation, explicit project and engine inspection via `doctor`, `run --native` (Editor Automation / NullRHI), `check-report`, and disk preflight. The GitHub macOS job exercises the Python workflow with a fixture engine. Verify real UE compilation and execution separately using the [macOS runtime steps](../Guides/ENVIRONMENT.md#macos-apple-silicon). Automatic MCP discovery and installation, window capture, Windows file association, and packaging continue to use their Windows workflows.
+## Apple Silicon preview
+
+| Capability | Support and evidence |
+| --- | --- |
+| CLI install, explicit project and engine inspection, disk preflight | Covered by macOS CI. The real TestHost acceptance procedure also checks project identity and tool paths. |
+| Native Editor Automation and report validation | macOS CI uses a fixture to exercise Python orchestration. Run the [UE acceptance procedure](../Guides/ENVIRONMENT.md#macos-apple-silicon) for real compilation and Editor Automation / NullRHI evidence. |
+| Automatic MCP discovery and installation, window capture, Windows file associations and Shipping packaging | Use the existing Windows workflows. |
+
+## Windows x64
 
 | Capability | Delivery and evidence | Boundary |
 | --- | --- | --- |
