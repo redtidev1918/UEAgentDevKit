@@ -1,6 +1,8 @@
 # 当前能力与兼容性
 
-适用于 Windows x64、Python 3.11+ 的 0.8 系列。按所需结果选择入口。引擎小版本、具体输入、测量和例外保存在[历史实机验收](ACCEPTANCE_HISTORY.md)。
+Python 需要 3.11+。下表中的既有工作流与实机证据适用于 Windows x64。引擎小版本、具体输入、测量和例外保存在[历史实机验收](ACCEPTANCE_HISTORY.md)。
+
+Apple Silicon 预览涵盖 CLI 安装、`doctor` 指定工程和引擎、`run --native`（Editor Automation / NullRHI）、`check-report` 与磁盘预检。GitHub macOS 检查使用替身引擎覆盖 Python 流程。真实 UE 的编译和运行需要按 [macOS 实机步骤](../Guides/ENVIRONMENT.md#macos-apple-silicon)单独验收。自动 MCP 发现与安装、窗口采集、Windows 文件关联和打包仍沿用 Windows 工作流。
 
 | 能力 | 交付方式与证据 | 边界 |
 | --- | --- | --- |

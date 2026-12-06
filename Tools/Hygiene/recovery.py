@@ -9,7 +9,6 @@ import shutil
 import subprocess
 import uuid
 import tempfile
-import msvcrt
 import zipfile
 from pathlib import Path
 from contextlib import contextmanager
@@ -126,6 +125,7 @@ def plan(run):
 
 def allocated(path):
     from ctypes import wintypes as w
+    import msvcrt
 
     class Standard(ctypes.Structure):
         _fields_ = [

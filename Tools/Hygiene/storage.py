@@ -37,7 +37,7 @@ def build_logs(run, engine):
     with tempfile.NamedTemporaryFile(dir=logs):
         pass
     version = json.loads((engine / "Build/Build.version").read_text(encoding="utf-8-sig"))
-    if ((version["MajorVersion"], version["MinorVersion"]) == (5, 8)
+    if (os.name == "nt" and (version["MajorVersion"], version["MinorVersion"]) == (5, 8)
             and (engine / "Build/InstalledBuild.txt").exists()):
         rotation_access(Path(os.environ["LOCALAPPDATA"]) / "UnrealBuildTool/Trace.uba")
     return logs
@@ -90,14 +90,20 @@ class VolumeBudget:
 
     def acquire(self):
         """Serialize managed heavy writers sharing an output or temporary volume."""
-        import msvcrt
         directory = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "UEAgentDevKit/locks"
         directory.mkdir(parents=True, exist_ok=True)
         try:
             for device in sorted(self.volumes):
                 handle = self.locks.enter_context((directory / f"volume-{device}.lock").open("a+b"))
-                handle.seek(0)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                if os.name == "nt":
+                    import msvcrt
+
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
             self.close()
             raise ValueError(f"Cannot reserve output volumes: {exc}") from exc

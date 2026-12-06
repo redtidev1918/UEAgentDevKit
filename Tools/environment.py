@@ -1,4 +1,4 @@
-"""Read-only Windows/UE project inspection."""
+"""Read-only Unreal project inspection."""
 import json
 import os
 from pathlib import Path
@@ -7,7 +7,6 @@ import re
 import shutil
 import subprocess
 import sys
-import winreg
 
 
 def read_json(path):
@@ -21,6 +20,16 @@ def command(*args):
 def find_engine(association, explicit):
     if explicit or os.getenv("UE5_ROOT"):
         return Path(explicit or os.environ["UE5_ROOT"]).resolve()
+    if sys.platform == "darwin":
+        if re.fullmatch(r"\d+\.\d+", association):
+            candidate = Path("/Users/Shared/Epic Games") / f"UE_{association}"
+            if (candidate / "Engine/Build/Build.version").is_file():
+                return candidate.resolve()
+        raise ValueError("Supply --engine or set UE5_ROOT for this EngineAssociation on macOS")
+    if sys.platform != "win32":
+        raise ValueError("Unreal project inspection requires Windows or macOS")
+    import winreg
+
     for hive, key, value in [
         (winreg.HKEY_CURRENT_USER, r"SOFTWARE\Epic Games\Unreal Engine\Builds", association),
         (winreg.HKEY_LOCAL_MACHINE, rf"SOFTWARE\EpicGames\Unreal Engine\{association}", "InstalledDirectory"),
@@ -43,6 +52,14 @@ def find_engine(association, explicit):
 
 
 def editors():
+    if sys.platform == "darwin":
+        # ps cannot recover unambiguous argument boundaries from a command line.
+        result = []
+        for line in command("/bin/ps", "-axww", "-o", "pid=,comm=").splitlines():
+            pid, executable = line.split(maxsplit=1)
+            if Path(executable).name in {"UnrealEditor", "UnrealEditor-Cmd"}:
+                result.append(dict(pid=int(pid), project=""))
+        return result
     query = r"""@(Get-CimInstance Win32_Process -Filter "Name LIKE 'UnrealEditor%.exe'" | ForEach-Object {
       $path = [regex]::Match($_.CommandLine, '(?i)"([^"]+\.uproject)"|([^\s"]+\.uproject)')
       [PSCustomObject]@{pid=$_.ProcessId;project=$path.Value.Trim('"')}
@@ -51,6 +68,8 @@ def editors():
 
 
 def inspect(project, explicit):
+    if sys.platform not in {"win32", "darwin"}:
+        raise ValueError("Unreal project inspection requires Windows or macOS")
     if project.suffix.lower() != ".uproject":
         raise ValueError("Expected .uproject")
     desc = read_json(project)
@@ -61,10 +80,13 @@ def inspect(project, explicit):
     release = ".".join(str(version[k]) for k in ("MajorVersion", "MinorVersion", "PatchVersion"))
     if re.fullmatch(r"\d+\.\d+", association) and association != release.rsplit(".", 1)[0]:
         raise ValueError(f"Engine {release} conflicts with {association}")
+    mac = sys.platform == "darwin"
     paths = {key: str(engine / rel) for key, rel in {
-        "build": "Build/BatchFiles/Build.bat", "uat": "Build/BatchFiles/RunUAT.bat",
+        "build": "Build/BatchFiles/Mac/Build.sh" if mac else "Build/BatchFiles/Build.bat",
+        "uat": "Build/BatchFiles/RunUAT.sh" if mac else "Build/BatchFiles/RunUAT.bat",
         "ubt": "Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll",
-        "editor": "Binaries/Win64/UnrealEditor-Cmd.exe"}.items()}
+        "editor": ("Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else
+                   "Binaries/Win64/UnrealEditor-Cmd.exe")}.items()}
     missing = [p for p in paths.values() if not Path(p).is_file()]
     git = ["git", "--no-optional-locks", "-C", str(project.parent)]
     revision = None
@@ -76,4 +98,4 @@ def inspect(project, explicit):
                 paths=paths, missing=missing, modules=desc.get("Modules", []),
                 declared_plugins=desc.get("Plugins", []), editors=editors(), git=revision,
                 python=sys.version.split()[0], platform=platform.platform(),
-                powershell=command("powershell", "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"))
+                powershell=None if mac else command("powershell", "-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"))

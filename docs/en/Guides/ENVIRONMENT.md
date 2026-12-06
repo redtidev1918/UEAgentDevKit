@@ -11,3 +11,34 @@ ueagent association
 Default `association` is read-only. Use `ueagent association --wizard` to review and confirm Windows changes when repair is needed. Open the intended project afterwards to verify the repaired association end to end.
 
 If Automation produced no report, check `editor.log` and `console.log`. Read `build.log` when a native build was needed. If an editor is already open, close the intended instance and leave other projects running.
+
+## macOS Apple Silicon
+
+Use arm64 Python 3.11+, UE for Mac, and an Xcode version supported by that engine. Set `--engine` or `UE5_ROOT` to the installation root containing `Engine/`. A numeric `EngineAssociation` must match the engine's major and minor version. Without an explicit root, the CLI tries `/Users/Shared/Epic Games/UE_<version>`.
+
+Run these commands from the DevKit checkout. Copy the descriptor and source on the first run and reuse the same disposable host afterwards. Close all Unreal Editor instances first. On macOS, the process check reports editor PIDs, and the isolated run requires all editors to be closed.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+
+drive="/Volumes/ExternalSSD"
+engine="$drive/Epic Games/UE_5.8"
+host="$drive/UEAgentLabs/AgentDevTestHost"
+# Keep build output, reports, temporary files, and the local UE cache on the SSD.
+export UEAGENT_ARTIFACTS="$drive/UEAgentLabs/Artifacts"
+export TMPDIR="$drive/UEAgentLabs/tmp"
+mkdir -p "$TMPDIR" "$UEAGENT_ARTIFACTS"
+mkdir -p "$host"
+ueagent hygiene preflight "$host" --peak-gib 2
+if [ ! -f "$host/AgentDevTestHost.uproject" ]; then
+  cp Tools/TestHost/AgentDevTestHost.uproject "$host/"
+  ditto Tools/TestHost/Source "$host/Source"
+fi
+ueagent doctor --project "$host/AgentDevTestHost.uproject" --engine "$engine" --verbose
+env "UE-LocalDataCachePath=$drive/UEAgentLabs/DDC" ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engine" \
+  --test DevKit.Observation.ActorLocation --timeout 900
+```
+
+`doctor` reports the project, version, tool paths, and `missing`. The run prints the report directory first. For acceptance, confirm `PASS` in `result.json` and `Success` for the exact test in `Automation/index.json`. Keep `report.md`, `environment.json`, `build.log`, and `editor.log`. Set `run` to the reported directory to recheck with `ueagent check-report "$run/Automation/index.json" --test DevKit.Observation.ActorLocation`. This Editor Automation / NullRHI test reads back an actor position from C++. The Mac preview keeps Automation logs for manual review.

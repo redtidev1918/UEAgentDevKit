@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an Apple Silicon preview for CLI installation, explicit UE project inspection, disk preflight, native Editor Automation, and report validation. Keep Windows workflows and Windows-only integration paths.
+
 - Add Lean Scenario defaults, incremental UBT checks, volume reservations and sampled disk use. Stage and accept Win64 Shipping candidates under Hygiene. Reuse verified PIE lab inputs and rotate registered logs of repeated successful Automation checks.
 
 - Add event-aligned MP4 comparisons, contact sheets, decode verification and experimental HWND capture. Document native C++ indexing, Insights exports and multiplayer evidence.

@@ -1,4 +1,4 @@
-"""Win64 UE project inspection, isolated Automation, and offline report validation."""
+"""UE project inspection, isolated Automation, and offline report validation."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -6,6 +6,7 @@ import os
 import shutil
 from pathlib import Path
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -53,6 +54,7 @@ def summarize_doctor(env):
 
 def execute(args):
     project = args.project.resolve()
+    mac = sys.platform == "darwin"
     from Tools.Hygiene.recovery import ART
     folder = ART / "Runs" / (datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:8])
     folder.mkdir(parents=True)
@@ -68,7 +70,21 @@ def execute(args):
     def start(argv, output):
         with commands.open("a", encoding="utf-8") as log:
             log.write(json.dumps(argv) + "\n")
-        return subprocess.Popen(argv, stdout=output, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
+        options = {"start_new_session": True} if mac else {"creationflags": subprocess.CREATE_NO_WINDOW}
+        return subprocess.Popen(argv, stdout=output, stderr=subprocess.STDOUT, **options)
+
+    def stop(process, build=False):
+        if process.poll() is None:
+            if mac:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            elif build:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
+            else:
+                process.kill()
+            process.wait(10 if build else None)
 
     from Tools.Hygiene.storage import VolumeBudget
     monitor = None
@@ -90,21 +106,26 @@ def execute(args):
         if missing:
             raise ValueError(f"Missing engine tools: {missing}")
         if any(not Path(p["project"]).is_absolute() or Path(p["project"]).resolve() == project for p in env["editors"]):
+            if mac:
+                raise ValueError("Close running Unreal Editor instances before isolated macOS Automation")
             raise ValueError("An editor has this project name or its project identity is unknown")
         target = args.target or project.stem + "Editor"
         if not re.fullmatch(r"[A-Za-z0-9_]+", target) or not re.fullmatch(r"[A-Za-z0-9_.]+", test):
             raise ValueError("Supply an Editor target and one exact dotted Automation test path")
-        if any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
+        if not mac and any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
             raise ValueError("Unsupported Windows batch path character")
         result["build"] = "incremental UBT" if build_required else "content-only native automation"
         if build_required:
-            build = [env["paths"]["build"], target, "Win64", "Development", f"-Project={project}", "-WaitMutex"]
+            build = [env["paths"]["build"], target, "Mac" if mac else "Win64", "Development",
+                     f"-Project={project}", "-WaitMutex"]
+            if mac:
+                build.insert(0, "/bin/bash")
             engine_dir = Path(env["engine"]) / "Engine"
             from Tools.Hygiene.storage import build_logs
             native_logs = build_logs(folder, engine_dir)
             build.append(f"-Log={native_logs / 'UBT.log'}")
             runtimes = list((engine_dir / "Binaries/ThirdParty/DotNet").glob("*/win-x64/dotnet.exe"))
-            if len(runtimes) == 1 and (engine_dir / "Build/InstalledBuild.txt").exists():
+            if not mac and len(runtimes) == 1 and (engine_dir / "Build/InstalledBuild.txt").exists():
                 build[:1] = [str(runtimes[0]), env["paths"]["ubt"]]
             if args.native or (project == HOST and (Path(env["engine"]) / "Engine/Build/InstalledBuild.txt").exists()):
                 build.append("-NoHotReloadFromIDE")
@@ -113,9 +134,7 @@ def execute(args):
                 try:
                     result["build_exit"] = monitor.wait(build_proc, args.timeout)
                 finally:
-                    if build_proc.poll() is None:
-                        subprocess.run(["taskkill", "/T", "/F", "/PID", str(build_proc.pid)], capture_output=True)
-                        build_proc.wait(10)
+                    stop(build_proc, build=True)
             if result["build_exit"]:
                 raise ValueError("Build failed; inspect build.log")
         engine_log = folder / "editor.log"
@@ -158,9 +177,7 @@ def execute(args):
                     time.sleep(.25)
                 result["editor_exit"] = monitor.wait(proc, max(.01, deadline - time.monotonic()))
             finally:
-                if proc.poll() is None:
-                    proc.kill()
-                    proc.wait()
+                stop(proc)
         index = report_dir / "index.json"
         if index.is_file():
             result["status"] = verdict(read_json(index), test)
@@ -181,7 +198,7 @@ def execute(args):
         + json.dumps(result, ensure_ascii=False, indent=2) + "\n\nSee commands.jsonl, environment.json, build.log, editor.log, mcp.json and Automation/index.json for completed stages.\n", encoding="utf-8")
     print(json.dumps(result))
     finish(folder, result["status"], environment="environment.json", report="report.md")
-    if result["status"] == "PASS":
+    if result["status"] == "PASS" and not mac:
         from Tools.Hygiene.lifecycle import rotate_automation_logs
         try:
             rotate_automation_logs(folder, project, test, monitor.settings)
@@ -259,6 +276,13 @@ def main():
     check.add_argument("--test", required=True)
     args = parser.parse_args()
     try:
+        if sys.platform == "darwin":
+            if args.action == "run" and not args.native:
+                raise ValueError("Use ueagent run --native on macOS")
+            if args.action == "doctor" and args.mcp:
+                raise ValueError("Automatic MCP discovery requires Windows")
+            if args.action == "association":
+                raise ValueError("Windows file association diagnostics require Windows")
         if args.action == "setup":
             from importlib.util import find_spec
             packages = {name: bool(find_spec(name)) for name in ("mcp", "imageio_ffmpeg", "obsws_python", "pywinauto")}

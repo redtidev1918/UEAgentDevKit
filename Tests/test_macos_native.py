@@ -1,0 +1,85 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from Tools import environment
+
+
+pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="macOS CLI and process behavior")
+
+
+def test_mac_editor_pid_with_spaces(monkeypatch):
+    monkeypatch.setattr(environment, "command", lambda *argv: (
+        "14 /Volumes/Build Drive/UE_5.8/Engine/Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor\n"
+        "20 /bin/zsh"
+    ))
+    assert environment.editors() == [{"pid": 14, "project": ""}]
+
+
+def test_mac_native_cli(tmp_path):
+    engine = tmp_path / "Epic Games/UE_5.8/Engine"
+    project = tmp_path / "Isolated Host/AgentDevTestHost.uproject"
+    project.parent.mkdir()
+    project.write_text('{"EngineAssociation":"5.8","Modules":[{"Name":"AgentDevTestHost"}]}')
+    version = engine / "Build/Build.version"
+    version.parent.mkdir(parents=True)
+    version.write_text('{"MajorVersion":5,"MinorVersion":8,"PatchVersion":4}')
+    (version.parent / "InstalledBuild.txt").touch()
+    build = engine / "Build/BatchFiles/Mac/Build.sh"
+    build.parent.mkdir(parents=True)
+    build.write_text('#!/bin/sh\ntest "$1" = AgentDevTestHostEditor && test "$2" = Mac\n')
+    build.chmod(0o755)
+    (build.parent.parent / "RunUAT.sh").touch()
+    ubt = engine / "Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll"
+    ubt.parent.mkdir(parents=True)
+    ubt.touch()
+    editor = engine / "Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor"
+    editor.parent.mkdir(parents=True)
+    case = "DevKit.Observation.ActorLocation"
+    report = json.dumps({"tests": [{"fullTestPath": case, "state": "Success"}]})
+    editor.write_text(f'''#!/bin/sh
+for arg do
+    case "$arg" in
+        -ReportExportPath=*) report_dir="${{arg#*=}}" ;;
+        "-ExecCmds=Automation RunTests {case};Quit") requested=yes ;;
+    esac
+done
+test "$requested" = yes && test -n "$report_dir" || exit 2
+mkdir -p "$report_dir"
+printf '%s\\n' '{report}' > "$report_dir/index.json"
+''')
+    editor.chmod(0o755)
+    artifacts = tmp_path / "Artifacts"
+    source = Path(__file__).resolve().parents[1] / "ueagent.py"
+    installed = os.getenv("UEAGENT_TEST_CLI")
+    cli = [installed] if installed else [sys.executable, str(source)]
+
+    def invoke(*args):
+        return subprocess.run([*cli, *args], cwd=tmp_path, check=True, text=True,
+                              capture_output=True, env=dict(os.environ, UEAGENT_ARTIFACTS=str(artifacts),
+                                                           UEAGENT_RESERVE_GIB="0")).stdout
+
+    identity = ("--project", str(project), "--engine", str(engine.parent))
+    doctor = json.loads(invoke("doctor", *identity, "--verbose"))
+    assert doctor["project"] == str(project.resolve())
+    assert doctor["version"] == "5.8.4"
+    assert doctor["missing"] == []
+    assert doctor["paths"]["editor"] == str(editor.resolve())
+    folder = Path(invoke("run", "--native", *identity, "--test", case).splitlines()[0])
+    result = json.loads((folder / "result.json").read_text())
+    assert result["status"] == "PASS"
+    assert result["build_exit"] == result["editor_exit"] == 0
+    assert (folder / "report.md").is_file()
+    assert json.loads(invoke("check-report", str(folder / "Automation/index.json"), "--test", case))["status"] == "PASS"
+
+
+def test_mac_windows_archive_plan_has_actionable_error(tmp_path):
+    source = Path(__file__).resolve().parents[1] / "ueagent.py"
+    result = subprocess.run([sys.executable, str(source), "hygiene", "plan", str(tmp_path)],
+                            capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "recovery operations require Windows" in result.stderr

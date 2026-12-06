@@ -29,6 +29,7 @@ def recording(tmp_path, monkeypatch):
     return run, raw
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows archive and release APIs")
 def test_archive_release_restore(recording, tmp_path, monkeypatch):
     run, raw = recording
     plan = tmp_path / "plan.json"
@@ -99,6 +100,8 @@ def test_links_and_junctions(recording, tmp_path):
     os.link(raw, run / "other")
     with pytest.raises(ValueError):
         rec.plan(run)
+    if os.name != "nt":
+        return
     dest = tmp_path / "elsewhere"
     dest.mkdir()
     junction = run / "copy/Intermediate"

@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+import sys
 import uuid
 from pathlib import Path
 from datetime import datetime, timezone
@@ -73,13 +74,20 @@ def begin(run, source, kind, options):
                     find_engine(descriptor["EngineAssociation"], options.get("engine"))
                     / "Engine"
                 )
-                inputs.update(
-                    engine=read_json(engine / "Build/Build.version"),
-                    build_id=read_json(engine / "Binaries/Win64/UnrealEditor.modules")[
-                        "BuildId"
-                    ],
-                    declared_plugins=descriptor.get("Plugins", []),
-                )
+                if sys.platform == "darwin":
+                    inputs.update(engine=read_json(engine / "Build/Build.version"),
+                                  declared_plugins=descriptor.get("Plugins", []))
+                    for relative in ("UnrealEditor.app/Contents/MacOS/UnrealEditor.modules", "UnrealEditor.modules"):
+                        modules = engine / "Binaries/Mac" / relative
+                        if modules.is_file():
+                            inputs["build_id"] = read_json(modules)["BuildId"]
+                            break
+                else:
+                    inputs.update(
+                        engine=read_json(engine / "Build/Build.version"),
+                        build_id=read_json(engine / "Binaries/Win64/UnrealEditor.modules")["BuildId"],
+                        declared_plugins=descriptor.get("Plugins", []),
+                    )
             except (ValueError, KeyError, OSError) as exc:
                 inputs["discovery_error"] = str(exc)
     save(
