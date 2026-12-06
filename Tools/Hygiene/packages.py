@@ -93,7 +93,11 @@ def build(project, root, args, history):
         cache = root.parent.parent
         zen = Path(os.environ.get("UE-ZenDataPath", cache / "ZenData")).resolve()
         ddc = Path(os.environ.get("UE-LocalDataCachePath", cache / "DDC")).resolve()
-        argv.append("-clientarchitecture=arm64")
+        if any('"' in str(path) for path in (zen, ddc)):
+            raise ValueError("Unsupported quote in the Mac cache path")
+        # UAT strips trailing quotes from AdditionalCookerOptions.
+        argv.extend(["-clientarchitecture=arm64",
+                     f'-AdditionalCookerOptions=-ZenDataPath="{zen}" -LocalDataCachePath="{ddc}" -stdout'])
     elif any(re.search(r'[&|<>^%!"\r\n]', arg) for arg in argv):
         raise ValueError("Unsupported Windows batch path character")
     if args.peak_gib is None:
