@@ -64,7 +64,14 @@ Reload your client to get started. For client-specific configuration, plugin set
 
 ## Compatibility
 
-Supports Windows x64 and Apple Silicon macOS. Selected Mac workflows were verified on UE 5.8.4; media capture remains experimental. Windows passed CI for this release, with real-engine evidence from earlier runs. Editor operations depend on the installed MCP plugin and engine version. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
+| Requirement | Supported or tested configurations |
+| --- | --- |
+| Operating system | Windows x64, macOS arm64 (Apple Silicon) |
+| Python | 3.11+ |
+| Unreal Engine | Tested on Windows with UE 5.4.4 and 5.8.4, and on macOS with UE 5.8.4 (feature coverage varies by version) |
+| MCP plugins | Selected according to engine version, operating system, and plugin capabilities |
+
+Audio and video capture on macOS remains experimental. Other UE versions and plugin combinations have not been comprehensively tested. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
 
 ## Contributing
 
