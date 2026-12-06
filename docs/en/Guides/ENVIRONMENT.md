@@ -14,7 +14,7 @@ If Automation produced no report, check `editor.log` and `console.log`. Read `bu
 
 ## macOS Apple Silicon
 
-Use arm64 Python 3.11+, UE for Mac, and an Xcode version supported by that engine. Set `--engine` or `UE5_ROOT` to the installation root containing `Engine/`. A numeric `EngineAssociation` must match the engine's major and minor version. Without an explicit root, the CLI tries `/Users/Shared/Epic Games/UE_<version>`.
+Use arm64 Python 3.11+, UE for Mac, and an Xcode version supported by that engine. Complete Xcode first-launch setup and check that `xcrun metal --version` succeeds. Install Xcode’s Metal Toolchain component if it is missing. Set `--engine` or `UE5_ROOT` to the installation root containing `Engine/`. A numeric `EngineAssociation` must match the engine's major and minor version. Without an explicit root, the CLI tries `/Users/Shared/Epic Games/UE_<version>`.
 
 Run these commands from the DevKit checkout. Copy the descriptor and source on the first run and reuse the same disposable host afterwards. Close all Unreal Editor instances first. On macOS, the process check reports editor PIDs, and the isolated run requires all editors to be closed.
 
