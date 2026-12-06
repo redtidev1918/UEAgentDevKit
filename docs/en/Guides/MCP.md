@@ -16,7 +16,7 @@ If startup times out, consult `startup.editor_log` and `startup.launch_log`. A n
 
 v0.11.0 accepts `--build-source` for pinned Monolith and UmgMcp sources on UE 5.8 Mac. Use an explicit disposable project and engine root on the SSD. Build logs are retained under the project’s `Saved/ProviderBuilds`. Check the feature parity matrix for live verification.
 
-## Edit a Niagara system with Epic's toolset
+## Edit a Niagara system with Epic's toolset {#edit-a-niagara-system-with-epics-toolset}
 
 Enable the bundled `ModelContextProtocol` and `NiagaraToolsets` for the Editor target in UE 5.8.4. Without `--asset`, the read-only probe uses the engine's DirectionalBurst template.
 
