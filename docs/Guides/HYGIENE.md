@@ -21,7 +21,7 @@ Development 模式默认运行 Scenario 的输入和断言，显式的音视频�
 3. 执行 `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`。可加 `--pin` 固定里程碑。默认 `keepPlayablePackages` 为 1。验收后先原子更新 current，再按文件清单回收可重建的旧包和已登记日志。
 4. 构建失败或中断后查看同一候选的生命周期、日志和 current。用 `ueagent hygiene package-reject MyGame.uproject <id>` 结束该候选，保留失败现场。工程源码、插件依赖、Git/LFS 和既有外部交付目录由原工程管理。
 
-在 macOS 对等分支上，同样的候选包命令面向 Apple Silicon。返回值中的 `launcher` 指向 app 包内的可执行文件。将 `UEAGENT_ARTIFACTS` 与 `TMPDIR` 设到移动 SSD。打包默认使用产物目录下的缓存，也可通过现有的 `UE-ZenDataPath` 与 `UE-LocalDataCachePath` 覆盖。先运行暂存游戏，再接受候选包。Mac 回收符合策略的旧候选包前检查清单归属和打开的文件，移出启动路径后再次验证。
+在 macOS 上，同样的候选包命令面向 Apple Silicon。返回值中的 `launcher` 指向 app 包内的可执行文件。将 `UEAGENT_ARTIFACTS` 与 `TMPDIR` 设到移动 SSD。打包默认使用产物目录下的缓存，也可通过现有的 `UE-ZenDataPath` 与 `UE-LocalDataCachePath` 覆盖。先运行暂存游戏，再接受候选包。Mac 回收符合策略的旧候选包前检查清单归属和打开的文件，移出启动路径后再次验证。
 
 macOS 的 `hygiene plan`、`archive`、`verify` 和 `restore` 沿用归属清单、哈希及归档对象。恢复时保护目的位置的现有文件。Mac 手动释放要求批准计划哈希、已验成片和归档恢复、无活动写入者及原文件身份。仍有进程打开文件时拒绝释放。日志或旧包保留检查超时，延后旧数据的清理。跨卷迁移可先用 `hygiene volumes` 核对卷，再用 `hygiene migration SOURCE COPY` 核对复制后的文件路径及 SHA-256。
 

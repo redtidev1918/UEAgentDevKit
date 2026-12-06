@@ -22,7 +22,7 @@ ueagent media compare-video first.mp4 side.mp4 --before-offset 1.2 --after-offse
 
 先在两份日志里找到同一个事件，再选偏移量。画面内时钟显示导出视频的已播放时长。动作速度变化时分段对齐。先读缩略图，再按黑帧、冻结与静音提示检查具体区间。功能结果以游戏断言核对。在 `media.json` 旁记录输入、事件、构建和本地成片路径。
 
-在对等开发分支上，macOS 安装 `.[media]`。为运行 `ueagent` 的应用及 OBS 启用「屏幕与系统音频录制」权限，并让 UE 窗口保持可见。`media windows --exe` 传入 `Contents/MacOS` 内的可执行文件，再将返回的数字窗口 ID 作为 `--hwnd`。OBS 使用只有一个「macOS 屏幕采集」源的专用场景，选择「窗口采集」和该窗口，取消该源静音并禁用全局音频输入，录制目录须与 `--run` 位于同一卷。独立的 `media window` 在 macOS 15 以上使用 ScreenCaptureKit，采集窗口所属应用的音频。录制时长、冻结检测与音画对齐状态见功能对等矩阵。 独立录制器不会激活自身应用。遇到冻结告警时，对照 ScreenCaptureKit 源状态、原生文件和成片的帧数与时间戳。音画同步用多组配对画面和游戏声音标记核对。任一标记缺失时保留该区间的帧与日志，验收状态记为未完成。
+在 v0.11.0，macOS 安装 `.[media]`。为运行 `ueagent` 的应用及 OBS 启用「屏幕与系统音频录制」权限，并让 UE 窗口保持可见。`media windows --exe` 传入 `Contents/MacOS` 内的可执行文件，再将返回的数字窗口 ID 作为 `--hwnd`。OBS 使用只有一个「macOS 屏幕采集」源的专用场景，选择「窗口采集」和该窗口，取消该源静音并禁用全局音频输入，录制目录须与 `--run` 位于同一卷。独立的 `media window` 在 macOS 15 以上使用 ScreenCaptureKit，采集窗口所属应用的音频。录制时长、冻结检测与音画对齐状态见功能对等矩阵。 独立录制器不会激活自身应用。遇到冻结告警时，对照 ScreenCaptureKit 源状态、原生文件和成片的帧数与时间戳。音画同步用多组配对画面和游戏声音标记核对。任一标记缺失时保留该区间的帧与日志，验收状态记为未完成。
 
 进一步剪辑直接使用 FFmpeg。下例裁出两段无声画面并拼接到新文件。支持 libass 的版本可用 `subtitles=captions.srt` 加字幕。转场、音频混合与音量、叠加和多画面可用 `xfade`、`amix`、`volume`、`blend` 和 `xstack`。需要随时暂停或恢复时，用只含指定窗口和游戏音频的独占 OBS 实例。obsws-python 的请求客户端提供 `start_record`、`get_record_status`、`pause_record`、`resume_record` 和 `stop_record`，停止后保存返回的路径。遇到共享实例或正在进行的录制时停止操作。
 

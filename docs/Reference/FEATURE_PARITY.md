@@ -49,7 +49,7 @@ Windows 终验执行 [实机回归脚本与清单](WINDOWS_RUNTIME_REGRESSION.md
 | Provider | macOS 路线与证据 |
 | --- | --- |
 | Epic MCP | 引擎内置实验插件，Mac 已实测相机读回与 Niagara 模板概要。 |
-| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，Mac 源码 BuildPlugin 成功，制品已在隔离宿主加载。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。已验证编辑器能力实机回退到 Monolith。Monolith 自动源码安装路径待验。 |
+| Monolith | 保留 Win64 制品。开发分支已能规划固定源码 Mac 构建，Mac 源码 BuildPlugin 和空白宿主的 CLI 自动源码安装均通过，安装后真实 MCP 调用成功。Monolith 读到教程 AnimBP 的根、BlendSpace 节点与输出连线。渲染 PIE 的分层混合、状态切换和 Montage 姿态通过。已验证编辑器能力实机回退到 Monolith。已验证执行连线、编译、保存与重启读回。 |
 | PinWright | UE 5.4.4 Win64 制品、动态网关、Bearer，Mac 构建与鉴权待验。本机仅有 UE 5.8.4，缺少匹配的 5.4.4 验收引擎。 |
 | BlueprintMCP | 固定 UE 5.4 源码与 stdio 桥，Mac UAT 构建和 TCP 桥待验。本机缺少 UE 5.4 验收引擎。 |
 | UmgMcp | 保留 Win64 制品。Apple Silicon UE 5.8.4 已实测固定源码 1.0.12 构建、安装、加载和隔离 Codex 配置登记。真实 stdio 工具创建 VerticalBox 和 TextBlock，写入并读回文本并保存 Widget Blueprint。重启 UE 后，DevKit CLI 在新 PID 下读回已保存的控件树。 |
@@ -74,14 +74,14 @@ Windows 终验执行 [实机回归脚本与清单](WINDOWS_RUNTIME_REGRESSION.md
 
 ## 候选版本剩余验收
 
-下表记录候选审查时的验收范围。证据路径相对于 SSD 上的 `UEAgentDevKit-mac-verify.0AMwih`。冻结候选提交后仍按以下门禁验收正式发版。
+下表记录候选审查时的验收范围。证据路径相对于 SSD 上的 `UEAgentDevKit-mac-verify.0AMwih`。下表记录后续验收项。v0.11.0 发布范围见兼容性矩阵。
 
 | 分类 | 条目 | 复现、通过条件与已有证据 |
 | --- | --- | --- |
 | 本机已关闭 | 双人 PIE、选择器、安装发现 | 在现有 UAP 宿主运行 `multiplayer-targeted-20261206T123004Z/multiplayer.py`，要求定向 W 只驱动客户端，服务端位移复制给客户端，最后退出 PIE。已通过。运行 `ueagent connect --dry-run` 选择 SSD TestHost，再运行 `ueagent doctor --project PROJECT`。选择器和安装登记均已通过，见 `picker-evidence/selection.json` 和 `association-evidence/registered-engine.json`。 |
 | 本机已关闭 | 两个 APFS 卷的预留、竞争、迁移与恢复 | 重新挂载测试映像，对 SSD 目录和映像卷运行 `hygiene volumes`、`cross-volume-budget.py` 与 `hygiene migration SOURCE COPY`。低容量卷必须拒绝预留，进程在两个卷上均需互斥并可重新取得锁。重新定位的归档需恢复同一 SHA-256 且拒绝覆盖异内容。证据见 `recovery-cross-volume-20261206T122113Z` 下的 `volume-budget.json`、`portable-restore.json` 和 `refused-overwrite.log`。 |
-| 本机仍开放 | 窗口与视口媒体质量 | 按 `Artifacts/Runs/sck-sync-20261206T121843Z/run-editor.sh` 启动现有宿主，用两个都在可视区的标记触发游戏音效。对同一会话批量运行 `ueagent media window`、OBS 的 `ueagent media record` 及视口录制。要求两次标记和音效均可解码、核对各自偏移，并保留严格 `media check-frames` 验收。已有 `sync-result.json` 与 `freeze-frame-evidence.json`。第二次画面标记在原生与编码文件均缺失，告警区间的解码帧各异且时间戳单调。视口连续帧门禁仍未通过。 |
-| 本机仍开放 | macOS 桌面入口、M2 剩余工具及 Monolith 自动源码安装 | 用 `ueagent association` 与 `open PROJECT` 验证实际启动已通过，见 `association-evidence/official-editor-process.txt`。Finder 修复与对应桌面流程仍需验收。通过 `ueagent connect PROJECT --capability ROLE --provider PROVIDER --verbose` 与 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 逐项验剩余编辑器工具、Blueprint 执行连线及资产操作，写入后编译并重启读回。空白一次性宿主用 `ueagent connect PROJECT --provider monolith --capability editor --build-source` 验证从安装到真实调用。已有原生 Monolith 制品、实机回退及已通过的资产验收沿用上表。 |
-| 本机仍开放 | 诊断与独立打包多人 | 使用产物目录的 `export.rsp` 和 `UnrealInsights.app/Contents/MacOS/UnrealInsights -OpenTraceFile=TRACE -NoUI -AutoQuit -ExecOnAnalysisCompleteCmd=@=RSP`。无界面 CSV 导出和正常退出已通过定向回归，见 `diagnostics-parity/repeat-result.json`。使用真实 Metal 帧诊断记录呈现间隔与 GPU 证据。独立打包多人由项目 Gauntlet 节点验证多个角色、权威状态、客户端状态及断开，参见诊断指南。已有 `diagnostics-parity` 与双人 PIE 证据。 |
-| 环境阻塞 | Windows 实机、Codex/Claude 客户端与 Skills、旧引擎及分发签名 | Windows 环境恢复后执行已有实机脚本。Mac 使用可用客户端账号在隔离配置运行真实 MCP 工具并确认 Skills 加载，已有 `codex-agent-parity*/codex.jsonl` 的模型拒绝记录。UE 5.4/5.4.4 与 5.7 等验收沿用匹配引擎，当前 Mac 只保留 5.8.4。`hygiene package-status PROJECT` 核对现有包，分发签名与公证需可用凭据及 Gatekeeper 验收。本地签名 Shipping 证据已通过。 |
+| 本机仍开放 | 窗口与视口媒体质量 | 按 `Artifacts/Runs/sck-sync-20261206T121843Z/run-editor.sh` 启动现有宿主，用两个都在可视区的标记触发游戏音效。对同一会话批量运行 `ueagent media window`、OBS 的 `ueagent media record` 及视口录制。要求两次标记和音效均可解码、核对各自偏移，并保留严格 `media check-frames` 验收。已有 `sync-result.json` 与 `freeze-frame-evidence.json`。修正标记位置后，原片和成片都检出两组事件，成片偏移 +30.2 ms 和 −7.1 ms。相似度告警仍有出现。视口负载运行的 39 个引擎帧严格连续，但实际帧率低，且两组同步偏移为 368.4 ms 和 208.4 ms。 |
+| 本机仍开放 | macOS 桌面入口、M2 剩余工具 | 用 `ueagent association` 与 `open PROJECT` 验证实际启动已通过，见 `association-evidence/official-editor-process.txt`。Finder 修复与对应桌面流程仍需验收。通过 `ueagent connect PROJECT --capability ROLE --provider PROVIDER --verbose` 与 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 逐项验剩余编辑器工具、Blueprint 执行连线及资产操作，写入后编译并重启读回。空白一次性宿主用 `ueagent connect PROJECT --provider monolith --capability editor --build-source` 验证从安装到真实调用。该自动安装及真实工具调用已通过。Blueprint 执行连线已写入、编译、保存并在新 PID 中读回。其余工具逐项验收。 |
+| 本机仍开放 | 诊断与独立打包多人 | 使用产物目录的 `export.rsp` 和 `UnrealInsights.app/Contents/MacOS/UnrealInsights -OpenTraceFile=TRACE -NoUI -AutoQuit -ExecOnAnalysisCompleteCmd=@=RSP`。无界面 CSV 导出和正常退出已通过定向回归，见 `diagnostics-parity/repeat-result.json`。实际 ARM64 Shipping 进程的 Metal System Trace 导出 211 个呈现回调，间隔中位数 33.314 ms，P95 49.992 ms。GPU 表已导出，逐进程 GPU 耗时的归因仍待核对。独立打包多人由项目 Gauntlet 节点验证多个角色、权威状态、客户端状态及断开，参见诊断指南。已有 `diagnostics-parity` 与双人 PIE 证据。 |
+| 环境阻塞 | 后续 Windows 实机、Codex/Claude 客户端与 Skills、旧引擎及分发签名 | Windows 环境恢复后执行已有实机脚本。Mac 使用可用客户端账号在隔离配置运行真实 MCP 工具并确认 Skills 加载，已有 `codex-agent-parity*/codex.jsonl` 的模型拒绝记录。UE 5.4/5.4.4 与 5.7 等验收沿用匹配引擎，当前 Mac 只保留 5.8.4。`hygiene package-status PROJECT` 核对现有包，分发签名与公证需可用凭据及 Gatekeeper 验收。本地签名 Shipping 证据已通过。 |
 | 第三方阻塞 | 可选 Provider 与外部平台工具 | PinWright 需要兼容的 Mac 构建与动态 Bearer 网关验收，BlueprintMCP 需要 5.4 Mac UAT 制品及 stdio/TCP 读回。Nwiro 需厂商支持与授权制品，GeneralBlueprint 需能合法使用的 Mac 制品。逐项用 `ueagent connect PROJECT --provider PROVIDER --capability ROLE` 验证真实工具及工程归属，替代 Provider 只继承已逐项验证的能力。D3D12、RenderDoc、ETW 与 PresentMon 的 Windows 路径仍按原门禁运行，Mac 替代证据见诊断行。 |

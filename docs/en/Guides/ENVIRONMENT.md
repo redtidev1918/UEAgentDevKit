@@ -8,7 +8,7 @@ ueagent association
 
 `doctor` reads `EngineAssociation` and the local engine registration. Use `--engine` to select an explicit engine root. Inspect `missing` and the project’s editor state before building or running Automation.
 
-Default `association` is read-only. On the Mac parity branch it reports the Launch Services handler and bundle ID. Use Finder’s Get Info > Open with to inspect or change the default app. Use `ueagent association --wizard` to review and confirm Windows changes when repair is needed. Open the intended project afterwards to verify the repaired association end to end.
+Default `association` is read-only. On macOS it reports the Launch Services handler and bundle ID. Use Finder’s Get Info > Open with to inspect or change the default app. Use `ueagent association --wizard` to review and confirm Windows changes when repair is needed. Open the intended project afterwards to verify the repaired association end to end.
 
 If Automation produced no report, check `editor.log` and `console.log`. Read `build.log` when a native build was needed. If an editor is already open, close the intended instance and leave other projects running.
 
@@ -43,4 +43,4 @@ ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engi
   --test DevKit.Observation.ActorLocation --timeout 900
 ```
 
-`doctor` reports the project, version, tool paths, and `missing`. The run prints the report directory first. For acceptance, confirm `PASS` in `result.json` and `Success` for the exact test in `Automation/index.json`. Keep `report.md`, `environment.json`, `build.log`, and `editor.log`. Set `run` to the reported directory to recheck with `ueagent check-report "$run/Automation/index.json" --test DevKit.Observation.ActorLocation`. This Editor Automation / NullRHI test reads back an actor position from C++. The Mac preview keeps Automation logs for manual review.
+`doctor` reports the project, version, tool paths, and `missing`. The run prints the report directory first. For acceptance, confirm `PASS` in `result.json` and `Success` for the exact test in `Automation/index.json`. Keep `report.md`, `environment.json`, `build.log`, and `editor.log`. Set `run` to the reported directory to recheck with `ueagent check-report "$run/Automation/index.json" --test DevKit.Observation.ActorLocation`. This Editor Automation / NullRHI test reads back an actor position from C++. Keep Automation logs for acceptance review.

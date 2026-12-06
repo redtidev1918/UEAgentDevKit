@@ -4,7 +4,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://pypi.org/project/ueagentdevkit/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64%20preview-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/Reference/COMPATIBILITY.html)
 [![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-中文%20%7C%20EN-black)](https://redtidev1918.github.io/UEAgentDevKit/)
 
@@ -22,13 +22,7 @@
 
 **Windows 环境要求**为 Windows x64、Python 3.11+ 和本机可正常打开的 Unreal 工程。编译 C++ 目标需要对应的 Visual Studio 与 Windows SDK。
 
-**Apple Silicon 预览**覆盖 Python CLI、指定工程识别和 `run --native`。随附的 TestHost 已在 Apple Silicon 的 UE 5.8.4 上通过原生编译及一项 Editor Automation / NullRHI 测试。从源码安装、配置 UE 与 Xcode、运行测试宿主的步骤见 [macOS 环境与验收](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)。
-
-开发分支中的 Mac 媒体验收按截图、视口视频、主混音和外部窗口分别记录。
-
-Windows / macOS 的后续开发与验收见 [功能对等矩阵](docs/Reference/FEATURE_PARITY.md)。
-
-对等开发分支上的 OBS 已录到真实 macOS UE 窗口和两次游戏音效。独立 ScreenCaptureKit 录制仍属实验性，已通过持续出帧与时长验证，画面冻结与完整音画同步仍待验。 对等开发分支也已在 Mac 实测固定源码 UmgMcp 1.0.12 与控件树持久化，并提供 ARM64 Shipping 候选包及录制归档与受保护的暂存文件释放流程。 实机还覆盖回退到 Monolith、渲染 PIE 输入和 Inspector 工具清单。 固定版本 UAP 冒烟测试与 Asset Registry 命令行也已在 Mac 使用真实 UE 验证。 Mac 视口采样按采集时钟调度，实际源帧率与音画偏移见矩阵。 Mac 窗口录制保留目标应用的前台状态，TestHost 已实测持续出帧。旧包回收设有打开文件门禁。真实采集缓冲区已通过跨卷迁移校验。
+**v0.11.0 — Cross-Platform Support** 在 Apple Silicon 上正式支持限定范围的原生开发、指定 MCP Provider、Shipping 暂存和存储管理，实机使用 UE 5.8.4。Mac 媒体采集仍属实验性。Windows x64 既有流程继续支持，本轮执行 CI 回归，真实 UE 证据沿用历史记录。[兼容性与实机证据](docs/Reference/COMPATIBILITY.md) · [macOS 环境](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)
 
 ### 1. 安装与环境检查
 

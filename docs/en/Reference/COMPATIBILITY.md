@@ -2,15 +2,18 @@
 
 Use Python 3.11+. The existing workflows and runtime evidence in the table below apply to Windows x64. The [historical acceptance record](ACCEPTANCE_HISTORY.md) preserves the engine versions, inputs, measurements and exceptions.
 
-## Apple Silicon preview
+## macOS Apple Silicon
 
-| Capability | Support and evidence |
+| Status | Capability and evidence |
 | --- | --- |
-| CLI install, explicit project and engine inspection, disk preflight | Covered by macOS CI. The real TestHost acceptance procedure also checks project identity and tool paths. |
-| Native Editor Automation and report validation | Verified on Apple Silicon with Epic UE 5.8.4 and Xcode 27.2. The native TestHost compiled, `DevKit.Observation.ActorLocation` returned `Success` with zero errors or warnings, and the CLI validated the exported report. Scope is Editor Automation / NullRHI. macOS CI uses a fixture for Python orchestration. See the [acceptance procedure](../Guides/ENVIRONMENT.md#macos-apple-silicon). |
-| Automatic MCP discovery and installation, window capture, Windows file associations and Shipping packaging | Use the existing Windows workflows. |
+| Supported | CLI, project picker, registered engine discovery, native Automation and report validation. Real Apple Silicon TestHost used Epic UE 5.8.4 and Xcode 27.2. |
+| Supported within recorded scope | Epic MCP, Monolith 0.25.0 and UmgMcp 1.0.12 workflows on UE 5.8.4, rendered network PIE, local ARM64 Shipping staging and launch, and guarded storage recovery. See the [evidence matrix](FEATURE_PARITY.md). |
+| Experimental | Viewport and game audio capture, OBS and independent ScreenCaptureKit. Individual cases recorded real audio and video. Consistent moving-scene quality and timing remain open. |
+| Pending | Packaged multiplayer, distribution signing, unverified provider features and older engines. |
 
 ## Windows x64
+
+Windows workflows remain supported. v0.11.0 reran Windows CI. Real Windows UE evidence below is historical. The [runtime checklist](WINDOWS_RUNTIME_REGRESSION.md) remains available for follow-up.
 
 | Capability | Delivery and evidence | Boundary |
 | --- | --- | --- |
