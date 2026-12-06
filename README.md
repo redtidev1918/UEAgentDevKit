@@ -1,45 +1,81 @@
 # UEAgentDevKit
 
-[English](README.en.md) · [中文文档](https://redtidev1918.github.io/UEAgentDevKit/) · [下载](docs/download.md)
+**让 AI 编程助手在真实 Unreal Engine 工程中开发、测试和验证游戏。**
 
-UEAgentDevKit 是给 Unreal Engine 项目用的命令行工具。你可以自己在终端运行，也可以让 Codex 这样的 AI 助手调用它。它能找到工程用的是哪个引擎、运行已有测试，以及重放一段操作来对比改动前后的游戏表现。
+[![PyPI](https://img.shields.io/pypi/v/ueagentdevkit)](https://pypi.org/project/ueagentdevkit/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://pypi.org/project/ueagentdevkit/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-blue)](docs/Reference/COMPATIBILITY.md)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-比如你改了角色移动蓝图，想知道按住 W 能不能往前走。你可以在改动前后各重放一次同样的输入，再看两段录像。在下面的演示里，同一张地图、同一段输入，改动前角色移动了 0 米，改动后移动了 16 米。
+[English](README.en.md) · [文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](docs/QUICKSTART.md) · [下载](docs/download.md)
 
-![同样按住 W，蓝图修改前角色原地不动，修改后向前移动](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+UEAgentDevKit 是面向 Unreal Engine 开发的开源 CLI 和 Agent Skills 工具包。它让 Codex 等 AI 编程助手不仅能修改代码，还能连接编辑器、运行测试、重放玩家操作，并检查改动在游戏中是否真正生效。
 
-[对比截图](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [运行记录](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+![Unreal Editor 实录：蓝图修改前后的移动对比](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
 
-## 第一次用，先检查你的工程
+同一地图、同一段 W 键输入：修改蓝图前移动 0 米，修改后移动 16 米。[对比截图](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [运行记录](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
 
-准备 Python 3.11 或更新版本，以及一个能在本机打开的 Unreal 工程。打开终端，进入放着 `.uproject` 文件的目录，把下面的 `MyGame.uproject` 换成你的文件名。
+## 功能
 
-### Windows（PowerShell）
+- **编辑器集成** — 通过兼容的 MCP 插件读取和修改 Blueprint、AnimBP、Niagara 和 UMG。
+- **自动化测试与试玩** — 运行 UE Automation 测试，在 PIE 中重放输入、检查游戏状态和多人行为。
+- **视觉对比与诊断** — 采集画面和音视频，对比修改前后的表现，辅助性能与渲染问题排查。
+- **工程管理** — 识别引擎、检测和恢复 Git LFS 资产、检查磁盘空间、管理构建产物与备份。
+- **Agent Skills** — 为 AI 助手提供可复用的 UE 开发、编辑器连接、测试与工程维护工作流。
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ueagentdevkit==0.11.0
-.\.venv\Scripts\ueagent.exe doctor --project ".\MyGame.uproject"
-```
+## 安装
 
-### macOS（终端）
+需要 Python 3.11+、Windows x64 或 Apple Silicon Mac，以及本机的 Unreal Engine 工程。
+
+推荐使用 [uv](https://docs.astral.sh/uv/) 隔离安装：
 
 ```sh
-python3 -m venv .venv
-./.venv/bin/python -m pip install ueagentdevkit==0.11.0
-./.venv/bin/ueagent doctor --project "./MyGame.uproject"
+uv tool install ueagentdevkit
 ```
 
-这一步只检查工程，可以在关着编辑器时执行，也无需安装编辑器插件。看到 `engine` 指向你要用的 Unreal 安装目录、`missing` 是空数组，就说明工具找到了引擎及所需的工具。若 `lfs.unresolved_assets` 大于 0，先[恢复 Git LFS 资产](docs/Guides/ENVIRONMENT.md#git-lfs)。引擎路径不对时，按[快速开始](docs/QUICKSTART.md)手动指定。
+也可以在 Python 虚拟环境中使用 `python -m pip install ueagentdevkit`。
 
-## 检查完了，接下来做什么？
+## 快速开始
 
-- **想跑一个测试？** 跟着[第一个原生测试](docs/Tutorials/FIRST_AUTOMATION.md)用示例宿主跑一次。自己的工程已有 Automation 测试时，按[快速开始](docs/QUICKSTART.md)填入测试全名。运行结束后看报告中的 `PASS`。
-- **想让 AI 助手读取或修改蓝图？** 打开工程，按[编辑器连接指南](docs/Guides/MCP.md)装好并连接支持该操作的插件。先读一个现有蓝图属性，确认连的是正确的工程。[AI 助手配置与 Skills](docs/Agent/GETTING_STARTED.md)
-- **想重放按键并对比画面？** 按[试玩场景指南](docs/Reference/PROJECT_PROFILE.md#scenario)指定地图、输入和通过条件，再用[录像对比指南](docs/Guides/MEDIA.md)检查两个版本的表现。
+在游戏工程目录下执行（将文件名替换为自己的工程）：
 
-## 支持范围
+```sh
+ueagent doctor --project MyGame.uproject
+ueagent connect MyGame.uproject --capability blueprint --dry-run
+```
 
-v0.11.0 支持 Windows x64 和 Apple Silicon Mac。Apple Silicon 已用 UE 5.8.4 实测部分工作流，macOS 录制仍属实验性。Windows 本轮通过 CI，真实引擎结果来自历史验收。[引擎、插件与实机验收记录](docs/Reference/COMPATIBILITY.md)
+使用 Codex？安装内置 Skills：
 
-[命令手册](docs/Reference/CLI.md) · [工程清理与备份](docs/Guides/HYGIENE.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/redtidev1918/UEAgentDevKit/issues) · [MIT 许可](LICENSE)
+**macOS（zsh / Bash）**
+
+```sh
+ueagent setup --skills-dir "$HOME/.codex/skills"
+```
+
+**Windows（PowerShell）**
+
+```powershell
+ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
+```
+
+重新加载 Agent 客户端后，便可让它检查工程并选择适合的开发与验证流程。其他客户端配置、插件安装和首次测试见[快速开始](docs/QUICKSTART.md)及 [Agent 指南](docs/Agent/GETTING_STARTED.md)。
+
+## 文档
+
+| | |
+| --- | --- |
+| [编辑器连接](docs/Guides/MCP.md) | MCP 插件与资产操作 |
+| [自动化测试](docs/Tutorials/FIRST_AUTOMATION.md) | 运行第一个 UE 测试 |
+| [媒体与画面对比](docs/Guides/MEDIA.md) | 录制、抽帧与对照 |
+| [工程管理](docs/Guides/HYGIENE.md) | Git LFS、磁盘与恢复 |
+| [CLI 手册](docs/Reference/CLI.md) | 完整命令与参数 |
+
+## 兼容性
+
+支持 Windows x64 和 Apple Silicon macOS。Mac 已在 UE 5.8.4 验证指定工作流，媒体采集仍属实验性；Windows 本版通过 CI，真实 UE 验收沿用历史记录。编辑器操作取决于所安装的 MCP 插件及引擎版本。详见[兼容性矩阵](docs/Reference/COMPATIBILITY.md)。
+
+## 参与贡献
+
+欢迎提交 [Issue](https://github.com/redtidev1918/UEAgentDevKit/issues) 或 Pull Request。请阅读[贡献指南](CONTRIBUTING.md)。
+
+[MIT License](LICENSE) · [第三方依赖](THIRD_PARTY.md)
