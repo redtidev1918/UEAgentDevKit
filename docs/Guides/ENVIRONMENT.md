@@ -11,3 +11,38 @@ ueagent association
 默认 `association` 只读。确需修复时，通过 `ueagent association --wizard` 查看交互选项并确认 Windows 变更。修复后实际打开指定项目，单凭注册表输出只能确认关联配置。
 
 若测试无报告，优先查看 `editor.log` 和 `console.log`。有原生构建时另外看 `build.log`。已有 Editor 时关闭正确实例，避免结束其他项目进程。
+
+## macOS Apple Silicon
+
+先完成 Xcode 首次启动配置，并确认 `xcrun metal --version` 可运行。若缺少 Metal Toolchain，请通过 Xcode 安装该组件。
+
+使用 arm64 Python 3.11+、Mac 版 UE 和该引擎版本支持的 Xcode。`--engine` 指向包含 `Engine/` 的安装根目录，也可设置 `UE5_ROOT`。项目的数字 `EngineAssociation` 必须匹配 UE 主次版本。省略引擎路径时会尝试 `/Users/Shared/Epic Games/UE_<版本>`。
+
+在 DevKit 源码根目录运行以下命令。首次仅复制测试宿主的描述文件与源码，以后复用同一宿主。开始前关闭所有 Unreal Editor 实例。macOS 的进程检查会列出编辑器 PID，隔离运行需要编辑器全部关闭。
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+
+drive="/Volumes/ExternalSSD"
+engine="$drive/Epic Games/UE_5.8"
+host="$drive/UEAgentLabs/AgentDevTestHost"
+# 将构建输出、报告、临时文件和 UE 本地缓存保存在 SSD。
+export UEAGENT_ARTIFACTS="$drive/UEAgentLabs/Artifacts"
+export TMPDIR="$drive/UEAgentLabs/tmp"
+mkdir -p "$TMPDIR" "$UEAGENT_ARTIFACTS" "$drive/UEAgentLabs/DDC" "$drive/UEAgentLabs/ZenData"
+mkdir -p "$host"
+ueagent hygiene preflight "$host" --peak-gib 2
+if [ ! -f "$host/AgentDevTestHost.uproject" ]; then
+  cp Tools/TestHost/AgentDevTestHost.uproject "$host/"
+  ditto Tools/TestHost/Source "$host/Source"
+fi
+ueagent doctor --project "$host/AgentDevTestHost.uproject" --engine "$engine" --verbose
+ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engine" \
+  --editor-arg="-ZenDataPath=$drive/UEAgentLabs/ZenData" \
+  --editor-arg="-LocalDataCachePath=$drive/UEAgentLabs/DDC" \
+  --test DevKit.Observation.ActorLocation --timeout 900
+```
+
+`doctor` 输出工程、版本、工具路径和 `missing`。运行命令先打印报告目录。验收时核对 `result.json` 为 `PASS`，`Automation/index.json` 中指定用例为 `Success`，并保留 `report.md`、`environment.json`、`build.log` 和 `editor.log`。`ueagent check-report "$run/Automation/index.json" --test DevKit.Observation.ActorLocation` 可复查结果，其中 `run` 是该目录。此测试使用 Editor Automation / NullRHI，范围为 C++ 测试中的 Actor 坐标读回。Mac 预览会保留 Automation 日志供人工审阅。

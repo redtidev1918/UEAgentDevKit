@@ -2,8 +2,8 @@
   "FileVersion": 3,
   "EngineAssociation": "5.8",
   "Plugins": [
-    { "Name": "ModelContextProtocol", "Enabled": true, "TargetAllowList": ["Editor"] },
-    { "Name": "EditorToolset", "Enabled": true, "TargetAllowList": ["Editor"] },
+    { "Name": "ModelContextProtocol", "Enabled": true, "TargetAllowList": ["Editor"], "PlatformDenyList": ["Mac"] },
+    { "Name": "EditorToolset", "Enabled": true, "TargetAllowList": ["Editor"], "PlatformDenyList": ["Mac"] },
     { "Name": "AndroidFileServer", "Enabled": false }
   ],
   "Modules": [

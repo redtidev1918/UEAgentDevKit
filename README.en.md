@@ -4,7 +4,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/ueagentdevkit?color=blue)](https://pypi.org/project/ueagentdevkit/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://pypi.org/project/ueagentdevkit/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64%20preview-0078D6)](https://redtidev1918.github.io/UEAgentDevKit/en/Reference/COMPATIBILITY.html)
 [![License](https://img.shields.io/badge/License-MIT-green)](https://github.com/redtidev1918/UEAgentDevKit/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-EN%20%7C%20中文-black)](https://redtidev1918.github.io/UEAgentDevKit/en/)
 
@@ -20,7 +20,9 @@ Give AI agents a closed loop in real Unreal Engine projects: **identify the proj
 
 ## Quickstart
 
-**Prerequisites**: Windows x64, Python 3.11+, and an Unreal project that opens locally (C++ targets also require a matching Visual Studio toolchain and Windows SDK).
+**Windows prerequisites** are Windows x64, Python 3.11+, and an Unreal project that opens locally. C++ targets require a matching Visual Studio toolchain and Windows SDK.
+
+The **Apple Silicon preview** covers the Python CLI, explicit project inspection, and `run --native`. The bundled TestHost passed native compilation and an Editor Automation / NullRHI test with UE 5.8.4 on Apple Silicon. See [macOS setup and verification](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon) for source installation, UE and Xcode setup, and the smoke test host.
 
 ### 1. Install and check your environment
 

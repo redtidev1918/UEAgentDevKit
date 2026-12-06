@@ -1,6 +1,16 @@
 # Current support matrix
 
-Applies to the 0.8 series on Windows x64 with Python 3.11+. Pick a row by the result you need. The [historical acceptance record](ACCEPTANCE_HISTORY.md) preserves the engine versions, inputs, measurements and exceptions behind these statements.
+Use Python 3.11+. The existing workflows and runtime evidence in the table below apply to Windows x64. The [historical acceptance record](ACCEPTANCE_HISTORY.md) preserves the engine versions, inputs, measurements and exceptions.
+
+## Apple Silicon preview
+
+| Capability | Support and evidence |
+| --- | --- |
+| CLI install, explicit project and engine inspection, disk preflight | Covered by macOS CI. The real TestHost acceptance procedure also checks project identity and tool paths. |
+| Native Editor Automation and report validation | Verified on Apple Silicon with Epic UE 5.8.4 and Xcode 27.2. The native TestHost compiled, `DevKit.Observation.ActorLocation` returned `Success` with zero errors or warnings, and the CLI validated the exported report. Scope is Editor Automation / NullRHI. macOS CI uses a fixture for Python orchestration. See the [acceptance procedure](../Guides/ENVIRONMENT.md#macos-apple-silicon). |
+| Automatic MCP discovery and installation, window capture, Windows file associations and Shipping packaging | Use the existing Windows workflows. |
+
+## Windows x64
 
 | Capability | Delivery and evidence | Boundary |
 | --- | --- | --- |

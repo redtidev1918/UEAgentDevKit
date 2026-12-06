@@ -5,6 +5,8 @@
 Use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
 
+On Apple Silicon, use an explicit project and engine with `ueagent doctor` and `ueagent run --native`. See the [macOS setup and verification guide](../Guides/ENVIRONMENT.md#macos-apple-silicon).
+
 The Win64 catalog provides PinWright 1.0.0 for UE 5.4, Monolith 0.25.0 for UE 5.7/5.8, and UmgMcp 1.0.12 for UE 5.8. Installation requires the target editor to be closed and checks the package hash and Build ID. Use `--build-source` to authorize a pinned BlueprintMCP UAT build for UE 5.4 or `--no-install` to use existing installs only.
 
 For `blueprint` or `animgraph`, use `--asset` to select a readback target. A capability request exits with zero only after readback passes. See the [support matrix](./COMPATIBILITY.md).
@@ -33,8 +35,7 @@ usage: ueagent [-h]
                   {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
                   ...
 
-Win64 UE project inspection, isolated Automation, and offline report
-validation.
+UE project inspection, isolated Automation, and offline report validation.
 
 positional arguments:
   {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}

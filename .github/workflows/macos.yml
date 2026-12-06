@@ -1,0 +1,25 @@
+name: macOS checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install . pytest
+      - name: Verify the installed Apple Silicon CLI
+        run: |
+          test "$(uname -m)" = arm64
+          cd "$RUNNER_TEMP"
+          ueagent --help
+          ueagent doctor --help
+          ueagent run --help
+      - name: Run regression tests including the installed CLI fixture
+        run: UEAGENT_TEST_CLI="$(command -v ueagent)" python -m pytest -q

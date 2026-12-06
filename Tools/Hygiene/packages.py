@@ -3,7 +3,6 @@
 from contextlib import contextmanager
 import hashlib
 import json
-import msvcrt
 import os
 from pathlib import Path
 import re
@@ -19,6 +18,8 @@ from Tools.Hygiene.storage import VolumeBudget, policy, build_logs
 
 @contextmanager
 def exclusive(path):
+    import msvcrt
+
     with guarded(path).open("a+b") as handle:
         handle.seek(0)
         msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
