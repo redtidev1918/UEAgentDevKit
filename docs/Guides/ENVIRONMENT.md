@@ -50,6 +50,15 @@ ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engi
 
 `doctor` 输出工程、版本、工具路径和 `missing`。运行命令先打印报告目录。验收时核对 `result.json` 为 `PASS`，`Automation/index.json` 中指定用例为 `Success`，并保留 `report.md`、`environment.json`、`build.log` 和 `editor.log`。`ueagent check-report "$run/Automation/index.json" --test DevKit.Observation.ActorLocation` 可复查结果，其中 `run` 是该目录。此测试使用 Editor Automation / NullRHI，范围为 C++ 测试中的 Actor 坐标读回。保留 Automation 日志供验收复查。
 
+## Windows Android 工具链与无设备构建 {#windows-android}
+
+> 适用条件：Windows x64 宿主为 UE 5.x 项目配置 Android ARM64 构建环境；具体版本要求以对应 UE 版本的官方 Android Requirements 为准（UE 5.8 对应 OpenJDK 21、Android NDK `r27c`、SDK 35、Build Tools 35.0.1）。
+
+- **环境核验**：确认引擎目录已安装 `Engine/Binaries/Android`，设置 `ANDROID_HOME`、`NDKROOT`、`JAVA_HOME` 并将 `platform-tools`（`adb`）加入 `PATH`，随后执行 UBT `-Mode=ValidatePlatforms -OutputSDKs -AllPlatforms` 核对 `##PlatformValidate: Android VALID <NDK>`。
+- **Gradle 临时盘符**：Windows 上 UE 调用 Gradle 打 APK 时，为绕过 260 字符路径与命令行长度限制，会自动使用 `subst` 映射一个未占用的临时盘符（常见为 `Z:`）指向 `Intermediate/Android/arm64/gradle`；构建结束后自动解除，并非新增物理磁盘。
+- **本机代理与 ZenStore Cook 阻塞**：UE 5.8 在 `BaseGame.ini` 默认开启 `bUseZenStore=True`；若本机代理将主机名解析到 Fake-IP 段（`198.18.0.0/15`），Cook 阶段可能卡在 ZenStore 连接且 UAT 的 `-nozenstore` 无法反向关闭。可在不改动仓库配置与全局代理的前提下，清理残留 `Saved/Cooked/<Target>/ue.projectstore`，并在 `BuildCookRun` 传入 `-AdditionalCookerOptions=-ini:Game:[/Script/UnrealEd.ProjectPackagingSettings]:bUseZenStore=False` 回退至非 ZenStore 路径。
+- **三层验收边界**：缺少真机不应阻塞 **无设备构建**（ARM64 C++ 编译、Shader 编译、地图 Cook 与 APK 打包）；**模拟器**可辅助基础启动与 UI 验证；**实机**用于最终 GPU 渲染、帧时间、内存、温控、触控与物理局域网验收。
+
 ## Git LFS 工程 {#git-lfs}
 
 运行 `ueagent setup`，检查 Git LFS 是否已安装、过滤器是否已配置，以及环境变量是否让 Git 跳过 smudge。这项检查是只读的。
