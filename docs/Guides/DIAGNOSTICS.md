@@ -1,6 +1,8 @@
 # 诊断运行中的游戏
 
-在 macOS 上，用 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 保存实际 Provider 工具清单。Apple Silicon UE 5.8.4 核对工程、PID 和监听者后，读到 31 个 Monolith 工具。可选的 Inspector 包可能提示 Node 版本建议。
+> 职责边界：本页用于**出现具体问题时的定位方法与排障路由**。系统环境与工具链配置见[环境指南](ENVIRONMENT.md)，工程存储与迁移规范见[工程管理](HYGIENE.md)，已验证支持矩阵见[兼容性矩阵](../Reference/COMPATIBILITY.md)。
+
+在 macOS（Apple Silicon UE 5.8.4）上，用 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 保存实际 Provider 工具清单（历史实测读到 31 个 Monolith 工具；可选 Inspector 包可能提示 Node 版本建议）。
 
 ## 按问题选择诊断方法
 
@@ -11,6 +13,7 @@
 | 另一名玩家看到了变化吗？ | 运行游戏已有联机用例或 Gauntlet 节点，启动服务端和两个客户端，断言各自拥有的 Pawn、权威与远端状态，再断开一人。 | 各角色日志、构建、地图、传输方式、输入与断言 |
 | 游戏用了哪个资产？ | 在 Editor Python 查询 Asset Registry，载入指定资产，读骨架和材质槽，再从正式地图或 Pawn 确认引用。修改后重启读回。 | 对象路径、重启读回值 |
 | 能恢复这份输入吗？ | 做 Hygiene 空间预检与归档验证。使用独立 restic 仓库时执行 `restic check --read-data`，恢复到新目录，比较两份文件的 SHA-256。 | 快照 ID、恢复路径和哈希 |
+| Windows 迁移后 Launcher 安装报 `IS-0002-DP-06`？ | 先查 `EpicGamesLauncher.log`、确认无残留 UE 进程，再按 [NTFS ACL 与 UE 引擎安装恢复](HYGIENE.md#ntfs-acl-ue-recovery) 对卷根、引擎目录与 `.egstore` 做只读 ACL 检查，并排查提权与安全软件拦截。 | Launcher 日志片段、只读 ACL 输出 |
 
 ### 索引 UE 模块，导出性能统计
 

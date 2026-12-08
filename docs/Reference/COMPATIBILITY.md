@@ -1,5 +1,7 @@
 # 当前能力与兼容性
 
+> 职责边界：本页仅记录**实际测试过的系统、引擎与 Provider 能力边界**。具体排障方法见[诊断指南](../Guides/DIAGNOSTICS.md)，历史实机细节见[历史实机验收](ACCEPTANCE_HISTORY.md)。
+
 Python 需要 3.11+。下表中的既有工作流与实机证据适用于 Windows x64。引擎小版本、具体输入、测量和例外保存在[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
 ## macOS Apple Silicon

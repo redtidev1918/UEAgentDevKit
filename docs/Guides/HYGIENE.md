@@ -1,5 +1,7 @@
 # 磁盘预算、缓存与 Git LFS
 
+> 职责边界：本页沉淀工程安全、存储预算、迁移与恢复的**通用规范**。具体故障定位见[诊断指南](DIAGNOSTICS.md)，历史实机数据汇总见[历史实机验收](../Reference/ACCEPTANCE_HISTORY.md)。下文中标注为“实测案例”或“故障案例”的内容仅作特定环境证据参考，不构成所有 UE 工程的默认操作步骤。
+
 在 Mac 上，将一次性测试宿主关闭后，运行 `ueagent hygiene assets PROJECT`。引擎自动识别找不到 SSD 安装时，设置 `UE5_ROOT`。报告列出 Asset Registry 引用，动态加载和入口地图仍受保护。
 
 ## 移动硬盘归档核验
@@ -54,6 +56,8 @@
 
 ### NTFS ACL 与 UE 引擎安装恢复 {#ntfs-acl-ue-recovery}
 
+> 适用条件：仅适用于 **Windows + exFAT → NTFS 转换并恢复 UE 安装目录** 的场景；其余平台或常规安装无需默认检查 `.egstore` 或修改 ACL。
+
 - **文件系统差异**：exFAT 不支持 NTFS ACL；将卷格式化为 NTFS 后再恢复文件，不能假设原有的 Windows 安全描述符得到保留，恢复出的目录和文件会按目标目录继承规则及解包进程上下文生成新的 ACL。
 - **校验维度分离**：7-Zip 的整包测试、清单比对与 SHA-256 仅证明**数据内容完整性**，与 **NTFS 权限完整性** 属于两个独立维度，前者通过不代表引擎目录权限满足安装器预期。
 - **Epic Games Launcher `IS-0002-DP-06` 排查步骤**：
@@ -71,7 +75,9 @@
   - Manifest 检查在 `C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests` 中实际读取到 3 个关联 `UE_5.8` 的 `.item` 文件（`00D5CE1B4DADC86A04583A96F54C3462.item`、`3EFC9FF6D503ED98F3C61871C6C65FF1.item`、`8A0C8E3A35948EA1ADF10CA5D3091578.item`），本轮只读检查未展开其内部路径字段。
   - 鉴于顶层及 `.egstore` ACL 均未发现损坏，本案例**不将 ACL 损坏认定为最终根因**，仅作为 exFAT → NTFS 迁移后出现安装目录权限异常的待定位记录保留。
 
-### 匿名实测案例
+### 匿名实测案例（特定环境实测证据）
+
+> 说明：以下为单次特定硬件组合的迁移实测数据，用于提供空间与耗时参考，不作为所有 UE 工程迁移的默认方案。
 
 以下为一次“外置 USB SSD（exFAT，128 KiB 簇）经内置 SATA HDD（NTFS，4 KiB 簇）中转转为 NTFS”的匿名实测记录（预计值与实测值分开标注）：
 
