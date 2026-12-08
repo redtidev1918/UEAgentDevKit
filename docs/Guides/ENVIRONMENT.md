@@ -57,6 +57,7 @@ ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engi
 - **环境核验**：确认引擎目录已安装 `Engine/Binaries/Android`，设置 `ANDROID_HOME`、`NDKROOT`、`JAVA_HOME` 并将 `platform-tools`（`adb`）加入 `PATH`，随后执行 UBT `-Mode=ValidatePlatforms -OutputSDKs -AllPlatforms` 核对 `##PlatformValidate: Android VALID <NDK>`。
 - **Gradle 临时盘符**：Windows 上 UE 调用 Gradle 打 APK 时，为绕过 260 字符路径与命令行长度限制，会自动使用 `subst` 映射一个未占用的临时盘符（常见为 `Z:`）指向 `Intermediate/Android/arm64/gradle`；构建结束后自动解除，并非新增物理磁盘。
 - **本机代理与 ZenStore Cook 阻塞**：UE 5.8 在 `BaseGame.ini` 默认开启 `bUseZenStore=True`；若本机代理将主机名解析到 Fake-IP 段（`198.18.0.0/15`），Cook 阶段可能卡在 ZenStore 连接且 UAT 的 `-nozenstore` 无法反向关闭。可在不改动仓库配置与全局代理的前提下，清理残留 `Saved/Cooked/<Target>/ue.projectstore`，并在 `BuildCookRun` 传入 `-AdditionalCookerOptions=-ini:Game:[/Script/UnrealEd.ProjectPackagingSettings]:bUseZenStore=False` 回退至非 ZenStore 路径。
+- **单 APK 打包（`bPackageDataInsideApk=True`）默认 Stage 路径限制**：UE 5.8 的 `MakeApk` 在启用 `bPackageDataInsideApk=True` 时固定从默认路径 `Saved/StagedBuilds/<Flavor>.obb` 读取待内嵌资源；若 `BuildCookRun` 传入自定义 `-stagingdirectory`，`MakeApk` 会因找不到默认路径而静默跳过数据内嵌。应保留默认 Stage 路径，仅通过 `-archive -archivedirectory=<目标目录>` 归档完整单 APK，并检查 APK 内是否存在 `assets/main.obb.png`（注：大体积单 APK 适用于直接分享与本地安装，商店发行仍应使用 AAB）。
 - **三层验收边界**：缺少真机不应阻塞 **无设备构建**（ARM64 C++ 编译、Shader 编译、地图 Cook 与 APK 打包）；**模拟器**可辅助基础启动与 UI 验证；**实机**用于最终 GPU 渲染、帧时间、内存、温控、触控与物理局域网验收。
 
 ## Git LFS 工程 {#git-lfs}
