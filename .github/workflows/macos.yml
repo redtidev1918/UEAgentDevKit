@@ -1,6 +1,27 @@
 name: macOS checks
 
-on: [push, pull_request]
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'README.en.md'
+      - 'CONTRIBUTING.md'
+      - '.docsite.json'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/docs-check.yml'
+      - '.github/workflows/update-download-page.yml'
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'README.en.md'
+      - 'CONTRIBUTING.md'
+      - '.docsite.json'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/docs-check.yml'
+      - '.github/workflows/update-download-page.yml'
 
 permissions:
   contents: read
