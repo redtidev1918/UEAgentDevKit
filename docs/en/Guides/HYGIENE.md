@@ -8,6 +8,64 @@ Check the source inventory, linked Git directories, local LFS objects and extern
 
 Run `7z t <archive>` without extraction. Group multipart RAR, split ZIP and numbered volumes by directory and set name. Use the format's entry volume and check for gaps. Hash each physical volume with `Get-FileHash -Algorithm SHA256`. Process large sets serially. Compare existing trusted digests by unambiguous relative path, keep the earlier records, and report missing parts, password requirements, read errors, format errors or checksum mismatches individually. Keep the new checksums, byte sizes, timestamps and test results beside the backup. Opening, compiling and running the restored project are separate migration checks.
 
+## Large UE project migration and filesystem conversion
+
+When migrating large Unreal Engine projects and engine trees across different storage media, or converting an exFAT drive to NTFS, extend the archive verification workflow above with media-aware staging and a mandatory pre-format gate.
+
+### Storage media and transfer strategy
+
+- **SSD → SSD**: Prefer direct file copy (`Robocopy` or `FastCopy`) to avoid redundant pack and unpack passes.
+- **SSD → HDD**: For hundreds of thousands of small files, consider packing into a single sequential archive file on the HDD to avoid heavy random seek and per-file metadata overhead.
+- **HDD → SSD**: Restoring from a single sequential archive reduces random small-file reads on the HDD.
+- **HDD → HDD**: Choose between sequential archiving and direct copy based on file count, dataset size, and drive behavior.
+- **LAN transfer**: Choose direct copy or archive-then-transfer based on network throughput and destination disk performance.
+
+HDD bottlenecks stem primarily from random seeks and metadata writes on small files, whereas sequential I/O is typically much faster. Because cache behavior, queue depth, and datasets vary, do not state as an absolute rule that an HDD can never use `Robocopy /MT`; test on the actual media.
+
+### Archive formats and algorithms
+
+- **7z Store (`-mx=0`)**: Avoids compression CPU overhead and fits fast single-file staging to an HDD; combine with `-mmt=on -ms=off -snl -snh -sse` to preserve links and stop on errors.
+- **TAR Store**: A lightweight uncompressed container option, though cross-platform paths and special files still require explicit checks.
+- **TAR + Zstd**: Suited when balancing compression ratio against speed.
+- **ZIP Deflate**: Useful for universal compatibility, but rarely the default fastest choice for large UE migrations.
+- **Robocopy / FastCopy**: Suited for direct file-to-file transfers when a single-file container is unnecessary.
+
+Distinguish single-pass compression speed from end-to-end migration time (archive + verify + format + restore), and do not generalize unmeasured tool benchmarks into universal rules.
+
+### Filesystem conversion (exFAT to NTFS)
+
+- Windows provides no in-place lossless conversion from exFAT to NTFS (`convert.exe` only supports FAT/FAT32); always follow **full backup → verify → format → restore**.
+- NTFS with its default allocation unit (typically 4 KiB) is generally much better suited to UE workspaces containing hundreds of thousands of small files than large exFAT clusters (such as 128 KiB).
+- Actual space reclaimed depends on the original allocation unit size, file size distribution, directory count, and filesystem metadata. Never equate logical file bytes with allocated volume space.
+
+### Migration integrity and pre-format gate
+
+1. **Pre-migration inventory**: Record physical disk numbers, models, bus types, health status, filesystems, and allocation unit sizes. Generate a complete source inventory (relative path, type, size, modification time, attributes, and special flags) in a separate report folder on the staging drive. Audit `$RECYCLE.BIN` and `System Volume Information` independently rather than treating them as project data.
+2. **Three distinct verification checks**: Run `7z t` for archive integrity, cross-check `7z l -slt -sccUTF-8` against the source inventory (use `-sccUTF-8` so non-ASCII paths are not mangled by the console codepage), compute a whole-archive `SHA-256`, and re-check the source volume to confirm nothing changed during archiving. None of these checks replaces the others.
+3. **Reserved device names and links**: A Windows reserved device name (such as `NUL`, `CON`, or `PRN`) can be archived by 7-Zip as a 0-byte entry while exiting 0 (`Everything is Ok`), and extraction can leave a renamed 0-byte stub (such as `_NUL`). Read the original bytes via its extended path (`\\?\...`) before archiving, store a portable copy with its SHA-256, and restore and re-verify via the extended path afterward.
+4. **Mandatory pre-format stop**: Never format the source volume until inventory comparison, CRC testing, special-file verification, whole-archive hashing, and explicit user approval are all complete. After restore, verify every relative path, count, and byte total against the source inventory, and retain the archive until UE project acceptance is complete.
+
+### UE project-specific precautions
+
+- Do not delete `Intermediate`, `DerivedDataCache`, or `Binaries` by default during migration.
+- Plugin `Binaries` may be the only usable precompiled dependency; `Saved` and `Artifacts` may hold unique experiment data and must not be excluded as generic caches.
+- Include Git worktrees, uncommitted changes, submodules, and local Git LFS objects verbatim. Use read-only Git checks during acceptance; do not run `git reset`, `clean`, `checkout`, or `pull`.
+- Verify `.uproject` engine associations, enabled plugins, and external engine dependencies. Passing file restoration does not equal passing compilation and runtime acceptance; rebuilding DDC, Intermediate, or shader caches on first launch is normal.
+
+### Anonymized measured case study
+
+The following anonymized record summarizes an exFAT-to-NTFS conversion of a portable USB SSD (128 KiB exFAT cluster) staged through an internal SATA HDD (4 KiB NTFS cluster), separating estimates from measured results:
+
+- **Dataset (measured)**: Multiple UE 5.4 / 5.8 projects, two engine installations, and asset folders totaling `783,267` files and `158,452` directories (`146.52 GiB` / `157,327,875,239` logical bytes). Before conversion, the exFAT volume used `250.57 GB`; a 128 KiB cluster estimate for files alone was `231.05 GiB`, which together with directory clusters matched the observed volume allocation.
+- **Special file (measured)**: One Windows reserved-name file (`3,468` bytes) was archived by 7-Zip as 0 bytes with exit code 0. Its raw bytes were backed up via extended path with SHA-256, restored via extended path after extraction with a verified SHA-256 match, and the 0-byte renamed extraction stub was removed.
+- **Measured timings and throughput**:
+  - 7-Zip Store archive (`-t7z -mx=0 -mmt=on -ms=off -snl -snh -sse`): `146.53 GiB` single archive in `4,618.85` s (77.0 min), average `32.49 MiB/s` (bounded by small-file traversal rather than peak sequential HDD speed).
+  - `7z t` integrity test: exit `0` (`Everything is Ok`) in `803.01` s (13.4 min, ~`186.9 MiB/s` sequential read).
+  - Whole-archive `SHA-256`: `791.63` s (13.2 min, ~`189.5 MiB/s` sequential read).
+  - `7z l -slt -sccUTF-8` inventory diff: `0` missing files, `0` missing directories, `0` unexpected size mismatches (only the documented `3,468`-byte reserved-name delta), and `0` source changes during archiving.
+  - Post-format NTFS (4 KiB default cluster) `7z x` restore: exit `0` in `7,141.52` s (119.0 min), average `21.01 MiB/s`; `0`-byte logical delta across all `783,267` files after restoring the reserved-name file.
+- **Volume result and acceptance scope (measured)**: Allocated space on the SSD dropped from `250.57 GB` (exFAT, 128 KiB cluster) to `148.90 GB` (NTFS, 4 KiB cluster), reclaiming `101.67 GB` with zero data loss. Both engine executables, all `.uproject` descriptors, and read-only HEAD/LFS indices across 14 Git repositories verified intact; the staging archive remains retained pending interactive Editor launch, native C++ build, and PIE acceptance.
+
 ## Development runs and release candidates
 
 Development scenarios run inputs and assertions by default. Explicit audio and video settings still apply. Select `--mode diagnosis` and specify `seconds` for a short capture. UBT checks dependencies on every native target run. Keep DDC, Zen, Cook and active-target intermediates available to UE.
