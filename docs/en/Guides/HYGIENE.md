@@ -44,11 +44,49 @@ Select OBJ and PCH files by build target and configuration so the active Editor 
 
 `plan` creates a candidate plan. `archive` and `restore` write files. `release` can delete source files and requires `--approve`. Use it after checking the plan, backup and restore. Keep uncommitted assets, evidence and unique files. [Evidence and recovery](/en/Architecture/ARTIFACTS.md)
 
-Check the output volume before large experiments and reuse a disposable host. Keep all final `MP4`/`MKV` clips, `JSON`/`JSONL` records, key logs, reproduction scripts and configs, and 3 representative keyframes (first, middle, and last) per frame sequence. After decoding the clip and checking its hash, remove remaining disposable raw frames (`.png`/`.jpg`/`.bmp`/`.tga`/`.exr`), uncompressed framebuffers (`.bgra`), one-off `.utrace` captures, and temporary staged build artifacts (`.pdb` and staged `.exe`/`.ucas`/`.utoc`/`.pak` under `Saved` or experiment artifact folders). Once editors and build writers are stopped, regenerable UE build and derived caches (`Intermediate` across projects and plugins, `DerivedDataCache`) can be removed at the same time; clear orphaned sync-client staging caches only when the owning client is stopped and has no pending uploads. Use remote CI to build Python packages and the docsite when possible.
+Check the output volume before large experiments and reuse a disposable host. After acceptance, use the evidence-retention and batch-cleanup rules below: keep final clips, structured records, key logs, scripts, input configuration and representative frames. Remove redundant raw frames only after the final clip decodes and its digest verifies, event frames are retained, and no later consumer needs the source. Intermediate and DerivedDataCache can be removed after all writers stop; review other Saved, Artifacts and staged build files by role rather than extension. Clear sync-client staging data only after its queue is complete and cloud content is recoverable. Use remote CI to build Python packages and the docsite when possible.
 
 Default to one current playable local package per project, including its runtime files. Record earlier build SHAs, verification outcomes, and rebuild commands in text. Use frame numbers, pose measurements, and replay inputs when they capture the finding. Keep one representative media artifact when the visible difference matters, and clear duplicate video and raw frame sequences. Retain baselines and reproduction inputs the user explicitly wants.
 
 When the user specifies the Windows Recycle Bin, use it on the original volume. Check volume support and capacity first, then work in small batches and verify that the entries actually appear in the bin. An absent source path or successful API return alone cannot establish recoverability. Stop subsequent batches if entries cannot be verified. Permanent deletion, emptying the bin, and cross-volume moves each require authorization. Report bytes removed from working folders and the measured free-space change separately.
+
+## Experiment captures, frame sequences and temporary artifacts
+
+### Evidence retention baseline
+
+After an experiment, identify the evidence needed to review its conclusions before choosing cleanup candidates. Retain final MP4/MKV clips, JSON/JSONL records, key logs, scripts, input and configuration files, acceptance records, hash manifests, and representative media that explains the result.
+
+For each continuous frame sequence, keep at least one frame from the beginning, middle and end. Also keep every event frame needed to explain or reproduce the finding, such as a state transition, hit, clipping event, occlusion, visual discontinuity or before/after difference. Three representative frames are a minimum sample, not a substitute for event frames. Preserve the mapping to the original sequence, frame indices, timestamps and paths. Record dimensions and SHA-256 where needed so the samples remain traceable to the original timeline.
+
+Remove the remaining redundant raw frames only when all of the following are true:
+
+- The final MP4/MKV decodes completely and its SHA-256 matches the recorded digest.
+- The JSON/JSONL records, key logs, scripts, input configuration and acceptance record are retained.
+- Representative frames and all event frames needed to reproduce the finding are retained separately.
+- No investigation, performance analysis, later edit or automation still consumes the frames being removed.
+- A cleanup manifest records original paths, file counts, logical bytes and the reason for retention or removal.
+
+If the final clip has not been verified, or raw frames are the only evidence of a finding, keep the raw frames.
+
+### Classify by role, not by extension
+
+- PNG, JPG, BMP, TGA and EXR may be redundant generated frames or unique visual evidence. Thin a sequence using the sampling rules above and verify the retained evidence before deleting its redundant frames.
+- BGRA raw frame buffers are disposable only when the final clip is verified, pixel-level analysis no longer needs them, and the capture can be regenerated from retained inputs.
+- UTrace / Unreal Insights traces are not generic temporary files. Keep or archive a trace while its analysis conclusions, bookmarks, important intervals and report have not been exported, or while it remains the only performance evidence. Do not delete it merely because it is under Saved or Artifacts.
+- PDB files are debug symbols for a particular build. Retain them when crash analysis, production diagnosis or an unreproducible build may depend on them, and record the matching build identity.
+- EXE, PAK, UCAS and UTOC files may belong to the current playable package or be the only available Cook output. Retire a superseded staged package only after an accepted replacement exists, source and dependencies are recoverable, its revision and build configuration are recorded, and complete path and SHA-256 manifests have been compared.
+- Saved and Artifacts are not cache directories by definition. Inspect autosaves, crash reports, experiment inputs, captures, acceptance evidence and unique assets individually.
+- Intermediate and DerivedDataCache are generally regenerable, but stop Editor, UBT, UAT, Automation and other writers before removing them. Cleanup can increase subsequent compile, shader processing and asset derivation time. Do not infer that plugin Binaries, engine binaries or dependencies that cannot be rebuilt from the available source and toolchain are disposable.
+
+### Sync-client staging directories
+
+Remove upload/download staging data for Google Drive or another sync client only after confirming that the owning client is stopped, its queue is empty, cloud objects have finished uploading and can be checked, or an independent backup exists. An inactive client, an old modification time or a directory name containing “tmp” does not prove that the data is disposable. Inventory non-empty staging directories before cleanup.
+
+### Cleanup gates and space accounting
+
+Classify candidates by producer, consumer, rebuildability, uniqueness and active use. Clean in small batches. Check running processes, open handles, Git worktrees, LFS objects and sync queues. Create a pre-cleanup manifest and verify the retained manifest afterward. Stop the batch and preserve source data when ownership is unknown, the scan is incomplete, hashes differ or a consumer remains active.
+
+Report logical bytes removed separately from the measured increase in free space on the same volume. They can differ because of exFAT/NTFS allocation units, hard links, the Recycle Bin, sparse files and sync-client behavior. Do not treat logical size as guaranteed reclaimable space or attribute the entire difference to cluster size.
 
 ## When a cleanup candidate may contain unique data
 
