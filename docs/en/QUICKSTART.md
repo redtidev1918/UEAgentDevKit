@@ -8,28 +8,46 @@ Replace the example project path and `MyGame.Smoke` with your `.uproject` path a
 
 Save your work and close the target editor before `run --native`. On macOS, close all Unreal Editor instances.
 
+## Recommended installation (uv)
+
+On both Windows and macOS, installing in an isolated environment with [uv](https://docs.astral.sh/uv/) is recommended so you do not have to manage a virtual environment inside your game project:
+
+```sh
+uv tool install ueagentdevkit
+```
+
 ## Windows · PowerShell
 
 ```powershell
 $project = 'D:\Projects\MyGame\MyGame.uproject'
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install ueagentdevkit==0.11.0
 ueagent doctor --project $project
 ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
 ueagent run --native --project $project --test MyGame.Smoke
+```
+
+If you prefer `pip` in a dedicated virtual environment:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -U ueagentdevkit
 ```
 
 ## macOS · zsh / Bash
 
 ```sh
 project="/Volumes/ExternalSSD/MyGame/MyGame.uproject"
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install ueagentdevkit==0.11.0
 ueagent doctor --project "$project"
 ueagent setup --skills-dir "$HOME/.codex/skills"
 ueagent run --native --project "$project" --test MyGame.Smoke
+```
+
+If you prefer `pip` in a dedicated virtual environment:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -U ueagentdevkit
 ```
 
 ## Check the test result {#check-result}

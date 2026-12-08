@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: redtidev1918/docsite
-          ref: 9d4fcb64e5c15d8a7f24a1bcdaa73e779f1d1d98
+          ref: 46991cf88e3a132d3f1883731f6f3b6a2e10e765
           path: .docsite-tool
           persist-credentials: false
       - uses: actions/setup-python@v6

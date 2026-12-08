@@ -10,9 +10,9 @@ landing:
   repository: "https://github.com/redtidev1918/UEAgentDevKit"
   copy: "复制安装命令"
   copied: "已复制"
-  copyCommand: "python -m pip install ueagentdevkit"
+  copyCommand: "uv tool install ueagentdevkit"
   terminal:
-    - command: python -m pip install ueagentdevkit
+    - command: uv tool install ueagentdevkit
     - command: 'ueagent doctor --project MyGame.uproject'
   commands:
     - name: "识别工程与编辑器"

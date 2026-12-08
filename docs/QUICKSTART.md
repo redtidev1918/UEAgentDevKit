@@ -8,28 +8,46 @@
 
 执行 `run --native` 前保存工程并关闭目标编辑器。macOS 需关闭所有 Unreal Editor 实例。
 
+## 推荐安装（uv）
+
+在 Windows 与 macOS 上均推荐使用 [uv](https://docs.astral.sh/uv/) 独立安装，无需在游戏工程目录下手动维护虚拟环境：
+
+```sh
+uv tool install ueagentdevkit
+```
+
 ## Windows · PowerShell
 
 ```powershell
 $project = 'D:\Projects\MyGame\MyGame.uproject'
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install ueagentdevkit==0.11.0
 ueagent doctor --project $project
 ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
 ueagent run --native --project $project --test MyGame.Smoke
+```
+
+如不使用 `uv`，也可在独立虚拟环境中通过 `pip` 安装：
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -U ueagentdevkit
 ```
 
 ## macOS · zsh / Bash
 
 ```sh
 project="/Volumes/ExternalSSD/MyGame/MyGame.uproject"
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install ueagentdevkit==0.11.0
 ueagent doctor --project "$project"
 ueagent setup --skills-dir "$HOME/.codex/skills"
 ueagent run --native --project "$project" --test MyGame.Smoke
+```
+
+如不使用 `uv`，也可在独立虚拟环境中通过 `pip` 安装：
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -U ueagentdevkit
 ```
 
 ## 核对测试结果 {#check-result}
