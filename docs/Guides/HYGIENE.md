@@ -52,6 +52,25 @@
 - Git 工作树、未提交修改、子模块和本地 Git LFS 实体必须原样纳入迁移；验收期间仅做只读检查，不执行 `git reset`、`clean`、`checkout` 或 `pull`。
 - 核对 `.uproject` 中的引擎版本、启用插件及外部引擎目录依赖。文件迁移通过不等于工程已通过编译与运行验收；首次启动重新生成 DDC、Intermediate 或着色器缓存属正常现象。
 
+### NTFS ACL 与 UE 引擎安装恢复 {#ntfs-acl-ue-recovery}
+
+- **文件系统差异**：exFAT 不支持 NTFS ACL；将卷格式化为 NTFS 后再恢复文件，不能假设原有的 Windows 安全描述符得到保留，恢复出的目录和文件会按目标目录继承规则及解包进程上下文生成新的 ACL。
+- **校验维度分离**：7-Zip 的整包测试、清单比对与 SHA-256 仅证明**数据内容完整性**，与 **NTFS 权限完整性** 属于两个独立维度，前者通过不代表引擎目录权限满足安装器预期。
+- **Epic Games Launcher `IS-0002-DP-06` 排查步骤**：
+  1. 先读取 `%LOCALAPPDATA%\EpicGamesLauncher\Saved\Logs\EpicGamesLauncher.log`，确认具体报错阶段（例如 `LogEoshPatcher: Error: Failed to prepare install directory: DP-06`）及目标安装路径，同时确认无残留 UE / Zen 进程占用。
+  2. 使用 `Get-Acl` 与 `icacls` 依次对**卷根、父目录、引擎目录、`.egstore`** 执行只读检查，并检查 `C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests` 中对应引擎的 `.item` 清单文件。
+  3. 判读 ACL 时明确区分**继承权限（`IsInherited`）**、**显式权限**、**拒绝规则（`Deny`）**以及**所有者（`Owner`）**，并核对是否被关闭权限继承（`AreAccessRulesProtected`）。
+  4. 优先排查 Launcher 运行账户与提权状态（完全退出托盘后以管理员身份运行）、安装目录准备流程，以及 Windows 安全中心（如受控文件夹访问）或其他安全软件是否拦截 `EpicOnlineServicesUserHelper.exe`。
+- **权限修复门禁**：
+  - 不应默认对整个 UE 安装目录递归授予 `BUILTIN\Users FullControl`。
+  - 对包含数十万文件的 UE 目录执行 `icacls /T /Q` 可能长时间运行；若中途以 `Ctrl+C` 中断，会留下**部分已修改、部分未修改**的混合 ACL 状态，必须重新核查受影响子树。
+  - 确需修改权限前，先用 `icacls <目标目录> /save <备份文件> /T` 备份现有 ACL；仅施加最小必要权限，修复后重新验证引擎组件安装、UBT 平台识别与实际构建。
+- **真实案例（根因尚未确认）**：
+  - 某外置 SSD 从 exFAT 格式化为 NTFS 并通过 7-Zip 恢复 UE 安装目录后，在 Epic Games Launcher 中为 UE 5.8 追加 Android 目标平台组件时出现 `IS-0002-DP-06`（日志记录 `LogEoshPatcher: Error: Failed to prepare install directory: DP-06`）。
+  - 只读 ACL 诊断显示：`E:\`、`E:\Epic Games`、`E:\Epic Games\UE_5.8` 顶层 ACL 均正常，权限继承未关闭（`AreAccessRulesProtected = False`），无拒绝规则；`E:\Epic Games\UE_5.8` 已存在显式 `BUILTIN\Users FullControl`；`E:\Epic Games\UE_5.8\.egstore` 的 ACL 与目录属性同样正常。
+  - Manifest 检查在 `C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests` 中实际读取到 3 个关联 `UE_5.8` 的 `.item` 文件（`00D5CE1B4DADC86A04583A96F54C3462.item`、`3EFC9FF6D503ED98F3C61871C6C65FF1.item`、`8A0C8E3A35948EA1ADF10CA5D3091578.item`），本轮只读检查未展开其内部路径字段。
+  - 鉴于顶层及 `.egstore` ACL 均未发现损坏，本案例**不将 ACL 损坏认定为最终根因**，仅作为 exFAT → NTFS 迁移后出现安装目录权限异常的待定位记录保留。
+
 ### 匿名实测案例
 
 以下为一次“外置 USB SSD（exFAT，128 KiB 簇）经内置 SATA HDD（NTFS，4 KiB 簇）中转转为 NTFS”的匿名实测记录（预计值与实测值分开标注）：

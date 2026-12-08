@@ -11,6 +11,8 @@ ueagent association
 
 若测试无报告，优先查看 `editor.log` 和 `console.log`。有原生构建时另外看 `build.log`。Windows 关闭目标工程编辑器。macOS 隔离运行前关闭全部 Unreal Editor 实例。
 
+在 Windows 上执行过外置盘迁移（如 exFAT → NTFS 格式化与归档恢复）后，若 Epic Games Launcher 更新或追加引擎目标平台时遇到 `IS-0002-DP-06` 等安装目录权限异常，先按 [NTFS ACL 与 UE 引擎安装恢复](HYGIENE.md#ntfs-acl-ue-recovery) 执行只读 ACL 与日志排查，再决定是否调整权限。
+
 ## macOS Apple Silicon
 
 先完成 Xcode 首次启动配置，并确认 `xcrun metal --version` 可运行。若缺少 Metal Toolchain，请通过 Xcode 安装该组件。
