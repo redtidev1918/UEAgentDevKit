@@ -66,6 +66,10 @@ export default {
           "link": "/Guides/HYGIENE"
         },
         {
+          "text": "离屏逐帧录制",
+          "link": "/Guides/OFFSCREEN_CAPTURE"
+        },
+        {
           "text": "环境与文件关联",
           "link": "/Guides/ENVIRONMENT"
         }
@@ -177,6 +181,10 @@ export default {
         {
           "text": "Storage and recovery",
           "link": "/en/Guides/HYGIENE"
+        },
+        {
+          "text": "Offscreen frame capture",
+          "link": "/en/Guides/OFFSCREEN_CAPTURE"
         },
         {
           "text": "Environment and file associations",
