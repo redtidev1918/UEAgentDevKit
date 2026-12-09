@@ -61,4 +61,6 @@ ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
 
 `steps` 支持 `down`、`up`、`wait`、`sample` 和 `axis`。轴值使用 `value`：普通模拟键范围为 -1 到 1；`MouseX`、`MouseY`、`MouseWheelAxis` 为每帧原始计数，范围为 -1000 到 1000。可选 `hold_seconds`（0–60）在这段时间内逐帧重发该值后归零，并计入总时长，用于持续拖动鼠标视角。每个按下键须配对释放。断言支持 `eq`、`gte`、`lte`，默认读取 `after`，也可引用 `before` 或命名采样。可检查角色类 `actor_class`、坐标 `cm`、相对起点位移 `displacement_cm`、游戏时间 `seconds` 等。工程可以指定同目录内的 `probe` 脚本并通过 `--allow-project-probe` 授权执行。脚本在编辑器中运行，输出最后一行为 JSON 对象，其键带 `probe.` 前缀供断言使用。
 
+`--allow-project-probe` 允许通过编辑器 `run_python` 执行受信任的项目 Python 代码。脚本具有编辑器的执行权限，能够修改运行时状态。该开关未提供只读沙箱。改状态的夹具放在隔离测试工程中，自动化输入、Probe 和夹具的输出均作为技术验证证据。
+
 退出码 0 要求所有断言和录制均通过。运行目录包含 `gameplay.mp4`、`game.wav`、`events.jsonl`、`result.json`、原始帧与 `artifacts.json`。静音工程可显式设置 `allow_silence: true`，结果仍记录音频 RMS。

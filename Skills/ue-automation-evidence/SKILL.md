@@ -13,8 +13,6 @@ Read the verdict and exact test name first. Open the build or editor log when ne
 
 Stop when the check answers the question. Keep the result directory and sufficient input to reproduce it. Preserve an unresolved permission or provider failure before moving to independent work.
 
-For a continuous gameplay showcase, record with OBS Studio (NVENC) capturing real player input in one continuous take; never splice segments, never script camera/state changes a player cannot perform. Offscreen FFrameGrabber capture (`docs/Guides/OFFSCREEN_CAPTURE.md`) is for diagnosis/evidence only, not player showcases. Scenario/automation recordings are test evidence and must not be presented as player gameplay. Probe scripts are read-only observation; state-changing fixtures belong in isolated tests only. Capture PASS is not Player Path PASS. Before acceptance, decode the entire MP4 and verify frame count, duration, audio alignment and SHA-256.
+Run automation, fixed-step export and live viewport readback as technical verification. A project Probe runs trusted Python through the editor and can modify runtime state. `--allow-project-probe` authorizes execution and provides no read-only sandbox. Limit state-changing fixtures to isolated tests. Report automation results separately from media quality and player reachability.
 
-[Choose evidence by mode](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html). The installed distribution also includes `share/ueagentdevkit/manual/Agent/VERIFICATION.md`.
-
-> **适用范围（2026-12-09 修订）**：离屏抓帧/FFrameGrabber 管道仅用于诊断与验证证据，不是玩家演示的录制方法。玩家演示必须用 OBS Studio（NVENC）录制玩家真实输入：一镜到底、禁止分段拼接、禁止脚本切视角/传送/改状态冒充玩家操作，录制前逐镜头核对玩家路径与视角权限。选型纪律：动手前先列成熟方案并说明为什么不用，再考虑自研。
+For a public showcase use OBS and a real player path, with no injected state or fabricated results. Follow the [capture selection guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/OFFSCREEN_CAPTURE.html) and the [four acceptance levels](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html). Both are in the installed manual under `share/ueagentdevkit/manual/`.

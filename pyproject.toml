@@ -52,7 +52,7 @@ Tools = ["provider/LICENSE", "provider/capabilities.json", "provider/scripts/*.p
 
 [tool.setuptools.data-files]
 "share/ueagentdevkit/manual/Agent" = ["docs/en/Agent/VERIFICATION.md", "docs/en/Agent/GETTING_STARTED.md"]
-"share/ueagentdevkit/manual/Guides" = ["docs/en/Guides/MCP.md", "docs/en/Guides/DIAGNOSTICS.md", "docs/en/Guides/HYGIENE.md", "docs/en/Guides/MEDIA.md"]
+"share/ueagentdevkit/manual/Guides" = ["docs/en/Guides/MCP.md", "docs/en/Guides/DIAGNOSTICS.md", "docs/en/Guides/HYGIENE.md", "docs/en/Guides/MEDIA.md", "docs/en/Guides/OFFSCREEN_CAPTURE.md"]
 "share/ueagentdevkit/manual/Reference" = ["docs/en/Reference/PROJECT_PROFILE.md", "docs/en/Reference/COMPATIBILITY.md"]
 "Scripts" = ["Connect-UE.cmd", "Connect-UE.ps1", "Test-Play.cmd", "Install-Shortcut.ps1"]
 "share/ueagentdevkit/skills/ue-editor-connection" = ["Skills/ue-editor-connection/SKILL.md"]
