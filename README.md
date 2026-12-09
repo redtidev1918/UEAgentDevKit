@@ -58,7 +58,7 @@ ueagent setup --skills-dir "<skills-directory>"
 | --- | --- |
 | [编辑器连接](docs/Guides/MCP.md) | MCP 插件与资产操作 |
 | [自动化测试](docs/Tutorials/FIRST_AUTOMATION.md) | 运行第一个 UE 测试 |
-| [媒体与画面对比](docs/Guides/MEDIA.md) | 录制、抽帧与对照 |
+| [媒体与画面对比](docs/Guides/MEDIA.md) | 录制、抽帧与对照；[连续录屏](docs/Guides/OFFSCREEN_CAPTURE.md) |
 | [工程管理](docs/Guides/HYGIENE.md) | Git LFS、磁盘与恢复 |
 | [CLI 手册](docs/Reference/CLI.md) | 完整命令与参数 |
 
