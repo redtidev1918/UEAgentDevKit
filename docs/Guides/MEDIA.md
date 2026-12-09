@@ -4,6 +4,12 @@ macOS 已在真实 UE 5.8.4 渲染 PIE 中运行共享 ViewportCapture 和主混
 
 需要 PIE 视口与游戏混音时，使用工程内部采集。需要外部打包窗口时，使用下方绑定目标的 OBS 流程。保留输入身份、事件时间、抽帧图和已解码输出的哈希。一镜到底实时直采与离屏逐帧导出的适用范围、队列边界和验收条件见[连续录屏指南](OFFSCREEN_CAPTURE.md)。
 
+### 连续玩家演示的 15 秒样本
+
+在独立 OBS 场景中绑定游戏窗口与游戏音频，选择 NVIDIA NVENC H.264 和 30 fps。用 `scripts/obs-player-sample.ps1 -Executable <exe> -GamePid <pid> -Hwnd <hwnd> -Run <目录>` 运行已有的 `media record`。执行者在游戏窗口中操作，脚本只启动和停止 OBS。游戏采集若迟迟无法挂钩，先试 OBS 的 Windows Graphics Capture，再重验画面和音频。实时录制用 OBS 内部编码。原始 BGRA 写盘和旧式桌面抓屏会引入额外的带宽或兼容性问题。
+
+样本应同时拍到菜单操作、角色动作和对应游戏声。完整解码，检查黑帧、冻结、音画同步和 OBS 渲染／编码漏帧，再开始长录。每个分镜先写清玩家按键、菜单入口与视角权限。正式录制从开局到结算只启动和停止一次，留存同一原始文件、开始与结束时间、SHA-256 及输入时间点。成片如加速等待段，字幕注明倍率。网页播放器掉帧、录制漏帧和游戏实时帧率各用对应环境测量。
+
 ### 检查、对照和剪辑游戏画面
 
 安装 media 可选依赖，把 FFprobe 加入 PATH，或将 `FFPROBE` 设为其可执行文件。源码安装用 `python -m pip install ".[media,windows]"`。窗口采集会在开始前核对可执行文件、PID、可见的 Unreal HWND。编辑器可先用 `ueagent windows --project PROJECT` 定位。打包版使用 Binaries/Win64 中实际运行的游戏程序。每个客户端分别选择 HWND 和输出目录。窗口采集输出无声视频；原有 PIE 录制可采集视口和游戏主混音。

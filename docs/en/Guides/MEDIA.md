@@ -4,6 +4,12 @@ On macOS, the shared ViewportCapture module and master submix were exercised in 
 
 Use the internal recorder when you need PIE viewport pixels and the game master mix. For an external game use the target-bound OBS workflow below. Save the input identity, event time, contact sheet and decoded output digest. See the [continuous capture guide](OFFSCREEN_CAPTURE.md) for when to use a single-take real-time viewport capture versus fixed-step offscreen export, plus queue limits and acceptance checks.
 
+### Take a 15-second sample before recording a continuous player demo
+
+Bind the game's window and audio in a dedicated OBS scene. Select NVIDIA NVENC H.264 and 30 fps. Run `scripts/obs-player-sample.ps1 -Executable <exe> -GamePid <pid> -Hwnd <hwnd> -Run <directory>` to invoke the existing `media record` command. Use the game controls while the script starts and stops OBS. If Game Capture cannot hook the process, try OBS Windows Graphics Capture and verify picture and audio again. Use the encoder built into OBS for live recording.
+
+The sample should show a menu action and visible gameplay with the corresponding game sound. Decode the complete sample and check for black frames, freezes, audio sync and OBS rendering or encoding lag. For the full take, map each shot to a player input, menu entry and permitted camera. Record from opening to results with one start and one stop. Keep the native file, start and end times, SHA-256 and input timestamps. Mark accelerated wait periods with the speed factor. Measure player playback drops, recording drops and real-time game frame rates in their respective environments.
+
 ### Inspect, compare and edit footage
 
 Install the media extra and put FFprobe on PATH, or set `FFPROBE` to its executable. From a checkout use `python -m pip install ".[media,windows]"`. The optional window command checks the executable path, PID and visible Unreal HWND before starting Windows Graphics Capture. Use `ueagent windows --project PROJECT` to identify the editor first. For packaged games use the running game binary inside Binaries/Win64. Use distinct HWNDs and run directories for each client. This capture is silent. The existing PIE recorder captures the viewport and master mix.
