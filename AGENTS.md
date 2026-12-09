@@ -17,3 +17,7 @@ Use remote CI for distribution builds and the docsite. Build again locally only 
 ## Player showcases and technical evidence
 
 Use [OBS Studio and the real player path](docs/en/Guides/MEDIA.md) for public showcases. Follow the actual game's menus, inputs and camera permissions. Use isolated tests and [diagnostic capture](docs/en/Guides/OFFSCREEN_CAPTURE.md) for automation, probes and viewport analysis. Report each [acceptance level](docs/en/Agent/VERIFICATION.md) separately.
+
+
+## 证据分类单一清单
+1. OBS 连续录制=公开玩家演示首选。2. 固定步长离屏逐帧=技术证据，不证明实时帧率。3. FFrameGrabber 视口读回=技术采集，非演示默认。4. Automation/Scenario=自动化测试证据。玩家路径、预检、四级验收见 MEDIA/VERIFICATION 双语文档。
