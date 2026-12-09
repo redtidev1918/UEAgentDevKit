@@ -10,3 +10,13 @@
 4. 在动作主体处比较相邻帧，并打开起点、中途、结尾和状态发生变化的画面。水波、光照或界面计时器也会引起像素差异；确认人物或目标确实在移动，日志里的状态变化与画面吻合。保存代表帧、输入、日志与成片 SHA-256；清理原则见[存储与恢复](HYGIENE.md)。
 
 **逐帧导出证明的是画面内容，不是实时帧率。** 图注可写「Windows 离屏逐帧回放，按 30 fps 合成」。要回答目标硬件能否实时跑到 30 fps，另用相同场景的实时帧耗时记录。
+
+## 与一镜到底实时直采的分工
+
+完整演示应优先采用**一镜到底连续拍摄**（开局界面 → 进入玩法 → 核心过程 → 结算 → 退出），禁止用碎片片段拼接——拼接会让操作看起来跳帧，也掩盖了状态连续性。仅允许对纯等待段做倍速标注、叠字幕与提取封面帧。
+
+当硬件具备 30 fps 实时渲染余量且需要**同步采集原声**时，优先用实时直采替代逐帧落盘：
+
+1. 在独立运行命令中关闭编辑器后台限速与 Slate 节流（`-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False`、`-ExecCmds="t.MaxFPS 30,Slate.bAllowThrottling 0"`），避免窗口无前台焦点时被锁定在 ~10 fps。
+2. 用 `FFrameGrabber` 异步抓回 `FSceneViewport`（含原生 UMG/Slate 界面），游戏线程仅将像素缓冲 `MoveTemp` 入无锁队列，由独立后台线程顺序写盘，防止大体积 BGRA 同步 IO 拖垮主线程帧率；同时开启 `UAudioMixerBlueprintLibrary::StartRecordingOutput` 录制同场 WAV 音轨并记录精确的墙钟起点，后期按 `frames.csv` 的墙钟时间戳与音轨对齐合成。
+3. **证据分工**：实时 `FFrameGrabber` + 原声连续录制证明流畅度、实时节奏与音画行为；固定步长离屏逐帧导出证明复杂判定或重负载下的确定性画面内容。两者互补，成片图注应如实标明采集方式。

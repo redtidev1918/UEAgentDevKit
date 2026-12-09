@@ -14,6 +14,14 @@ On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagen
 - Commands print concise summaries by default; read full logs and evidence on disk only when needed (or pass `--verbose`).
 - Passing Automation, generated video, a live process, or a successful package build only proves that check; real gameplay acceptance requires human playtest.
 
+## Scale census and coverage-gap audit
+
+Before positioning a project, designing showcase storyboards, or drafting external claims, run a **source-level system census** instead of relying on existing summary narratives:
+
+1. **Audit source before concluding**: traverse `Source/`, plugins, `Config/`, `Content/`, tests, and tooling to record file counts, implemented subsystems, and third-party asset boundaries before choosing scope or labels.
+2. **Separate evidence boundaries from system scale**: keep evidence claims tight (never overstate automation or single-host replay as live cross-device acceptance), while reporting implemented subsystems accurately so tight verification language does not understate engineering scope.
+3. **Cross-check with a system inventory**: maintain a single-source system inventory against external descriptions, demos, verification records, and user-facing entry points to surface three recurring gaps: (a) claimed externally without traceable backing, (b) substantial implemented systems missing from all docs/demos/tests, and (c) implemented logic with no reachable UI/menu entry (wire the entry or downgrade the claim until wired).
+
 | Operation | Side effects and acceptance |
 | --- | --- |
 | `doctor`, `check-report` | Read environment or evidence. Inspect both JSON and exit status |

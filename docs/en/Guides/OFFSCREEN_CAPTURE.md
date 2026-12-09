@@ -8,3 +8,13 @@ A real-time recorder can miss frames when rendering, desktop capture and encodin
 4. Compare adjacent images around the moving subject. Inspect the start, middle, end and event frames against the gameplay log. Water, lighting and timers can change pixels even when a character is stationary. Retain representative frames, inputs, logs and the clip SHA-256. See [storage and recovery](HYGIENE.md).
 
 **Frame export establishes what appeared on screen. Real-time performance requires a separate measurement.** A suitable caption is “Windows offscreen replay, encoded at 30 fps.”
+
+## Complementing single-take real-time viewport capture
+
+Full gameplay showcases should be recorded as a **single continuous take** (title UI → entry → core mechanics → settlement → exit) rather than spliced from fragments; splicing makes controls look like dropped frames and hides state continuity. Only labeled speed-ups on pure wait segments, caption overlays, and clean poster extraction belong in post-processing.
+
+When the host can sustain 30 fps in real time and native audio is needed, use real-time viewport capture alongside offscreen fixed-step export:
+
+1. Disable background CPU throttling and Slate throttling (`-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False`, `-ExecCmds="t.MaxFPS 30,Slate.bAllowThrottling 0"`) so an unfocused `-game` window is not capped near 10 fps.
+2. Read back `FSceneViewport` (including native UMG/Slate HUD) via `FFrameGrabber`, moving pixel buffers into an SPSC queue on the game thread and writing to disk on a dedicated background thread so raw BGRA I/O does not stall the game loop. Start `UAudioMixerBlueprintLibrary::StartRecordingOutput` in the same session, log its wall-clock start, and align the WAV against `frames.csv` during encoding.
+3. **Evidence boundary**: real-time `FFrameGrabber` plus audio capture supports smoothness, pacing, and audio-visual behavior; fixed-step offscreen export supports deterministic frame-accurate visuals under heavy load. Keep both labels distinct in captions.
