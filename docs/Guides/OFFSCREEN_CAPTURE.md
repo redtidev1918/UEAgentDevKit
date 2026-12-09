@@ -15,7 +15,7 @@
 
 完整演示应优先采用**一镜到底连续拍摄**（开局界面 → 进入玩法 → 核心过程 → 结算 → 退出），禁止用碎片片段拼接——拼接会让操作看起来跳帧，也掩盖了状态连续性。仅允许对纯等待段做倍速标注、叠字幕与提取封面帧。
 
-当硬件具备 30 fps 实时渲染余量且需要**同步采集原声**时，优先用实时直采替代逐帧落盘：
+当硬件具备 30 fps 实时渲染余量且需要**同步采集原声**时，优先按 **OBS Studio（硬件编码 + obs-websocket 远程启停）→ UE Movie Render Queue（确定性离屏渲染）** 的成熟方案选型；仅在当前会话因桌面捕获权限受限（如 WGC/DDA/GDI 返回访问拒绝）无法走桌面录制时，才回退到视口直采方案：
 
 1. 在独立运行命令中关闭编辑器后台限速与 Slate 节流（`-ini:EditorPerProjectUserSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False`、`-ExecCmds="t.MaxFPS 30,Slate.bAllowThrottling 0"`），避免窗口无前台焦点时被锁定在 ~10 fps。
 2. 用 `FFrameGrabber` 异步抓回 `FSceneViewport`（含原生 UMG/Slate 界面），游戏线程仅将像素缓冲 `MoveTemp` 入**有界 SPSC 队列**，由独立后台线程经管道直接喂给硬件编码器（如 `ffmpeg -c:v h264_nvenc`）。这样可将持续磁盘写入从约 110 MB/s（未压缩 BGRA）降到压缩视频的低吞吐，避免大体积写盘拖垮磁盘或引发内存交换冻结。队列容量必须按分辨率和内存预算明确设置，并记录当前/峰值帧数与字节数；不能使用无界队列，否则编码器一旦跟不上，原始 BGRA 会持续堆积并耗尽内存。
