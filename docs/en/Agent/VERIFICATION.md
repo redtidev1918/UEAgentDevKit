@@ -21,7 +21,7 @@ Before positioning a project, designing showcase storyboards, or drafting extern
 1. **Audit source before concluding**: traverse `Source/`, plugins, `Config/`, `Content/`, tests, and tooling to record file counts, implemented subsystems, and third-party asset boundaries before choosing scope or labels.
 2. **Separate evidence boundaries from system scale**: keep evidence claims tight (never overstate automation or single-host replay as live cross-device acceptance), while reporting implemented subsystems accurately so tight verification language does not understate engineering scope.
 3. **Cross-check with a system inventory**: maintain a single-source system inventory against external descriptions, demos, verification records, and user-facing entry points to surface three recurring gaps: (a) claimed externally without traceable backing, (b) substantial implemented systems missing from all docs/demos/tests, and (c) implemented code with no reachable UI/menu entry — **unreachable code is not automatically a defect**; check project design decisions first and classify entries as *reachable*, *cancelled remnant*, or *unimplemented*, never restoring cancelled entries or claiming them externally without explicit approval.
-4. **Mature solutions first (selection discipline)**: before writing custom tooling or capture pipelines, list mature official or open-source options (e.g., OBS Studio + obs-websocket or UE Movie Render Queue for recording) and document why each cannot be used in the current environment before falling back to custom code; never dump raw uncompressed frame streams directly to disk.
+4. **Choose mature tools first**. Compare existing tools by the required evidence. Use OBS for player recordings. For technical work, review available native capture or offline rendering before proposing custom tooling. [Capture selection](../Guides/OFFSCREEN_CAPTURE.md)
 
 | Operation | Side effects and acceptance |
 | --- | --- |
@@ -64,3 +64,16 @@ Place a disposable project under `UEAGENT_ARTIFACTS/Labs` and run `ueagent verif
 2. At matching keys or normalized phases, compare source forward kinematics, the expected retargeted pose, raw `AnimSequence` tracks, and compressed evaluation. Check key-bone translation and rotation, the reference pose, the additive base, and root motion. Compare the absolute pose of stationary tracks as well.
 3. Rebuild confirmed damaged targets. Restart the Editor, reload from disk, and verify the evaluated poses. Cover an expected moving clip and a valid static pose in baker regression checks. Once upstream tracks and evaluation are verified, diagnose the AnimGraph, Montage, IK, and runtime displacement.
 4. Replay the same inputs and camera positions to evaluate the visible result. For footwork, inspect lift, landing, and weight transfer together with feet, pelvis, torso, head, and hands. World-space toe trajectories and ground clearance can locate suspected sliding. Inspect the complete action to judge support. Record findings, versions, sample frame numbers, and replay inputs, and keep media that demonstrates the visible difference.
+
+## Acceptance levels
+
+| Level | Pass condition |
+| --- | --- |
+| Automation PASS | All specified automated tests and assertions produce the expected results on the identified build. |
+| Capture PASS | The recording fully decodes. Game audio, sync, duration and frame rate meet the delivery specification, and the capture logs and SHA-256 match the source file. |
+| Player Path PASS | A player completes the target actions through the actual menus, supported inputs and available camera permissions in the identified build. |
+| Showcase PASS | All three checks above pass and the full OBS take meets the [single-take and delivery requirements](../Guides/MEDIA.md). |
+
+Record these results separately. A working file establishes capture quality. A test result establishes the asserted behavior under its test conditions. A successful player path establishes reachability. Require all three for a public player showcase.
+
+Scenario, Probe and fixture results are technical evidence. Run project Probe code only in a trusted test environment. State-changing fixtures belong in an isolated test project. See the [Scenario profile](../Reference/PROJECT_PROFILE.md#scenario) for execution and permissions.

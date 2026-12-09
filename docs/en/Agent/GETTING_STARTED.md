@@ -19,6 +19,8 @@ Install the bundled Skills into your client's Skills directory and reload the cl
 ueagent setup --skills-dir "<YOUR_CLIENT_SKILLS_DIRECTORY>"
 ```
 
+To upgrade, install Skills into a fresh staging directory with the new CLI and compare each `SKILL.md` with the same release in the repository by content or SHA-256. The installer refuses files that differ. Keep custom edits, back up the installed version, and replace a Skill only after reviewing and incorporating changes. For verified copies of the old stock Skills, move those directories aside and rerun setup.
+
 Existing custom Skills are preserved. On conflict, install to a temporary directory, compare the differing files, and merge intentional local changes.
 
 ## Locate bundled manuals

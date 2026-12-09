@@ -1,14 +1,17 @@
-# Visual and media evidence
+# Visuals and media
 
-On macOS, the shared ViewportCapture module and master submix were exercised in rendered UE 5.8.4 PIE. Keep the host and output on the SSD. Record the actual source frame rate and detector results even when video export succeeds. In the initial run, the encoded tail triggered the freeze detector and strict engine-frame continuity failed. Mac samples on capture-clock intervals. Continue to report source cadence and verified audio/video markers separately. See the [platform evidence matrix](../Reference/FEATURE_PARITY.md).
+## Record a public player showcase
 
-Use the internal recorder when you need PIE viewport pixels and the game master mix. For an external game use the target-bound OBS workflow below. Save the input identity, event time, contact sheet and decoded output digest. See the [continuous capture guide](OFFSCREEN_CAPTURE.md) for when to use a single-take real-time viewport capture versus fixed-step offscreen export, plus queue limits and acceptance checks.
+1. In OBS Studio, bind the actual game window and game audio. Use supported hardware encoding. On Windows with NVIDIA, prefer NVENC. Apple Silicon can use the Apple VideoToolbox hardware encoder available in OBS. On other systems select from the encoders actually available. Use the delivery specification for resolution and frame rate. The Windows RTX 3060 workflow uses NVENC at 30 fps. [OBS hardware encoding](https://obsproject.com/kb/hardware-encoding)
+2. Before recording, list each shot's player input, menu entry and allowed camera. Use the actual game build and normal gameplay state. Remove any shot that requires a debug camera, a direct game-function call, teleportation, state injection or a bypassed menu. A recording script may control OBS. The player operates the game.
+3. Record a 15-second sample showing menu input, gameplay and corresponding game audio. Decode it fully and inspect black or frozen frames, audio sync, frame timing and OBS rendering/encoding lag. Fix the source or settings before recording the full run. For Windows, the repository's `scripts/obs-player-sample.ps1` wraps the existing `media record` command.
+4. Run OBS once from the opening menu through gameplay and results. Keep the original file, build revision, input timeline, OBS log, start/end timestamps and SHA-256. Apply the [four acceptance levels](../Agent/VERIFICATION.md).
 
-### Take a 15-second sample before recording a continuous player demo
+## Edit the recording
 
-Bind the game's window and audio in a dedicated OBS scene. Select NVIDIA NVENC H.264 and 30 fps. Run `scripts/obs-player-sample.ps1 -Executable <exe> -GamePid <pid> -Hwnd <hwnd> -Run <directory>` to invoke the existing `media record` command. Use the game controls while the script starts and stops OBS. If Game Capture cannot hook the process, try OBS Windows Graphics Capture and verify picture and audio again. Use the encoder built into OBS for live recording.
+For the full take, preserve the original sequence. Only speed up inactive wait intervals and show the speed factor, overlay captions or extract a clean poster. Keep repeated attempts as separate takes. Take a highlight from one contiguous interval of an accepted full take. FFmpeg concatenation is available for promotional montages, comparisons and diagnostic clips.
 
-The sample should show a menu action and visible gameplay with the corresponding game sound. Decode the complete sample and check for black frames, freezes, audio sync and OBS rendering or encoding lag. For the full take, map each shot to a player input, menu entry and permitted camera. Record from opening to results with one start and one stop. Keep the native file, start and end times, SHA-256 and input timestamps. Mark accelerated wait periods with the speed factor. Measure player playback drops, recording drops and real-time game frame rates in their respective environments.
+Use [capture methods](OFFSCREEN_CAPTURE.md) for fixed-step exports and viewport diagnostics.
 
 ### Inspect, compare and edit footage
 
@@ -20,7 +23,7 @@ Install the media extra and put FFprobe on PATH, or set `FFPROBE` to its executa
 # Verify priority=1 in the source settings returned by WebSocket. This check requires 0.8.1 or later.
 # Use specific-window Game Capture or Window Capture with Windows Graphics Capture explicitly selected.
 ueagent media windows --exe "$exe"
-ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --run .
+ueagent media record --scene Game --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 15 --run .
 ueagent media window --exe "$exe" --pid $gamePid --hwnd $hwnd --seconds 8 --width 1280 --fps 30 --run .
 ueagent media analyze first.mp4 --run .
 ueagent media compare-video first.mp4 side.mp4 --before-offset 1.2 --after-offset 2.4 --seconds 3 --labels "Player" "Side" --speed 0.5 --run .
@@ -30,7 +33,7 @@ On v0.11.0, install `ueagentdevkit[media]==0.11.0` on macOS. Allow Screen & Syst
 
 Find the same event in both logs before choosing offsets. The burned-in clock shows elapsed output time. When the actions change speed independently, align each interval separately. Read the contact sheet first. Black, freeze and silence thresholds locate intervals for review. Confirm the outcome with game assertions. Record paths to the inputs, events, build and local output alongside `media.json`.
 
-For additional edits use FFmpeg directly. This example trims and joins two sections of one video. Use a fresh output path. Add `subtitles=captions.srt` when the build has libass. FFmpeg also provides `xfade`, `amix`, `volume`, `blend`, `xstack` and frame selection filters. For interactive pause/resume use an exclusive OBS instance configured with only the intended window and game audio. The obsws-python request client exposes `start_record`, `get_record_status`, `pause_record`, `resume_record` and `stop_record`. Keep the returned output path. A shared instance or an already-active recording is unsuitable.
+For a diagnostic comparison, FFmpeg can trim and join two intervals. Use a fresh output path. Add `subtitles=captions.srt` when the build has libass. FFmpeg also provides `xfade`, `amix`, `volume`, `blend`, `xstack` and frame selection filters. For a diagnostic recording that needs pause or resume, use an exclusive OBS instance configured with only the intended window and game audio. The obsws-python request client exposes `start_record`, `get_record_status`, `pause_record`, `resume_record` and `stop_record`. Keep the returned output path. A shared instance or an already-active recording is unsuitable.
 
 ~~~powershell
 ffmpeg -n -ss 1 -t 2 -i game.mp4 -ss 5 -t 2 -i game.mp4 -filter_complex "[0:v][1:v]concat=n=2:v=1:a=0[out]" -map "[out]" -c:v libx264 -pix_fmt yuv420p demo.mp4
@@ -48,6 +51,3 @@ ffmpeg -n -i game.mp4 -t 4 -vf "select=gt(scene\,0.35),showinfo" -fps_mode vfr s
 ~~~
 
 For a half-transparent overlay or pixel difference, normalize crop, aspect ratio, resolution, event offsets and frame rate first. Feed the aligned streams to `blend=all_opacity=0.5` or `blend=all_mode=difference`. Differences also reflect camera poses, illumination and animation phase. [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html)
-
-
-> FFmpeg concat is for ordinary editing/comparison/montage only. It must not be used for one-continuous-take player showcase videos.

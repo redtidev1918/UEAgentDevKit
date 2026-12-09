@@ -26,3 +26,7 @@ On macOS, `ueagent association` reports the Launch Services handler. Confirm the
 On Mac, distinguish capture-clock frame cadence from the CFR output rate and from measured audio/visual cue offsets.
 
 For a Metal SM6 shader compiler assertion, rerun the affected shader with `r.DumpShaderDebugInfo=1` and keep the rewritten HLSL and DXIL on the external drive. Inspect the exact type, entry point and permutation. Check that each SRV, UAV and sampler appears as expected in the rewritten binding code. A comma-separated texture declaration can leave conventional SRVs in an otherwise bindless shader. Give each resource its own declaration, match its RDG parameter, and verify the next Metal PIE run with the same DDC.
+
+## Verify the real consumer and player path
+
+Exercise the feature through its actual consumer on the identified build. For a public player showcase, use OBS on the visible game, start in the real menu, and complete the objective with supported input and camera permissions. Keep one continuous take. Remove shots that depend on debug features, fixture state or inaccessible menus. Follow the [recording workflow](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MEDIA.html) and [acceptance levels](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html). The installed manual includes `share/ueagentdevkit/manual/Guides/MEDIA.md` and `share/ueagentdevkit/manual/Agent/VERIFICATION.md`.
