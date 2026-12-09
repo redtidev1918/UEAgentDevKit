@@ -13,7 +13,7 @@ Read the verdict and exact test name first. Open the build or editor log when ne
 
 Stop when the check answers the question. Keep the result directory and sufficient input to reproduce it. Preserve an unresolved permission or provider failure before moving to independent work.
 
-For a continuous gameplay showcase, follow `docs/Guides/OFFSCREEN_CAPTURE.md`. Use a bounded SPSC queue between `FFrameGrabber` and the hardware encoder. Treat queue overflow, timestamp gaps, pipe errors and abnormal encoder exit as a failed take; never silently drop frames. Before acceptance, decode the entire MP4 and verify frame count, duration, audio alignment and SHA-256.
+For a continuous gameplay showcase, record with OBS Studio (NVENC) capturing real player input in one continuous take; never splice segments, never script camera/state changes a player cannot perform. Offscreen FFrameGrabber capture (`docs/Guides/OFFSCREEN_CAPTURE.md`) is for diagnosis/evidence only, not player showcases. Scenario/automation recordings are test evidence and must not be presented as player gameplay. Probe scripts are read-only observation; state-changing fixtures belong in isolated tests only. Capture PASS is not Player Path PASS. Before acceptance, decode the entire MP4 and verify frame count, duration, audio alignment and SHA-256.
 
 [Choose evidence by mode](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html). The installed distribution also includes `share/ueagentdevkit/manual/Agent/VERIFICATION.md`.
 

@@ -48,3 +48,6 @@ ffmpeg -n -i game.mp4 -t 4 -vf "select=gt(scene\,0.35),showinfo" -fps_mode vfr s
 ~~~
 
 半透明叠加与逐像素差异需要先统一裁剪、宽高比、分辨率、事件偏移和帧率。两路对齐后交给 `blend=all_opacity=0.5` 或 `blend=all_mode=difference`。解释差异时同时检查机位、照明和动画阶段。[FFmpeg 过滤器](https://ffmpeg.org/ffmpeg-filters.html)
+
+
+> FFmpeg concat is for ordinary editing/comparison/montage only. It must not be used for one-continuous-take player showcase videos.
