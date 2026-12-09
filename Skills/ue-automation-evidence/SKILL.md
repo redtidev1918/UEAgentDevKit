@@ -16,3 +16,5 @@ Stop when the check answers the question. Keep the result directory and sufficie
 For a continuous gameplay showcase, follow `docs/Guides/OFFSCREEN_CAPTURE.md`. Use a bounded SPSC queue between `FFrameGrabber` and the hardware encoder. Treat queue overflow, timestamp gaps, pipe errors and abnormal encoder exit as a failed take; never silently drop frames. Before acceptance, decode the entire MP4 and verify frame count, duration, audio alignment and SHA-256.
 
 [Choose evidence by mode](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html). The installed distribution also includes `share/ueagentdevkit/manual/Agent/VERIFICATION.md`.
+
+> **适用范围（2026-12-09 修订）**：离屏抓帧/FFrameGrabber 管道仅用于诊断与验证证据，不是玩家演示的录制方法。玩家演示必须用 OBS Studio（NVENC）录制玩家真实输入：一镜到底、禁止分段拼接、禁止脚本切视角/传送/改状态冒充玩家操作，录制前逐镜头核对玩家路径与视角权限。选型纪律：动手前先列成熟方案并说明为什么不用，再考虑自研。
