@@ -15,7 +15,7 @@ UEAgentDevKit is an open-source development toolkit for Unreal Engine, combining
 - **Automated testing and playtesting** — Run UE Automation tests, replay input in PIE, and check game state and multiplayer behavior.
 - **Visual comparison and diagnostics** — Capture screenshots and audiovisual recordings, compare behavior before and after edits, and assist performance and rendering investigations.
 - **Project management** — Discover engine installations, detect and recover Git LFS assets, check disk space, and manage build artifacts and backups.
-- **Agent Skills** — Reusable workflows for UE development, editor connections, testing, and project maintenance.
+- **Agent Skills** — Reusable workflows for UE development, editor connections, testing, and project maintenance, with a mature-solution-first approach before custom implementation.
 
 ## Demo
 
