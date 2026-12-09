@@ -17,6 +17,7 @@
 
 - 工程治理
   - [存储与恢复](/Guides/HYGIENE.md)
+  - [离屏逐帧录制](/Guides/OFFSCREEN_CAPTURE.md)
   - [环境与文件关联](/Guides/ENVIRONMENT.md)
 
 - 参考手册

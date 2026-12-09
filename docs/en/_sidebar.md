@@ -17,6 +17,7 @@
 
 - Project hygiene
   - [Storage and recovery](/en/Guides/HYGIENE.md)
+  - [Offscreen frame capture](/en/Guides/OFFSCREEN_CAPTURE.md)
   - [Environment and file associations](/en/Guides/ENVIRONMENT.md)
 
 - Reference
