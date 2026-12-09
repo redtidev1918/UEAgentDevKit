@@ -20,7 +20,7 @@ Before positioning a project, designing showcase storyboards, or drafting extern
 
 1. **Audit source before concluding**: traverse `Source/`, plugins, `Config/`, `Content/`, tests, and tooling to record file counts, implemented subsystems, and third-party asset boundaries before choosing scope or labels.
 2. **Separate evidence boundaries from system scale**: keep evidence claims tight (never overstate automation or single-host replay as live cross-device acceptance), while reporting implemented subsystems accurately so tight verification language does not understate engineering scope.
-3. **Cross-check with a system inventory**: maintain a single-source system inventory against external descriptions, demos, verification records, and user-facing entry points to surface three recurring gaps: (a) claimed externally without traceable backing, (b) substantial implemented systems missing from all docs/demos/tests, and (c) implemented logic with no reachable UI/menu entry (wire the entry or downgrade the claim until wired).
+3. **Cross-check with a system inventory**: maintain a single-source system inventory against external descriptions, demos, verification records, and user-facing entry points to surface three recurring gaps: (a) claimed externally without traceable backing, (b) substantial implemented systems missing from all docs/demos/tests, and (c) implemented code with no reachable UI/menu entry — **unreachable code is not automatically a defect**; check project design decisions first and classify entries as *reachable*, *cancelled remnant*, or *unimplemented*, never restoring cancelled entries or claiming them externally without explicit approval.
 
 | Operation | Side effects and acceptance |
 | --- | --- |
