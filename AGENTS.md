@@ -2,9 +2,9 @@
 
 Keep behavior, regression checks, README, Skills and the bilingual docsite in the same change. Label the scope of runtime evidence and keep project-specific inputs and assets with their game.
 
-## 成熟方案优先
+## Mature-solution-first selection
 
-动手实现前先盘点官方 UE 功能、平台原生 API 和成熟开源工具。按画面范围、音频、实时性、可复现性、维护成本与证据需求比较，并记录不采用现成方案的原因。优先使用能满足验收条件的成熟方案；只有验证现有方案确实不满足需求后，才自研采集或编排链路。先做短时端到端样本，验证帧率、音画同步、错误处理和输出解码，再扩展成长录制。不要把“能快速写出来”当作选型理由。
+Before implementing, inventory official UE facilities, native platform APIs and mature open-source tools. Compare them against the required viewport coverage, audio, real-time cadence, reproducibility, maintenance cost and evidence scope; record why an existing option does not fit. Prefer a mature solution when it meets acceptance criteria. Build a custom capture or orchestration path only after validating that existing options are insufficient. Run a short end-to-end sample first and verify frame cadence, audio sync, failure handling and full output decoding before scaling to a long recording. Do not treat “quick to code” as a selection criterion.
 
 Reuse a disposable Unreal test host. Before a large build, copy or recording, check the actual output volume with `ueagent hygiene preflight`. Close an experiment and review its remaining disk use before starting another large experiment.
 
