@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.11.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.11.0...v0.11.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **package:** ship corrected agent skills and offline manuals ([d47876c](https://github.com/redtidev1918/UEAgentDevKit/commit/d47876c10068364653d384e2e6587b130fc31440))
+
+
+### Documentation
+
+* add continuous capture acceptance criteria to evidence skill ([da76331](https://github.com/redtidev1918/UEAgentDevKit/commit/da76331d00e19db7acd2b059b59c7b5d81d74b1b))
+* add large UE project migration and exFAT-to-NTFS conversion guide ([#53](https://github.com/redtidev1918/UEAgentDevKit/issues/53)) ([cc05e92](https://github.com/redtidev1918/UEAgentDevKit/commit/cc05e92ef69a2f4716ca90ff895e6cb4a8e27332))
+* add mature-solution-first selection discipline ([0ebd574](https://github.com/redtidev1918/UEAgentDevKit/commit/0ebd574863a2af15bbf3ebe0c54d69e7f489fc95))
+* add mature-solution-first selection discipline (OBS/MRQ first) ([08f5bc6](https://github.com/redtidev1918/UEAgentDevKit/commit/08f5bc6f44adb28b04a6cd01a6f54c0bb352fff3))
+* add NTFS ACL and UE engine recovery guidance to HYGIENE and ENVIRONMENT ([0d6ac11](https://github.com/redtidev1918/UEAgentDevKit/commit/0d6ac11be89aac6d75b358ef43e79f6f4f9f7fde))
+* add NVENC pipe guidance and unreachable-code triage discipline ([6832748](https://github.com/redtidev1918/UEAgentDevKit/commit/6832748ffb4e02404cd90f6f78649aa2ff7f4baa))
+* add scale census, coverage-gap audit, and single-take FrameGrabber capture guidance ([2289315](https://github.com/redtidev1918/UEAgentDevKit/commit/2289315445abbd737bd241b09766e3e241da3368))
+* add Windows Android toolchain, Gradle drive, and ZenStore Cook guidance ([e9d0c63](https://github.com/redtidev1918/UEAgentDevKit/commit/e9d0c63307ffaa785654b8781930f2b90c003df3))
+* align cross-platform onboarding with v0.11.0 ([2f49eb9](https://github.com/redtidev1918/UEAgentDevKit/commit/2f49eb99eacc63eed563382f004c04f332e18f8e))
+* align solution-selection guidance in English ([ec3d08b](https://github.com/redtidev1918/UEAgentDevKit/commit/ec3d08bc413c3d5b9c25c4e3863ef95d658038d8))
+* align solution-selection guidance in English ([4bb4793](https://github.com/redtidev1918/UEAgentDevKit/commit/4bb479304980a380854e679ce04048730ab7cfd5))
+* align uv install flow and structure bilingual guides ([efa21fe](https://github.com/redtidev1918/UEAgentDevKit/commit/efa21fe2a62b71780ee3dfadf180b4472af18517))
+* audit v0.11.0 cross-platform release documentation ([4824668](https://github.com/redtidev1918/UEAgentDevKit/commit/48246686079f0cbe5587ae2c3baa5c698207c22f))
+* bound real-time capture queues and define failure criteria ([4685705](https://github.com/redtidev1918/UEAgentDevKit/commit/46857059902e9dabd586d53a686f6e282a90a6c3))
+* clarify knowledge boundaries, inclusion criteria, and guide responsibilities ([43107ce](https://github.com/redtidev1918/UEAgentDevKit/commit/43107ce02ebb0635c9049147c4514137061ceb8a))
+* clarify platform and Unreal Engine compatibility ([c066a5f](https://github.com/redtidev1918/UEAgentDevKit/commit/c066a5f5997c795fc900a8f8b2edfaa536423bfa))
+* compare mature capture options before custom pipelines ([b530be0](https://github.com/redtidev1918/UEAgentDevKit/commit/b530be07576c1c0fb8a51d97d3d42d256d12b01b))
+* document bounded capture queues and encoder preflight ([f3d5fc5](https://github.com/redtidev1918/UEAgentDevKit/commit/f3d5fc520c3644c987bb6d6847f8f6a32bc0ce4e))
+* document raw-frame pruning and regenerable UE cache cleanup ([e728449](https://github.com/redtidev1918/UEAgentDevKit/commit/e7284498e9b57d015293329b529fa3f91844e83f))
+* document UE 5.8 MakeApk single-APK default StagedBuilds path behavior ([9a0075a](https://github.com/redtidev1918/UEAgentDevKit/commit/9a0075a1d1542fbb937954e6bbdc0bac28d8768f))
+* fix capture guide step numbering ([50265f4](https://github.com/redtidev1918/UEAgentDevKit/commit/50265f4086701633cea8d638e49bb86ad98c2fbf))
+* fix capture guide step numbering ([975d50c](https://github.com/redtidev1918/UEAgentDevKit/commit/975d50cb1a2b8c0fc3f6194c301117ce074b16cd))
+* fix the historical Niagara exercise link ([ee02ef5](https://github.com/redtidev1918/UEAgentDevKit/commit/ee02ef5ebce694214afa6c3de4ce3e60eeda0c72))
+* give new Unreal users a clear starting point ([#48](https://github.com/redtidev1918/UEAgentDevKit/issues/48)) ([be44ae3](https://github.com/redtidev1918/UEAgentDevKit/commit/be44ae39d7fd8cd321d896f10f0e687d25b0baf1))
+* harden UE artifact retention and cleanup guidance ([#52](https://github.com/redtidev1918/UEAgentDevKit/issues/52)) ([ce48002](https://github.com/redtidev1918/UEAgentDevKit/commit/ce48002bbe825a40d905222ae35fe13838e6ec29))
+* link media workflow to continuous viewport capture guidance ([5405b87](https://github.com/redtidev1918/UEAgentDevKit/commit/5405b872f562e3716c1d1f4b49d3690ca0ff944d))
+* link media workflow to continuous viewport capture guidance ([2cbe41c](https://github.com/redtidev1918/UEAgentDevKit/commit/2cbe41c6bcb881eb69cf576b0093b2fe87d3dcb6))
+* mention mature tool selection in Agent Skills ([1aca4aa](https://github.com/redtidev1918/UEAgentDevKit/commit/1aca4aa6b065891c96e2dae48213e25932e3b658))
+* mention mature tool selection in Agent Skills ([12d19a2](https://github.com/redtidev1918/UEAgentDevKit/commit/12d19a2c6c4e60af4e0681711a00f737c36f447a))
+* player-path and evidence classification discipline ([630585b](https://github.com/redtidev1918/UEAgentDevKit/commit/630585b3f48ad815dc47e1b6f9bd4ff5fbba7b86))
+* refine bilingual project README ([f5f2a33](https://github.com/redtidev1918/UEAgentDevKit/commit/f5f2a33ae627f4a0aea1fd4cbc2c404a388f7b10))
+* refresh download page (v0.11.0) ([39f3c65](https://github.com/redtidev1918/UEAgentDevKit/commit/39f3c65f8d571ce0fdfb2805ff0a74ce823538ea))
+* regenerate VitePress sidebar from bilingual sources ([b076906](https://github.com/redtidev1918/UEAgentDevKit/commit/b0769068099c5e544d7d32eb03fe1d4e001a6b25))
+* remove SPSC showcase guidance, automation vs player boundary ([208b27f](https://github.com/redtidev1918/UEAgentDevKit/commit/208b27f56af78e04e1c40d1681d48d44c3b69a19))
+* require mature-solution review before custom UE work ([60b78bb](https://github.com/redtidev1918/UEAgentDevKit/commit/60b78bb188a38b396ffa36e40ab88cc297a2eff5))
+* restore concat prohibition, unify Scenario wording ([5a54ec6](https://github.com/redtidev1918/UEAgentDevKit/commit/5a54ec643e8fd6765b6718617a7fe22599f7a979))
+* rewrite bilingual README as an open-source project homepage ([#49](https://github.com/redtidev1918/UEAgentDevKit/issues/49)) ([52a6a62](https://github.com/redtidev1918/UEAgentDevKit/commit/52a6a6210a77dfd9e79128526b5f7d052ccf264f))
+* scope offscreen capture to diagnosis/evidence, demos use OBS player input ([cfb4e7e](https://github.com/redtidev1918/UEAgentDevKit/commit/cfb4e7ea7e93ef2b9b7522b8002fde8ba650f54c))
+* single evidence-classification list and README pointers ([39194c9](https://github.com/redtidev1918/UEAgentDevKit/commit/39194c965748faf6cb9dd3728c63dbea69d33cba))
+* surface continuous capture guide in README ([766a1d9](https://github.com/redtidev1918/UEAgentDevKit/commit/766a1d9ca0301c156a22e7e7ee3021265087823c))
+* surface continuous capture guide in README ([8b671c2](https://github.com/redtidev1918/UEAgentDevKit/commit/8b671c2ad3486090826383730fa1765b35d55cf3))
+
 ## [0.11.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.10.0...v0.11.0) (2026-12-06)
 
 ### Cross-Platform Support
