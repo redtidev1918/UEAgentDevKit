@@ -58,7 +58,7 @@ Reload your client to get started. For client-specific configuration, plugin set
 | --- | --- |
 | [Editor integration](docs/en/Guides/MCP.md) | MCP plugins and asset operations |
 | [Automation](docs/en/Tutorials/FIRST_AUTOMATION.md) | Run your first UE test |
-| [Media and visual comparison](docs/en/Guides/MEDIA.md) | Capture, extract frames and compare |
+| [Media and visual comparison](docs/en/Guides/MEDIA.md) | Capture, extract frames and compare; [continuous capture](docs/en/Guides/OFFSCREEN_CAPTURE.md) |
 | [Project management](docs/en/Guides/HYGIENE.md) | Git LFS, storage and recovery |
 | [CLI reference](docs/en/Reference/CLI.md) | Commands and arguments |
 
