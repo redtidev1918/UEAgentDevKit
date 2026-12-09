@@ -64,3 +64,17 @@ Place a disposable project under `UEAGENT_ARTIFACTS/Labs` and run `ueagent verif
 2. At matching keys or normalized phases, compare source forward kinematics, the expected retargeted pose, raw `AnimSequence` tracks, and compressed evaluation. Check key-bone translation and rotation, the reference pose, the additive base, and root motion. Compare the absolute pose of stationary tracks as well.
 3. Rebuild confirmed damaged targets. Restart the Editor, reload from disk, and verify the evaluated poses. Cover an expected moving clip and a valid static pose in baker regression checks. Once upstream tracks and evaluation are verified, diagnose the AnimGraph, Montage, IK, and runtime displacement.
 4. Replay the same inputs and camera positions to evaluate the visible result. For footwork, inspect lift, landing, and weight transfer together with feet, pelvis, torso, head, and hands. World-space toe trajectories and ground clearance can locate suspected sliding. Inspect the complete action to judge support. Record findings, versions, sample frame numbers, and replay inputs, and keep media that demonstrates the visible difference.
+
+## Player-Path and Evidence Classification (2026-12-09)
+
+Decide first: technical verification or public player showcase, then choose tools.
+- OBS continuous recording (NVENC, 30 fps, audio, 15s precheck, one start/stop, keep raw file/logs/SHA-256): default for public player showcases via normal launch, real menus, normal input, settlement, exit.
+- Fixed-step offscreen frame export: technical/diagnostic evidence only; proves picture/simulation, not realtime frame rate; never call it realtime 30 fps.
+- FFrameGrabber viewport readback: technical capture (PIE/UMG/diagnosis), not the showcase default; never recommend it as the generic continuous-showcase method.
+- UE Automation/Scenario: automated testing; label evidence; never auto-upgrade to player showcase.
+Player path: every showcase action must be performable by a normal player. No direct game-function state changes, Editor Python/Provider runtime edits, SetTouchLooking/AddTouchLookDelta fabrication, scripted unauthorized cameras, teleports, progress/resource/result edits, menu bypass, or multi-session splicing. Shots impossible via player path are cut or labeled technical demos.
+Precheck each shot: entry, keys, real menu existence, default-view feasibility, camera permission, internal-function need, single-OBS-take feasibility; the 15s sample is performed by an operator in the visible window, scripts only control recording.
+FFmpeg concat only for montage/comparison/diagnosis/highlights; one-take full versions forbid splicing/replacement/hidden jumps, allowing only labeled wait speedup, subtitles, poster extraction; highlights come only from accepted full takes.
+Probe/Fixture: probes are test/observation aids, not player input; --allow-project-probe is not a read-only guarantee; fixtures that change state belong in isolated tests only.
+Acceptance levels: Automation PASS != Capture PASS != Player Path PASS != Showcase PASS.
+Selection discipline: mature solutions first, custom builds need explicit justification.

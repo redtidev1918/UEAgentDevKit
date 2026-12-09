@@ -32,3 +32,17 @@ When the host can sustain 30 fps in real time and native audio is needed, prefer
 4. Before a long take, confirm that the FFmpeg build includes `h264_nvenc`, the driver can initialize it, and a short sample sustains 30 fps. Record frame indices, monotonic wall-clock timestamps, queue high-water marks, the FFmpeg exit code and the audio capture start. Accept the output only after the encoder exits normally, the full file decodes, frame count and duration match the capture log, audio sync passes, and the SHA-256 is saved.
 5. Start `UAudioMixerBlueprintLibrary::StartRecordingOutput` in the same session, log its wall-clock start, and align the WAV against `frames.csv` during encoding.
 6. **Evidence boundary**: real-time `FFrameGrabber` plus audio capture supports smoothness, pacing, and audio-visual behavior; fixed-step offscreen export supports deterministic frame-accurate visuals under heavy load. Keep both labels distinct in captions.
+
+## Player-Path and Evidence Classification (2026-12-09)
+
+Decide first: technical verification or public player showcase, then choose tools.
+- OBS continuous recording (NVENC, 30 fps, audio, 15s precheck, one start/stop, keep raw file/logs/SHA-256): default for public player showcases via normal launch, real menus, normal input, settlement, exit.
+- Fixed-step offscreen frame export: technical/diagnostic evidence only; proves picture/simulation, not realtime frame rate; never call it realtime 30 fps.
+- FFrameGrabber viewport readback: technical capture (PIE/UMG/diagnosis), not the showcase default; never recommend it as the generic continuous-showcase method.
+- UE Automation/Scenario: automated testing; label evidence; never auto-upgrade to player showcase.
+Player path: every showcase action must be performable by a normal player. No direct game-function state changes, Editor Python/Provider runtime edits, SetTouchLooking/AddTouchLookDelta fabrication, scripted unauthorized cameras, teleports, progress/resource/result edits, menu bypass, or multi-session splicing. Shots impossible via player path are cut or labeled technical demos.
+Precheck each shot: entry, keys, real menu existence, default-view feasibility, camera permission, internal-function need, single-OBS-take feasibility; the 15s sample is performed by an operator in the visible window, scripts only control recording.
+FFmpeg concat only for montage/comparison/diagnosis/highlights; one-take full versions forbid splicing/replacement/hidden jumps, allowing only labeled wait speedup, subtitles, poster extraction; highlights come only from accepted full takes.
+Probe/Fixture: probes are test/observation aids, not player input; --allow-project-probe is not a read-only guarantee; fixtures that change state belong in isolated tests only.
+Acceptance levels: Automation PASS != Capture PASS != Player Path PASS != Showcase PASS.
+Selection discipline: mature solutions first, custom builds need explicit justification.
