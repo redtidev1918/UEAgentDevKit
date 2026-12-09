@@ -47,3 +47,6 @@ landing:
 ---
 
 <CommandHome />
+
+
+玩家演示与证据分类纪律见 AGENTS.md 单一清单与 Guides/MEDIA、Agent/VERIFICATION。

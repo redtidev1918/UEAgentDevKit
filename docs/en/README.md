@@ -47,3 +47,6 @@ landing:
 ---
 
 <CommandHome />
+
+
+Player showcase and evidence classification: see the single list in AGENTS.md plus Guides/MEDIA and Agent/VERIFICATION.
