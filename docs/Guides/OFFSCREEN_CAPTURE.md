@@ -2,6 +2,17 @@
 
 窗口录制依赖墙钟时间。游戏渲染、桌面抓屏和编码同时占用 GPU、CPU 或磁盘时，录屏可能在动作中间漏帧。要定位瓶颈，需要另采帧耗时和编码器统计。若目标是看清动作过程，可以让模拟每次只推进一步，先把画面写到磁盘，结束后再编码。
 
+## 先选成熟采集方案
+
+先用短样本比较现成路径，再决定是否自研：
+
+- 外部打包窗口：先试 OBS 的指定窗口采集，并核对游戏音频、冻结检测和帧时间戳。
+- PIE 视口与主混音：优先试工程已有的 UE 内部录制器；确认连续帧和音画同步达标。
+- 确定性画面或重负载下的精确状态：使用固定步长离屏逐帧导出，但不能把它当作实时帧率证明。
+- 只有现成录制器无法同时满足原生 UMG/Slate、游戏混音和连续实时帧率时，才考虑 `FFrameGrabber` + 有界 SPSC + FFmpeg/NVENC。
+
+每种候选方案都先做短时端到端验证，并记录不采用其他方案的原因。不要默认从未压缩 BGRA 直写磁盘或碎片拼接开始。
+
 ## 从输入到成片
 
 1. 在隔离测试工程中固定地图、起点、输入和随机种子。运行前用 `ueagent hygiene preflight` 检查目标卷容量。Windows UE 5.8 的启动参数示例为 `UnrealEditor-Cmd.exe Demo.uproject /Game/Maps/Demo -game -RenderOffscreen -d3d12 -UseFixedTimeStep -FPS=30 -ForceRes -ResX=1280 -ResY=720 -NoScreenMessages`。保持渲染设备启用。UE 的 `LaunchEngineLoop.cpp` 读取固定步长和 FPS 参数；每次模拟推进 1/30 秒，写一帧 PNG 可以花更长时间。
