@@ -9,6 +9,17 @@ A real-time recorder can miss frames when rendering, desktop capture and encodin
 
 **Frame export establishes what appeared on screen. Real-time performance requires a separate measurement.** A suitable caption is “Windows offscreen replay, encoded at 30 fps.”
 
+## Choose a mature capture path first
+
+Compare existing options with a short sample before writing a custom pipeline:
+
+- External packaged window: first try OBS with a specific target window; verify game audio, freeze detection and frame timestamps.
+- PIE viewport and master mix: first try the project's existing Unreal recorder and confirm continuous frames and audio sync.
+- Deterministic visuals or exact state under heavy load: use fixed-step offscreen frame export, but do not present it as real-time frame-rate evidence.
+- Only consider `FFrameGrabber` + a bounded SPSC queue + FFmpeg/NVENC when existing recorders cannot meet the combined requirements for native UMG/Slate, game mix and continuous real-time cadence.
+
+Run a short end-to-end sample for each candidate and record why alternatives were rejected. Do not default to uncompressed BGRA disk dumps or fragment splicing.
+
 ## Complementing single-take real-time viewport capture
 
 Full gameplay showcases should be recorded as a **single continuous take** (title UI → entry → core mechanics → settlement → exit) rather than spliced from fragments; splicing makes controls look like dropped frames and hides state continuity. Only labeled speed-ups on pure wait segments, caption overlays, and clean poster extraction belong in post-processing.
