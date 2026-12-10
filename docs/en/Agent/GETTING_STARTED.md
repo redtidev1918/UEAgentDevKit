@@ -38,3 +38,5 @@ For a `uv tool` installation, the Python executable lives under `(uv tool dir)/u
 ## Verification depth and handoff
 
 Choose verification depth across Development, Diagnosis, and Release — see [Verification modes](VERIFICATION.md). Record the actual result, evidence location, revision, and next unresolved question in the game's handoff.
+
+When you queue work, freeze changes, adopt a workaround, or defer a task, record the observable condition that ends that decision. At handoff, check whether the release condition has been met. Once the release condition is met, proactively reassess the decision and report the evidence, updated conclusion, and next action before carrying the old decision forward.

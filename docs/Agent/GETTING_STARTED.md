@@ -38,3 +38,5 @@ python -c "from importlib.metadata import distribution; d=distribution('ueagentd
 ## 验证深度与交接
 
 按 Development、Diagnosis、Release 选择验证深度，详见[验证模式](VERIFICATION.md)。任务结束时，在游戏工程的交接文档中记录实测结论、证据位置、代码版本和下一个待解问题。
+
+凡是决定让工作排队、冻结变更、采用绕行方案或暂缓任务，都要写明可核实的解除条件。交接时核对条件是否已经满足。一旦满足，主动重估并报告依据、最新结论和下一步，再决定是否延续原安排。

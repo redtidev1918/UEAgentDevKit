@@ -11,7 +11,11 @@ For Apple Silicon, select the Mac UE root with `--engine` or `UE5_ROOT`, then us
 
 Start with the failing behavior. Before custom implementation, compare official UE facilities, platform APIs and mature open-source tools against the acceptance requirements; record why existing options do not fit. Prefer a mature solution when it meets the requirement. Use source and UBT for C++, an attributed editor provider for authored assets, and the game's own input and assertions for behavior. Validate a short end-to-end sample before scaling up. Compare a known failing case with the same case after the change. A build alone verifies compilation.
 
+## Handoff
+
 Stop when the affected consumer passes the project's acceptance check. Save the revision, input, report, remaining uncertainty and one resume step. For a port or learning project, follow its existing upstream provenance and editable-asset requirements.
+
+When you queue work, freeze changes, adopt a workaround, or defer a task, record the observable condition that ends that decision. At handoff, check whether the release condition has been met. Once the release condition is met, proactively reassess the decision and report the evidence, updated conclusion, and next action before carrying the old decision forward.
 
 [Repeat a project diagnosis](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html). The installed distribution also includes `share/ueagentdevkit/manual/Guides/DIAGNOSTICS.md`.
 
