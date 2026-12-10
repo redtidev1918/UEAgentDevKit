@@ -2,6 +2,16 @@
 
 ## 用 OBS 录制公开玩家演示
 
+### 运行层级选择（Windows 公开演示默认推荐 Packaged Development）
+
+录制或验证前先按任务选择合适的运行层级，不要默认把编辑器冷启动成本带入公开演示录制：
+
+| 运行层级 | 适用场景 | 说明 |
+| --- | --- | --- |
+| **Level 1：Editor Runtime**（`UnrealEditor -game` / PIE） | 开发调试（Blueprint / AnimBP / Niagara / 快速功能验证） | 未烘焙模式启动时主线程同步执行 `AssetRegistryGather`（实测可达 ~27 s）并加载编辑器插件，易出现窗口黑屏与 OBS Hook 重试；仅作为经过验证的备用录制路径。 |
+| **Level 2：Packaged Development**（Win64 Development 独立包） | **Windows 公开玩家演示默认推荐** | 读取已烘焙的 `AssetRegistry.bin` 与 `.pak`（初始化 `< 0.01 s`，实测数秒进入主菜单），无需启动编辑器、保留调试日志能力，窗口与单应用音频采集稳定。 |
+| **Level 3：Packaged Shipping**（Win64 Shipping 独立包） | 最终交付与发布验收 | 校验真实发行构建的启动、性能与端到端行为。 |
+
 1. 在 OBS Studio 绑定实际游戏窗口与游戏声。优先选择平台支持的硬件编码器。Windows NVIDIA 环境优先 NVENC，Apple Silicon 使用 OBS 提供的 Apple VideoToolbox 硬件编码，其他环境按设备能力选择。分辨率和帧率按项目交付规格设置。Windows RTX 3060 流程使用 NVENC 和 30 fps。[OBS 硬件编码说明](https://obsproject.com/kb/hardware-encoding)
 2. 开录前逐镜头标出玩家输入、菜单入口和可用视角。使用实际游戏构建和正常游戏状态。删除需调试视角、直接调用游戏函数、瞬移、注入状态或绕过菜单的镜头。录制脚本只控制 OBS，游戏由玩家操作。
 3. 录 15 秒样本，涵盖菜单、游戏动作及对应声音。完整解码，检查黑帧、冻结、音画同步、帧间隔与 OBS 渲染／编码漏帧。发现问题先修复采集源或配置。Windows 可用仓库的 `scripts/obs-player-sample.ps1` 调用现有 `media record` 命令。

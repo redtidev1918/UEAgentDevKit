@@ -2,6 +2,16 @@
 
 ## Record a public player showcase
 
+### Runtime tier selection (Packaged Development recommended for Windows showcases)
+
+Choose the runtime tier that matches the task instead of pulling editor cold-start overhead into public gameplay capture:
+
+| Tier | Best suited for | Notes |
+| --- | --- | --- |
+| **Level 1: Editor Runtime** (`UnrealEditor -game` / PIE) | Development debugging (Blueprint / AnimBP / Niagara / rapid functional checks) | Uncooked startup synchronously runs `AssetRegistryGather` (measured ~27 s) and loads editor plugins, which can leave an unresponsive black window and trigger repeated OBS hook retries; keep as a verified fallback path. |
+| **Level 2: Packaged Development** (standalone Win64 Development build) | **Default recommendation for Windows public showcases** | Loads cooked `AssetRegistry.bin` and `.pak` files (`< 0.01 s` registry init, reaching the main menu in a few seconds) without launching the editor, while retaining diagnostic logs for clean window and per-app audio capture. |
+| **Level 3: Packaged Shipping** (standalone Win64 Shipping build) | Final delivery and release validation | Verifies startup, performance and end-to-end behavior on the release binary. |
+
 1. In OBS Studio, bind the actual game window and game audio. Use supported hardware encoding. On Windows with NVIDIA, prefer NVENC. Apple Silicon can use the Apple VideoToolbox hardware encoder available in OBS. On other systems select from the encoders actually available. Use the delivery specification for resolution and frame rate. The Windows RTX 3060 workflow uses NVENC at 30 fps. [OBS hardware encoding](https://obsproject.com/kb/hardware-encoding)
 2. Before recording, list each shot's player input, menu entry and allowed camera. Use the actual game build and normal gameplay state. Remove any shot that requires a debug camera, a direct game-function call, teleportation, state injection or a bypassed menu. A recording script may control OBS. The player operates the game.
 3. Record a 15-second sample showing menu input, gameplay and corresponding game audio. Decode it fully and inspect black or frozen frames, audio sync, frame timing and OBS rendering/encoding lag. Fix the source or settings before recording the full run. For Windows, the repository's `scripts/obs-player-sample.ps1` wraps the existing `media record` command.
