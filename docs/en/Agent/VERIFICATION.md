@@ -14,6 +14,8 @@ On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagen
 - Commands print concise summaries by default; read full logs and evidence on disk only when needed (or pass `--verbose`).
 - Passing Automation, generated video, a live process, or a successful package build only proves that check; real gameplay acceptance requires human playtest.
 
+Run numerical and logic checks in the background by default with `ueagent run --native` (NullRHI). On Windows, keep foreground PIE running in a separate, identified project instance and stagger only large builds. Use a separate checkout of the same revision when both checks need the same game. On macOS, follow the isolated-run editor requirements. If another managed writer holds a shared output or temporary volume lock, the agent waits for release and automatically retries the same check. Record the observed contention and retry outcome. A lock conflict alone does not put the task in a queue. Investigate other reservation errors separately.
+
 ## Scale census and coverage-gap audit
 
 Before positioning a project, designing showcase storyboards, or drafting external claims, run a **source-level system census** instead of relying on existing summary narratives:
