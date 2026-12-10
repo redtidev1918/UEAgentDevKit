@@ -1,12 +1,20 @@
 # Changelog
 
-## Unreleased
+## [0.12.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.0...v0.12.1) (2026-12-10)
+
 
 ### Bug Fixes
 
-* **automation:** evaluate dot-separated test groups and record each selected case and outcome in result.json.
+* **automation:** evaluate native test groups and ship the portable hook installer ([71ca2a4](https://github.com/redtidev1918/UEAgentDevKit/commit/71ca2a4625adf0a9c54e709bac78e073bd9ac40b))
+* **hooks:** discover DevKit at commit time ([ae78828](https://github.com/redtidev1918/UEAgentDevKit/commit/ae788284d4fc94cc5d01a390dab8399726b3f9ba))
 
-* **hooks:** discover DevKit when Git commits, including after a drive or directory move. Migrate recognized legacy hooks with a reversible backup, and reject staged generated paths when using linked worktrees or a custom hook directory.
+
+### Documentation
+
+* document UE cold-start capture readiness lessons ([d516e76](https://github.com/redtidev1918/UEAgentDevKit/commit/d516e76c480dc01eb212f94bc31adc39a4b7561b))
+* document UE cold-start capture readiness lessons (English) ([d9171f0](https://github.com/redtidev1918/UEAgentDevKit/commit/d9171f0e188fca6a79f57fba8fa0e2abe05559b7))
+* **media:** document runtime tiers with Packaged Development recommended for Windows showcases ([6a549fd](https://github.com/redtidev1918/UEAgentDevKit/commit/6a549fd6cc888fc430100c718cd8cf75303af793))
+* refresh download page (v0.12.0) ([02eb2cb](https://github.com/redtidev1918/UEAgentDevKit/commit/02eb2cbe8d272cd60e612d78c8fb8a0af6716092))
 
 ## [0.12.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.11.1...v0.12.0) (2026-12-10)
 
