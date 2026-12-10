@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.11.1...v0.12.0) (2026-12-10)
+
+
+### Features
+
+* **media:** add interactive OBS recording mode with Windows hotkey and status controls ([51c7d21](https://github.com/redtidev1918/UEAgentDevKit/commit/51c7d21ccd9b5a3b38088e16f555646b7c9ac802))
+
+
+### Documentation
+
+* describe planned assisted player recording workflow ([48261ef](https://github.com/redtidev1918/UEAgentDevKit/commit/48261efbfccb4a093867fd2ec2ed976c65a0a5d1))
+* refresh download page (v0.11.1) ([d52733e](https://github.com/redtidev1918/UEAgentDevKit/commit/d52733eff9200522de3e5d5bf6c684b88e4fb8a3))
+
 ## [0.11.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.11.0...v0.11.1) (2026-12-09)
 
 
