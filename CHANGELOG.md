@@ -1,13 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Bug Fixes
-
-* **automation:** evaluate dot-separated test groups and record each selected case and outcome in result.json.
-
-* **hooks:** discover DevKit when Git commits, including after a drive or directory move. Migrate recognized legacy hooks with a reversible backup, and reject staged generated paths when using linked worktrees or a custom hook directory.
-
 ## [0.12.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.0...v0.12.1) (2026-12-10)
 
 
