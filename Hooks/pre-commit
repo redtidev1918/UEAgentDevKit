@@ -1,2 +1,94 @@
 #!/bin/sh
-exec python -X utf8 "$(git rev-parse --show-toplevel)/Hooks/check_staged.py"
+# UEAgentDevKit managed pre-commit v1
+# Probe each interpreter before running the check. A failed check must never
+# cause another interpreter to be tried.
+find_python() {
+    "$@" -I -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1
+}
+run_check() {
+    exec "$@" -I -X utf8 - <<'UEAGENTDEVKIT_CHECK'
+import os
+from pathlib import Path
+import runpy
+import stat
+import sys
+import traceback
+
+
+def fail(message):
+    print(f"UEAgentDevKit pre-commit: {message}", file=sys.stderr)
+    sys.exit(2)
+
+
+def root_setting():
+    if "UEAGENTDEVKIT_ROOT" in os.environ:
+        return os.environ["UEAGENTDEVKIT_ROOT"], "UEAGENTDEVKIT_ROOT"
+    if sys.platform == "win32":
+        appdata = os.environ.get("APPDATA")
+        if not appdata or not Path(appdata).is_absolute():
+            fail("APPDATA is unavailable. Set UEAGENTDEVKIT_ROOT to the DevKit directory.")
+        config = Path(appdata) / "UEAgentDevKit" / "root.txt"
+    else:
+        config = Path.home() / "Library" / "Application Support" / "UEAgentDevKit" / "root.txt"
+
+    try:
+        lines = config.read_text(encoding="utf-8-sig").splitlines()
+    except FileNotFoundError:
+        fail(f"UEAGENTDEVKIT_ROOT is unset and {config} is missing. Set the variable or create the file.")
+    except UnicodeError:
+        fail(f"Configuration {config} is not UTF-8. Save one absolute DevKit path in UTF-8.")
+    except OSError as exc:
+        fail(f"Cannot read configuration {config}: {exc}. Restore access or set UEAGENTDEVKIT_ROOT.")
+    if len(lines) != 1:
+        fail(f"Invalid configuration {config}. Save exactly one absolute DevKit path.")
+    return lines[0], str(config)
+
+
+def main():
+    setting, source = root_setting()
+    try:
+        root = Path(setting).expanduser()
+        if not root.is_absolute():
+            fail(f"{source} must contain an absolute DevKit path or a path starting with ~.")
+        root = root.resolve(strict=True)
+        if not root.is_dir():
+            fail(f"DevKit root {root} is not a directory. Correct {source}.")
+    except FileNotFoundError:
+        fail(f"DevKit root {setting!r} does not exist. Correct {source}.")
+    except (OSError, RuntimeError, ValueError) as exc:
+        fail(f"Invalid DevKit root in {source}: {exc}. Correct the path.")
+
+    checker = root / "Hooks" / "check_staged.py"
+    try:
+        if not stat.S_ISREG(checker.stat().st_mode):
+            fail(f"Checker {checker} is not a file. Restore the DevKit checkout or correct {source}.")
+    except FileNotFoundError:
+        fail(f"Checker {checker} is missing. Restore the DevKit checkout or correct {source}.")
+    except OSError as exc:
+        fail(f"Cannot access checker {checker}: {exc}. Restore access and retry.")
+
+    try:
+        runpy.run_path(str(checker), run_name="__main__")
+    except SystemExit as exc:
+        if exc.code in (None, 0, 1):
+            raise
+        fail(f"Checker {checker} failed with exit code {exc.code}. Review its output and repair DevKit or Git.")
+    except Exception:
+        traceback.print_exc()
+        fail(f"Checker {checker} failed. Review the traceback and repair DevKit or Git.")
+
+
+main()
+UEAGENTDEVKIT_CHECK
+}
+
+if [ "$OS" = "Windows_NT" ] && find_python py -3; then
+    run_check py -3
+elif find_python python3; then
+    run_check python3
+elif find_python python; then
+    run_check python
+else
+    printf '%s\n' 'UEAgentDevKit pre-commit: Python 3.11+ is unavailable. Install it and make it available to Git on PATH.' >&2
+    exit 2
+fi

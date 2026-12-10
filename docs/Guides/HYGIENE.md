@@ -1,5 +1,25 @@
 # 磁盘预算、缓存与 Git LFS
 
+## Git 提交前检查
+
+在 UEAgentDevKit **源码检出目录**执行安装，确保 Git 和 Python 3.11+ 可用。Hook 安装到项目实际使用的 Git Hook 目录，检查暂存区中的生成路径，包括 `Saved/LiveCapture` 与 `Saved/LiveCaptures`。
+
+1. 在 Git 使用的环境中设置 `UEAGENTDEVKIT_ROOT` 为 DevKit 根目录。也可以创建用户级 UTF-8 文件，写入一行路径。
+   - Windows：`%APPDATA%\UEAgentDevKit\root.txt`
+   - macOS：`~/Library/Application Support/UEAgentDevKit/root.txt`
+2. Windows 运行 `python Hooks/install.py "<项目工作树>"`，macOS 运行 `python3 Hooks/install.py "<项目工作树>"`。
+3. 运行 `git -C "<项目工作树>" hook run pre-commit`，核对检查器能读取当前暂存区。
+
+两种设置都支持带空格的绝对路径或以 `~` 开头的路径。配置文件内的路径直接写一行，省略引号。环境变量一经设置就优先使用，路径失效时会阻断提交并提示修正。修改 Windows 用户环境变量后，重新启动之前打开的 Git 客户端。迁移 DevKit 后更新正在使用的设置，再执行第 3 步，项目 Hook 可继续使用。
+
+旧版两行绝对路径 Hook 用安装命令加 `--migrate` 迁移。安装器识别已知模板，将原文件按原始字节备份为同目录的 `pre-commit.ueagentdevkit-legacy`。自定义、编辑过或其他工具管理的 Hook 会报告冲突。相对 `core.hooksPath` 从各工作树根目录解析，默认 Hook 目录通过 Git common directory 共享。绝对自定义目录也可能共享，安装时核对命令输出的路径。
+
+重复执行安装命令可核对现有受管 Hook。加 `--uninstall` 移除受管 Hook，迁移过的项目会恢复旧文件。恢复时原绝对路径可能再次失效。若操作中断并留下备份或锁文件，先核对当前 Hook 和备份，再移除失效的锁或重试。确认目标 Hook 生效前保留备份。
+
+Windows 会探测 `py -3`、`python3` 和 `python`，macOS 会探测 `python3` 和 `python`。定位失败时，根据报错修正环境变量或配置、恢复检查器，或让 Git 能访问受支持的 Python。遇到生成文件拦截时，将对应条目移出暂存区后重试。Hook 失败会保留暂存条目和工作区文件。
+
+在 DevKit 开发测试环境运行 `python -m pytest -q Tests/Hygiene/test_hooks.py`，测试会在临时仓库执行真实提交。Windows 上设置 `UEAGENT_HOOK_TEST_FROM` 和 `UEAGENT_HOOK_TEST_TO` 为两个盘内各自可写的目录，可运行跨盘迁移用例。Windows 和 macOS 的 CI 运行通用用例，macOS 任务会打印并核对实际架构。
+
 > 职责边界：本页沉淀工程安全、存储预算、迁移与恢复的**通用规范**。具体故障定位见[诊断指南](DIAGNOSTICS.md)，历史实机数据汇总见[历史实机验收](../Reference/ACCEPTANCE_HISTORY.md)。下文中标注为“实测案例”或“故障案例”的内容仅作特定环境证据参考，不构成所有 UE 工程的默认操作步骤。
 
 在 Mac 上，将一次性测试宿主关闭后，运行 `ueagent hygiene assets PROJECT`。引擎自动识别找不到 SSD 安装时，设置 `UE5_ROOT`。报告列出 Asset Registry 引用，动态加载和入口地图仍受保护。
