@@ -7,6 +7,26 @@
 3. Record a 15-second sample showing menu input, gameplay and corresponding game audio. Decode it fully and inspect black or frozen frames, audio sync, frame timing and OBS rendering/encoding lag. Fix the source or settings before recording the full run. For Windows, the repository's `scripts/obs-player-sample.ps1` wraps the existing `media record` command.
 4. Run OBS once from the opening menu through gameplay and results. Keep the original file, build revision, input timeline, OBS log, start/end timestamps and SHA-256. Apply the [four acceptance levels](../Agent/VERIFICATION.md).
 
+## UE cold start and OBS window capture
+
+When the editor executable starts with `-game`, a live process does not prove that the game window exists, and a window does not prove that a capturable first frame has been presented. UE may create a black top-level `UnrealWindow` before synchronously loading editor modules, plugins and the Asset Registry for an uncooked project inside `FEngineLoop::Init()`. Until the main thread reaches its normal message loop, the window may not repaint or respond to dragging. Do not automatically attribute this to OBS, shader compilation or GPU performance.
+
+One UE 5.8 project investigation measured about 27.17 seconds in `AssetRegistryGather`, about 36 seconds until `FEngineLoop::Init()` completed, and about 36.3 seconds until the map was ready. Removing `-NoSplash` made the UE startup splash visible after about 1.27 seconds, but did not materially change initialization or map-ready time. These are observations from one project and machine, not engine performance guarantees.
+
+Separate game launch from OBS recording and verify readiness in distinct stages:
+
+1. The game process exists and remains alive.
+2. A visible top-level `UnrealWindow` owned by that PID exists. Do not mistake the `SplashScreenClass` splash window for the game window.
+3. The client area has the expected dimensions.
+4. Engine initialization and map loading are complete, a first frame is actually presented, and the window is no longer hung.
+5. Only then validate OBS's exact-window video source and audio source for the same target process. Record and review a 15-second sample before the full take.
+
+Do not repeatedly attempt a Game Capture hook while UE is cold-starting or scanning the Asset Registry. Process existence, HWND creation, correct client dimensions and first-frame presentation are separate states and must be checked independently. A splash screen or black window is not a recording-ready signal.
+
+For editor-based `-game` launches, keep the startup splash visible (do not use `-NoSplash` merely to hide the loading interval), launch the game independently, wait for readiness, then reuse that window for sample/full recording. If a usable Win64 Development package already exists, consider the cooked game process instead. First verify that the package matches the intended source/content baseline and that its menu, key gameplay, audio and window capture work. Packaging is not an automatic fix and does not guarantee an instant start.
+
+Choose the capture method by testing it against the actual target process and D3D12 window. If Game Capture hooking fails, do not change the RHI, encoder, resolution and OBS settings all at once. Evaluate Windows Graphics Capture (WGC) separately in a dedicated OBS scene, explicitly selecting the WGC method (the current diagnostics require `method=2` to avoid Auto falling back to BitBlt). Record source-surface dimensions, preview output, audio target and full-decode results. The current interactive auto-scene preparation path creates Game Capture; WGC requires explicit configuration and validation and must not be assumed to be selected automatically.
+
 ## Assisted interactive recording (Windows)
 
 Keep the timed `ueagent media record --seconds` workflow for the 15-second sample. Use `--interactive` for the full take by reusing OBS WebSocket, target validation and output analysis without wrapping OBS a second time. The player operates the game. The executable, launch arguments, OBS scene, output directory and stop key live in a project-side JSON config (see `scripts/obs-interactive-record.example.json`; pass any OBS password only via `OBS_PASSWORD`, never in config files or logs).
