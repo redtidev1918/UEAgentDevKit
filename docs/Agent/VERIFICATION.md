@@ -26,7 +26,7 @@ macOS 可用 `ueagent uap-lab --engine ENGINE --video --standalone-trace` 在 SS
 | 操作 | 副作用与验收 |
 | --- | --- |
 | `doctor`、`check-report` | 读取本机和证据。核对 JSON 以及退出码 |
-| `run --native` | 按 UBT 增量检查结果构建、启动 Editor 和写日志。要求正确工程、用例名、新报告、正常退出 |
+| `run --native` | 按 UBT 增量检查结果构建、启动 Editor 和写日志。核对工程、匹配的用例、新报告和编辑器退出状态 |
 | `hygiene audit` | 读取工程并生成报告。指出扫描错误 |
 | `hygiene release`、关联修复向导 | 可删除文件或修改系统设置。先确认用户授权和恢复条件 |
 

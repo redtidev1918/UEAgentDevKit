@@ -30,7 +30,7 @@ $report = Join-Path $runDir 'Automation\index.json'
 ueagent check-report $report --test System.Core.Serialization.CbField.None
 ~~~
 
-`check-report` 应返回 `"status": "PASS"`。遇到 `NOT_RUN` 时，确认报告内的测试全名一致。若运行失败，先打开运行目录中的 `result.json` 和 `editor.log`。 [报告状态说明](../Reference/CLI.md)
+`check-report` 应返回 `"status": "PASS"`。遇到 `NOT_RUN` 时，核对报告里是否有该完整测试名或所选组的子用例。若运行失败，先打开运行目录中的 `result.json` 和 `editor.log`。 [报告状态说明](../Reference/CLI.md)
 
 ## 换成自己的工程
 

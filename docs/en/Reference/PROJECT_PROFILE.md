@@ -1,6 +1,6 @@
 # Profiles and environment variables
 
-The project profile for `doctor` and `run` accepts required `project`, optional `engine`, and optional `automation`. The latter accepts only `target` and `test`. Paths resolve relative to the profile and explicit CLI options take precedence. Unknown keys and empty strings are errors.
+The project profile for `doctor` and `run` accepts required `project`, optional `engine`, and optional `automation`. The automation keys are `target`, `test` and `editor_args`. Provide editor arguments as a list of single-line strings. Repeated CLI `--editor-arg` values follow that list. Paths resolve relative to the profile and explicit CLI options take precedence. Unknown keys and empty strings are errors.
 
 ```json
 {

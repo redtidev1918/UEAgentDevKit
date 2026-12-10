@@ -21,7 +21,7 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 ## Automation 结果
 
-`run`、`check-report` 在 `PASS` 时退出 0，其他结果退出 1。参数解析错误通常为 2。报告匹配精确 `fullTestPath`。`NOT_RUN` 表示未匹配到用例，`FAIL` 表示报告中有失败，`ERROR` 表示结果不明确或运行出错。仅有报告还需核对正常 Editor 退出。
+`run`、`check-report` 在 `PASS` 时退出 0，其他结果退出 1。参数解析错误通常为 2。选择器匹配完整 `fullTestPath` 或以组名加点开头的用例。`result.json` 的 `cases` 和 `counts` 记录逐例结果与计数。`NOT_RUN` 表示未匹配到用例，`FAIL` 表示报告中有失败，`ERROR` 表示结果不明确或运行出错。仅有报告还需核对正常 Editor 退出。
 `run` 依次输出运行目录与 JSON 结果。快速定位可查看 `result.json`、`report.md`、`editor.log` 及 `Automation/index.json`。治理命令常输出 JSON 报告路径，预检直接输出 JSON。查看 [副作用与验收](/Agent/VERIFICATION.md)。
 
 ## 参数帮助
