@@ -7,6 +7,26 @@
 3. 录 15 秒样本，涵盖菜单、游戏动作及对应声音。完整解码，检查黑帧、冻结、音画同步、帧间隔与 OBS 渲染／编码漏帧。发现问题先修复采集源或配置。Windows 可用仓库的 `scripts/obs-player-sample.ps1` 调用现有 `media record` 命令。
 4. 从菜单经玩法到结算，OBS 全程一次启动、一次停止。保存原始文件、构建提交、输入时间点、OBS 日志、起止时间和 SHA-256。[四级验收](../Agent/VERIFICATION.md)
 
+## UE 冷启动与 OBS 窗口捕获
+
+编辑器可执行文件以 `-game` 启动时，进程存在不代表游戏窗口已创建，更不代表已经有可捕获的首帧。启动期间可能先创建黑色顶层 `UnrealWindow`，随后在 `FEngineLoop::Init()` 中同步加载编辑器模块、插件和未烘焙项目的 Asset Registry。主线程尚未进入正常消息循环时，窗口可能长时间无法重绘或响应拖动；这不应直接归因于 OBS、Shader 编译或 GPU 性能。
+
+一次 UE 5.8 项目实测中，`UnrealEditor.exe -game` 的 `AssetRegistryGather` 耗时约 27.17 秒，`FEngineLoop::Init()` 完成约 36 秒，地图就绪约 36.3 秒。移除 `-NoSplash` 后，UE 启动闪屏约 1.27 秒出现，但初始化和地图就绪耗时基本不变。该数据是特定工程与机器的诊断案例，不是引擎性能保证。
+
+录制前应将游戏启动与 OBS 录制分离，并按以下阶段确认就绪：
+
+1. 游戏进程已启动且仍存活。
+2. 出现属于该 PID 的可见顶层 `UnrealWindow`；不要把 `SplashScreenClass` 启动画面当作游戏窗口。
+3. 窗口客户区尺寸与目标分辨率一致。
+4. 引擎已完成初始化、地图已就绪，且首帧确实呈现；窗口不再处于 hung 状态。
+5. 再配置或验证 OBS 的精确窗口视频源和同一目标进程的音频源，完成 15 秒样本后才开始正式录制。
+
+不要在 UE 冷启动和 Asset Registry 扫描期间反复尝试 Game Capture Hook。进程存在、HWND 出现、窗口尺寸正确和首帧呈现是不同状态，必须分别验证。仅看到启动闪屏或黑色窗口不能开始录制。
+
+对于编辑器启动的 `-game`，保留启动闪屏（不要仅为隐藏加载过程而使用 `-NoSplash`），并先独立启动、等待就绪，再复用现有窗口进行 sample/record。若本机已有可用的 Win64 Development 独立包，可优先评估使用 Cook/Stage 后的游戏进程；但必须先验证包与当前源码/资产基线一致、主菜单和关键玩法正常、音频及窗口捕获正常。打包不是无需验证的自动修复，也不能假定所有项目都会瞬间启动。
+
+捕获方式应按目标进程和实际 D3D12 窗口验证。Game Capture Hook 失败时，不要在同一轮同时更改 RHI、编码器、分辨率和 OBS 配置。可在专用 OBS 场景中单独评估 Windows Graphics Capture（WGC），并显式选择 WGC 方法（当前诊断要求 `method=2`，避免 Auto 回退到 BitBlt）；记录源表面尺寸、预览画面、音频目标和完整解码结果。当前交互录制的自动场景准备路径使用 Game Capture，WGC 需要显式配置/验证，不能假定自动准备会替换为 WGC。
+
 ## 半自动交互录制（Windows）
 
 现有 `ueagent media record --seconds` 继续用于 15 秒试录。正式试玩使用 `--interactive` 交互式录制模式，复用 OBS WebSocket、窗口校验和输出分析，不另写一套录制器。游戏由玩家操作；可执行文件、启动参数、OBS 场景、输出目录和停止热键由项目侧 JSON 配置提供（示例见 `scripts/obs-interactive-record.example.json`；OBS 密码只通过 `OBS_PASSWORD` 环境变量传入，不写入配置或日志）。
