@@ -2,15 +2,29 @@
 
 ## Git pre-commit check
 
-Run these commands from a UEAgentDevKit **source checkout** with Git and Python 3.11 or newer available. The installed hook belongs to the project's active Git hook directory. It checks staged paths, including `Saved/LiveCapture` and `Saved/LiveCaptures`.
+Since 0.12.1, the PyPI wheel ships the installer, template and checker. Choose the root containing `Hooks/` and make that root available to Git. Git and Python 3.11+ are required.
 
-1. Set `UEAGENTDEVKIT_ROOT` to the DevKit checkout root in the environment used by Git. For a persistent per-user alternative, save the path on one line in a UTF-8 file:
-   - Windows: `%APPDATA%\UEAgentDevKit\root.txt`
-   - macOS: `~/Library/Application Support/UEAgentDevKit/root.txt`
-2. Run `python Hooks/install.py "<project working tree>"` on Windows or `python3 Hooks/install.py "<project working tree>"` on macOS.
-3. Run `git -C "<project working tree>" hook run pre-commit` to verify discovery against the current index.
+- **PyPI / uv installation**. Run the query below with the Python interpreter that owns the installed distribution. It prints the package’s `share/ueagentdevkit` directory. For `uv tool install`, the interpreter is `(uv tool dir)/ueagentdevkit/Scripts/python.exe` on Windows or `$(uv tool dir)/ueagentdevkit/bin/python` on macOS.
+- **Source checkout**. Run `git rev-parse --show-toplevel` inside the DevKit repository. Use the repository root containing `Hooks/install.py`.
 
-Both settings accept an absolute path or a path starting with `~`, including spaces. Write the path without surrounding quotes in the config file. When `UEAGENTDEVKIT_ROOT` is set, it takes precedence even if its value is invalid. Restart a Git GUI opened before a Windows user environment change. After moving DevKit, update the active setting and repeat the check in step 3. The project Hook can stay installed.
+```powershell
+$kitPython = Join-Path (uv tool dir) 'ueagentdevkit/Scripts/python.exe'
+$env:UEAGENTDEVKIT_ROOT = & $kitPython -c "from importlib.metadata import distribution; d=distribution('ueagentdevkit'); print(next(d.locate_file(p).resolve().parent.parent for p in d.files if p.as_posix().endswith('share/ueagentdevkit/Hooks/install.py')))"
+& $kitPython (Join-Path $env:UEAGENTDEVKIT_ROOT 'Hooks/install.py') "<project>"
+```
+
+```sh
+kit_python="$(uv tool dir)/ueagentdevkit/bin/python"
+export UEAGENTDEVKIT_ROOT="$("$kit_python" -c "from importlib.metadata import distribution; d=distribution('ueagentdevkit'); print(next(d.locate_file(p).resolve().parent.parent for p in d.files if p.as_posix().endswith('share/ueagentdevkit/Hooks/install.py')))")"
+"$kit_python" "$UEAGENTDEVKIT_ROOT/Hooks/install.py" "<project>"
+```
+
+The examples use a uv-installed wheel. For pip, use the same query with that environment’s Python. For a checkout, set the variable to the repository root and invoke the same installer. Replace `<project>` with the project working tree. Verify the staged check with `git -C "<project>" hook run pre-commit`. To persist discovery for other Git clients, set `UEAGENTDEVKIT_ROOT` in their environment or write the root to the per-user UTF-8 file:
+
+- Windows: `%APPDATA%/UEAgentDevKit/root.txt`
+- macOS: `~/Library/Application Support/UEAgentDevKit/root.txt`
+
+Both settings accept an absolute path or a path starting with `~`, including spaces. Write the path without surrounding quotes in the config file. When `UEAGENTDEVKIT_ROOT` is set, it takes precedence even if its value is invalid. Restart a Git GUI opened before a Windows user environment change. After moving DevKit, update the active setting and repeat the check in the `git hook run` check. The project Hook can stay installed.
 
 Use `--migrate` with the install command for an installed two-line legacy hook. The installer recognizes the old absolute-path command and saves its original bytes as `pre-commit.ueagentdevkit-legacy` beside the active hook. It reports a conflict for custom, edited, or unrelated hooks. Relative `core.hooksPath` resolves from each working tree root. The default location in the Git common directory is shared by linked worktrees. An absolute custom location may also be shared. Confirm the printed path when installing in a linked worktree.
 
@@ -180,5 +194,3 @@ For migration, check the project descriptor's engine version, enabled plugins an
 - When consolidating PDBs, match the complete file by SHA-256. Keep a mapping from the original build and symbol path to the retained file. After cleanup, use the mapping to locate the symbols and verify their digest. Different builds can produce different PDBs with the same name.
 - Budget for the archive and the extracted verification copy while the original still exists. Estimate the peak on each destination volume. For a same-volume archive, include the space consumed by the retained archive when reporting the net gain.
 - Before retiring a restore workspace, check for changes made by the verification run, including local configuration and plugin diagnostics. Preserve unique changes and the restore record, then remove or repoint temporary jobs that still reference the workspace. When relying on a Git bundle, also restore any required LFS payloads, uncommitted inputs and external plugins. For a playable milestone, launch the retained build from the restored location.
-
-Wheel installations include the installer, template and checker under share/ueagentdevkit/Hooks in the Python environment. Set UEAGENTDEVKIT_ROOT to share/ueagentdevkit and run Hooks/install.py PROJECT with Python.

@@ -21,7 +21,7 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 ## Automation results
 
-`run` and `check-report` return 0 on `PASS` and 1 otherwise. Argument parsing normally returns 2. Reports match the exact `fullTestPath`. `NOT_RUN` signals no matching test, `FAIL` a failed case in the report, and `ERROR` ambiguous output or execution failure. Check normal editor exit as well as the report.
+`run` and `check-report` return 0 on `PASS` and 1 otherwise. Argument parsing normally returns 2. Selectors match a full `fullTestPath` or descendants of a group followed by a dot. The run writes individual verdicts and totals to `cases` and `counts` in `result.json`. `NOT_RUN` signals no matching test, `FAIL` a failed case in the report, and `ERROR` ambiguous output or execution failure. Check normal editor exit as well as the report.
 `run` prints the run directory and then its result JSON. Inspect `result.json`, `report.md`, `editor.log` and `Automation/index.json`. Hygiene commands often print a JSON report path. Preflight prints JSON directly. See [side effects and verification](/en/Agent/VERIFICATION.md).
 
 ## Argument help

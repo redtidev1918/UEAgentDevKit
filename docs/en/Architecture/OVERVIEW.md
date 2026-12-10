@@ -30,7 +30,7 @@ flowchart TD
 | Component | Input → output | Owning source |
 | --- | --- | --- |
 | Project Profile / environment | Relative project and engine paths plus optional Automation defaults → resolved target. Explicit CLI arguments take precedence. | `Tools/project_profile.py`, `Tools/environment.py` |
-| Automation | One exact test name → optional editor build, isolated NullRHI process, UE report, logs and verdict. `run --native` uses the engine directly. | `ueagent.py`, `Tools/report.py` |
+| Automation | A test name or dot-separated group → optional editor build, isolated NullRHI process, UE report, logs and verdict. `run --native` uses the engine directly. | `ueagent.py`, `Tools/report.py` |
 | Connection / Scenario | The public Unreal Editor MCP router selects an installed provider. Scenario opens PIE, injects project steps, reads assertions and stops the session it started. | `Tools/provider`, `Tools/scenario.py` |
 | Timeline / Media | Project mappings associate observations with simulated frames or events. Media works on recorded timestamps, decodes and compares files. Camera, input and time alignment are explicit. | `Tools/timeline.py`, `Tools/media.py` |
 | Evidence / Hygiene | Run directories retain identity, commands, reports and selected media. Preflight checks the destination volume. Archive verification and restoration protect retained inputs. | `Tools/Hygiene`, [artifact layout](ARTIFACTS.md) |

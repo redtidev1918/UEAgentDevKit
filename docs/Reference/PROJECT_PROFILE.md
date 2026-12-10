@@ -1,6 +1,6 @@
 # 工程配置与环境变量
 
-`doctor` 和 `run` 的工程配置接受必填的 `project`，以及可选的 `engine` 和 `automation`。后者只接受 `target` 与 `test`。路径相对配置文件解析，CLI 参数优先。未知键或空字符串会报错。
+`doctor` 和 `run` 的工程配置接受必填的 `project`，以及可选的 `engine` 和 `automation`。automation 支持 `target`、`test` 和 `editor_args`。编辑器参数使用单行字符串列表，命令行重复传入的 `--editor-arg` 依次追加。路径相对配置文件解析，CLI 参数优先。未知键或空字符串会报错。
 
 ```json
 {

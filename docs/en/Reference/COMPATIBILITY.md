@@ -17,7 +17,7 @@ Windows workflows remain supported. v0.11.0 reran Windows CI. Real Windows UE ev
 
 | Capability | Delivery and evidence | Boundary |
 | --- | --- | --- |
-| Project discovery, profiles, native Automation, report validation | Built-in CLI | Use a named test available in the selected project and build. |
+| Project discovery, profiles, native Automation, report validation | Built-in CLI | Use a full test name or a dot-separated test group available in the selected project and build. |
 | Editor operations | Optional MCP providers | Verify the requested capability on the editor that owns the project. See the provider table below. |
 | Input replay, assertions and timeline | Built-in Scenario and evidence tools | Games provide maps, inputs, timeline mappings and pass conditions. Rendered Scenario requires its supported editor provider. |
 | Internal viewport and master mix | Optional UE capture plugin and media extra, verified in PIE | Install the plugin in the target and build it before recording. |

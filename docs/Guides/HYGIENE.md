@@ -2,15 +2,29 @@
 
 ## Git 提交前检查
 
-在 UEAgentDevKit **源码检出目录**执行安装，确保 Git 和 Python 3.11+ 可用。Hook 安装到项目实际使用的 Git Hook 目录，检查暂存区中的生成路径，包括 `Saved/LiveCapture` 与 `Saved/LiveCaptures`。
+从 0.12.1 起，PyPI wheel 随包提供安装器、模板和检查器。先确定包含 `Hooks/` 的根目录，再把该路径提供给 Git。需要 Git 和 Python 3.11+。
 
-1. 在 Git 使用的环境中设置 `UEAGENTDEVKIT_ROOT` 为 DevKit 根目录。也可以创建用户级 UTF-8 文件，写入一行路径。
-   - Windows：`%APPDATA%\UEAgentDevKit\root.txt`
-   - macOS：`~/Library/Application Support/UEAgentDevKit/root.txt`
-2. Windows 运行 `python Hooks/install.py "<项目工作树>"`，macOS 运行 `python3 Hooks/install.py "<项目工作树>"`。
-3. 运行 `git -C "<项目工作树>" hook run pre-commit`，核对检查器能读取当前暂存区。
+- **PyPI / uv 安装**。用安装 `ueagentdevkit` 的解释器执行下面的查询，输出为该环境里的 `share/ueagentdevkit`。使用 `uv tool install` 时，Windows 解释器为 `(uv tool dir)/ueagentdevkit/Scripts/python.exe`，macOS 为 `$(uv tool dir)/ueagentdevkit/bin/python`。
+- **源码检出**。在 DevKit 仓库中运行 `git rev-parse --show-toplevel`，使用包含 `Hooks/install.py` 的仓库根目录。
 
-两种设置都支持带空格的绝对路径或以 `~` 开头的路径。配置文件内的路径直接写一行，省略引号。环境变量一经设置就优先使用，路径失效时会阻断提交并提示修正。修改 Windows 用户环境变量后，重新启动之前打开的 Git 客户端。迁移 DevKit 后更新正在使用的设置，再执行第 3 步，项目 Hook 可继续使用。
+```powershell
+$kitPython = Join-Path (uv tool dir) 'ueagentdevkit/Scripts/python.exe'
+$env:UEAGENTDEVKIT_ROOT = & $kitPython -c "from importlib.metadata import distribution; d=distribution('ueagentdevkit'); print(next(d.locate_file(p).resolve().parent.parent for p in d.files if p.as_posix().endswith('share/ueagentdevkit/Hooks/install.py')))"
+& $kitPython (Join-Path $env:UEAGENTDEVKIT_ROOT 'Hooks/install.py') "<project>"
+```
+
+```sh
+kit_python="$(uv tool dir)/ueagentdevkit/bin/python"
+export UEAGENTDEVKIT_ROOT="$("$kit_python" -c "from importlib.metadata import distribution; d=distribution('ueagentdevkit'); print(next(d.locate_file(p).resolve().parent.parent for p in d.files if p.as_posix().endswith('share/ueagentdevkit/Hooks/install.py')))")"
+"$kit_python" "$UEAGENTDEVKIT_ROOT/Hooks/install.py" "<project>"
+```
+
+以上是 uv wheel 示例。普通 pip 环境使用同环境的 Python 执行相同查询；源码安装把变量设为仓库根目录，然后执行同一个安装器。将 `<project>` 换成项目工作树。运行 `git -C "<project>" hook run pre-commit` 检查暂存区。让其它 Git 客户端也能发现根目录，可在其环境中设置 `UEAGENTDEVKIT_ROOT`，或把根目录写入以下用户级 UTF-8 文件：
+
+- Windows: `%APPDATA%/UEAgentDevKit/root.txt`
+- macOS: `~/Library/Application Support/UEAgentDevKit/root.txt`
+
+两种设置都支持带空格的绝对路径或以 `~` 开头的路径。配置文件内的路径直接写一行，省略引号。环境变量一经设置就优先使用，路径失效时会阻断提交并提示修正。修改 Windows 用户环境变量后，重新启动之前打开的 Git 客户端。迁移 DevKit 后更新正在使用的设置，再执行上述 `git hook run` 验证，项目 Hook 可继续使用。
 
 旧版两行绝对路径 Hook 用安装命令加 `--migrate` 迁移。安装器识别已知模板，将原文件按原始字节备份为同目录的 `pre-commit.ueagentdevkit-legacy`。自定义、编辑过或其他工具管理的 Hook 会报告冲突。相对 `core.hooksPath` 从各工作树根目录解析，默认 Hook 目录通过 Git common directory 共享。绝对自定义目录也可能共享，安装时核对命令输出的路径。
 
@@ -205,5 +219,3 @@ Google Drive 等同步客户端的上传/下载暂存目录，只有在确认所
 - 合并重复 PDB 时，比对完整文件的 SHA-256，记录原构建、符号文件原路径和保留位置的对应关系。清理后按记录找到保留的符号，再核对摘要。不同构建可以产生同名 PDB。
 - 估算各目标卷的峰值时，要考虑原件、归档和解压验证副本同时存在。同卷归档完成后，按保留归档实际占用的空间计算净回收量。
 - 退役恢复工作区前，检查验证过程写入的本机配置、插件诊断等变更。保留唯一改动和恢复记录，再注销或改指仍引用该目录的临时任务。依赖 Git bundle 恢复时，还要还原必要的 LFS 实体、未提交输入和外部插件。对于可玩里程碑，从恢复位置实际启动保留的构建。
-
-从 wheel 安装时，安装器、模板和检查器位于该 Python 环境的 share/ueagentdevkit/Hooks。将 UEAGENTDEVKIT_ROOT 指向 share/ueagentdevkit，再用环境中的 Python 运行 Hooks/install.py 工程目录。

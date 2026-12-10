@@ -30,7 +30,7 @@ flowchart TD
 | 组件 | 输入与输出 | 源码入口 |
 | --- | --- | --- |
 | Project Profile / 环境 | 相对工程路径、引擎路径及 Automation 默认值解析为目标；显式 CLI 参数优先。 | `Tools/project_profile.py`、`Tools/environment.py` |
-| Automation | 输入完整测试名，按需构建，启动独立 NullRHI 进程，生成 UE 报告、日志与结论。`run --native` 直接使用引擎。 | `ueagent.py`、`Tools/report.py` |
+| Automation | 输入完整测试名或按点分段的组名，按需构建，启动独立 NullRHI 进程，生成 UE 报告、日志与结论。`run --native` 直接使用引擎。 | `ueagent.py`、`Tools/report.py` |
 | 连接 / Scenario | 公开 Unreal Editor MCP 路由选择已装 Provider。Scenario 启动 PIE、注入游戏定义的步骤、读取断言，最后停止自己启动的会话。 | `Tools/provider`、`Tools/scenario.py` |
 | Timeline / Media | 项目映射将观测关联到模拟帧或事件。Media 按视频时间戳解码并对照。机位、输入和对齐时间均需注明。 | `Tools/timeline.py`、`Tools/media.py` |
 | Evidence / Hygiene | 运行目录保存身份、命令、报告和选定媒体。预检检查目标卷，通过归档验证和恢复保全输入。 | `Tools/Hygiene`、[产物布局](ARTIFACTS.md) |
