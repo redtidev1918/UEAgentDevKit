@@ -50,7 +50,8 @@ def test_mac_editor_pid_with_spaces(monkeypatch):
     assert environment.editors() == [{"pid": 14, "project": ""}]
 
 
-def test_mac_native_cli(tmp_path):
+@pytest.mark.parametrize("selector", ["DevKit.Observation.ActorLocation", "DevKit.Observation"])
+def test_mac_native_cli(tmp_path, selector):
     engine = tmp_path / "Epic Games/UE_5.8/Engine"
     project = tmp_path / "Isolated Host/AgentDevTestHost.uproject"
     project.parent.mkdir()
@@ -75,7 +76,7 @@ def test_mac_native_cli(tmp_path):
 for arg do
     case "$arg" in
         -ReportExportPath=*) report_dir="${{arg#*=}}" ;;
-        "-ExecCmds=Automation RunTests {case};Quit") requested=yes ;;
+        "-ExecCmds=Automation RunTests {selector};Quit") requested=yes ;;
     esac
 done
 test "$requested" = yes && test -n "$report_dir" || exit 2
@@ -99,9 +100,11 @@ printf '%s\\n' '{report}' > "$report_dir/index.json"
     assert doctor["version"] == "5.8.4"
     assert doctor["missing"] == []
     assert doctor["paths"]["editor"] == str(editor.resolve())
-    folder = Path(invoke("run", "--native", *identity, "--test", case).splitlines()[0])
+    folder = Path(invoke("run", "--native", *identity, "--test", selector).splitlines()[0])
     result = json.loads((folder / "result.json").read_text())
     assert result["status"] == "PASS"
+    assert result["counts"] == {"PASS": 1}
+    assert result["cases"] == [{"fullTestPath": case, "state": "Success", "status": "PASS"}]
     assert result["build_exit"] == result["editor_exit"] == 0
     assert (folder / "report.md").is_file()
     assert json.loads(invoke("check-report", str(folder / "Automation/index.json"), "--test", case))["status"] == "PASS"

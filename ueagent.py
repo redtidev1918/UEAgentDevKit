@@ -14,7 +14,7 @@ import time
 import uuid
 
 from Tools.environment import inspect, read_json
-from Tools.report import verdict
+from Tools.report import summarize, verdict
 
 ROOT = Path(__file__).resolve().parent
 HOST = ROOT / "TestHost/AgentDevTestHost.uproject"
@@ -115,7 +115,7 @@ def execute(args):
             raise ValueError("An editor has this project name or its project identity is unknown")
         target = args.target or project.stem + "Editor"
         if not re.fullmatch(r"[A-Za-z0-9_]+", target) or not re.fullmatch(r"[A-Za-z0-9_.]+", test):
-            raise ValueError("Supply an Editor target and one exact dotted Automation test path")
+            raise ValueError("Supply an Editor target and a dotted Automation test path or group")
         if not mac and any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
             raise ValueError("Unsupported Windows batch path character")
         result["build"] = "incremental UBT" if build_required else "content-only native automation"
@@ -184,7 +184,7 @@ def execute(args):
                 stop(proc)
         index = report_dir / "index.json"
         if index.is_file():
-            result["status"] = verdict(read_json(index), test)
+            result.update(summarize(read_json(index), test))
         elif engine_log.exists() and "No automation tests matched" in engine_log.read_text(errors="replace"):
             result["status"] = "NOT_RUN"
         if result["status"] == "PASS" and (result["editor_exit"] or (not args.native and not (folder / "mcp.json").exists())):

@@ -64,3 +64,5 @@ ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json
 `--allow-project-probe` 允许通过编辑器 `run_python` 执行受信任的项目 Python 代码。脚本具有编辑器的执行权限，能够修改运行时状态。该开关未提供只读沙箱。改状态的夹具放在隔离测试工程中，自动化输入、Probe 和夹具的输出均作为技术验证证据。
 
 退出码 0 要求所有断言和录制均通过。运行目录包含 `gameplay.mp4`、`game.wav`、`events.jsonl`、`result.json`、原始帧与 `artifacts.json`。静音工程可显式设置 `allow_silence: true`，结果仍记录音频 RMS。
+
+test 可填完整用例名或按点分段的组名。例如 MyGame.Flight 会匹配 MyGame.Flight.Landing。result.json 的 cases 保留每条匹配用例的名字、原始状态和判定，counts 按判定计数。没有匹配会返回 NOT_RUN，跳过、重复或未结束的用例会阻止通过。

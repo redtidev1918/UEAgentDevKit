@@ -88,6 +88,10 @@ def check(folder, version):
         if version >= Version("0.8.2"):
             # A Skill's offline reference comes from the same page as the live guide.
             with zipfile.ZipFile(wheels[0]) as wheel:
+                for name in ("install.py", "pre-commit", "check_staged.py"):
+                    path = "Hooks/" + name
+                    member = next(n for n in wheel.namelist() if n.endswith("/share/ueagentdevkit/" + path))
+                    require(wheel.read(member) == sdist.extractfile(files[path]).read(), f"Hook differs: {name}")
                 for skill in (ROOT / "Skills").glob("*/SKILL.md"):
                     path = f"skills/{skill.parent.name}/SKILL.md"
                     member = next(n for n in wheel.namelist() if n.endswith("/share/ueagentdevkit/" + path))

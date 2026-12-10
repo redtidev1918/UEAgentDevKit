@@ -64,3 +64,5 @@ Steps support `down`, `up`, `wait`, `sample`, and `axis`. Supply an axis `value`
 `--allow-project-probe` grants permission to execute trusted Python through Editor `run_python`. The script can change runtime state and runs with the editor's permissions. There is no read-only sandbox. Use state-changing fixtures in isolated test projects, and keep automated inputs, Probe and fixture outputs as technical evidence.
 
 Exit 0 requires both the assertions and the recording to pass. The run collects `gameplay.mp4`, `game.wav`, `events.jsonl`, `result.json`, raw frames, and `artifacts.json`. Set `allow_silence: true` for a silent game. The result still reports audio RMS.
+
+The test selector accepts an exact name or a dot-separated group. For example, MyGame.Flight includes MyGame.Flight.Landing. In result.json, cases records each matched name, source state and verdict, and counts totals the verdicts. Empty selections return NOT_RUN. Skipped, duplicate or unfinished cases prevent a pass.
