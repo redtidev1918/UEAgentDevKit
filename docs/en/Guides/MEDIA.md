@@ -7,6 +7,17 @@
 3. Record a 15-second sample showing menu input, gameplay and corresponding game audio. Decode it fully and inspect black or frozen frames, audio sync, frame timing and OBS rendering/encoding lag. Fix the source or settings before recording the full run. For Windows, the repository's `scripts/obs-player-sample.ps1` wraps the existing `media record` command.
 4. Run OBS once from the opening menu through gameplay and results. Keep the original file, build revision, input timeline, OBS log, start/end timestamps and SHA-256. Apply the [four acceptance levels](../Agent/VERIFICATION.md).
 
+## Assisted recording design (planned, Windows first)
+
+Keep the timed `ueagent media record --seconds` workflow for the 15-second sample. Add an interactive mode for the full take by reusing OBS WebSocket, target validation and output analysis. The player operates the game. The executable, launch arguments, OBS scene, output directory and stop key are project settings.
+
+1. **Prepare and sample.** Verify process, window, OBS source, writable output directory and available space. Refuse to start if OBS is busy, the target is ambiguous or the source does not match. Leave the current OBS settings alone. Play back the 15-second sample and check for black or frozen frames, legible UI and a known game sound; an audio track alone is not proof of audio capture.
+2. **Confirm recording before cueing the player.** Start at the game menu. Tell the player to begin only after OBS reports an active recording with advancing time. Expose idle, sample, recording, finalizing and failed states.
+3. **Stop on a player signal.** Test a nonconflicting stop hotkey with the game in focus, or use an explicit stop command. Allow a two-second tail by default. Do not guess from gameplay or stop on a timer. Duplicate start/stop signals must not trigger duplicate requests. Reconcile OBS state after a disconnect; do not stop a recording unless it can still be attributed to this session. Preserve what was recorded and report uncertain ownership.
+4. **Verify the file.** Wait for OBS to stop and the file to finish writing. Decode it in full, check black/frozen frames and sound, and report its path, duration and any failures. Keep each original and its session record separately. Do not log credentials or overwrite previous recordings.
+
+Run the same command with two Windows game configurations. Verify the normal flow, wrong-window rejection, an already-active OBS recording, duplicate stop and a brief disconnect. Keep the current macOS paths; do not advertise an interactive stop key before testing it there.
+
 ## Edit the recording
 
 For the full take, preserve the original sequence. Only speed up inactive wait intervals and show the speed factor, overlay captions or extract a clean poster. Keep repeated attempts as separate takes. Take a highlight from one contiguous interval of an accepted full take. FFmpeg concatenation is available for promotional montages, comparisons and diagnostic clips.
