@@ -28,3 +28,5 @@ On macOS, use the same package candidate commands and test the staged `launcher`
 Use the Mac Asset Registry scan in a closed disposable lab and keep the JSON report and commandlet log together on the SSD.
 
 Use `ueagent hygiene lfs-audit PROJECT --current` before working in a new checkout. It reports pending paths, missing objects and download bytes through official Git LFS. Obtain authorization before `--recover`, which pulls from origin after checking the checkout and cache volumes, then runs read-only integrity verification. Preserve configured authentication and the existing object cache.
+
+For a project using the DevKit staged-path Hook, follow the [installation and migration guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#git-pre-commit-check) after moving DevKit.

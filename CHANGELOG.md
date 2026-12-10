@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Bug Fixes
+
+* **hooks:** discover DevKit when Git commits, including after a drive or directory move. Migrate recognized legacy hooks with a reversible backup, and reject staged generated paths when using linked worktrees or a custom hook directory.
+
 ## [0.12.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.11.1...v0.12.0) (2026-12-10)
 
 

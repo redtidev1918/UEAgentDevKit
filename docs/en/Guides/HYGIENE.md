@@ -1,5 +1,25 @@
 # Storage budgets, caches and Git LFS
 
+## Git pre-commit check
+
+Run these commands from a UEAgentDevKit **source checkout** with Git and Python 3.11 or newer available. The installed hook belongs to the project's active Git hook directory. It checks staged paths, including `Saved/LiveCapture` and `Saved/LiveCaptures`.
+
+1. Set `UEAGENTDEVKIT_ROOT` to the DevKit checkout root in the environment used by Git. For a persistent per-user alternative, save the path on one line in a UTF-8 file:
+   - Windows: `%APPDATA%\UEAgentDevKit\root.txt`
+   - macOS: `~/Library/Application Support/UEAgentDevKit/root.txt`
+2. Run `python Hooks/install.py "<project working tree>"` on Windows or `python3 Hooks/install.py "<project working tree>"` on macOS.
+3. Run `git -C "<project working tree>" hook run pre-commit` to verify discovery against the current index.
+
+Both settings accept an absolute path or a path starting with `~`, including spaces. Write the path without surrounding quotes in the config file. When `UEAGENTDEVKIT_ROOT` is set, it takes precedence even if its value is invalid. Restart a Git GUI opened before a Windows user environment change. After moving DevKit, update the active setting and repeat the check in step 3. The project Hook can stay installed.
+
+Use `--migrate` with the install command for an installed two-line legacy hook. The installer recognizes the old absolute-path command and saves its original bytes as `pre-commit.ueagentdevkit-legacy` beside the active hook. It reports a conflict for custom, edited, or unrelated hooks. Relative `core.hooksPath` resolves from each working tree root. The default location in the Git common directory is shared by linked worktrees. An absolute custom location may also be shared. Confirm the printed path when installing in a linked worktree.
+
+Repeat the install command to check the installed version. Run it with `--uninstall` to remove this managed hook or restore the saved legacy file. A restored absolute path can fail again if DevKit has moved. If an operation was interrupted and a backup or a lock remains, inspect both the active hook and backup before removing a stale lock or retrying. Keep the backup until the desired hook is verified.
+
+The hook probes Windows `py -3` and then `python3` and `python` as available. On macOS it probes `python3` and `python`. If discovery fails, repair the environment or config path, restore the checker, or make a supported interpreter visible to Git, as indicated by the error. If generated paths are staged, remove those paths from the index and retry. Hook failures leave staged entries and files in place.
+
+Run `python -m pytest -q Tests/Hygiene/test_hooks.py` with the DevKit development test environment. The suite uses real Git commits in temporary repositories. On Windows, set `UEAGENT_HOOK_TEST_FROM` and `UEAGENT_HOOK_TEST_TO` to writable directories on different drives to exercise drive-letter migration. The Windows and macOS workflows run the portable cases. The macOS job prints and checks the runner architecture.
+
 On Mac, run `ueagent hygiene assets PROJECT` in a closed disposable lab. Set `UE5_ROOT` if automatic engine discovery cannot find the SSD installation. The report lists Asset Registry references. Dynamic loads and entry maps remain protected.
 
 ## Verifying removable-drive archives
