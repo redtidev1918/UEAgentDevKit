@@ -90,26 +90,52 @@ def obs_target(client, scene, target):
     if client.get_current_program_scene().current_program_scene_name != scene:
         raise ValueError("OBS program scene changed")
     items = client.get_scene_item_list(scene).scene_items
-    if len(items) != 1 or not items[0]["sceneItemEnabled"]:
-        raise ValueError("Expected one enabled window source in a dedicated OBS scene")
-    item = items[0]
-    source = client.get_input_settings(item["sourceName"])
-    settings = source.input_settings
+    enabled = [item for item in items if item.get("sceneItemEnabled")]
     if sys.platform == "darwin":
+        if len(items) != 1 or len(enabled) != 1:
+            raise ValueError("Expected one enabled window source in a dedicated OBS scene")
+        item = items[0]
+        source = client.get_input_settings(item["sourceName"])
+        settings = source.input_settings
         selector = target["hwnd"]
         if source.input_kind != "screen_capture" or settings.get("type") != 1 or settings.get("window") != selector:
             raise ValueError("OBS must use macOS Screen Capture in Window Capture mode with the exact window ID")
         if client.get_input_mute(item["sourceName"]).input_muted:
             raise ValueError("Unmute the macOS Screen Capture source to record its audio")
+        video_item, video_source, audio_source = item, source, None
     else:
-        selector = obs_windows_selector(source.input_kind, settings, target)
+        if not items or len(enabled) != len(items) or len(items) > 2:
+            raise ValueError("Expected one enabled window source in a dedicated OBS scene")
+        video_entries = []
+        audio_entries = []
+        for item in items:
+            source = client.get_input_settings(item["sourceName"])
+            if source.input_kind == "wasapi_process_output_capture":
+                audio_entries.append((item, source))
+            else:
+                video_entries.append((item, source))
+        if len(video_entries) != 1 or len(audio_entries) > 1:
+            raise ValueError("Expected one enabled window source in a dedicated OBS scene")
+        video_item, video_source = video_entries[0]
+        selector = obs_windows_selector(video_source.input_kind, video_source.input_settings, target)
+        audio_source = None
+        if audio_entries:
+            audio_item, audio_obj = audio_entries[0]
+            audio_settings = audio_obj.input_settings
+            if (audio_settings.get("priority") != 1
+                    or audio_settings.get("window", "").casefold() != selector.casefold()):
+                raise ValueError("OBS application audio capture must match the exact target window title")
+            audio_source = audio_item["sourceName"]
     audio = client.get_special_inputs()
     if any(getattr(audio, key) for key in ("desktop1","desktop2","mic1","mic2","mic3","mic4")):
         raise ValueError("Disable global audio inputs in the dedicated OBS profile")
-    transform = item["sceneItemTransform"]
+    transform = video_item["sceneItemTransform"]
     if min(transform["sourceWidth"], transform["sourceHeight"]) <= 0:
         raise ValueError("OBS source has no captured surface. Check screen capture permissions in OBS.")
-    return {"source":item["sourceName"], "kind":source.input_kind, "selector":selector}
+    result = {"source": video_item["sourceName"], "kind": video_source.input_kind, "selector": selector}
+    if audio_source:
+        result["audio_source"] = audio_source
+    return result
 
 
 def obs_windows_selector(kind, settings, target):

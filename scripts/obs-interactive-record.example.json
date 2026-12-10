@@ -1,0 +1,21 @@
+{
+  "scene": "UELiveRecordScene",
+  "port": 4455,
+  "exe": "C:/Program Files/Epic Games/UE_5.7/Engine/Binaries/Win64/UnrealEditor.exe",
+  "launch_args": [
+    "C:/Path/To/YourProject/YourProject.uproject",
+    "-game",
+    "-ResX=1280",
+    "-ResY=720",
+    "-windowed"
+  ],
+  "run": "C:/Path/To/CaptureRuns/YourProject",
+  "hotkey": "ctrl+shift+f9",
+  "tail_seconds": 2.0,
+  "window_timeout": 90.0,
+  "preview_timeout": 60.0,
+  "prepare_scene": true,
+  "capture_cursor": true,
+  "with_audio": true,
+  "min_free_gb": 5.0
+}

@@ -32,8 +32,7 @@ The output below is generated from the public CLI.
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
-                  ...
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report} ...
 
 UE project inspection, isolated Automation, and offline report validation.
 
@@ -341,17 +340,22 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {windows,window,analyze,compare-video,record,extract,compare,check-frames}
-                  ...
+                  {windows,window,analyze,compare-video,record,record-status,record-stop,extract,compare,check-frames} ...
 
 Record, extract, or compare local video evidence.
 
 positional arguments:
-  {windows,window,analyze,compare-video,record,extract,compare,check-frames}
+  {windows,window,analyze,compare-video,record,record-status,record-stop,extract,compare,check-frames}
     windows             List visible Unreal window IDs for an exact executable
     window              Record a specific Unreal window on Windows or macOS
     analyze             Probe, decode, hash and sample a clip
     compare-video       Render two event-aligned panels with elapsed time
+    record              Record an OBS scene for a fixed duration or
+                        interactively
+    record-status       Show the current or latest interactive recording
+                        status
+    record-stop         Request a clean stop for an active recording owned by
+                        this tool
     compare             Compare two clips at matching video time offsets
     check-frames        Validate capture or replay engine-frame continuity
 
@@ -362,8 +366,8 @@ options:
 ### `ueagent timeline --help`
 
 ```text
-usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID --output
-                   OUTPUT
+usage: timeline.py [-h] --profile PROFILE --root ROOT --run-id RUN_ID
+                   --output OUTPUT
 
 Index the observations and images actually present in one saved run.
 
@@ -441,8 +445,7 @@ options:
 
 ```text
 usage: ueagent [-h]
-                  {package-build,package-accept,package-reject,package-status,preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets}
-                  ...
+                  {package-build,package-accept,package-reject,package-status,preflight,volumes,menu,discover,audit,lfs-audit,dedup,plan,archive,verify,restore,release,migration,cache-review,runs,assets} ...
 
 UEAgentDevKit project hygiene CLI and interactive menu.
 
@@ -460,16 +463,34 @@ options:
 ### `ueagent media record --help`
 
 ```text
-usage: ueagent record [-h] --scene SCENE [--seconds SECONDS] [--port PORT]
-                         [--exe EXE] [--pid PID] [--hwnd HWND] --run RUN
+usage: ueagent record [-h] [--config CONFIG] [--scene SCENE]
+                         [--seconds SECONDS] [--interactive] [--hotkey HOTKEY]
+                         [--no-hotkey] [--tail-seconds TAIL_SECONDS]
+                         [--prepare-scene] [--window-timeout WINDOW_TIMEOUT]
+                         [--port PORT] [--exe EXE] [--pid PID] [--hwnd HWND]
+                         [--run RUN]
 
 options:
-  -h, --help         show this help message and exit
+  -h, --help            show this help message and exit
+  --config CONFIG       JSON config with scene, exe, launch_args, run and
+                        hotkey
   --scene SCENE
   --seconds SECONDS
+  --interactive         Record until the player presses the stop hotkey or
+                        runs record-stop
+  --hotkey HOTKEY       Global stop hotkey on Windows (default: ctrl+shift+f9)
+  --no-hotkey           Disable global stop hotkey and use record-stop instead
+  --tail-seconds TAIL_SECONDS
+                        Seconds to keep recording after stop is requested
+                        (default: 2.0)
+  --prepare-scene       Non-destructively bind the dedicated Windows OBS scene
+                        to the target window
+  --window-timeout WINDOW_TIMEOUT
+                        Seconds to wait for a launched Unreal window (default:
+                        90)
   --port PORT
-  --exe EXE          Verify the dedicated OBS source against this Unreal
-                     executable
+  --exe EXE             Verify the dedicated OBS source against this Unreal
+                        executable
   --pid PID
   --hwnd HWND
   --run RUN
