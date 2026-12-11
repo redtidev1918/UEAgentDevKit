@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.12.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.1...v0.12.2) (2026-12-10)
+
+
+### Documentation
+
+* locate published hooks and explain native group reports ([#58](https://github.com/redtidev1918/UEAgentDevKit/issues/58)) ([0feab65](https://github.com/redtidev1918/UEAgentDevKit/commit/0feab65bf1be7ccaba7ed6511134c5452ade2415))
+* record when temporary handoff decisions expire ([9bf6c5c](https://github.com/redtidev1918/UEAgentDevKit/commit/9bf6c5c52df0641c71708d6d614b9d51c7f7ffc4))
+* refresh download page (v0.12.1) ([8e11fdd](https://github.com/redtidev1918/UEAgentDevKit/commit/8e11fdd9106bedb5bad917d1c017c4cb6b6dd27e))
+* run independent native checks alongside foreground PIE ([649d477](https://github.com/redtidev1918/UEAgentDevKit/commit/649d477e61623482663a216f5440fe659d68f353))
+
 ## [0.12.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.0...v0.12.1) (2026-12-10)
 
 
