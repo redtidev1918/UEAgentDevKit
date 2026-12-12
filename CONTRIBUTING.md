@@ -4,6 +4,8 @@ UEAgentDevKit is a general-purpose Unreal Engine development toolkit for people,
 
 ## Choose reuse before implementation
 
+Start by composing working tools. For example, an upstream MCP can edit an asset, while DevKit runs an existing project test and checks its report. If two documented commands complete the task, stop there. Add a shared entry point or adapter only when a recurring problem costs users time or causes errors, and when the small integration actually fixes it. Reuse the existing tests, scripts and evidence; don't rebuild a working layer just to make every layer look the same.
+
 1. Define the task, engine version, platform, required outputs and current baseline. Inventory official facilities, maintained upstream tools and existing DevKit implementations.
 2. Try the upstream solution directly at a pinned version. Keep the smallest useful path: document direct use if it is enough; add a thin adapter only for a demonstrated gap in discovery, selection, configuration or result handling; implement locally only when those options cannot meet the requirement. Do not reimplement upstream operations, wrap every command, or copy upstream code just to offer a single entry point.
 3. Compare the candidate and current workflow on the same task. Preserve supported entry points and output contracts, legacy engine behavior, project tests, evidence and documentation. Test only the gates relevant to the task: editor read/write, save and reopen, runtime verification, or build and report validation as appropriate. Distinguish upstream claims, isolated tests and real UE evidence. Do not silently downgrade an operation or fall back to a different project.

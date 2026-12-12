@@ -6,6 +6,8 @@ Keep behavior, regression checks, README, Skills and the bilingual docsite in th
 
 UEAgentDevKit is a general-purpose Unreal Engine development toolkit for people, CI and different agents. CLI, MCP integrations and Agent Skills are entry points; editor operations, testing, builds, playtesting and capture can be used independently. No client, fixture project or runtime test defines the toolkit's scope.
 
+Compose working tools before abstracting them. Two clear commands can be the supported workflow; a single entry point, a new Provider, or a shared interface is not a goal on its own. Save time on real tasks first, and keep maintenance and rollback simple.
+
 Compare official and maintained upstream options against real tasks before adding a feature. Use upstream directly when it serves the workflow; add only the integration needed for a proven gap. Reuse existing DevKit entry points, validated tests, fixtures, reports and capture workflows. Retire an overlapping implementation only after the replacement preserves the supported workflow, outputs and compatibility, with a fallback or rollback where needed. Keep game-specific assets, input and assertions in the game repository. See [the contributor workflow](CONTRIBUTING.md#choose-reuse-before-implementation).
 
 ## Mature-solution-first selection
