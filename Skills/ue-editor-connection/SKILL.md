@@ -15,7 +15,7 @@ Use the development [platform parity matrix](https://redtidev1918.github.io/UEAg
 
 Stop probing when identity and capability are established. If readback fails, retain the provider and error stage and use its diagnostic instructions.
 
-For Win64 UE 5.9 TestHost trials, use `--provider epic-mcp --capability blueprint --asset <known-asset> --epic-preview`. Record the graph readback, editor write, save/reopen and PIE observation independently. Consult the preview evidence before making any support claim.
+For Win64 UE 5.9 TestHost trials, use `--provider epic-mcp --capability blueprint --asset <known-asset> --epic-preview`. Record the graph readback, editor write, save/reopen and PIE observation independently. Consult the preview evidence before making any support claim. For a running preview, append `--mcp-port PORT` to require the discovered endpoint to match. A mismatch stops before handshake. Check the target editor before retrying.
 
 [Provider-specific readbacks](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html). The installed distribution also includes `share/ueagentdevkit/manual/Guides/MCP.md`.
 

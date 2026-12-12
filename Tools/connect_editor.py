@@ -266,6 +266,18 @@ def auto(args):
     preview = getattr(args, "epic_preview", False)
     if preview and (sys.platform != "win32" or routing.engine_key(version) != "5.9"):
         raise ValueError("--epic-preview requires Win64 with UE 5.9")
+
+    def endpoints(inv, name):
+        return [c for c in inv["http_candidates"] if c.get("listener_pids") == inv["editor_pids"]
+                and len(inv["editor_pids"]) == 1 and connect.HINT_PREFIX[name] in
+                str(c.get("provider_hint","")).lower()]
+
+    port = getattr(args, "mcp_port", None)
+    if port is not None:
+        matches = endpoints(snapshot, "epic-mcp")
+        if len(matches) != 1 or urlsplit(matches[0]["url"]).port != port:
+            raise ValueError(f"--mcp-port {port} does not match a unique Epic MCP endpoint "
+                             "owned by the running target editor")
     model = routing.load()
     platform = "Mac" if sys.platform == "darwin" else "Win64"
     module_file = Path("Binaries") / platform / "UnrealEditor.modules"
@@ -425,10 +437,6 @@ def auto(args):
                             if row["provider"] == name:
                                 row.update(provider=options[0] if options else name,
                                            state="eligible" if options else "failed")
-    def endpoints(inv, name):
-        return [c for c in inv["http_candidates"] if c.get("listener_pids") == inv["editor_pids"]
-                and len(inv["editor_pids"]) == 1 and connect.HINT_PREFIX[name] in
-                str(c.get("provider_hint","")).lower()]
     ready = list(dict.fromkeys(name for names in choices.values() for name in names))
     result = dict(project=str(project), engine_version=version, mode="auto", roles=rows,
                   editor_pids=snapshot["editor_pids"], dry_run=args.dry_run,
@@ -576,6 +584,8 @@ def auto(args):
                     raise ValueError("Provider must listen on loopback only")
             identity()
             handshake = connect.handshake(candidate, SCRIPTS, timeout=45)
+            if preview:
+                identity()
             if not handshake["tool_count"]:
                 raise ValueError("Empty provider tool list")
             details = dict(ok=True, project=str(project), provider=name, endpoint=candidate["url"],
@@ -690,9 +700,12 @@ def main():
     parser.add_argument("--local-ddc", type=Path, help="Use an existing filesystem DDC directory on cold launch")
     parser.add_argument("--umg-alias", default="umg58", help="Existing Codex stdio registration for UMG")
     parser.add_argument("--epic-preview", action="store_true", help="Opt into Win64 UE 5.9 Epic Blueprint readback")
+    parser.add_argument("--mcp-port", type=int, help="Require this running Epic preview endpoint port")
     for flag in ("dry-run", "no-register", "auto-enable", "no-install", "build-source", "verbose"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
+    if args.mcp_port is not None and (not args.epic_preview or not 1 <= args.mcp_port <= 65535):
+        parser.error("--mcp-port requires --epic-preview and a port from 1 to 65535")
     if args.target and args.project:
         parser.error("Supply one .uproject path")
     args.project = args.project or args.target

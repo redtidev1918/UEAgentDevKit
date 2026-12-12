@@ -14,6 +14,16 @@ Win64 UE 5.9.0 CL 61469031, the DevKit 0.12.2 preview branch, and a disposable T
 
 The read-only preview CLI exposes graph references. The write and PIE checks were separate TestHost observations. Track Mac, third-party providers, and release workflows independently.
 
+### PR #60 concurrent editor port check
+
+At `1cee327`, discovery read the graphs but both explicit ports failed argument parsing (exit 2). With the preview-only `--mcp-port` check, H58 (5.8.4, PID 1048, 127.0.0.1:19580) and H59 (5.9.0, PID 1912, 127.0.0.1:19590) both hosted `/Game/DevKitPreview/BP_PreviewPawn`, derived from Actor and DefaultPawn respectively. Process paths, listener owners and asset hashes stayed unchanged across the negative case.
+
+- H59 with 19590 returned EventGraph and UserConstructionScript and exited 0. Windows asyncio IOCP connections targeted only 19590.
+- Changing only the port to 19580 returned a target endpoint mismatch and exited 1. Python auditing recorded no probe.py child or socket.connect event. Neither handshake nor asset operations started.
+- H58 with `--capability editor --no-register --no-install` auto-selected Epic, verified the viewport camera and exited 0. This check did not repeat native Automation, save/reopen or PIE.
+
+## UE 5.8.4 release checks
+
 Run on Windows x64 with UE 5.8.4, the configured UE C++ toolchain, the release-candidate CLI with the media and Windows extras, and FFprobe. Keep the exact Git SHA, package hash, UE Build ID, Provider versions, project revision, project input profile and artifacts. Run against disposable hosts and project-owned fixtures. For the published release, repeat installation and package identity checks from the actual distribution channels.
 
 From the checkout, run the [PowerShell driver](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1). Supply an existing disposable native TestHost. Run the editor batch with the intended project and its fixtures. Use a distinct, closed project for Shipping. Run media batches against the prepared game window after launch.

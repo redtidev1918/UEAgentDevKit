@@ -14,6 +14,16 @@
 
 写入与 PIE 是独立 TestHost 观察，预览 CLI 只提供指定蓝图的图读取。Mac、第三方 Provider 和发布链各自验收。
 
+### PR #60 双编辑器端口复验
+
+原始 `1cee327` 自动发现能读图，但两个显式端口都报未知参数（退出码 2）。加入预览专用的 `--mcp-port` 后，分别启动 H58（5.8.4，PID 1048，127.0.0.1:19580）和 H59（5.9.0，PID 1912，127.0.0.1:19590）。两边 `/Game/DevKitPreview/BP_PreviewPawn` 分别继承 Actor 和 DefaultPawn。系统进程路径、监听归属和资产哈希在负例前后一致。
+
+- H59 指定 19590，退出 0，读到 EventGraph 和 UserConstructionScript。Windows asyncio IOCP 连接记录仅出现 19590。
+- 只改为 19580，退出 1，提示与目标编辑器的唯一 Epic MCP 端口不匹配。Python 审计无 probe.py 子进程、无 socket.connect，未进入握手或资产操作。
+- H58 用 `--capability editor --no-register --no-install`，自动选择 Epic 并验证视口相机，退出 0。未复验上表的原生自动化、保存重启或 PIE。
+
+## UE 5.8.4 发版回归
+
 在 Windows x64、UE 5.8.4、已配置的 UE C++ 工具链、带 media 和 windows 扩展的候选版 CLI，以及 FFprobe 环境中执行。保留 Git SHA、安装制品哈希、引擎 Build ID、Provider 版本、工程版本、工程输入配置和产物。使用一次性宿主及工程自有测试资产。正式发布后，从实际分发渠道复验安装与制品身份。
 
 在检出目录运行 [PowerShell 驱动脚本](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1)。传入现有的一次性原生 TestHost。编辑器批次使用实际目标工程和自带测试资产。Shipping 使用独立且已关闭的工程。游戏启动后，再对指定窗口运行媒体批次。

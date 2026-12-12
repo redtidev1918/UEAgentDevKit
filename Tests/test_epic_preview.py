@@ -33,3 +33,44 @@ def test_preview_reads_graph_from_the_requested_asset():
     assert evidence["verified"] and evidence["role"] == "blueprint"
     session.graph = "/Game/Other.Other:EventGraph"
     assert not asyncio.run(read_epic_blueprint(session, asset, preview_59=True))["verified"]
+
+def test_preview_rejects_foreign_port_before_handshake(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+
+    import pytest
+
+    tools = Path(__file__).resolve().parents[1] / "Tools"
+    monkeypatch.syspath_prepend(str(tools))
+    monkeypatch.syspath_prepend(str(tools / "provider/scripts"))
+    import connect
+    import connect_editor
+    import discover
+
+    project = tmp_path / "Host.uproject"
+    project.write_text('{"EngineAssociation":"5.9"}')
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(connect_editor, "find_engine", lambda *args: tmp_path)
+    snapshot = {
+        "errors": [], "editor_pids": [59],
+        "build_version": {"MajorVersion": 5, "MinorVersion": 9, "PatchVersion": 0},
+        "http_candidates": [
+            {"listener_pids": [pid], "provider_hint": "ModelContextProtocol",
+             "url": f"http://127.0.0.1:{port}/mcp"}
+            for pid, port in [(58, 19580), (59, 19590)]
+        ],
+    }
+    monkeypatch.setattr(discover, "discover", lambda *args: snapshot)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("No handshake, asset probe or launch allowed for a mismatched port")
+
+    import launch_editor
+    monkeypatch.setattr(launch_editor, "prepare", forbidden)
+    monkeypatch.setattr(connect, "handshake", forbidden)
+    monkeypatch.setattr(connect_editor, "verify_and_register", forbidden)
+    args = SimpleNamespace(project=project, engine=None, epic_preview=True, mcp_port=19580)
+    for pids in ([59], []):
+        snapshot["editor_pids"] = pids
+        with pytest.raises(ValueError, match="--mcp-port 19580"):
+            connect_editor.auto(args)

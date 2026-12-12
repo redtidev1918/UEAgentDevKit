@@ -15,6 +15,8 @@ python ueagent.py connect $project --engine $engine --provider epic-mcp --capabi
 
 The preview verifies the project, engine, editor PID and loopback listener before probing. Exact graph references verify Blueprint readback. A handshake alone yields `transport-only`. This opt-in uses the engine's enabled BlueprintToolsets and leaves default routing and client registration in place. Record edits, persistence and PIE observation as separate operations.
 
+For two running editors, verify each project path, executable, PID and listener. Append `--mcp-port 19590` to the example using the actual 5.9 port, then change only the port to the 5.8 listener. This preview-only check requires a unique Epic MCP endpoint owned by the running target. A mismatch exits before handshake without launching an editor or trying another port.
+
 On macOS, use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example` with a known UE 5.8 Blueprint. Epic provides the first graph-reference probe. Other compatible providers remain candidates if that readback fails. The report identifies which provider passed. See [platform evidence](../Reference/FEATURE_PARITY.md).
 
 Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Connect can install compatible catalog packages after checking their hash and Build ID. Use `--build-source` to authorize a supported source build or `--no-install` to use existing plugins. Close the target editor before authorizing `--auto-enable`. Obtain commercial plugins from the vendor. [Installation and compatibility](../Reference/COMPATIBILITY.md)
