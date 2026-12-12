@@ -22,6 +22,8 @@
 - 只改为 19580，退出 1，提示与目标编辑器的唯一 Epic MCP 端口不匹配。Python 审计无 probe.py 子进程、无 socket.connect，未进入握手或资产操作。
 - H58 用 `--capability editor --no-register --no-install`，自动选择 Epic 并验证视口相机，退出 0。未复验上表的原生自动化、保存重启或 PIE。
 
+补验自动发现（`6260bf2`）：保持两个 TestHost 同时运行，在 H59 执行 `ModelContextProtocol.StopServer`，确认只有 H58（PID 2600）提供 Epic MCP 服务（127.0.0.1:19580）。H59（PID 16144）仍有同路径蓝图。省略 `--mcp-port`、保留 `--epic-preview` 时，H59 报目标端点缺失或不唯一，退出 1。负例前后监听归属一致，未启动探针、握手或连接其他端口。随后 H58 视口读回成功。此项验证正在运行的编辑器，不覆盖冷启动或 5.9 默认路由。
+
 ## UE 5.8.4 发版回归
 
 在 Windows x64、UE 5.8.4、已配置的 UE C++ 工具链、带 media 和 windows 扩展的候选版 CLI，以及 FFprobe 环境中执行。保留 Git SHA、安装制品哈希、引擎 Build ID、Provider 版本、工程版本、工程输入配置和产物。使用一次性宿主及工程自有测试资产。正式发布后，从实际分发渠道复验安装与制品身份。

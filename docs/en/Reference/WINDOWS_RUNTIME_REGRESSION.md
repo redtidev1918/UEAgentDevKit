@@ -22,6 +22,8 @@ At `1cee327`, discovery read the graphs but both explicit ports failed argument 
 - Changing only the port to 19580 returned a target endpoint mismatch and exited 1. Python auditing recorded no probe.py child or socket.connect event. Neither handshake nor asset operations started.
 - H58 with `--capability editor --no-register --no-install` auto-selected Epic, verified the viewport camera and exited 0. This check did not repeat native Automation, save/reopen or PIE.
 
+Discovery check (`6260bf2`): keep both TestHosts running, execute `ModelContextProtocol.StopServer` on H59 and verify only H58 (PID 2600) serves Epic MCP at 127.0.0.1:19580. H59 (PID 16144) retained the same asset path. Omitting `--mcp-port` while keeping `--epic-preview` produced a missing or ambiguous target endpoint and exit 1. Listener ownership stayed unchanged. No probe, handshake or fallback connection occurred. The H58 viewport control succeeded afterwards. Coverage is limited to running editors and excludes cold launch and default UE 5.9 routing.
+
 ## UE 5.8.4 release checks
 
 Run on Windows x64 with UE 5.8.4, the configured UE C++ toolchain, the release-candidate CLI with the media and Windows extras, and FFprobe. Keep the exact Git SHA, package hash, UE Build ID, Provider versions, project revision, project input profile and artifacts. Run against disposable hosts and project-owned fixtures. For the published release, repeat installation and package identity checks from the actual distribution channels.
