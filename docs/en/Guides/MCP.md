@@ -54,6 +54,53 @@ Optional `--mcp-port` checks the running preview. It cannot redirect the request
 
 With only 5.8 serving MCP, repeat the ordinary TestHost graph command above without preview flags. It must exit 1 without launching another editor or registering an endpoint.
 
+## Edit an AnimGraph with UE-MCP and verify with DevKit {#upstream-animgraph}
+
+Use an existing MCP client to edit the asset directly through [UE-MCP v1.4.16](https://github.com/db-lyon/ue-mcp/releases/tag/v1.4.16). DevKit native tests run independently of MCP. Neither step requires a new DevKit provider.
+
+### Prepare a project copy
+
+Use Win64 UE 5.9.0, Node.js 20 or later, C++ build tools and a disposable project with a native test. Download the matching Win64 bridge archive. Check its SHA-256 and engine Build ID against the release manifest. Extract it and point `$bridge` at the directory containing `UE_MCP_Bridge.uplugin`. Back up the asset and close the editor.
+
+Run from the project copy’s root directory.
+
+```powershell
+$project = (Resolve-Path .\MyGame.uproject).Path
+$bridge = (Resolve-Path ..\UE_MCP_Bridge).Path
+npx -y ue-mcp@1.4.16 init --project $project --install both --binaries $bridge --clients codex-project --pin --no-agent-guides --yes --json
+npx -y ue-mcp@1.4.16 status --json
+```
+
+The example uses a project-local Codex configuration. Other clients can launch `npx -y ue-mcp@1.4.16 <absolute-project.uproject>` over stdio. Use `both` to retain module sources. The binary-only archive lacked module definitions for UBT in the tested C++ project. Start the matching editor and check status again.
+
+### Edit and verify
+
+The default micro mode exposes one tool named `tools`. Read `guide`, then use `describe` for parameter details. A call looks like this.
+
+```json
+{"action":"call","category":"project","method":"get_status","args":{}}
+```
+
+1. Match `editorTarget.projectPath`, `answeringPid`, the loopback listener and the instance in the project's `Saved/UE_MCP_Bridge/port.json`. Stop on ambiguity or mismatch. Recheck after restart even if the port stays the same.
+2. Get existing node GUIDs with `animation.read_anim_graph`, then confirm both ends with `blueprint.get_connections`. Record the expected change, sample a PIE baseline and stop PIE.
+3. In `blueprint.disconnect_pins`, specify the node, pin and opposite `linkedNodeId` and `linkedPinName`. Check that exactly the intended link broke. Use `blueprint.set_node_property` for the input default. Pass `save=false` on both edits.
+4. Check `blueprint.compile` and graph structure. Call `asset.save` with one explicit `assetPath`. Omitting paths can save all dirty assets. Confirm `stillDirty=false`. Reopen the project in a new editor process, then reread nodes and edges.
+5. Request PIE with `editor.play_in_editor` and poll its actual state. Compare `animation.get_bone_transform` against the baseline using the PIE actor, bone and component space. Stop PIE and close the editor.
+
+### Run an existing test
+
+Substitute the project's existing target and test names. Preserve each exit code.
+
+```powershell
+$test = 'MyGame.Animation.Isolation'
+$run = @(ueagent run --native --project $project --engine 'E:\Epic Games\UE_5.9' --target MyGameEditor --test $test --timeout 3600)[0]
+if ($LASTEXITCODE -ne 0) { throw "Inspect $run" }
+ueagent check-report (Join-Path $run 'Automation/index.json') --test $test
+if ($LASTEXITCODE -ne 0) { throw "Report failed in $run" }
+```
+
+The test covers only its own assertions. Use `check-report` alone on an existing report. See the [operation record](../Reference/ACCEPTANCE_HISTORY.md#upstream-animgraph).
+
 ## Regular connections and other providers
 
 On macOS, use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example` with a known UE 5.8 Blueprint. Epic provides the first graph-reference probe. Other compatible providers remain candidates if that readback fails. The report identifies which provider passed. See [platform evidence](../Reference/FEATURE_PARITY.md).
