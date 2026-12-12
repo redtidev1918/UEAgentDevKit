@@ -1,5 +1,7 @@
 # Windows 与 macOS 功能对等
 
+UE 5.9.0 的[隔离预览](WINDOWS_RUNTIME_REGRESSION.md)仅在 Win64 验证。下表中 macOS 的 UE 5.8.4 证据不能外推到 5.9。
+
 专项将 Windows x64 和 Apple Silicon 都作为一等平台。发布版当前支持范围见兼容性矩阵。下表逐项记录平台实现与验收。Windows 证据仅适用于记录的引擎、Provider 和场景。待验收项目需在目标平台运行真实 UE，保留日志和报告。CI 与替身引擎用于回归和分发检查。
 
 | Windows 基准和公开入口 | 平台依赖 | macOS 实现与验收 |

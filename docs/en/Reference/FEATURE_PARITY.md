@@ -1,6 +1,8 @@
 # Windows and macOS feature parity
 
-Windows x64 and Apple Silicon are first-class targets for this development effort. The v0.11.0 compatibility matrix describes released support. Each row below tracks implementation and acceptance independently. Windows evidence is scoped to the recorded engine, provider and scenario. A blank or pending macOS result is an open acceptance item. CI and fixtures verify regressions and packaging. Native UE features require a real run with logs and a report on each target.
+The [UE 5.9.0 preview](WINDOWS_RUNTIME_REGRESSION.md) was verified on Win64 only. The macOS results below cover their recorded engine versions.
+
+Windows x64 and Apple Silicon are first-class targets for this development effort. The [compatibility matrix](COMPATIBILITY.md) describes released support. Each row below tracks implementation and acceptance independently. Windows evidence is scoped to the recorded engine, provider and scenario. A blank or pending macOS result is an open acceptance item. CI and fixtures verify regressions and packaging. Native UE features require a real run with logs and a report on each target.
 
 | Windows baseline and public entry points | Platform seam or dependency | macOS implementation and acceptance |
 | --- | --- | --- |

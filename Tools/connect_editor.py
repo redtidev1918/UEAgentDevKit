@@ -140,9 +140,12 @@ def verify_and_register(args, report, env, check_identity=None):
     if report.get("ok") and not args.dry_run and report["provider"] == "epic-mcp":
         sys.path.insert(0, str(SCRIPTS))
         from connect import probe_command
-        if sys.platform == "darwin" and args.capability == "blueprint":
+        preview = getattr(args, "epic_preview", False)
+        if args.capability == "blueprint" and (sys.platform == "darwin" or preview):
             command = [*probe_command(), str(SCRIPTS / "probe.py"), "--epic-blueprint",
                        "--asset", args.asset, "http", report["endpoint"]]
+            if preview:
+                command.insert(-2, "--epic-blueprint-59")
             probe = subprocess.run(command, capture_output=True, encoding="utf-8", timeout=60, env=env)
             report["graph"] = (json.loads(probe.stdout.strip().splitlines()[-1]) if not probe.returncode
                                else {"verified": False, "error": "Epic Blueprint graph probe did not complete"})
@@ -240,6 +243,18 @@ def register_blueprint_bridge(project, executable, client):
     return {"name": name, "client": client, "verified": "CLI configuration readback"}
 
 
+def single_project_argument(command, project):
+    """Require one positional or -project= argument, including DOS short paths."""
+    if not command or command.casefold().count(".uproject") != 1:
+        return False
+    match = re.search(r'(?:^|\s)(?:-project=)?(?:"([^"]+\.uproject)"|([^\s"=]+\.uproject))(?=$|\s)',
+                      command, re.I)
+    if not match:
+        return False
+    path = Path(match[1] or match[2])
+    return path.is_absolute() and path.samefile(project)
+
+
 def auto(args):
     """Plan once from descriptors, then attach only to attributed listeners."""
     from copy import copy
@@ -260,6 +275,21 @@ def auto(args):
         raise ValueError("Ambiguous editor identity or failed discovery: " + str(snapshot["errors"]))
     v = snapshot["build_version"]
     version = ".".join(str(v[k]) for k in ("MajorVersion", "MinorVersion", "PatchVersion"))
+    preview = getattr(args, "epic_preview", False)
+    if preview and (sys.platform != "win32" or routing.engine_key(version) != "5.9"):
+        raise ValueError("--epic-preview requires Win64 with UE 5.9")
+
+    def endpoints(inv, name):
+        return [c for c in inv["http_candidates"] if c.get("listener_pids") == inv["editor_pids"]
+                and len(inv["editor_pids"]) == 1 and connect.HINT_PREFIX[name] in
+                str(c.get("provider_hint","")).lower()]
+
+    port = getattr(args, "mcp_port", None)
+    if port is not None:
+        matches = endpoints(snapshot, "epic-mcp")
+        if len(matches) != 1 or urlsplit(matches[0]["url"]).port != port:
+            raise ValueError(f"--mcp-port {port} does not match a unique Epic MCP endpoint "
+                             "owned by the running target editor")
     model = routing.load()
     platform = "Mac" if sys.platform == "darwin" else "Win64"
     module_file = Path("Binaries") / platform / "UnrealEditor.modules"
@@ -294,12 +324,12 @@ def auto(args):
             names.append("monolith")
         epic_blueprint = (sys.platform == "darwin" and role == "blueprint"
                           and getattr(args, "asset", None) and routing.engine_key(version) == "5.8")
-        if epic_blueprint:
+        if epic_blueprint or preview:
             names = ["epic-mcp", *[name for name in names if name != "epic-mcp"]]
         if args.provider != "auto":
             if (args.provider not in {p["provider"] for p in route["candidates"]}
                     and not (trial_monolith and args.provider == "monolith")
-                    and not (epic_blueprint and args.provider == "epic-mcp")):
+                    and not ((epic_blueprint or preview) and args.provider == "epic-mcp")):
                 raise ValueError(f"{args.provider} is not verified for {role} on UE {version}")
             names = [args.provider]
         row = dict(role=role, provider=names[0] if names else None, state="unavailable", attempts=[])
@@ -311,6 +341,17 @@ def auto(args):
                                            if role == "niagara" else connect.plugin_state(project, engine, name, model))
                 plugins = local_plugins[name]
                 required = set(routing.providers(model)[name].get("capabilityPlugins", {}).get(role, []))
+                if preview:
+                    editor_tools = engine / "Engine/Plugins/Experimental/Toolsets/BlueprintToolsets"
+                    descriptor = editor_tools / "BlueprintToolsets.uplugin"
+                    enabled = any(p.get("Name") == "BlueprintToolsets" and p.get("Enabled")
+                                  for p in read_json(project).get("Plugins", []))
+                    if not descriptor.is_file() or not enabled:
+                        raise ValueError("Enable the engine's BlueprintToolsets in the isolated project first")
+                    directories = ["Plugins", *read_json(project).get("AdditionalPluginDirectories", [])]
+                    if any(p.stem.casefold() in {"modelcontextprotocol", "blueprinttoolsets"}
+                           for folder in directories for p in (project.parent / folder).rglob("*.uplugin")):
+                        raise ValueError("Use the engine's BlueprintToolsets and Unreal MCP in the preview")
                 if required:
                     required.update(routing.providers(model)[name]["pluginNames"])
                     if missing := required - {plugin["plugin"] for plugin in plugins}:
@@ -409,14 +450,13 @@ def auto(args):
                             if row["provider"] == name:
                                 row.update(provider=options[0] if options else name,
                                            state="eligible" if options else "failed")
-    def endpoints(inv, name):
-        return [c for c in inv["http_candidates"] if c.get("listener_pids") == inv["editor_pids"]
-                and len(inv["editor_pids"]) == 1 and connect.HINT_PREFIX[name] in
-                str(c.get("provider_hint","")).lower()]
     ready = list(dict.fromkeys(name for names in choices.values() for name in names))
     result = dict(project=str(project), engine_version=version, mode="auto", roles=rows,
                   editor_pids=snapshot["editor_pids"], dry_run=args.dry_run,
                   installations=[item for item in attempted_installs.values() if item])
+    if preview:
+        result["mode"] = "preview"
+        result["preview"] = {"platform": "Win64", "operation": "blueprint.list_graphs"}
     if changes:
         result["activation"] = activation
     result["playtest"] = {
@@ -437,7 +477,8 @@ def auto(args):
         if any(name in ready for name in ("epic-mcp", "generalblueprint")):
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
-                flags = [*connect.LAUNCH_ARGS["epic-mcp"], f"-ModelContextProtocolPort={sock.getsockname()[1]}"]
+                launch_port = sock.getsockname()[1]
+                flags = [*connect.LAUNCH_ARGS["epic-mcp"], f"-ModelContextProtocolPort={launch_port}"]
         if "monolith" in ready:
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
@@ -455,17 +496,28 @@ def auto(args):
                 "pid", "launch_log", "editor_log", "turnkey_sdk_exit_code", "hint", "cache_hint", "candidates"
             ) if key in exc.details}
             result.update(stage=exc.stage, error=str(exc), startup=startup)
+            if preview:
+                result.update(ok=False, launched=bool(startup.get("launch_log")))
+                return result
             pending = exc.details.get("discover", {})
             if not pending.get("editor_pids"):
                 result["ok"] = False
                 return result
             launched = {"discover": pending}
         snapshot = launched.get("discover") or discover.discover(project, engine)
+        if preview:
+            result["launched"] = launched["action"] == "launched"
+            if snapshot.get("errors") or snapshot["editor_pids"] != [launched["pid"]]:
+                result.update(ok=False, error="Editor identity changed during startup")
+                return result
         result["editor_pids"] = snapshot["editor_pids"]
         deadline = time.monotonic() + 15
         while any(not endpoints(snapshot, name) for name in http_names) and time.monotonic() < deadline:
             time.sleep(.5)
             snapshot = discover.discover(project, engine)
+            if preview and (snapshot.get("errors") or snapshot["editor_pids"] != result["editor_pids"]):
+                result.update(ok=False, error="Editor identity changed during discovery")
+                return result
     connected = set()
     results = {}
 
@@ -534,13 +586,15 @@ def auto(args):
             raise ValueError("Provider endpoint missing or ambiguous for this editor")
         candidate = matches[0]
         url = urlsplit(candidate["url"])
+        if preview and result.get("launched") and url.port != launch_port:
+            raise ValueError("Epic MCP port changed during editor startup")
         if url.hostname not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError("Provider did not advertise a loopback URL")
-        if name == "monolith" and any(
+        if (name == "monolith" or preview) and any(
             listener["LocalAddress"] not in {"127.0.0.1", "::1"}
             for listener in snapshot["target_listeners"] if int(listener["LocalPort"]) == url.port
         ):
-            raise ValueError("Monolith must listen on loopback only")
+            raise ValueError("Provider must listen on loopback only")
         if args.client == "codex":
             pid = result["editor_pids"][0]
             def identity():
@@ -550,13 +604,17 @@ def auto(args):
                         or not Path(editors[0]["exe"]).resolve().is_relative_to(engine.resolve())
                         or discover.listener_owners(live["listeners"], url.port) != [pid]):
                     raise ValueError("Live project path, executable or port owner changed")
-                if name == "monolith" and any(
+                if preview and not single_project_argument(editors[0].get("command_line"), project):
+                    raise ValueError("Expected a single matching editor project argument")
+                if (name == "monolith" or preview) and any(
                     str(listener.get("LocalAddress")) not in {"127.0.0.1", "::1"}
                     for listener in live["listeners"] if int(listener.get("LocalPort", 0)) == url.port
                 ):
-                    raise ValueError("Monolith must listen on loopback only")
+                    raise ValueError("Provider must listen on loopback only")
             identity()
             handshake = connect.handshake(candidate, SCRIPTS, timeout=45)
+            if preview:
+                identity()
             if not handshake["tool_count"]:
                 raise ValueError("Empty provider tool list")
             details = dict(ok=True, project=str(project), provider=name, endpoint=candidate["url"],
@@ -604,7 +662,9 @@ def auto(args):
     if args.capability != "auto" and rows[0].get("connection"):
         result.update(rows[0]["connection"])
     verified_roles = [row["role"] for row in rows if row["state"] == "verified"]
-    result["verified_capabilities"] = verified_roles
+    result["verified_capabilities"] = [] if preview else verified_roles
+    if preview:
+        result["preview"]["state"] = rows[0]["state"]
     result["ok"] = bool(verified_roles or (playable and args.capability == "auto"))
     if result["ok"] and result.get("stage") == "wait":
         result["startup_warning"] = result.pop("error")
@@ -639,6 +699,10 @@ def summarize_report(report):
         "editor_pids", "verified_capabilities", "provider", "capability",
         "endpoint", "identity", "registration", "error", "startup_warning", "launched",
     ) if key in report}
+    if "preview" in report:
+        summary["preview"] = report["preview"]
+        if "graph" in report:
+            summary["graph"] = report["graph"]
     if "roles" in report:
         summary["roles"] = {
             row["role"]: {k: row[k] for k in ("provider", "state") if k in row}
@@ -664,9 +728,13 @@ def main():
     parser.add_argument("--engine")
     parser.add_argument("--local-ddc", type=Path, help="Use an existing filesystem DDC directory on cold launch")
     parser.add_argument("--umg-alias", default="umg58", help="Existing Codex stdio registration for UMG")
+    parser.add_argument("--epic-preview", action="store_true", help="Opt into Win64 UE 5.9 Epic Blueprint readback")
+    parser.add_argument("--mcp-port", type=int, help="Require this running Epic preview endpoint port")
     for flag in ("dry-run", "no-register", "auto-enable", "no-install", "build-source", "verbose"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
+    if args.mcp_port is not None and (not args.epic_preview or not 1 <= args.mcp_port <= 65535):
+        parser.error("--mcp-port requires --epic-preview and a port from 1 to 65535")
     if args.target and args.project:
         parser.error("Supply one .uproject path")
     args.project = args.project or args.target
@@ -697,6 +765,11 @@ def main():
         parser.error("Select --capability with an explicit provider")
     if args.asset and args.capability not in ("blueprint", "animgraph", "niagara"):
         parser.error("--asset requires --capability blueprint, animgraph or niagara")
+    if args.epic_preview:
+        if (args.provider != "epic-mcp" or args.capability != "blueprint" or not args.asset
+                or args.client != "codex" or args.auto_enable or args.build_source):
+            parser.error("--epic-preview requires explicit epic-mcp Blueprint readback and a known --asset")
+        args.no_register = args.no_install = True
     report = auto(args)
     if args.verbose:
         print(json.dumps(report, indent=2, ensure_ascii=False))

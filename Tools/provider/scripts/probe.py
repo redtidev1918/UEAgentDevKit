@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 from urllib.parse import urlsplit
 
 from mcp import ClientSession, StdioServerParameters
@@ -112,15 +111,34 @@ async def read_epic_niagara(session, asset=None):
             "emitters": result["emitters"], "toolset": NIAGARA_TOOLS}
 
 
-async def read_epic_blueprint(session, asset):
+async def read_epic_blueprint(session, asset, preview_59=False):
     group = "editor_toolset.toolsets.blueprint.BlueprintTools"
     folder, _, leaf = (asset or "").rpartition("/")
     if (folder != "/Game" and not folder.startswith("/Game/")) or not leaf:
         return {"verified": False, "error": "Supply a known /Game Blueprint path"}
     path = asset if "." in leaf else f"{asset}.{leaf}"
     try:
+        tool = "list_graphs"
+        if preview_59:
+            listed = await session.call_tool("list_toolsets", {})
+            groups = "\n".join(item.text for item in listed.content if item.type == "text")
+            matches = [
+                name for name in re.findall(r"(?m)^- ([\w.]+):", groups)
+                if name.rsplit(".", 1)[-1].replace("_", "").casefold() == "blueprinttoolset"
+            ]
+            if listed.isError or len(matches) != 1:
+                raise ValueError("The matched editor did not advertise one UE 5.9 BlueprintToolset")
+            group = matches[0]
+            described = await session.call_tool("describe_toolsets", {"toolset_names": [group]})
+            if described.isError:
+                raise ValueError("Could not read the UE 5.9 BlueprintToolset schema")
+            schema = json.loads("\n".join(item.text for item in described.content if item.type == "text"))
+            names = [item["name"].rsplit(".", 1)[-1] for item in schema["toolsets"][group]["tools"]]
+            tool = next((name for name in names if name.replace("_", "").casefold() == "listgraphs"), None)
+            if tool is None:
+                raise ValueError("The BlueprintToolset did not advertise ListGraphs")
         result = await session.call_tool("call_tool", {
-            "toolset_name": group, "tool_name": "list_graphs",
+            "toolset_name": group, "tool_name": tool,
             "arguments": {"blueprint": {"refPath": path}},
         })
         raw = "\n".join(part.text for part in result.content if part.type == "text")
@@ -137,7 +155,7 @@ async def read_epic_blueprint(session, asset):
 async def probe(args):
     if args.transport == "http":
         options = {}
-        if sys.platform == "darwin" and urlsplit(args.endpoint).hostname in {"127.0.0.1", "localhost", "::1"}:
+        if urlsplit(args.endpoint).hostname in {"127.0.0.1", "localhost", "::1"}:
             import httpx
 
             options["httpx_client_factory"] = lambda **kwargs: httpx.AsyncClient(trust_env=False, **kwargs)
@@ -167,7 +185,7 @@ async def probe(args):
             if args.epic_camera:
                 await read_epic_camera(session)
             if args.epic_blueprint:
-                print(json.dumps(await read_epic_blueprint(session, args.asset)))
+                print(json.dumps(await read_epic_blueprint(session, args.asset, args.epic_blueprint_59)))
             if args.epic_niagara:
                 print(json.dumps(await read_epic_niagara(session, args.asset)))
 
@@ -177,6 +195,7 @@ if __name__ == "__main__":
     parser.add_argument("--epic-camera", action="store_true", help="read the Epic HTTP editor viewport after discovery")
     parser.add_argument("--epic-niagara", action="store_true", help="read a system through the registered Niagara Toolset")
     parser.add_argument("--epic-blueprint", action="store_true", help="read graph references from a known Blueprint")
+    parser.add_argument("--epic-blueprint-59", action="store_true", help="discover the UE 5.9 Blueprint readback operation")
     parser.add_argument("--asset", help="Known Niagara or Blueprint asset for the selected probe")
     parser.add_argument("--bearer-token-file", help="file holding a Bearer token for an authenticated HTTP endpoint")
     parser.add_argument("--bearer-token-env", help="environment variable holding a Bearer token")

@@ -73,6 +73,8 @@ ueagent setup --skills-dir "<skills-directory>"
 
 macOS 音视频采集仍为实验性功能。其他 UE 版本及插件组合尚未全面验证。详见[兼容性矩阵](docs/Reference/COMPATIBILITY.md)。
 
+**Win64 UE 5.9.0 源码预览** · 在[隔离 TestHost](docs/Guides/MCP.md#win64-ue-59-隔离预览) 中运行原生自动化，或用 `connect --epic-preview` 读取已知蓝图的图引用。普通 `connect` 的路由保持不变。[双编辑器实测](docs/Reference/WINDOWS_RUNTIME_REGRESSION.md)覆盖指定错误端口和仅另一工程提供 MCP 服务两种情况。
+
 ## 参与贡献
 
 欢迎提交 [Issue](https://github.com/redtidev1918/UEAgentDevKit/issues) 或 Pull Request。请阅读[贡献指南](CONTRIBUTING.md)。

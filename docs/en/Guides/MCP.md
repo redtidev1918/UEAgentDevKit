@@ -1,5 +1,48 @@
 # Connect to a project and read assets
 
+## Win64 UE 5.9 preview
+
+Local MCP probes connect directly to loopback. Pass a single project path to the editor. If the editor exits or the PID or requested port changes during startup, inspect the launch log before retrying.
+
+Create a disposable TestHost with `scripts/new-ue59-testhost.ps1`. The fixture seeds `/Game/DevKitPreview/BP_PreviewPawn` on the first editor start. Use the source checkout CLI with its dependencies installed:
+
+```powershell
+$project = .\scripts\new-ue59-testhost.ps1 -Output C:\Temp\DevKit59
+$engine = 'E:\Epic Games\UE_5.9'
+python ueagent.py doctor --project $project --engine $engine
+$run = @(python ueagent.py run --native --project $project --engine $engine --target AgentDevTestHostEditor --test DevKit.Observation.ActorLocation)[0]
+python ueagent.py check-report (Join-Path $run 'Automation/index.json') --test DevKit.Observation.ActorLocation
+python ueagent.py connect $project --engine $engine --provider epic-mcp --capability blueprint --asset /Game/DevKitPreview/BP_PreviewPawn --epic-preview
+```
+
+The preview verifies the project, engine, editor PID and loopback listener before probing. Exact graph references verify Blueprint readback. A handshake alone yields `transport-only`. This opt-in uses the engine's enabled BlueprintToolsets and leaves default routing and client registration in place. Record edits, persistence and PIE observation as separate operations.
+
+### Two-editor checks and troubleshooting
+
+Use disposable projects. Run 5.8.4 and 5.9.0 with Blueprints at the same path but with different parent classes. Match the project argument, engine executable and listener owner below. Cross-check each port against that editor’s Epic MCP log because the list includes other services.
+
+```powershell
+$editors = Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'"
+$editors | Format-List ProcessId, ExecutablePath, CommandLine
+Get-NetTCPConnection -State Listen | Where-Object { $_.OwningProcess -in $editors.ProcessId } |
+    Format-Table OwningProcess, LocalAddress, LocalPort
+$preview = @('connect', $project, '--engine', $engine, '--provider', 'epic-mcp',
+    '--capability', 'blueprint', '--asset', '/Game/DevKitPreview/BP_PreviewPawn',
+    '--epic-preview', '--verbose')
+```
+
+Replace the sample ports with the observed values. Check `$LASTEXITCODE` after each command. Before row three, run `ModelContextProtocol.StopServer` in the 5.9 editor console. Keep both editors open and verify that only 5.8 still serves MCP.
+
+| State | PowerShell | Expected |
+| --- | --- | --- |
+| Both online, target 5.9 | `python ueagent.py @preview --mcp-port 19590` | 0, EventGraph and UserConstructionScript |
+| Change only the port to 5.8 | `python ueagent.py @preview --mcp-port 19580` | 1, port mismatch |
+| Only 5.8 serves MCP, omit the port | `python ueagent.py @preview` | 1, missing or ambiguous target endpoint |
+
+Optional `--mcp-port` checks the running preview. It cannot redirect the request. On rejection, check for one Epic MCP loopback listener owned by the target PID and restore that TestHost’s service. Keep the other project’s port out of the retry. Both negative cases require evidence of no probe, connection or asset call. A parsing error or missing asset proves neither. See [runtime results](../Reference/WINDOWS_RUNTIME_REGRESSION.md) and [verification](../Agent/VERIFICATION.md).
+
+## Regular connections and other providers
+
 On macOS, use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example` with a known UE 5.8 Blueprint. Epic provides the first graph-reference probe. Other compatible providers remain candidates if that readback fails. The report identifies which provider passed. See [platform evidence](../Reference/FEATURE_PARITY.md).
 
 Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Connect can install compatible catalog packages after checking their hash and Build ID. Use `--build-source` to authorize a supported source build or `--no-install` to use existing plugins. Close the target editor before authorizing `--auto-enable`. Obtain commercial plugins from the vendor. [Installation and compatibility](../Reference/COMPATIBILITY.md)

@@ -3,6 +3,9 @@
 ## 公开入口
 
 使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
+
+Win64 UE 5.9 源码预览使用默认 Codex 客户端，要求 `--epic-preview --provider epic-mcp --capability blueprint --asset /Game/…`。该模式禁用安装和注册，不能与 `--auto-enable` 或 `--build-source` 同用。可选的 `--mcp-port`（1–65535）仅核对运行中目标的端口。见[预览与排障](../Guides/MCP.md#win64-ue-59-隔离预览)。
+
 录制与媒体导出使用 `ueagentdevkit[media]`，窗口清单使用 `ueagentdevkit[windows]`。
 
 在 Apple Silicon 上，使用 `ueagent doctor` 和 `ueagent run --native` 时请指定工程与引擎。见 [macOS 配置和验收步骤](../Guides/ENVIRONMENT.md#macos-apple-silicon)。
@@ -84,8 +87,9 @@ usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
                          [--widget WIDGET] [--asset ASSET] [--client CLIENT]
                          [--capability CAPABILITY] [--engine ENGINE]
                          [--local-ddc LOCAL_DDC] [--umg-alias UMG_ALIAS]
-                         [--dry-run] [--no-register] [--auto-enable]
-                         [--no-install] [--build-source] [--verbose]
+                         [--epic-preview] [--mcp-port MCP_PORT] [--dry-run]
+                         [--no-register] [--auto-enable] [--no-install]
+                         [--build-source] [--verbose]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -110,6 +114,8 @@ options:
                         launch
   --umg-alias UMG_ALIAS
                         Existing Codex stdio registration for UMG
+  --epic-preview        Opt into Win64 UE 5.9 Epic Blueprint readback
+  --mcp-port MCP_PORT   Require this running Epic preview endpoint port
   --dry-run
   --no-register
   --auto-enable

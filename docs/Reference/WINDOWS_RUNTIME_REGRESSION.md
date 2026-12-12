@@ -1,5 +1,33 @@
 # Windows 真实 UE 发版回归
 
+## UE 5.9 隔离预览证据（2026-12-12）
+
+使用 Win64 UE 5.9.0 CL 61469031、DevKit 0.12.2 预览分支和独立 TestHost。[复现入口](../Guides/MCP.md#win64-ue-59-隔离预览)
+
+下表来自首轮验证。后续端口复验仅覆盖运行中的编辑器。显式端口检查由 `3caeba2` 引入，`7ab3f3a` 补充自动发现回归。Windows Python 套件通过 114 项，跳过 13 项。
+
+| 操作 | 实测结果 |
+| --- | --- |
+| 原生自动化 | UE 5.9.0 与 5.8.4 的 `DevKit.Observation.ActorLocation` 均由 UBT 构建和 NullRHI 执行通过。两份 `Automation/index.json` 经 `check-report` 独立核对。 |
+| 并行编辑器归属 | 5.8.4 与 5.9.0 同时打开各自 TestHost。分别核对工程、引擎可执行文件、PID 和不同回环监听端口。5.8.4 读取视口相机，5.9.0 读取下述蓝图。 |
+| 蓝图读回 | `BlueprintToolsets.BlueprintToolset.ListGraphs` 返回 `BP_PreviewPawn` 的 `EventGraph` 与 `UserConstructionScript`。无进度 token 返回 JSON，带 token 返回 SSE，现有 MCP SDK 均收到结果。 |
+| 保存与重启 | 在该蓝图调用 `AddVariable` 添加整型 `PreviewSpeed=37`，然后编译并保存。关闭并重开编辑器后，默认对象仍读出 37。 |
+| PIE | 在隔离关卡放置该蓝图并进入进程内 PIE，观察到 PIE 世界中的实例属性为 37。 |
+
+写入与 PIE 是独立 TestHost 观察，预览 CLI 只提供指定蓝图的图读取。Mac、第三方 Provider 和发布链各自验收。
+
+### PR #60 双编辑器端口复验
+
+原始 `1cee327` 自动发现能读图，但两个显式端口都报未知参数（退出码 2）。加入预览专用的 `--mcp-port` 后，分别启动 H58（5.8.4，PID 1048，127.0.0.1:19580）和 H59（5.9.0，PID 1912，127.0.0.1:19590）。两边 `/Game/DevKitPreview/BP_PreviewPawn` 分别继承 Actor 和 DefaultPawn。系统进程路径、监听归属和资产哈希在负例前后一致。
+
+- H59 指定 19590，退出 0，读到 EventGraph 和 UserConstructionScript。Windows asyncio IOCP 连接记录仅出现 19590。
+- 只改为 19580，退出 1，提示与目标编辑器的唯一 Epic MCP 端口不匹配。Python 审计无 probe.py 子进程、无 socket.connect，未进入握手或资产操作。
+- H58 用 `--capability editor --no-register --no-install`，自动选择 Epic 并验证视口相机，退出 0。未复验上表的原生自动化、保存重启或 PIE。
+
+补验自动发现（`6260bf2`）：保持两个 TestHost 同时运行，在 H59 执行 `ModelContextProtocol.StopServer`，确认只有 H58（PID 2600）提供 Epic MCP 服务（127.0.0.1:19580）。H59（PID 16144）仍有同路径蓝图。省略 `--mcp-port`、保留 `--epic-preview` 时，H59 报目标端点缺失或不唯一，退出 1。负例前后监听归属一致，未启动探针、握手或连接其他端口。随后 H58 视口读回成功。此项验证正在运行的编辑器，不覆盖冷启动或 5.9 默认路由。
+
+## UE 5.8.4 发版回归
+
 在 Windows x64、UE 5.8.4、已配置的 UE C++ 工具链、带 media 和 windows 扩展的候选版 CLI，以及 FFprobe 环境中执行。保留 Git SHA、安装制品哈希、引擎 Build ID、Provider 版本、工程版本、工程输入配置和产物。使用一次性宿主及工程自有测试资产。正式发布后，从实际分发渠道复验安装与制品身份。
 
 在检出目录运行 [PowerShell 驱动脚本](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1)。传入现有的一次性原生 TestHost。编辑器批次使用实际目标工程和自带测试资产。Shipping 使用独立且已关闭的工程。游戏启动后，再对指定窗口运行媒体批次。

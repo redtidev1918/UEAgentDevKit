@@ -1,5 +1,33 @@
 # Windows real UE release regression
 
+## UE 5.9 preview evidence (2026-12-12)
+
+Win64 UE 5.9.0 CL 61469031, the DevKit 0.12.2 preview branch, and a disposable TestHost. [Reproduction entry](../Guides/MCP.md#win64-ue-59-preview)
+
+The table records the initial run. Follow-up endpoint checks covered running editors only. Commit `3caeba2` introduced the explicit port check and `7ab3f3a` added the discovery regression. The Windows Python suite passed 114 tests and skipped 13.
+
+| Operation | Observed result |
+| --- | --- |
+| Native Automation | UE 5.9.0 and UE 5.8.4 both built and passed `DevKit.Observation.ActorLocation` under NullRHI. `check-report` independently verified each exported report. |
+| Concurrent editor identity | Separate TestHosts ran concurrently with distinct project paths, engine executables, PIDs and loopback ports. The respective probes read the 5.8.4 viewport camera and the 5.9 Blueprint. |
+| Blueprint read | `BlueprintToolsets.BlueprintToolset.ListGraphs` returned `EventGraph` and `UserConstructionScript` for `BP_PreviewPawn`. The existing MCP SDK completed a JSON call without a progress token and an SSE call with one. |
+| Save and reopen | `AddVariable` added integer `PreviewSpeed=37`. Compilation and save succeeded. The restarted editor read 37 from the Blueprint's default object. |
+| PIE | An instance of the Blueprint placed in an isolated level reported 37 in the in-process PIE world. |
+
+The read-only preview CLI exposes graph references. The write and PIE checks were separate TestHost observations. Track Mac, third-party providers, and release workflows independently.
+
+### PR #60 concurrent editor port check
+
+At `1cee327`, discovery read the graphs but both explicit ports failed argument parsing (exit 2). With the preview-only `--mcp-port` check, H58 (5.8.4, PID 1048, 127.0.0.1:19580) and H59 (5.9.0, PID 1912, 127.0.0.1:19590) both hosted `/Game/DevKitPreview/BP_PreviewPawn`, derived from Actor and DefaultPawn respectively. Process paths, listener owners and asset hashes stayed unchanged across the negative case.
+
+- H59 with 19590 returned EventGraph and UserConstructionScript and exited 0. Windows asyncio IOCP connections targeted only 19590.
+- Changing only the port to 19580 returned a target endpoint mismatch and exited 1. Python auditing recorded no probe.py child or socket.connect event. Neither handshake nor asset operations started.
+- H58 with `--capability editor --no-register --no-install` auto-selected Epic, verified the viewport camera and exited 0. This check did not repeat native Automation, save/reopen or PIE.
+
+Discovery check (`6260bf2`): keep both TestHosts running, execute `ModelContextProtocol.StopServer` on H59 and verify only H58 (PID 2600) serves Epic MCP at 127.0.0.1:19580. H59 (PID 16144) retained the same asset path. Omitting `--mcp-port` while keeping `--epic-preview` produced a missing or ambiguous target endpoint and exit 1. Listener ownership stayed unchanged. No probe, handshake or fallback connection occurred. The H58 viewport control succeeded afterwards. Coverage is limited to running editors and excludes cold launch and default UE 5.9 routing.
+
+## UE 5.8.4 release checks
+
 Run on Windows x64 with UE 5.8.4, the configured UE C++ toolchain, the release-candidate CLI with the media and Windows extras, and FFprobe. Keep the exact Git SHA, package hash, UE Build ID, Provider versions, project revision, project input profile and artifacts. Run against disposable hosts and project-owned fixtures. For the published release, repeat installation and package identity checks from the actual distribution channels.
 
 From the checkout, run the [PowerShell driver](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1). Supply an existing disposable native TestHost. Run the editor batch with the intended project and its fixtures. Use a distinct, closed project for Shipping. Run media batches against the prepared game window after launch.
