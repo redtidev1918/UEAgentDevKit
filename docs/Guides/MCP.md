@@ -5,8 +5,8 @@
 默认 Codex 客户端通过引擎自带的 Epic MCP 连接。工程需启用 ModelContextProtocol。视口读取使用 EditorToolset，蓝图读取需在工程中显式启用 BlueprintToolsets。普通连接不需要预览参数。只在成功读回后注册端点，临时诊断可加 `--no-register`。
 
 ```powershell
-python ueagent.py connect D:\Games\MyGame\MyGame.uproject
-python ueagent.py connect D:\Games\MyGame\MyGame.uproject --capability blueprint --asset /Game/Folder/BP_Name
+ueagent connect D:\Games\MyGame\MyGame.uproject
+ueagent connect D:\Games\MyGame\MyGame.uproject --capability blueprint --asset /Game/Folder/BP_Name
 ```
 
 第一条验证视口，其他能力未验证时允许出现 `partial`。第二条将示例替换为现有蓝图，核对 `verified_capabilities` 中的 `blueprint` 和 `graph.graphs` 中的完整资产引用。冷启动时工具可能晚于监听就绪，CLI 在原端点重试只读探针，每次重试前复查归属。握手成功但未读回时仍会失败。
@@ -14,6 +14,8 @@ python ueagent.py connect D:\Games\MyGame\MyGame.uproject --capability blueprint
 **注册验收范围** · 在独立 `CODEX_HOME` 内用 Codex CLI 添加或复用端点，再用 `codex mcp get` 核对配置。视口和蓝图调用由 DevKit 探针完成。尚未在新的 Codex 会话内通过该注册项调用工具。
 
 ### 在临时工程复现
+
+本地 MCP 探测直连回环地址。只给编辑器传一个工程路径。冷启动期间编辑器退出、PID 或指定端口变化时，先检查启动日志再重试。
 
 在新的本地目录生成 TestHost。首次启动编辑器会生成已知蓝图 `/Game/DevKitPreview/BP_PreviewPawn`。从安装好依赖的 DevKit 源码目录运行：
 

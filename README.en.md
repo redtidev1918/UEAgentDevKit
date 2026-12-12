@@ -73,7 +73,7 @@ Reload your client to get started. For client-specific configuration, plugin set
 
 Audio and video capture on macOS remains experimental. Other UE versions and plugin combinations have not been comprehensively tested. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
 
-**Win64 UE 5.9.0** · On this branch, `connect PROJECT` reads the viewport through Epic MCP. Add `--capability blueprint --asset /Game/Folder/BP_Name` for graph readback. See [setup and diagnostics](docs/en/Guides/MCP.md#win64-ue-59-preview) and [runtime evidence](docs/en/Reference/WINDOWS_RUNTIME_REGRESSION.md).
+**Win64 UE 5.9.0** · `ueagent connect PROJECT` reads the viewport through Epic MCP. Add `--capability blueprint --asset /Game/Folder/BP_Name` for graph readback. See [setup and diagnostics](docs/en/Guides/MCP.md#win64-ue-59-preview) and [runtime evidence](docs/en/Reference/WINDOWS_RUNTIME_REGRESSION.md).
 
 ## Contributing
 

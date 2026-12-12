@@ -1,6 +1,6 @@
 # First session
 
-> **Win64 UE 5.9.0** Use a checkout with the default routing change. Follow the [connection guide](Guides/MCP.md#win64-ue-59-preview) to enable the engine tools and verify a known Blueprint. Older releases may lack this route.
+> **Win64 UE 5.9.0** If installed with `uv`, run `uv tool upgrade ueagentdevkit`. Follow the [connection guide](Guides/MCP.md#win64-ue-59-preview) to enable the engine tools and verify the viewport or a known Blueprint.
 
 Use Python 3.11+ and an Unreal project that opens locally. Windows C++ targets need matching Visual Studio and Windows SDK versions. On Apple Silicon, use arm64 Python, UE for Mac, and a matching Xcode and Metal Toolchain.
 
