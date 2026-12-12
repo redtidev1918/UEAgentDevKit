@@ -37,12 +37,19 @@ uv tool install ueagentdevkit
 
 ## 快速开始
 
-在游戏工程目录下执行（将文件名替换为自己的工程）：
+### 读出编辑器里的相机坐标
+
+在 Windows 的 UE 5.8.4 或 5.9.0 中打开关卡，启动[带 EditorToolset 的 Epic MCP](docs/QUICKSTART.md#viewport)。在工程目录执行下列命令，把 `MyGame.uproject` 换成自己的工程文件名。这次读取跳过插件安装和客户端注册。
 
 ```sh
-ueagent doctor --project MyGame.uproject
-ueagent connect MyGame.uproject --capability blueprint --dry-run
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose
 ```
+
+确认 `viewport.verified` 为 `true`。在关卡视口里移动相机，再运行一次。对比两次的 `viewport.transform.location`，可以看到坐标变化。
+
+**还没配置 MCP？** 用两个示例文件[运行 UE 5.8 自带测试](docs/Tutorials/FIRST_AUTOMATION.md)。看到 `PASS` 后，打开本次运行目录中的 `Automation/index.json` 查看结果。
+
+### 可选的 Agent 配置
 
 为你的 AI Agent 安装内置 Skills，将路径替换为客户端实际使用的 Skills 目录：
 
@@ -68,7 +75,7 @@ ueagent setup --skills-dir "<skills-directory>"
 | --- | --- |
 | 操作系统 | Windows x64、macOS arm64（Apple Silicon） |
 | Python | 3.11+ |
-| Unreal Engine | Windows 已测试 UE 5.4.4、5.8.4；macOS 已测试 UE 5.8.4（具体功能因版本而异） |
+| Unreal Engine | Windows 已测试 UE 5.4.4、5.8.4、5.9.0；macOS 已测试 UE 5.8.4（具体功能因版本而异） |
 | MCP 插件 | 按引擎版本、操作系统和插件能力选择 |
 
 macOS 音视频采集仍为实验性功能。其他 UE 版本及插件组合尚未全面验证。详见[兼容性矩阵](docs/Reference/COMPATIBILITY.md)。

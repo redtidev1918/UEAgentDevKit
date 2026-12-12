@@ -6,10 +6,6 @@ Use Python 3.11+ and an Unreal project that opens locally. Windows C++ targets n
 
 If your project does not have an Automation test yet, start with the sample in [Your first native test](Tutorials/FIRST_AUTOMATION.md).
 
-Replace the example project path and `MyGame.Smoke` with your `.uproject` path and an existing test name or dot-separated group. Stop after `doctor` and check the engine path, `missing`, and `lfs.unresolved_assets`. If the engine is missing, add `--engine` to both `doctor` and `run` and pass the folder that contains `Engine/`. [Recover any Git LFS assets](Guides/ENVIRONMENT.md#git-lfs) before running the test.
-
-Save your work and close the target editor before `run --native`. On macOS, close all Unreal Editor instances.
-
 ## Recommended installation (uv)
 
 On both Windows and macOS, installing in an isolated environment with [uv](https://docs.astral.sh/uv/) is recommended so you do not have to manage a virtual environment inside your game project:
@@ -17,6 +13,24 @@ On both Windows and macOS, installing in an isolated environment with [uv](https
 ```sh
 uv tool install ueagentdevkit
 ```
+
+## Read your viewport camera {#viewport}
+
+On Windows with UE 5.8.4 or 5.9.0, enable ModelContextProtocol and EditorToolset in the project. Restart the editor if prompted. Open a level, run `ModelContextProtocol.StartServer` in the editor console if MCP is stopped, and keep the editor open. Run PowerShell from the project directory and substitute the project filename.
+
+```powershell
+$view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$view.viewport.verified) { throw ($view | ConvertTo-Json -Depth 6) }
+$view.viewport.transform.location
+```
+
+Move the camera in the level viewport and repeat the block. Check which of the x, y and z coordinates changed. This read skips installation and registration. For an optional configuration preview add `--dry-run` to the CLI command. A preview returns no coordinates. See the [connection guide](Guides/MCP.md) for troubleshooting.
+
+## Run a project test
+
+Replace the example project path and `MyGame.Smoke` with your `.uproject` path and an existing test name or dot-separated group. Stop after `doctor` and check the engine path, `missing`, and `lfs.unresolved_assets`. If the engine is missing, add `--engine` to both `doctor` and `run` and pass the folder that contains `Engine/`. [Recover any Git LFS assets](Guides/ENVIRONMENT.md#git-lfs) before running the test.
+
+Save your work and close the target editor before `run --native`. On macOS, close all Unreal Editor instances.
 
 ## Windows · PowerShell
 
@@ -69,13 +83,12 @@ Use the same test name as in `run`. If you installed Skills into your client’s
 Open the project in Unreal Editor first. Replace the asset path with an existing Blueprint.
 
 ~~~powershell
-ueagent connect $project --capability blueprint --dry-run
-ueagent connect $project --capability blueprint --no-install --asset /Game/Blueprints/BP_Player
+ueagent connect "$project" --capability blueprint --no-install --no-register --asset /Game/Blueprints/BP_Player
 ~~~
 
 Use the same commands on macOS, using `"$project"`.
 
-`--dry-run` shows which provider would handle the request. After connecting, verify the project, editor PID, provider, and a Blueprint property in the readback. If the preview finds no provider, see the [editor connection guide](Guides/MCP.md).
+`--dry-run` shows which provider would handle the request. Check the project, editor PID and provider. With Epic MCP on 5.9, check the requested asset path in graph.graphs. If the preview finds no provider, see the [editor connection guide](Guides/MCP.md).
 
 ## Troubleshooting {#troubleshooting}
 
