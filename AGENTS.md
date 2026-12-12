@@ -2,6 +2,12 @@
 
 Keep behavior, regression checks, README, Skills and the bilingual docsite in the same change. Label the scope of runtime evidence and keep project-specific inputs and assets with their game.
 
+## Toolkit scope and reuse
+
+UEAgentDevKit is a general-purpose Unreal Engine development toolkit for people, CI and different agents. CLI, MCP integrations and Agent Skills are entry points; editor operations, testing, builds, playtesting and capture can be used independently. No client, fixture project or runtime test defines the toolkit's scope.
+
+Compare official and maintained upstream options against real tasks before adding a feature. Use upstream directly when it serves the workflow; add only the integration needed for a proven gap. Reuse existing DevKit entry points, validated tests, fixtures, reports and capture workflows. Retire an overlapping implementation only after the replacement preserves the supported workflow, outputs and compatibility, with a fallback or rollback where needed. Keep game-specific assets, input and assertions in the game repository. See [the contributor workflow](CONTRIBUTING.md#choose-reuse-before-implementation).
+
 ## Mature-solution-first selection
 
 Before implementing, inventory official UE facilities, native platform APIs and mature open-source tools. Compare them against the required viewport coverage, audio, real-time cadence, reproducibility, maintenance cost and evidence scope; record why an existing option does not fit. Prefer a mature solution when it meets acceptance criteria. Build a custom capture or orchestration path only after validating that existing options are insufficient. Run a short end-to-end sample first and verify frame cadence, audio sync, failure handling and full output decoding before scaling to a long recording. Do not treat “quick to code” as a selection criterion.
