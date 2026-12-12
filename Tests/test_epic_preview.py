@@ -75,6 +75,77 @@ def preview_target(tmp_path, monkeypatch):
     return project, snapshot, connect_editor, connect
 
 
+def test_project_argument_cannot_be_another_editors_reference(preview_target):
+    project, _, editor, _ = preview_target
+    assert editor.single_project_argument(f'Editor.exe "{project}"', project)
+    assert editor.single_project_argument(f'Editor.exe -Project="{project}" -log', project)
+    assert not editor.single_project_argument(f'Editor.exe -ReferenceProject="{project}"', project)
+    assert not editor.single_project_argument(f'Editor.exe Other.uproject -Ref="{project}"', project)
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "[::1]", "example.org"])
+def test_only_loopback_bypasses_proxy_settings(monkeypatch, host):
+    from Tools.provider.scripts import probe
+
+    class Inspected(Exception):
+        pass
+
+    def transport(endpoint, headers, **options):
+        if host == "example.org":
+            assert not options
+        else:
+            client = options["httpx_client_factory"]()
+            assert not client.trust_env
+        raise Inspected
+
+    monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:49999")
+    monkeypatch.setenv("NO_PROXY", "")
+    monkeypatch.setattr(probe, "streamablehttp_client", transport)
+    args = SimpleNamespace(transport="http", endpoint=f"http://{host}:19590/mcp",
+                           bearer_token_file=None, bearer_token_env=None)
+    with pytest.raises(Inspected):
+        asyncio.run(probe.probe(args))
+
+
+@pytest.mark.parametrize("failure", ["exit", "pid", "port", "shadow"])
+def test_preview_never_switches_startup_target(preview_target, tmp_path, monkeypatch, failure):
+    import discover
+    import launch_editor
+
+    project, snapshot, editor, connect = preview_target
+    project.write_text(json.dumps({"EngineAssociation": "5.9", "AdditionalPluginDirectories": ["Extra"],
+                                   "Plugins": [{"Name": "BlueprintToolsets", "Enabled": True}]}))
+    folder = tmp_path / "Engine/Plugins/Experimental/Toolsets/BlueprintToolsets"
+    folder.mkdir(parents=True)
+    (folder / "BlueprintToolsets.uplugin").write_text("{}")
+    monkeypatch.setattr(connect, "plugin_state", lambda *args: [
+        {"plugin": "ModelContextProtocol", "enabled": True, "declared_engine": "5.9.0"}])
+    monkeypatch.setattr(discover, "discover", lambda *a: dict(snapshot, editor_pids=[], http_candidates=[]))
+
+    def launch(*args, **kwargs):
+        if failure == "exit":
+            raise launch_editor.LaunchError("wait", "Editor exited", pid=57, discover=snapshot)
+        if failure == "shadow":
+            pytest.fail("must reject shadowed toolset before launch")
+        if failure == "port":
+            port = int(args[2][-1].split("=")[1])
+            snapshot["http_candidates"][1]["url"] = f"http://127.0.0.1:{port % 65535 + 1}/mcp"
+        return {"action": "launched", "pid": 57 if failure == "pid" else 59, "discover": snapshot}
+
+    if failure == "shadow":
+        (tmp_path / "Extra").mkdir()
+        (tmp_path / "Extra/BlueprintToolsets.uplugin").write_text("{}")
+    monkeypatch.setattr(launch_editor, "prepare", launch)
+    args = SimpleNamespace(project=project, engine=None, epic_preview=True, mcp_port=None,
+                           provider="epic-mcp", capability="blueprint", client="codex",
+                           asset="/Game/DevKitPreview/BP_PreviewPawn", no_install=True,
+                           no_register=True, auto_enable=False, dry_run=False)
+    result = editor.auto(args)
+    assert not result["ok"]
+    if failure == "port":
+        assert "port changed" in result["roles"][0]["attempts"][-1]["error"]
+
+
 def test_preview_rejects_foreign_port_before_handshake(preview_target):
     project, snapshot, connect_editor, _ = preview_target
     args = SimpleNamespace(project=project, engine=None, epic_preview=True, mcp_port=19580)

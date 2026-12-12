@@ -243,6 +243,18 @@ def register_blueprint_bridge(project, executable, client):
     return {"name": name, "client": client, "verified": "CLI configuration readback"}
 
 
+def single_project_argument(command, project):
+    """Require one positional or -project= argument, including DOS short paths."""
+    if not command or command.casefold().count(".uproject") != 1:
+        return False
+    match = re.search(r'(?:^|\s)(?:-project=)?(?:"([^"]+\.uproject)"|([^\s"=]+\.uproject))(?=$|\s)',
+                      command, re.I)
+    if not match:
+        return False
+    path = Path(match[1] or match[2])
+    return path.is_absolute() and path.samefile(project)
+
+
 def auto(args):
     """Plan once from descriptors, then attach only to attributed listeners."""
     from copy import copy
@@ -336,8 +348,9 @@ def auto(args):
                                   for p in read_json(project).get("Plugins", []))
                     if not descriptor.is_file() or not enabled:
                         raise ValueError("Enable the engine's BlueprintToolsets in the isolated project first")
+                    directories = ["Plugins", *read_json(project).get("AdditionalPluginDirectories", [])]
                     if any(p.stem.casefold() in {"modelcontextprotocol", "blueprinttoolsets"}
-                           for p in (project.parent / "Plugins").rglob("*.uplugin")):
+                           for folder in directories for p in (project.parent / folder).rglob("*.uplugin")):
                         raise ValueError("Use the engine's BlueprintToolsets and Unreal MCP in the preview")
                 if required:
                     required.update(routing.providers(model)[name]["pluginNames"])
@@ -464,7 +477,8 @@ def auto(args):
         if any(name in ready for name in ("epic-mcp", "generalblueprint")):
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
-                flags = [*connect.LAUNCH_ARGS["epic-mcp"], f"-ModelContextProtocolPort={sock.getsockname()[1]}"]
+                launch_port = sock.getsockname()[1]
+                flags = [*connect.LAUNCH_ARGS["epic-mcp"], f"-ModelContextProtocolPort={launch_port}"]
         if "monolith" in ready:
             with socket.socket() as sock:
                 sock.bind(("127.0.0.1", 0))
@@ -482,17 +496,28 @@ def auto(args):
                 "pid", "launch_log", "editor_log", "turnkey_sdk_exit_code", "hint", "cache_hint", "candidates"
             ) if key in exc.details}
             result.update(stage=exc.stage, error=str(exc), startup=startup)
+            if preview:
+                result.update(ok=False, launched=bool(startup.get("launch_log")))
+                return result
             pending = exc.details.get("discover", {})
             if not pending.get("editor_pids"):
                 result["ok"] = False
                 return result
             launched = {"discover": pending}
         snapshot = launched.get("discover") or discover.discover(project, engine)
+        if preview:
+            result["launched"] = launched["action"] == "launched"
+            if snapshot.get("errors") or snapshot["editor_pids"] != [launched["pid"]]:
+                result.update(ok=False, error="Editor identity changed during startup")
+                return result
         result["editor_pids"] = snapshot["editor_pids"]
         deadline = time.monotonic() + 15
         while any(not endpoints(snapshot, name) for name in http_names) and time.monotonic() < deadline:
             time.sleep(.5)
             snapshot = discover.discover(project, engine)
+            if preview and (snapshot.get("errors") or snapshot["editor_pids"] != result["editor_pids"]):
+                result.update(ok=False, error="Editor identity changed during discovery")
+                return result
     connected = set()
     results = {}
 
@@ -561,6 +586,8 @@ def auto(args):
             raise ValueError("Provider endpoint missing or ambiguous for this editor")
         candidate = matches[0]
         url = urlsplit(candidate["url"])
+        if preview and result.get("launched") and url.port != launch_port:
+            raise ValueError("Epic MCP port changed during editor startup")
         if url.hostname not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError("Provider did not advertise a loopback URL")
         if (name == "monolith" or preview) and any(
@@ -577,6 +604,8 @@ def auto(args):
                         or not Path(editors[0]["exe"]).resolve().is_relative_to(engine.resolve())
                         or discover.listener_owners(live["listeners"], url.port) != [pid]):
                     raise ValueError("Live project path, executable or port owner changed")
+                if preview and not single_project_argument(editors[0].get("command_line"), project):
+                    raise ValueError("Expected a single matching editor project argument")
                 if (name == "monolith" or preview) and any(
                     str(listener.get("LocalAddress")) not in {"127.0.0.1", "::1"}
                     for listener in live["listeners"] if int(listener.get("LocalPort", 0)) == url.port

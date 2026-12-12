@@ -2,6 +2,8 @@
 
 ## Win64 UE 5.9 preview
 
+Local MCP probes connect directly to loopback. Pass a single project path to the editor. If the editor exits or the PID or requested port changes during startup, inspect the launch log before retrying.
+
 Create a disposable TestHost with `scripts/new-ue59-testhost.ps1`. The fixture seeds `/Game/DevKitPreview/BP_PreviewPawn` on the first editor start. Use the source checkout CLI with its dependencies installed:
 
 ```powershell
