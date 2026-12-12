@@ -3,22 +3,24 @@ layout: home
 pageClass: command-home-page
 landing:
   name: UEAgentDevKit
-  title: "An Unreal Engine development toolkit for AI agents."
-  description: "Run Unreal Automation tests, replay player input in PIE, and compare the results after an edit."
-  start: "Start in your project"
-  startUrl: "/en/QUICKSTART.html"
+  title: "Unreal Engine tools for developers, CI and AI agents."
+  description: "Read a live camera position, run tests and check reports. To try the command, open a level in UE 5.8.4 or 5.9.0 on Windows with Epic MCP and EditorToolset enabled. Replace MyGame.uproject with your project file."
+  start: "Try a built-in test without MCP"
+  startUrl: "/en/Tutorials/FIRST_AUTOMATION.html"
   repository: "https://github.com/redtidev1918/UEAgentDevKit"
   copy: "Copy install command"
   copied: "Copied"
   copyCommand: "uv tool install ueagentdevkit"
   terminal:
     - command: uv tool install ueagentdevkit
-    - command: 'ueagent doctor --project MyGame.uproject'
+    - command: '$view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json'
+    - command: '$view.viewport.transform.location'
+      output: 'Example location (rounded)  x 75202   y 85553   z 44621'
   commands:
-    - name: "Inspect the project and editor"
-      description: "Check the project, engine path, and missing tools or assets."
-      command: "ueagent doctor"
-      link: "/en/Guides/ENVIRONMENT.html"
+    - name: "Read the viewport camera"
+      description: "Start Epic MCP and verify your camera coordinates."
+      command: "ueagent connect"
+      link: "/en/QUICKSTART.html#viewport"
     - name: "Run a focused test"
       description: "Run a named UE Automation test and export its report."
       command: "ueagent run --native"

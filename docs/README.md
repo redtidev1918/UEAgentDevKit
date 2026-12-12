@@ -3,22 +3,24 @@ layout: home
 pageClass: command-home-page
 landing:
   name: UEAgentDevKit
-  title: "面向 AI Agent 的 Unreal Engine 开发工具包。"
-  description: "编辑 Unreal 工程后，运行 Automation 测试，在 PIE 中重放玩家输入，再对照改动前后的结果。"
-  start: "在自己的工程开始"
-  startUrl: "/QUICKSTART.html"
+  title: "面向开发者、CI 和 AI Agent 的 Unreal Engine 工具包"
+  description: "读取编辑器状态、跑测试、核对报告。先在 Windows 的 UE 5.8.4 或 5.9.0 中启用 Epic MCP 和 EditorToolset，打开关卡。把 MyGame.uproject 换成工程文件名，读出相机坐标。"
+  start: "没有 MCP？跑一次引擎自带测试"
+  startUrl: "/Tutorials/FIRST_AUTOMATION.html"
   repository: "https://github.com/redtidev1918/UEAgentDevKit"
   copy: "复制安装命令"
   copied: "已复制"
   copyCommand: "uv tool install ueagentdevkit"
   terminal:
     - command: uv tool install ueagentdevkit
-    - command: 'ueagent doctor --project MyGame.uproject'
+    - command: '$view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json'
+    - command: '$view.viewport.transform.location'
+      output: '相机坐标示例（取整）  x 75202   y 85553   z 44621'
   commands:
-    - name: "识别工程与编辑器"
-      description: "检查工程、引擎路径以及缺失的工具或资产。"
-      command: "ueagent doctor"
-      link: "/Guides/ENVIRONMENT.html"
+    - name: "读出视口相机坐标"
+      description: "启动 Epic MCP，核对相机位置和朝向。"
+      command: "ueagent connect"
+      link: "/QUICKSTART.html#viewport"
     - name: "运行一次定向测试"
       description: "运行指定的 UE Automation 测试并导出报告。"
       command: "ueagent run --native"

@@ -37,12 +37,19 @@ Alternatively, use `python -m pip install ueagentdevkit` in a Python virtual env
 
 ## Quickstart
 
-From your game project directory, replacing the project filename as needed:
+### Read your viewport camera
+
+On Windows with UE 5.8.4 or 5.9.0, open your level and start [Epic MCP with EditorToolset](docs/en/QUICKSTART.md#viewport). From the project directory, replace `MyGame.uproject` with your project file. This read skips plugin installation and client registration.
 
 ```sh
-ueagent doctor --project MyGame.uproject
-ueagent connect MyGame.uproject --capability blueprint --dry-run
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose
 ```
+
+Check `viewport.verified` for `true`. Move the camera in the level viewport and run the command again. The coordinates in `viewport.transform.location` should change.
+
+**No MCP yet?** [Run a built-in UE 5.8 test](docs/en/Tutorials/FIRST_AUTOMATION.md) with the two-file sample. Check for `PASS` and inspect `Automation/index.json` in the run directory.
+
+### Optional agent setup
 
 Install the bundled Skills into your AI agent's Skills directory:
 
@@ -68,7 +75,7 @@ Reload your client to get started. For client-specific configuration, plugin set
 | --- | --- |
 | Operating system | Windows x64, macOS arm64 (Apple Silicon) |
 | Python | 3.11+ |
-| Unreal Engine | Tested on Windows with UE 5.4.4 and 5.8.4, and on macOS with UE 5.8.4 (feature coverage varies by version) |
+| Unreal Engine | Tested on Windows with UE 5.4.4, 5.8.4 and 5.9.0, and on macOS with UE 5.8.4 (feature coverage varies by version) |
 | MCP plugins | Selected according to engine version, operating system, and plugin capabilities |
 
 Audio and video capture on macOS remains experimental. Other UE versions and plugin combinations have not been comprehensively tested. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).

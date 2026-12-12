@@ -6,10 +6,6 @@
 
 工程还没有 Automation 测试？先按[第一个原生测试](Tutorials/FIRST_AUTOMATION.md)用示例跑一次。
 
-将示例路径和 `MyGame.Smoke` 换成实际的 `.uproject` 路径和工程里已有的完整测试名或按点分段的组名。先执行到 `doctor`，检查引擎路径、`missing` 和 `lfs.unresolved_assets`。找不到引擎时，给 `doctor` 和 `run` 都加上 `--engine`，传入包含 `Engine/` 的目录。测试前先[恢复缺失的 Git LFS 资产](Guides/ENVIRONMENT.md#git-lfs)。
-
-执行 `run --native` 前保存工程并关闭目标编辑器。macOS 需关闭所有 Unreal Editor 实例。
-
 ## 推荐安装（uv）
 
 在 Windows 与 macOS 上均推荐使用 [uv](https://docs.astral.sh/uv/) 独立安装，无需在游戏工程目录下手动维护虚拟环境：
@@ -17,6 +13,24 @@
 ```sh
 uv tool install ueagentdevkit
 ```
+
+## 读出视口相机坐标 {#viewport}
+
+在 Windows 的 UE 5.8.4 或 5.9.0 工程中启用 ModelContextProtocol 和 EditorToolset，按提示重启编辑器并打开关卡。若 MCP 尚未启动，在编辑器控制台运行 `ModelContextProtocol.StartServer`。保持编辑器打开，在工程目录打开 PowerShell，把工程文件名替换成自己的。
+
+```powershell
+$view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$view.viewport.verified) { throw ($view | ConvertTo-Json -Depth 6) }
+$view.viewport.transform.location
+```
+
+在关卡视口中移动相机，重新执行整段命令，看看 x、y、z 中哪些值变了。这次读取跳过安装和注册。只想预览配置时，可在 CLI 命令中加 `--dry-run`，预览不会返回相机坐标。排障见[连接指南](Guides/MCP.md)。
+
+## 运行工程测试
+
+将示例路径和 `MyGame.Smoke` 换成实际的 `.uproject` 路径和工程里已有的完整测试名或按点分段的组名。先执行到 `doctor`，检查引擎路径、`missing` 和 `lfs.unresolved_assets`。找不到引擎时，给 `doctor` 和 `run` 都加上 `--engine`，传入包含 `Engine/` 的目录。测试前先[恢复缺失的 Git LFS 资产](Guides/ENVIRONMENT.md#git-lfs)。
+
+执行 `run --native` 前保存工程并关闭目标编辑器。macOS 需关闭所有 Unreal Editor 实例。
 
 ## Windows · PowerShell
 
@@ -69,13 +83,12 @@ ueagent check-report "REPORT" --test MyGame.Smoke
 先用 Unreal Editor 打开工程，再将资产路径换成已有的蓝图。
 
 ~~~powershell
-ueagent connect $project --capability blueprint --dry-run
-ueagent connect $project --capability blueprint --no-install --asset /Game/Blueprints/BP_Player
+ueagent connect "$project" --capability blueprint --no-install --no-register --asset /Game/Blueprints/BP_Player
 ~~~
 
 macOS 使用同样的命令，变量写成 `"$project"`。
 
-`--dry-run` 会预览可用的 Provider。连接后核对工程、编辑器 PID、Provider 和读回的蓝图属性。若预览找不到匹配项，见[编辑器连接指南](Guides/MCP.md)。
+`--dry-run` 会预览可用的 Provider。连接后核对工程、编辑器 PID 和 Provider。5.9 的 Epic MCP 还需核对 `graph.graphs` 中的资产路径。若预览找不到匹配项，见[编辑器连接指南](Guides/MCP.md)。
 
 ## 排查问题 {#troubleshooting}
 
