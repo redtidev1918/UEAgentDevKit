@@ -1,5 +1,7 @@
 # First session
 
+> **Trying Win64 UE 5.9.0?** Use a checkout containing [#60](https://github.com/redtidev1918/UEAgentDevKit/pull/60) and follow the [TestHost guide](Guides/MCP.md#win64-ue-59-preview). The regular installation and connection steps below use the existing routes.
+
 Use Python 3.11+ and an Unreal project that opens locally. Windows C++ targets need matching Visual Studio and Windows SDK versions. On Apple Silicon, use arm64 Python, UE for Mac, and a matching Xcode and Metal Toolchain.
 
 If your project does not have an Automation test yet, start with the sample in [Your first native test](Tutorials/FIRST_AUTOMATION.md).

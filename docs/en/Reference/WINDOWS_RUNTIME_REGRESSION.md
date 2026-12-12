@@ -4,6 +4,8 @@
 
 Win64 UE 5.9.0 CL 61469031, the DevKit 0.12.2 preview branch, and a disposable TestHost. [Reproduction entry](../Guides/MCP.md#win64-ue-59-preview)
 
+The table records the initial run. Follow-up endpoint checks covered running editors only. Commit `3caeba2` introduced the explicit port check and `7ab3f3a` added the discovery regression. The Windows Python suite passed 114 tests and skipped 13.
+
 | Operation | Observed result |
 | --- | --- |
 | Native Automation | UE 5.9.0 and UE 5.8.4 both built and passed `DevKit.Observation.ActorLocation` under NullRHI. `check-report` independently verified each exported report. |

@@ -15,7 +15,31 @@ python ueagent.py connect $project --engine $engine --provider epic-mcp --capabi
 
 预览入口核对工程与引擎路径、编辑器 PID 和回环端口。返回指定资产的图引用才记为蓝图读回通过，只有握手时报告 `transport-only`。入口使用工程已启用的官方 BlueprintToolsets，保持默认路由与客户端注册不变。写入、持久化和 PIE 观察分别签收。
 
-双编辑器复验时，先确认两个进程各自的工程、引擎路径和监听端口。在上述命令末尾追加 `--mcp-port 19590`（替换为 5.9 实际端口），再只换成 5.8 的端口。该选项仅用于已启动的显式预览。端口必须匹配目标 PID 唯一的 Epic MCP 服务，否则在握手前退出，不拉起新编辑器、不回退。
+### 双编辑器复验与排障
+
+仅在隔离工程中操作。让 5.8.4 和 5.9.0 同时运行，在两边准备同路径、不同父类的蓝图。用下面的命令核对工程参数、引擎路径和监听归属。列表包含其他服务，须与各自编辑器的 Epic MCP 日志交叉确认。
+
+```powershell
+$editors = Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'"
+$editors | Format-List ProcessId, ExecutablePath, CommandLine
+Get-NetTCPConnection -State Listen | Where-Object { $_.OwningProcess -in $editors.ProcessId } |
+    Format-Table OwningProcess, LocalAddress, LocalPort
+$preview = @('connect', $project, '--engine', $engine, '--provider', 'epic-mcp',
+    '--capability', 'blueprint', '--asset', '/Game/DevKitPreview/BP_PreviewPawn',
+    '--epic-preview', '--verbose')
+```
+
+以下端口仅为实测示例。每次执行后立即检查 `$LASTEXITCODE`。第三步在 5.9 编辑器控制台执行 `ModelContextProtocol.StopServer`，保持编辑器打开，确认只有 5.8 仍提供 MCP。
+
+| 条件 | PowerShell | 预期 |
+| --- | --- | --- |
+| 两端在线，指定 5.9 | `python ueagent.py @preview --mcp-port 19590` | 0，返回 EventGraph 与 UserConstructionScript |
+| 只将端口换为 5.8 | `python ueagent.py @preview --mcp-port 19580` | 1，端口与目标不匹配 |
+| 仅 5.8 提供服务，省略端口 | `python ueagent.py @preview` | 1，目标端点缺失或不唯一 |
+
+`--mcp-port` 是运行中预览的可选校验参数，不负责指定连接目的地。遇到拒绝，核对目标 PID 是否有唯一的 Epic MCP 回环服务，再恢复该 TestHost 的服务。不要改用另一个工程的端口。两条负例都要检查未启动探针、未建立连接、未调用资产工具。参数解析失败或资产不存在均不能证明目标隔离。见[运行记录](../Reference/WINDOWS_RUNTIME_REGRESSION.md)与[验收方法](../Agent/VERIFICATION.md)。
+
+## 常规连接与其他 Provider
 
 在 macOS 上，可对 UE 5.8 的已知蓝图运行 `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example`。先用 Epic 读回图引用，读回失败时仍可尝试其他兼容 Provider。以报告中的实际 Provider 为准。见[平台实机证据](../Reference/FEATURE_PARITY.md)。
 

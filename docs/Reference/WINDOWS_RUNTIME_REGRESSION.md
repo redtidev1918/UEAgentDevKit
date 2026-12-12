@@ -4,6 +4,8 @@
 
 使用 Win64 UE 5.9.0 CL 61469031、DevKit 0.12.2 预览分支和独立 TestHost。[复现入口](../Guides/MCP.md#win64-ue-59-隔离预览)
 
+下表来自首轮验证。后续端口复验仅覆盖运行中的编辑器。显式端口检查由 `3caeba2` 引入，`7ab3f3a` 补充自动发现回归。Windows Python 套件通过 114 项，跳过 13 项。
+
 | 操作 | 实测结果 |
 | --- | --- |
 | 原生自动化 | UE 5.9.0 与 5.8.4 的 `DevKit.Observation.ActorLocation` 均由 UBT 构建和 NullRHI 执行通过。两份 `Automation/index.json` 经 `check-report` 独立核对。 |

@@ -38,6 +38,7 @@ Git LFS 检测和显式恢复适用于 Windows 与 macOS。本轮实机恢复使
 
 | 环境 | 实测路线 |
 | --- | --- |
+| UE 5.9.0 · Win64 源码预览 | [隔离 TestHost](../Guides/MCP.md#win64-ue-59-隔离预览) 已验证原生 ActorLocation 和 Epic MCP 指定蓝图读图。普通连接、第三方插件、UMG、Niagara、AnimGraph 和 macOS 的 5.9 支持均未签收。见[实机记录](WINDOWS_RUNTIME_REGRESSION.md)。 |
 | UE 5.8.4 | Epic MCP 与 Niagara toolsets 读写 Niagara。Monolith 用于支持的蓝图、AnimGraph 和运行时动画查询。UmgMcp 用于按工程绑定的控件操作。 |
 | UE 5.4.4 · Windows 历史实机 | PinWright 本地 HTTP 与蓝图读回。可选 BlueprintMCP stdio 桥有独立的安装步骤及验证范围。 |
 | 其他引擎版本或商业集成 | 探测本地已装的兼容 Provider，实际读回所需资产或图后再确认能力。 |

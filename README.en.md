@@ -73,7 +73,7 @@ Reload your client to get started. For client-specific configuration, plugin set
 
 Audio and video capture on macOS remains experimental. Other UE versions and plugin combinations have not been comprehensively tested. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
 
-Win64 UE 5.9 has an [opt-in Epic MCP preview](docs/en/Guides/MCP.md#win64-ue-59-preview) for graph readback and native Automation in a disposable TestHost. With concurrent editors, use `--mcp-port` to check the running preview endpoint.
+**Win64 UE 5.9.0 source preview** · Run native Automation in a [disposable TestHost](docs/en/Guides/MCP.md#win64-ue-59-preview) or use `connect --epic-preview` to read graph references from a known Blueprint. Default routing is unchanged. [Two-editor checks](docs/en/Reference/WINDOWS_RUNTIME_REGRESSION.md) cover a wrong port and discovery when only the other project serves MCP.
 
 ## Contributing
 

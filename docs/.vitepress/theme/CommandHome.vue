@@ -17,6 +17,8 @@ type Landing = {
   terminal: { command: string; output?: string }[]
   commands: { name: string; description: string; command: string; link: string }[]
   platform: string
+  evidence: { name: string; link: string }
+  preview: { name: string; link: string }
   support: { name: string; link: string }
   related: { name: string; link: string }
 }
@@ -81,6 +83,8 @@ async function copyCommand() {
     <footer class="command-meta">
       <span>{{ landing.platform }}</span>
       <a :href="withBase(landing.support.link)">{{ landing.support.name }}</a>
+      <a :href="withBase(landing.preview.link)">{{ landing.preview.name }}</a>
+      <a :href="withBase(landing.evidence.link)">{{ landing.evidence.name }}</a>
       <a :href="landing.related.link">{{ landing.related.name }} <span aria-hidden="true">↗</span></a>
     </footer>
   </main>
