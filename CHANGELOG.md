@@ -6,7 +6,6 @@
 ### Features
 
 * **connect:** add isolated Win64 UE 5.9 Epic Blueprint preview ([#60](https://github.com/redtidev1918/UEAgentDevKit/issues/60)) ([1d94ffb](https://github.com/redtidev1918/UEAgentDevKit/commit/1d94ffbc47d383c8dac5fe11da1da3ca33a9de92))
-* **connect:** verify Win64 UE 5.9 viewport and named Blueprint reads via Epic MCP ([c708f5b](https://github.com/redtidev1918/UEAgentDevKit/commit/c708f5b6255f3f10bca031f770a72687cc612dd1))
 * **connect:** verify Win64 UE 5.9 viewport and named Blueprint reads via Epic MCP ([#61](https://github.com/redtidev1918/UEAgentDevKit/issues/61)) ([c708f5b](https://github.com/redtidev1918/UEAgentDevKit/commit/c708f5b6255f3f10bca031f770a72687cc612dd1))
 
 
