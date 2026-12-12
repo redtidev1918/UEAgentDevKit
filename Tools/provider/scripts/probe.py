@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import re
-import sys
 from urllib.parse import urlsplit
 
 from mcp import ClientSession, StdioServerParameters
@@ -169,7 +168,7 @@ async def read_epic_blueprint(session, asset, preview_59=False):
 async def probe(args):
     if args.transport == "http":
         options = {}
-        if sys.platform == "darwin" and urlsplit(args.endpoint).hostname in {"127.0.0.1", "localhost", "::1"}:
+        if urlsplit(args.endpoint).hostname in {"127.0.0.1", "localhost", "::1"}:
             import httpx
 
             options["httpx_client_factory"] = lambda **kwargs: httpx.AsyncClient(trust_env=False, **kwargs)

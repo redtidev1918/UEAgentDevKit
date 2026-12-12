@@ -15,6 +15,8 @@ python ueagent.py connect D:\Games\MyGame\MyGame.uproject --capability blueprint
 
 ### 在临时工程复现
 
+本地 MCP 探测直连回环地址。只给编辑器传一个工程路径。冷启动期间编辑器退出、PID 或指定端口变化时，先检查启动日志再重试。
+
 在新的本地目录生成 TestHost。首次启动编辑器会生成已知蓝图 `/Game/DevKitPreview/BP_PreviewPawn`。从安装好依赖的 DevKit 源码目录运行：
 
 ```powershell
