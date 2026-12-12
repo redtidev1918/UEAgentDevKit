@@ -24,7 +24,25 @@ if ($LASTEXITCODE -ne 0 -or !$view.viewport.verified) { throw ($view | ConvertTo
 $view.viewport.transform.location
 ```
 
-在关卡视口中移动相机，重新执行整段命令，看看 x、y、z 中哪些值变了。这次读取跳过安装和注册。只想预览配置时，可在 CLI 命令中加 `--dry-run`，预览不会返回相机坐标。排障见[连接指南](Guides/MCP.md)。
+在关卡视口中移动相机，重新执行整段命令，看看 x、y、z 中哪些值变了。这次读取跳过安装和注册。
+
+### 可选的配置预检
+
+只想看配置时，单独运行下面的命令。检查 editor 一项是否为 `eligible`。预检不会查询相机，无需检查视口坐标。
+
+```sh
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --dry-run
+```
+
+## 读回已有蓝图 {#read-blueprint}
+
+打开工程，选择一个已有的蓝图。Windows UE 5.9.0 需在工程中启用引擎自带的 BlueprintToolsets。把工程文件名和资产路径都换成自己的。即使加上 `--dry-run` 也要保留资产路径。
+
+```sh
+ueagent connect MyGame.uproject --capability blueprint --asset /Game/Blueprints/BP_Player --no-install --no-register
+```
+
+核对工程、PID 和 Provider。在 5.9 上确认 `verified_capabilities` 包含 `blueprint`，逐项检查 `graph.graphs[].refPath` 是否指向指定资产。图列表只能证明读回成功。其他版本与配置见[连接指南](Guides/MCP.md)。
 
 ## 运行工程测试
 
@@ -37,7 +55,6 @@ $view.viewport.transform.location
 ```powershell
 $project = 'D:\Projects\MyGame\MyGame.uproject'
 ueagent doctor --project $project
-ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
 ueagent run --native --project $project --test MyGame.Smoke
 ```
 
@@ -54,7 +71,6 @@ python -m pip install -U ueagentdevkit
 ```sh
 project="/Volumes/ExternalSSD/MyGame/MyGame.uproject"
 ueagent doctor --project "$project"
-ueagent setup --skills-dir "$HOME/.codex/skills"
 ueagent run --native --project "$project" --test MyGame.Smoke
 ```
 
@@ -74,21 +90,9 @@ python -m pip install -U ueagentdevkit
 ueagent check-report "REPORT" --test MyGame.Smoke
 ```
 
-测试名与 `run` 使用的名称一致。将 Skills 安装到客户端的 Skills 目录后，重新加载客户端。
+测试名与 `run` 使用的名称一致。CLI 可独立使用。需要安装 Skills 时再按 [Agent 指南](Agent/GETTING_STARTED.md)配置客户端。
 
-[第一个原生测试](Tutorials/FIRST_AUTOMATION.md) · [重放玩家输入](Reference/PROJECT_PROFILE.md#scenario) · [Agent 指南](Agent/GETTING_STARTED.md)
-
-## 读回已有蓝图 {#read-blueprint}
-
-先用 Unreal Editor 打开工程，再将资产路径换成已有的蓝图。
-
-~~~powershell
-ueagent connect "$project" --capability blueprint --no-install --no-register --asset /Game/Blueprints/BP_Player
-~~~
-
-macOS 使用同样的命令，变量写成 `"$project"`。
-
-`--dry-run` 会预览可用的 Provider。连接后核对工程、编辑器 PID 和 Provider。5.9 的 Epic MCP 还需核对 `graph.graphs` 中的资产路径。若预览找不到匹配项，见[编辑器连接指南](Guides/MCP.md)。
+[第一个原生测试](Tutorials/FIRST_AUTOMATION.md) · [重放玩家输入](Reference/PROJECT_PROFILE.md#scenario)
 
 ## 排查问题 {#troubleshooting}
 

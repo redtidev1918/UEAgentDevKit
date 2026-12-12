@@ -51,7 +51,7 @@ ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-ins
 
 ### 可选的 Agent 配置
 
-为你的 AI Agent 安装内置 Skills，将路径替换为客户端实际使用的 Skills 目录：
+视口读取和原生测试都可以单独运行。需要安装内置 Skills 时，将路径换成客户端实际加载的目录。
 
 ```sh
 ueagent setup --skills-dir "<skills-directory>"

@@ -111,7 +111,17 @@ if ($LASTEXITCODE -ne 0) { throw "Report failed in $run" }
 
 使用 UMG 的 stdio 提供方时，首次配置运行 `ueagent setup --umg-plugin "插件目录\UmgMcp.uplugin"`。它使用插件自带锁文件安装 Python 前端依赖，并将启动命令登记到 Codex。别名冲突时可在 setup 和 connect 两处使用相同的 `--umg-alias`。再运行 `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu`，把路径换成已有控件蓝图。读回结果应包含已知根控件与子控件。
 
-使用 Epic 官方 Unreal Engine Skills（Claude Code 插件）时，在工程中启用 `ModelContextProtocol` 与 `AllToolsets`（可用 `"TargetAllowList": ["Editor"]` 限定编辑器目标，避免进入 Shipping），再运行 `ueagent connect MyGame.uproject --provider epic-mcp`。官方 MCP 在工程 `.mcp.json` 中固定登记为 `unreal-mcp`，即官方 `unreal-mcp` skill 查找的名称；其它客户端仍使用按工程区分的别名。
+### UE 5.8 使用 Claude Code
+
+使用 Epic 的 Unreal Engine Skills 时，在编辑器目标启用 `ModelContextProtocol` 和 `AllToolsets`。需要把端点以 `unreal-mcp` 名称注册到工程的 `.mcp.json` 时，执行以下命令。
+
+```sh
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --client claude --no-install
+```
+
+核对工程、PID 和端点。需要确认客户端可用时，再从客户端实际调用一次工具。前文的 Win64 UE 5.9 实测范围限于默认 Codex 路由。
+
+### 连接排障
 
 | 报告或现象 | 怎么处理 |
 | --- | --- |

@@ -1,5 +1,11 @@
 # Windows 真实 UE 发版回归
 
+## Win64 安装包实测 · 0.13.0（2026-12-12）
+
+从 PyPI 安装的 wheel 读回了 5.8.4 和 5.9.0 两个独立宿主的视口，也读回了 5.9.0 指定蓝图的 EventGraph 和 UserConstructionScript。另用源码运行[相机示例](../QUICKSTART.md#viewport)，沿 X 轴移动 5.9 相机 100 个单位，CLI 两次读数分别为 75201.91 和 75301.91。Y、Z 不变，验证后恢复了相机位置。
+
+未使用 MCP 的[空白蓝图示例](../Tutorials/FIRST_AUTOMATION.md)在 5.8.4 上执行 `System.Core.Serialization.CbField.None`，原生测试和独立核验均退出 0。安装后的 CLI 也通过了同一份报告的核验。此内置序列化测试只验证测试流程。
+
 ## Win64 发布前复验（2026-12-12）
 
 独立 TestHost 与独立 `CODEX_HOME`，使用 UE 5.8.4 CL 58902052 和 5.9.0 CL 61469031。[复现命令](../Guides/MCP.md#win64-ue-59-隔离预览)
