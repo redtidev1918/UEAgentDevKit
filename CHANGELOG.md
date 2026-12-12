@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.0...v0.13.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **skills:** correct editor and Blueprint connection examples ([#65](https://github.com/redtidev1918/UEAgentDevKit/issues/65)) ([49023cf](https://github.com/redtidev1918/UEAgentDevKit/commit/49023cf8bc28fecef509c388dbfda1bc83eb1401))
+
+
+### Documentation
+
+* Run native tests without installing client Skills. Keep the viewport check separate from a dry run and select the Claude client explicitly on UE 5.8. See the [quick start](https://redtidev1918.github.io/UEAgentDevKit/en/QUICKSTART.html) and [connection guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/MCP.html).
+
 ## [0.13.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.2...v0.13.0) (2026-12-12)
 
 
