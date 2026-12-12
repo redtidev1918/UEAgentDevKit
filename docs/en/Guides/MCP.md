@@ -1,6 +1,19 @@
 # Connect to a project and read assets
 
-## Win64 UE 5.9 preview
+## Win64 UE 5.9 default connection {#win64-ue-59-preview}
+
+The default Codex client uses the engine’s Epic MCP. Enable ModelContextProtocol. Viewport reads use EditorToolset. Explicitly enable BlueprintToolsets in the project for graph reads. Registration follows verified readback. Use `--no-register` for a temporary connection.
+
+```powershell
+ueagent connect D:\Games\MyGame\MyGame.uproject
+ueagent connect D:\Games\MyGame\MyGame.uproject --capability blueprint --asset /Game/Folder/BP_Name
+```
+
+The first command checks the viewport and may report `partial` for other unverified capabilities. Replace the second example with an existing Blueprint. Check for `blueprint` in `verified_capabilities` and exact asset references in `graph.graphs`. On cold launch, a listener may appear before the tools are ready. The CLI rechecks ownership before retrying read-only probes on the same endpoint. A handshake alone still fails verification.
+
+**Registration evidence** · In a separate `CODEX_HOME`, the Codex CLI added or reused the endpoint and read its configuration back with `codex mcp get`. DevKit probes performed the viewport and graph calls. Tool calls through that registration in a fresh Codex session remain unverified.
+
+### Reproduce in a disposable project
 
 Local MCP probes connect directly to loopback. Pass a single project path to the editor. If the editor exits or the PID or requested port changes during startup, inspect the launch log before retrying.
 
@@ -12,10 +25,10 @@ $engine = 'E:\Epic Games\UE_5.9'
 python ueagent.py doctor --project $project --engine $engine
 $run = @(python ueagent.py run --native --project $project --engine $engine --target AgentDevTestHostEditor --test DevKit.Observation.ActorLocation)[0]
 python ueagent.py check-report (Join-Path $run 'Automation/index.json') --test DevKit.Observation.ActorLocation
-python ueagent.py connect $project --engine $engine --provider epic-mcp --capability blueprint --asset /Game/DevKitPreview/BP_PreviewPawn --epic-preview
+python ueagent.py connect $project --engine $engine --capability blueprint --asset /Game/DevKitPreview/BP_PreviewPawn
 ```
 
-The preview verifies the project, engine, editor PID and loopback listener before probing. Exact graph references verify Blueprint readback. A handshake alone yields `transport-only`. This opt-in uses the engine's enabled BlueprintToolsets and leaves default routing and client registration in place. Record edits, persistence and PIE observation as separate operations.
+For isolated diagnostics append `--provider epic-mcp --epic-preview` to the last command. This disables installation and registration and reports the result under `preview`. Verify editing, persistence and PIE separately.
 
 ### Two-editor checks and troubleshooting
 
@@ -40,6 +53,8 @@ Replace the sample ports with the observed values. Check `$LASTEXITCODE` after e
 | Only 5.8 serves MCP, omit the port | `python ueagent.py @preview` | 1, missing or ambiguous target endpoint |
 
 Optional `--mcp-port` checks the running preview. It cannot redirect the request. On rejection, check for one Epic MCP loopback listener owned by the target PID and restore that TestHost’s service. Keep the other project’s port out of the retry. Both negative cases require evidence of no probe, connection or asset call. A parsing error or missing asset proves neither. See [runtime results](../Reference/WINDOWS_RUNTIME_REGRESSION.md) and [verification](../Agent/VERIFICATION.md).
+
+With only 5.8 serving MCP, repeat the ordinary TestHost graph command above without preview flags. It must exit 1 without launching another editor or registering an endpoint.
 
 ## Regular connections and other providers
 

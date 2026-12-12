@@ -42,7 +42,7 @@ landing:
   demoAlt: "同一测试地图、同一段 W 输入，蓝图修改前后的实际画面对照"
   demoCaption: "蓝图试玩对照 · 修改前移动 0 米，修改后移动 16 米。查看实测数据。"
   platform: "Windows x64 · macOS Apple Silicon · Python 3.11+ · MIT"
-  preview: { name: "Win64 UE 5.9 蓝图预览", link: "/Guides/MCP.html#win64-ue-59-隔离预览" }
+  preview: { name: "Win64 UE 5.9 默认连接", link: "/Guides/MCP.html#win64-ue-59-隔离预览" }
   evidence: { name: "玩家演示与验收", link: "/Agent/VERIFICATION.html" }
   support: { name: "当前支持范围", link: /Reference/COMPATIBILITY.html }
   related: { name: "Unreal Editor MCP", link: "https://redtidev1918.github.io/unreal-editor-mcp/" }

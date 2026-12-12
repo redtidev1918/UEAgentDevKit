@@ -4,7 +4,7 @@
 
 按[复验步骤](../Guides/MCP.md#win64-ue-59-隔离预览)保留两端的工程绝对路径、引擎程序、PID、监听地址、蓝图父类及退出码。对比调用前后的监听归属。正例须记录指定资产的图引用，并证明连接记录能捕获目标端口。负例同时检查 `probe.py` 子进程、socket 和 Windows asyncio IOCP 连接记录，排除握手、资产调用和其他端口回退。最后用 5.8 编辑器视口读回确认对照服务仍可用。
 
-[实机记录](../Reference/WINDOWS_RUNTIME_REGRESSION.md)与 Python 回归分开归档。验证普通 5.9 路由还需要干净 TestHost、无预览参数的读图结果、安装前后的插件清单及 5.8.4 对照。
+[实机记录](../Reference/WINDOWS_RUNTIME_REGRESSION.md)与 Python 回归分开归档。复验普通 5.9 路由时保留干净 TestHost、无预览参数的读图结果、安装前后的插件清单及 5.8.4 对照。
 
 macOS 可用 `ueagent uap-lab --engine ENGINE --video --standalone-trace` 在 SSD 宿主运行固定版本 UnrealAgentPlayer。保留渲染 PIE 的结果与视频，并单独保留独立 NullRHI 追踪和日志。网络 PIE 要分别核对 Listen Server、Client 和各自 Pawn，并确认会话结束。
 

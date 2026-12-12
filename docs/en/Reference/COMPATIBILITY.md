@@ -36,7 +36,7 @@ Git LFS readiness and explicit recovery are available on Windows and macOS. This
 
 | Environment | Exercised route |
 | --- | --- |
-| UE 5.9.0 · Win64 source preview | [TestHost](../Guides/MCP.md#win64-ue-59-preview) verified native ActorLocation and Epic MCP graph readback for a named Blueprint. Default connections, third-party plugins, UMG, Niagara, AnimGraph and macOS remain unverified on 5.9. See [runtime evidence](WINDOWS_RUNTIME_REGRESSION.md). |
+| UE 5.9.0 · Win64 · Codex | [Default Epic MCP](../Guides/MCP.md#win64-ue-59-preview) verified viewport, named Blueprint graphs and registration. Native ActorLocation has separate TestHost evidence. Third-party providers, UMG, Niagara, AnimGraph and macOS remain unverified on 5.9. See [runtime evidence](WINDOWS_RUNTIME_REGRESSION.md). |
 | UE 5.8.4 | Epic MCP and Niagara toolsets for native Niagara readback and edits. Monolith for supported Blueprint, AnimGraph and runtime animation queries. UmgMcp for project-bound widget operations. |
 | UE 5.4.4 · Windows historical | PinWright local HTTP route and Blueprint readback. The optional BlueprintMCP stdio bridge has separate installation and coverage. |
 | Other engine builds or commercial integrations | Detect an installed compatible provider. Read back the actual requested asset or graph before accepting support. |

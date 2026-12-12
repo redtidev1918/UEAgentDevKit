@@ -1,5 +1,32 @@
 # Windows real UE release regression
 
+## Win64 pre-release checks (2026-12-12)
+
+Separate TestHosts and an isolated `CODEX_HOME` on UE 5.8.4 CL 58902052 and 5.9.0 CL 61469031. [Reproduction commands](../Guides/MCP.md#win64-ue-59-preview)
+
+- Both builds ran `DevKit.Observation.ActorLocation`. Both `run --native` and `check-report` exited 0 on each engine.
+- Both editors held different Blueprints at the same asset path. UE 5.8.4 served port 19580 and 5.9.0 served 8623. Each default connection read its own viewport and exited 0 with `partial` and only editor verified. A named 5.9 cold read returned EventGraph and UserConstructionScript. With a temporary HTTP proxy setting the probe still reached 8623 directly.
+- Explicit preview on 19580 exited 1. With only 5.8 serving MCP, both the default 5.9 connection and the named Blueprint read exited 1. Python auditing recorded no probe process, socket or IOCP connection for these rejections. Descriptor hashes stayed unchanged and no project plugin was added to 5.9.
+- Separate simulated regressions cover a changed launch PID or port, multiple project arguments, shadowing in an additional plugin directory and a playtest preset without MCP. No tool call inside an independent Codex session was tested.
+
+## Win64 UE 5.9.0 default connection (2026-12-12)
+
+Follow-up to `23a82c0` using 5.9.0 CL 61469031 and an isolated CODEX_HOME. [Commands and prerequisites](../Guides/MCP.md#win64-ue-59-preview)
+
+| Operation | Result |
+| --- | --- |
+| Ordinary connect | After adapting schema discovery and transform fields, PID 19048 on 10675 verified the viewport, exit 0. Only editor verified. |
+| Cold Blueprint read | Initial handshake preceded tool readiness and yielded transport-only. After adding bounded retries, retained compiled modules and moved Saved, Config and the generated Blueprint aside. The CLI launched PID 10568 on 11709, returned EventGraph and UserConstructionScript and verified Codex registration. The first probe succeeded on this run. Python tests separately cover retries and owner changes. |
+| Concurrent editors | 5.8.4 PID 16396 served a different Blueprint at the same path. Ordinary 5.9 graph readback used only MCP port 11709. Default 5.8.4 editor readback used only 19580. Both exited 0. |
+| Isolation | Explicit preview with 19580 and ordinary discovery after stopping 5.9 MCP on PID 10188 both exited 1 without a probe, socket or IOCP connection. |
+| Installation | The 5.9 project descriptor hash remained unchanged, with zero project plugin descriptors and an empty installation list. |
+
+**Registration evidence** · In a separate `CODEX_HOME`, the Codex CLI added or reused the endpoint and read its configuration back with `codex mcp get`. DevKit probes performed the viewport and graph calls. Tool calls through that registration in a fresh Codex session remain unverified.
+
+The 30-second retry window starts at the first readback. Only the original cold-start endpoint is retried. The probe budget is recalculated after checking project, engine path, PID, loopback binding and port owner. Expiry or an owner change stops retries. Launch, initial probe and registration have separate timeouts.
+
+Coverage is limited to these operations. The earlier preview runs follow.
+
 ## UE 5.9 preview evidence (2026-12-12)
 
 Win64 UE 5.9.0 CL 61469031, the DevKit 0.12.2 preview branch, and a disposable TestHost. [Reproduction entry](../Guides/MCP.md#win64-ue-59-preview)

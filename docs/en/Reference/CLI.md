@@ -4,7 +4,7 @@
 
 Use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 
-The Win64 UE 5.9 source preview requires the default Codex client and `--epic-preview --provider epic-mcp --capability blueprint --asset /Game/…`. It disables installation and registration and rejects `--auto-enable` and `--build-source`. Optional `--mcp-port` (1–65535) checks the running target only. See [preview and troubleshooting](../Guides/MCP.md#win64-ue-59-preview).
+On Win64 UE 5.9 the default Codex client uses Epic MCP. Use `--capability blueprint --asset /Game/Folder/BP_Name` for graphs and optionally `--no-register`. Add `--provider epic-mcp --epic-preview` for isolated diagnostics without installation or registration. Only this mode accepts `--mcp-port` (1–65535) to check a running listener. See [examples](../Guides/MCP.md#win64-ue-59-preview).
 
 Recording and media export use `ueagentdevkit[media]`. Window inspection uses `ueagentdevkit[windows]`.
 
@@ -114,7 +114,8 @@ options:
                         launch
   --umg-alias UMG_ALIAS
                         Existing Codex stdio registration for UMG
-  --epic-preview        Opt into Win64 UE 5.9 Epic Blueprint readback
+  --epic-preview        Use isolated Win64 UE 5.9 Blueprint checks without
+                        registration or installation
   --mcp-port MCP_PORT   Require this running Epic preview endpoint port
   --dry-run
   --no-register

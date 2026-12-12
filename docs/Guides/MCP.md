@@ -1,6 +1,19 @@
 # 连接工程与读取编辑器资产
 
-## Win64 UE 5.9 隔离预览
+## Win64 UE 5.9 默认连接 {#win64-ue-59-隔离预览}
+
+默认 Codex 客户端通过引擎自带的 Epic MCP 连接。工程需启用 ModelContextProtocol。视口读取使用 EditorToolset，蓝图读取需在工程中显式启用 BlueprintToolsets。普通连接不需要预览参数。只在成功读回后注册端点，临时诊断可加 `--no-register`。
+
+```powershell
+ueagent connect D:\Games\MyGame\MyGame.uproject
+ueagent connect D:\Games\MyGame\MyGame.uproject --capability blueprint --asset /Game/Folder/BP_Name
+```
+
+第一条验证视口，其他能力未验证时允许出现 `partial`。第二条将示例替换为现有蓝图，核对 `verified_capabilities` 中的 `blueprint` 和 `graph.graphs` 中的完整资产引用。冷启动时工具可能晚于监听就绪，CLI 在原端点重试只读探针，每次重试前复查归属。握手成功但未读回时仍会失败。
+
+**注册验收范围** · 在独立 `CODEX_HOME` 内用 Codex CLI 添加或复用端点，再用 `codex mcp get` 核对配置。视口和蓝图调用由 DevKit 探针完成。尚未在新的 Codex 会话内通过该注册项调用工具。
+
+### 在临时工程复现
 
 本地 MCP 探测直连回环地址。只给编辑器传一个工程路径。冷启动期间编辑器退出、PID 或指定端口变化时，先检查启动日志再重试。
 
@@ -12,10 +25,10 @@ $engine = 'E:\Epic Games\UE_5.9'
 python ueagent.py doctor --project $project --engine $engine
 $run = @(python ueagent.py run --native --project $project --engine $engine --target AgentDevTestHostEditor --test DevKit.Observation.ActorLocation)[0]
 python ueagent.py check-report (Join-Path $run 'Automation/index.json') --test DevKit.Observation.ActorLocation
-python ueagent.py connect $project --engine $engine --provider epic-mcp --capability blueprint --asset /Game/DevKitPreview/BP_PreviewPawn --epic-preview
+python ueagent.py connect $project --engine $engine --capability blueprint --asset /Game/DevKitPreview/BP_PreviewPawn
 ```
 
-预览入口核对工程与引擎路径、编辑器 PID 和回环端口。返回指定资产的图引用才记为蓝图读回通过，只有握手时报告 `transport-only`。入口使用工程已启用的官方 BlueprintToolsets，保持默认路由与客户端注册不变。写入、持久化和 PIE 观察分别签收。
+隔离预览仍可用。在上面最后一条命令追加 `--provider epic-mcp --epic-preview`，禁用安装与注册，结果单列在 `preview`。写入、持久化和 PIE 观察分别签收。
 
 ### 双编辑器复验与排障
 
@@ -40,6 +53,8 @@ $preview = @('connect', $project, '--engine', $engine, '--provider', 'epic-mcp',
 | 仅 5.8 提供服务，省略端口 | `python ueagent.py @preview` | 1，目标端点缺失或不唯一 |
 
 `--mcp-port` 是运行中预览的可选校验参数，不负责指定连接目的地。遇到拒绝，核对目标 PID 是否有唯一的 Epic MCP 回环服务，再恢复该 TestHost 的服务。不要改用另一个工程的端口。两条负例都要检查未启动探针、未建立连接、未调用资产工具。参数解析失败或资产不存在均不能证明目标隔离。见[运行记录](../Reference/WINDOWS_RUNTIME_REGRESSION.md)与[验收方法](../Agent/VERIFICATION.md)。
+
+仅 5.8 提供服务时，再运行上方不带预览参数的 TestHost 读图命令。普通连接也必须退出 1，不能启动其他编辑器或注册端点。
 
 ## 常规连接与其他 Provider
 
