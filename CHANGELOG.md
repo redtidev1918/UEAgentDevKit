@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.13.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.2...v0.13.0) (2026-12-12)
+
+
+### Features
+
+* **connect:** add isolated Win64 UE 5.9 Epic Blueprint preview ([#60](https://github.com/redtidev1918/UEAgentDevKit/issues/60)) ([1d94ffb](https://github.com/redtidev1918/UEAgentDevKit/commit/1d94ffbc47d383c8dac5fe11da1da3ca33a9de92))
+* **connect:** verify Win64 UE 5.9 viewport and named Blueprint reads via Epic MCP ([#61](https://github.com/redtidev1918/UEAgentDevKit/issues/61)) ([c708f5b](https://github.com/redtidev1918/UEAgentDevKit/commit/c708f5b6255f3f10bca031f770a72687cc612dd1))
+
+
+### Bug Fixes
+
+* **connect:** keep Epic preview probes on the original local editor and port ([c95ff99](https://github.com/redtidev1918/UEAgentDevKit/commit/c95ff99757ea7086a24566cb2bf02407878a90f4))
+* **connect:** surface Win64 UE 5.9 endpoint failures and document release checks ([8c5a462](https://github.com/redtidev1918/UEAgentDevKit/commit/8c5a462026b05de4c0b95ebda849ac961eaaecc0))
+
+
+### Documentation
+
+* refresh download page (v0.12.2) ([455675a](https://github.com/redtidev1918/UEAgentDevKit/commit/455675a6e6433e05c86e9a077dc20f2ff5817c1c))
+
 ## [0.12.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.1...v0.12.2) (2026-12-10)
 
 
