@@ -84,8 +84,9 @@ usage: connect_editor.py [-h] [--project PROJECT] [--provider PROVIDER]
                          [--widget WIDGET] [--asset ASSET] [--client CLIENT]
                          [--capability CAPABILITY] [--engine ENGINE]
                          [--local-ddc LOCAL_DDC] [--umg-alias UMG_ALIAS]
-                         [--dry-run] [--no-register] [--auto-enable]
-                         [--no-install] [--build-source] [--verbose]
+                         [--epic-preview] [--mcp-port MCP_PORT] [--dry-run]
+                         [--no-register] [--auto-enable] [--no-install]
+                         [--build-source] [--verbose]
                          [target]
 
 Use the pinned upstream capability router and register an exact Codex
@@ -110,6 +111,8 @@ options:
                         launch
   --umg-alias UMG_ALIAS
                         Existing Codex stdio registration for UMG
+  --epic-preview        Opt into Win64 UE 5.9 Epic Blueprint readback
+  --mcp-port MCP_PORT   Require this running Epic preview endpoint port
   --dry-run
   --no-register
   --auto-enable
