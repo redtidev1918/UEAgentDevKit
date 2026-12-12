@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.0...v0.13.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **skills:** correct editor and Blueprint connection examples ([#65](https://github.com/redtidev1918/UEAgentDevKit/issues/65)) ([49023cf](https://github.com/redtidev1918/UEAgentDevKit/commit/49023cf8bc28fecef509c388dbfda1bc83eb1401))
+
+
+### Documentation
+
+* refresh download page (v0.13.0) ([3d60511](https://github.com/redtidev1918/UEAgentDevKit/commit/3d60511b6eba0975a68289a47115b1220fd221d2))
+
 ## [0.13.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.12.2...v0.13.0) (2026-12-12)
 
 
