@@ -1,5 +1,19 @@
 # Windows 真实 UE 发版回归
 
+## UE 5.9 隔离预览证据（2026-12-12）
+
+使用 Win64 UE 5.9.0 CL 61469031、DevKit 0.12.2 预览分支和独立 TestHost。[复现入口](../Guides/MCP.md#win64-ue-59-隔离预览)
+
+| 操作 | 实测结果 |
+| --- | --- |
+| 原生自动化 | UE 5.9.0 与 5.8.4 的 `DevKit.Observation.ActorLocation` 均由 UBT 构建和 NullRHI 执行通过。两份 `Automation/index.json` 经 `check-report` 独立核对。 |
+| 并行编辑器归属 | 5.8.4 与 5.9.0 同时打开各自 TestHost。分别核对工程、引擎可执行文件、PID 和不同回环监听端口。5.8.4 读取视口相机，5.9.0 读取下述蓝图。 |
+| 蓝图读回 | `BlueprintToolsets.BlueprintToolset.ListGraphs` 返回 `BP_PreviewPawn` 的 `EventGraph` 与 `UserConstructionScript`。无进度 token 返回 JSON，带 token 返回 SSE，现有 MCP SDK 均收到结果。 |
+| 保存与重启 | 在该蓝图调用 `AddVariable` 添加整型 `PreviewSpeed=37`，然后编译并保存。关闭并重开编辑器后，默认对象仍读出 37。 |
+| PIE | 在隔离关卡放置该蓝图并进入进程内 PIE，观察到 PIE 世界中的实例属性为 37。 |
+
+写入与 PIE 是独立 TestHost 观察，预览 CLI 只提供指定蓝图的图读取。Mac、第三方 Provider 和发布链各自验收。
+
 在 Windows x64、UE 5.8.4、已配置的 UE C++ 工具链、带 media 和 windows 扩展的候选版 CLI，以及 FFprobe 环境中执行。保留 Git SHA、安装制品哈希、引擎 Build ID、Provider 版本、工程版本、工程输入配置和产物。使用一次性宿主及工程自有测试资产。正式发布后，从实际分发渠道复验安装与制品身份。
 
 在检出目录运行 [PowerShell 驱动脚本](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1)。传入现有的一次性原生 TestHost。编辑器批次使用实际目标工程和自带测试资产。Shipping 使用独立且已关闭的工程。游戏启动后，再对指定窗口运行媒体批次。

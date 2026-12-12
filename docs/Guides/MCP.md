@@ -1,5 +1,20 @@
 # 连接工程与读取编辑器资产
 
+## Win64 UE 5.9 隔离预览
+
+在新的本地目录生成 TestHost。首次启动编辑器会生成已知蓝图 `/Game/DevKitPreview/BP_PreviewPawn`。从安装好依赖的 DevKit 源码目录运行：
+
+```powershell
+$project = .\scripts\new-ue59-testhost.ps1 -Output C:\Temp\DevKit59
+$engine = 'E:\Epic Games\UE_5.9'
+python ueagent.py doctor --project $project --engine $engine
+$run = @(python ueagent.py run --native --project $project --engine $engine --target AgentDevTestHostEditor --test DevKit.Observation.ActorLocation)[0]
+python ueagent.py check-report (Join-Path $run 'Automation/index.json') --test DevKit.Observation.ActorLocation
+python ueagent.py connect $project --engine $engine --provider epic-mcp --capability blueprint --asset /Game/DevKitPreview/BP_PreviewPawn --epic-preview
+```
+
+预览入口核对工程与引擎路径、编辑器 PID 和回环端口。返回指定资产的图引用才记为蓝图读回通过，只有握手时报告 `transport-only`。入口使用工程已启用的官方 BlueprintToolsets，保持默认路由与客户端注册不变。写入、持久化和 PIE 观察分别签收。
+
 在 macOS 上，可对 UE 5.8 的已知蓝图运行 `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example`。先用 Epic 读回图引用，读回失败时仍可尝试其他兼容 Provider。以报告中的实际 Provider 为准。见[平台实机证据](../Reference/FEATURE_PARITY.md)。
 
 先运行 `ueagent connect MyGame.uproject --dry-run` 查看连接方案。普通蓝图选 `--capability blueprint`，动画图选 `--capability animgraph`。连接可自动安装目录中兼容的开源包，校验哈希和 Build ID。使用 `--build-source` 授权编译受支持的源码版，`--no-install` 仅使用已装插件。关闭目标编辑器后可授权 `--auto-enable` 启用插件。商业插件由厂商提供。[安装与兼容性](../Reference/COMPATIBILITY.md)

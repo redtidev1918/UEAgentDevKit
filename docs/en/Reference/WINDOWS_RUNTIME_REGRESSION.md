@@ -1,5 +1,19 @@
 # Windows real UE release regression
 
+## UE 5.9 preview evidence (2026-12-12)
+
+Win64 UE 5.9.0 CL 61469031, the DevKit 0.12.2 preview branch, and a disposable TestHost. [Reproduction entry](../Guides/MCP.md#win64-ue-59-preview)
+
+| Operation | Observed result |
+| --- | --- |
+| Native Automation | UE 5.9.0 and UE 5.8.4 both built and passed `DevKit.Observation.ActorLocation` under NullRHI. `check-report` independently verified each exported report. |
+| Concurrent editor identity | Separate TestHosts ran concurrently with distinct project paths, engine executables, PIDs and loopback ports. The respective probes read the 5.8.4 viewport camera and the 5.9 Blueprint. |
+| Blueprint read | `BlueprintToolsets.BlueprintToolset.ListGraphs` returned `EventGraph` and `UserConstructionScript` for `BP_PreviewPawn`. The existing MCP SDK completed a JSON call without a progress token and an SSE call with one. |
+| Save and reopen | `AddVariable` added integer `PreviewSpeed=37`. Compilation and save succeeded. The restarted editor read 37 from the Blueprint's default object. |
+| PIE | An instance of the Blueprint placed in an isolated level reported 37 in the in-process PIE world. |
+
+The read-only preview CLI exposes graph references. The write and PIE checks were separate TestHost observations. Track Mac, third-party providers, and release workflows independently.
+
 Run on Windows x64 with UE 5.8.4, the configured UE C++ toolchain, the release-candidate CLI with the media and Windows extras, and FFprobe. Keep the exact Git SHA, package hash, UE Build ID, Provider versions, project revision, project input profile and artifacts. Run against disposable hosts and project-owned fixtures. For the published release, repeat installation and package identity checks from the actual distribution channels.
 
 From the checkout, run the [PowerShell driver](https://github.com/redtidev1918/UEAgentDevKit/blob/main/scripts/windows-real-ue-regression.ps1). Supply an existing disposable native TestHost. Run the editor batch with the intended project and its fixtures. Use a distinct, closed project for Shipping. Run media batches against the prepared game window after launch.

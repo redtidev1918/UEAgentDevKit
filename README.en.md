@@ -73,6 +73,8 @@ Reload your client to get started. For client-specific configuration, plugin set
 
 Audio and video capture on macOS remains experimental. Other UE versions and plugin combinations have not been comprehensively tested. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
 
+Win64 UE 5.9 has an [opt-in Epic MCP preview](docs/en/Guides/MCP.md#win64-ue-59-preview) for graph readback and native Automation in a disposable TestHost.
+
 ## Contributing
 
 Issues and pull requests are welcome. See the [contributing guide](CONTRIBUTING.md) and [issue tracker](https://github.com/redtidev1918/UEAgentDevKit/issues).
