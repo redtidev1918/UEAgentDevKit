@@ -108,7 +108,8 @@ def test_only_loopback_bypasses_proxy_settings(monkeypatch, host):
 
 
 @pytest.mark.parametrize("failure", ["exit", "pid", "port", "shadow"])
-def test_preview_never_switches_startup_target(preview_target, tmp_path, monkeypatch, failure):
+@pytest.mark.parametrize("preview", [True, False])
+def test_never_switches_startup_target(preview_target, tmp_path, monkeypatch, failure, preview):
     import discover
     import launch_editor
 
@@ -136,8 +137,8 @@ def test_preview_never_switches_startup_target(preview_target, tmp_path, monkeyp
         (tmp_path / "Extra").mkdir()
         (tmp_path / "Extra/BlueprintToolsets.uplugin").write_text("{}")
     monkeypatch.setattr(launch_editor, "prepare", launch)
-    args = SimpleNamespace(project=project, engine=None, epic_preview=True, mcp_port=None,
-                           provider="epic-mcp", capability="blueprint", client="codex",
+    args = SimpleNamespace(project=project, engine=None, epic_preview=preview, mcp_port=None,
+                           provider="epic-mcp" if preview else "auto", capability="blueprint", client="codex",
                            asset="/Game/DevKitPreview/BP_PreviewPawn", no_install=True,
                            no_register=True, auto_enable=False, dry_run=False)
     result = editor.auto(args)
@@ -194,6 +195,7 @@ def test_default_59_playtest_preset_cannot_mask_missing_mcp(preview_target, tmp_
     result = editor.auto(args)
     assert result["playtest"]["state"] == "preset-discovered"
     assert not result["ok"] and not result["verified_capabilities"]
+    assert "endpoint missing" in editor.summarize_report(result)["error"]
 
 
 def test_default_59_scope_and_no_install(preview_target, tmp_path, monkeypatch):

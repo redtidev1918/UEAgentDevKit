@@ -1,5 +1,14 @@
 # Windows 真实 UE 发版回归
 
+## Win64 发布前复验（2026-12-12）
+
+独立 TestHost 与独立 `CODEX_HOME`，使用 UE 5.8.4 CL 58902052 和 5.9.0 CL 61469031。[复现命令](../Guides/MCP.md#win64-ue-59-隔离预览)
+
+- 两版分别构建并运行 `DevKit.Observation.ActorLocation`，`run --native` 和 `check-report` 均退出 0。
+- 双开同路径、内容不同的蓝图。5.8.4 在 19580、5.9.0 在 8623。两版普通连接均读回自己的视口，退出 0，状态为 `partial`，仅验证 editor。5.9 冷启动按资产名读回 EventGraph 和 UserConstructionScript。临时设置 HTTP 代理后，探针仍直连 8623。
+- 显式预览使用 19580 时退出 1。仅保留 5.8 MCP 时，5.9 普通连接和指定蓝图读取均退出 1。Python 审计没有记录到探针进程、socket 或 IOCP 连接。工程描述文件摘要未变，5.9 工程内没有新增插件。
+- 回归测试另行模拟启动 PID 或端口变化、多个工程参数、额外插件目录同名覆盖，以及仅发现试玩预设的情况。未执行真实 Codex 会话内的工具调用。
+
 ## Win64 UE 5.9.0 默认连接（2026-12-12）
 
 基于 `23a82c0` 的后续分支，使用 5.9.0 CL 61469031 和独立 CODEX_HOME。[命令与前提](../Guides/MCP.md#win64-ue-59-隔离预览)

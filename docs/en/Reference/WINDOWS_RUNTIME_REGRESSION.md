@@ -1,5 +1,14 @@
 # Windows real UE release regression
 
+## Win64 pre-release checks (2026-12-12)
+
+Separate TestHosts and an isolated `CODEX_HOME` on UE 5.8.4 CL 58902052 and 5.9.0 CL 61469031. [Reproduction commands](../Guides/MCP.md#win64-ue-59-preview)
+
+- Both builds ran `DevKit.Observation.ActorLocation`. Both `run --native` and `check-report` exited 0 on each engine.
+- Both editors held different Blueprints at the same asset path. UE 5.8.4 served port 19580 and 5.9.0 served 8623. Each default connection read its own viewport and exited 0 with `partial` and only editor verified. A named 5.9 cold read returned EventGraph and UserConstructionScript. With a temporary HTTP proxy setting the probe still reached 8623 directly.
+- Explicit preview on 19580 exited 1. With only 5.8 serving MCP, both the default 5.9 connection and the named Blueprint read exited 1. Python auditing recorded no probe process, socket or IOCP connection for these rejections. Descriptor hashes stayed unchanged and no project plugin was added to 5.9.
+- Separate simulated regressions cover a changed launch PID or port, multiple project arguments, shadowing in an additional plugin directory and a playtest preset without MCP. No tool call inside an independent Codex session was tested.
+
 ## Win64 UE 5.9.0 default connection (2026-12-12)
 
 Follow-up to `23a82c0` using 5.9.0 CL 61469031 and an isolated CODEX_HOME. [Commands and prerequisites](../Guides/MCP.md#win64-ue-59-preview)

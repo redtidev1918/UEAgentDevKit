@@ -15,7 +15,7 @@ Use the development [platform parity matrix](https://redtidev1918.github.io/UEAg
 
 Stop probing when identity and capability are established. If readback fails, retain the provider and error stage and use its diagnostic instructions.
 
-On Win64 UE 5.9 with Codex, use ordinary `connect PROJECT` for an Epic viewport read. Use `connect PROJECT --capability blueprint --asset /Game/Folder/BP_Name` for a known Blueprint with engine BlueprintToolsets enabled. Check verified_capabilities and exact graph references. Report CLI registration separately from a real tool call in a fresh Codex session. Registration requires verified readback and can be suppressed with --no-register. Do not install 5.8 plugins or infer support for other toolsets.
+On Win64 UE 5.9 with Codex, use ordinary `ueagent connect PROJECT` for an Epic viewport read. Use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Name` for a known Blueprint with engine BlueprintToolsets enabled. Check verified_capabilities and exact graph references. Report CLI registration separately from a real tool call in a fresh Codex session. Registration requires verified readback and can be suppressed with --no-register. Do not install 5.8 plugins or infer support for other toolsets.
 
 Keep `--provider epic-mcp --epic-preview` for isolated Blueprint diagnostics without installation or registration. Only that mode accepts --mcp-port as an assertion on a running target. Check the owning PID before and after. Test the ordinary route separately with only the foreign listener active. Require exit 1 and no probe, socket connection or fallback. Keep readback, editing, save/reopen and PIE evidence separate.
 

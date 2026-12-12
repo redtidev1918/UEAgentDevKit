@@ -5,8 +5,8 @@
 The default Codex client uses the engine’s Epic MCP. Enable ModelContextProtocol. Viewport reads use EditorToolset. Explicitly enable BlueprintToolsets in the project for graph reads. Registration follows verified readback. Use `--no-register` for a temporary connection.
 
 ```powershell
-python ueagent.py connect D:\Games\MyGame\MyGame.uproject
-python ueagent.py connect D:\Games\MyGame\MyGame.uproject --capability blueprint --asset /Game/Folder/BP_Name
+ueagent connect D:\Games\MyGame\MyGame.uproject
+ueagent connect D:\Games\MyGame\MyGame.uproject --capability blueprint --asset /Game/Folder/BP_Name
 ```
 
 The first command checks the viewport and may report `partial` for other unverified capabilities. Replace the second example with an existing Blueprint. Check for `blueprint` in `verified_capabilities` and exact asset references in `graph.graphs`. On cold launch, a listener may appear before the tools are ready. The CLI rechecks ownership before retrying read-only probes on the same endpoint. A handshake alone still fails verification.

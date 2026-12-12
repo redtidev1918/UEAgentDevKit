@@ -700,7 +700,11 @@ def auto(args):
     if result["ok"] and result.get("stage") == "wait":
         result["startup_warning"] = result.pop("error")
         result.pop("stage")
-    if args.capability != "auto" and not result["ok"]:
+    if win59 and not result["ok"]:
+        reason = next((a["error"] for row in rows for a in reversed(row["attempts"]) if a.get("error")),
+                      "Epic MCP readback failed. Check the target editor and enabled toolsets.")
+        result.update(stage="capability", error=reason)
+    elif args.capability != "auto" and not result["ok"]:
         result.update(stage="capability", error=f"No provider verified {args.capability} on UE {version}")
     by_role = {row["role"]: row for row in rows}
     by_provider = {row["provider"]: row for row in rows if row["provider"]}
