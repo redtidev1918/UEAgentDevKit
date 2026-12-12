@@ -4,7 +4,7 @@
 
 Follow the [reproduction steps](../Guides/MCP.md#win64-ue-59-preview). Record absolute project paths, executables, PIDs, listener addresses, Blueprint parents and exit codes. Compare ownership before and after. The positive control must capture graph references for the requested asset and show that tracing detects the target port. For rejections, check `probe.py` child processes, socket events and Windows asyncio IOCP connections to rule out handshakes, asset calls and fallback ports. Confirm the control service still responds with a 5.8 viewport read.
 
-Keep [runtime evidence](../Reference/WINDOWS_RUNTIME_REGRESSION.md) separate from Python tests. Default 5.9 routing still needs a clean TestHost, graph readback without preview flags, before/after plugin inventories and a 5.8.4 control.
+Keep [runtime evidence](../Reference/WINDOWS_RUNTIME_REGRESSION.md) separate from Python tests. To reproduce default 5.9 routing, retain a clean TestHost, graph readback without preview flags, before/after plugin inventories and a 5.8.4 control.
 
 On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagent uap-lab --engine ENGINE --video --standalone-trace`. Keep the rendered PIE result and video together with the separate standalone NullRHI trace and log. For a networked PIE check, count the Listen Server and Client separately, verify each Pawn and confirm playback ends.
 

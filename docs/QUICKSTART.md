@@ -1,6 +1,6 @@
 # 首次使用
 
-> **试用 Win64 UE 5.9.0** 请从包含 [#60](https://github.com/redtidev1918/UEAgentDevKit/pull/60) 的源码按[隔离预览指南](Guides/MCP.md#win64-ue-59-隔离预览)创建临时工程。下文的常规安装与连接步骤沿用原有路由。
+> **Win64 UE 5.9.0** 使用含默认路由改动的源码。按[连接指南](Guides/MCP.md#win64-ue-59-隔离预览)启用引擎工具并验证指定蓝图。已发布的旧版 CLI 可能仍需预览参数。
 
 使用 Python 3.11+ 及能在本机打开的 UE 工程。Windows C++ 目标需要匹配的 Visual Studio 与 Windows SDK。Apple Silicon 使用 arm64 Python、Mac 版 UE 及匹配的 Xcode 和 Metal Toolchain。
 

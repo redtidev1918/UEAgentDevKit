@@ -42,7 +42,7 @@ landing:
   demoAlt: "Same W input before and after a Blueprint change in the test map"
   demoCaption: "Blueprint playtest · Before 0 m / after 16 m. View run data."
   platform: "Windows x64 · macOS Apple Silicon · Python 3.11+ · MIT"
-  preview: { name: "Win64 UE 5.9 Blueprint preview", link: "/en/Guides/MCP.html#win64-ue-59-preview" }
+  preview: { name: "Win64 UE 5.9 connections", link: "/en/Guides/MCP.html#win64-ue-59-preview" }
   evidence: { name: "Showcase and verification", link: "/en/Agent/VERIFICATION.html" }
   support: { name: "Current support", link: /en/Reference/COMPATIBILITY.html }
   related: { name: "Unreal Editor MCP", link: "https://redtidev1918.github.io/unreal-editor-mcp/en/" }

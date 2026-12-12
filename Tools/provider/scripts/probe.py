@@ -36,7 +36,7 @@ def http_headers(args):
 
 
 
-async def read_epic_camera(session):
+async def read_epic_camera(session, ue59=False):
     group = "EditorToolset.EditorAppToolset"
     camera = "GetCameraTransform"
 
@@ -49,11 +49,24 @@ async def read_epic_camera(session):
     groups = await query("list_toolsets", {})
     if group not in groups:
         raise RuntimeError(f"Editor did not advertise {group}")
-    description = json.loads(await query("describe_toolset", {"toolset_name": group}))
+    if ue59:
+        schema = json.loads(await query("describe_toolsets", {"toolset_names": [group]}))
+        description = schema["toolsets"][group]
+    else:
+        description = json.loads(await query("describe_toolset", {"toolset_name": group}))
     if not any(tool["name"].split(".")[-1] == camera for tool in description["tools"]):
         raise RuntimeError(f"{group} did not advertise {camera}")
     response = await query("call_tool", {"toolset_name": group, "tool_name": camera, "arguments": {}})
     transform = json.loads(response).get("returnValue")
+    if ue59 and isinstance(transform, dict):
+        fields = {"translation": ("x", "y", "z"), "rotation": ("pitch", "yaw", "roll"),
+                  "scale3D": ("x", "y", "z")}
+        if not all(isinstance(transform.get(key), dict) and
+                   all(type(transform[key].get(axis)) in (int, float) for axis in axes)
+                   for key, axes in fields.items()):
+            raise RuntimeError("Invalid UE 5.9 camera transform")
+        transform = {"location": transform["translation"], "rotation": transform["rotation"],
+                     "scale": transform["scale3D"]}
     if not isinstance(transform, dict) or not {"location", "rotation", "scale"} <= transform.keys():
         raise RuntimeError(f"Unexpected camera result: {response}")
     print(json.dumps({camera: transform}))
@@ -184,7 +197,7 @@ async def probe(args):
                     for record in records:
                         stream.write(json.dumps(record, ensure_ascii=False) + "\n")
             if args.epic_camera:
-                await read_epic_camera(session)
+                await read_epic_camera(session, args.epic_camera_59)
             if args.epic_blueprint:
                 print(json.dumps(await read_epic_blueprint(session, args.asset, args.epic_blueprint_59)))
             if args.epic_niagara:
@@ -193,6 +206,7 @@ async def probe(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--epic-camera-59", action="store_true", help="use the UE 5.9 camera schema")
     parser.add_argument("--epic-camera", action="store_true", help="read the Epic HTTP editor viewport after discovery")
     parser.add_argument("--epic-niagara", action="store_true", help="read a system through the registered Niagara Toolset")
     parser.add_argument("--epic-blueprint", action="store_true", help="read graph references from a known Blueprint")

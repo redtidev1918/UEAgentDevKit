@@ -84,7 +84,8 @@ def test_preview_rejects_foreign_port_before_handshake(preview_target):
             connect_editor.auto(args)
 
 
-def test_preview_discovery_rejects_only_foreign_listener(preview_target, tmp_path, monkeypatch):
+@pytest.mark.parametrize("preview", [True, False])
+def test_discovery_rejects_only_foreign_listener(preview_target, tmp_path, monkeypatch, preview):
     project, snapshot, connect_editor, connect = preview_target
     snapshot["http_candidates"] = snapshot["http_candidates"][:1]
     project.write_text(json.dumps({"EngineAssociation": "5.9", "Plugins": [
@@ -96,10 +97,140 @@ def test_preview_discovery_rejects_only_foreign_listener(preview_target, tmp_pat
     monkeypatch.setattr(connect, "plugin_state", lambda *args: [
         {"plugin": "ModelContextProtocol", "enabled": True, "declared_engine": "5.9.0"}
     ])
-    args = SimpleNamespace(project=project, engine=None, epic_preview=True, mcp_port=None,
-                           provider="epic-mcp", capability="blueprint", client="codex",
+    args = SimpleNamespace(project=project, engine=None, epic_preview=preview, mcp_port=None,
+                           provider="epic-mcp" if preview else "auto", capability="blueprint", client="codex",
                            asset="/Game/DevKitPreview/BP_PreviewPawn", no_install=True,
                            no_register=True, auto_enable=False, dry_run=False)
     result = connect_editor.auto(args)
     assert not result["ok"] and not result.get("launched")
     assert "endpoint missing" in result["roles"][0]["attempts"][-1]["error"]
+
+
+def test_default_59_scope_and_no_install(preview_target, tmp_path, monkeypatch):
+    project, snapshot, editor, connect = preview_target
+    snapshot["editor_pids"] = []
+    snapshot["http_candidates"] = []
+    project.write_text(json.dumps({"EngineAssociation": "5.9", "Plugins": [
+        {"Name": "BlueprintToolsets", "Enabled": True}
+    ]}))
+    for name in ("EditorToolset", "BlueprintToolsets"):
+        folder = tmp_path / "Engine/Plugins/Experimental/Toolsets" / name
+        folder.mkdir(parents=True)
+        (folder / f"{name}.uplugin").write_text("{}")
+
+    def plugins(project, engine, name, model):
+        assert name == "epic-mcp"
+        return [{"plugin": "ModelContextProtocol", "enabled": True, "declared_engine": "5.9.0"}]
+
+    monkeypatch.setattr(connect, "plugin_state", plugins)
+    monkeypatch.setattr(editor, "install", lambda *a, **kw: pytest.fail("unexpected install"))
+    args = SimpleNamespace(project=project, engine=None, provider="auto", capability="auto",
+                           asset=None, client="codex", no_install=False, no_register=False,
+                           auto_enable=False, dry_run=True)
+    plan = editor.auto(args)
+    assert not plan["installations"]
+    assert [(r["role"], r["provider"]) for r in plan["roles"] if r["provider"]] == [
+        ("editor", "epic-mcp")]
+    args.capability = "blueprint"
+    with pytest.raises(ValueError, match="--asset"):
+        editor.auto(args)
+    args.asset = "/Game/Fixture"
+    plan = editor.auto(args)
+    assert plan["provider"] == "epic-mcp" and plan["roles"][0]["state"] == "eligible"
+    assert not plan["installations"] and "preview" not in plan
+    shadow = tmp_path / "Plugins/BlueprintToolsets.uplugin"
+    shadow.parent.mkdir()
+    shadow.write_text("{}")
+    assert editor.auto(args)["roles"][0]["state"] == "failed"
+    args.provider = "monolith"
+    with pytest.raises(ValueError, match="Epic MCP"):
+        editor.auto(args)
+
+
+@pytest.mark.parametrize("ue59", [False, True])
+def test_camera_schema_and_normalized_transform(ue59, capsys):
+    from Tools.provider.scripts.probe import read_epic_camera
+
+    group = "EditorToolset.EditorAppToolset"
+    tools = {"tools": [{"name": group + ".GetCameraTransform"}]}
+    xyz = {"x": 1, "y": 2, "z": 3}
+    rotation = {"pitch": 0, "yaw": 1, "roll": 2}
+    expected = {"location": xyz, "rotation": rotation, "scale": xyz}
+
+    class Session:
+        async def call_tool(self, name, arguments):
+            if name == "list_toolsets":
+                text = group
+            elif name == "call_tool":
+                assert arguments == {"toolset_name": group, "tool_name": "GetCameraTransform",
+                                     "arguments": {}}
+                text = json.dumps({"returnValue": self.transform})
+            elif ue59:
+                assert name == "describe_toolsets" and arguments == {"toolset_names": [group]}
+                text = json.dumps({"toolsets": {group: tools}})
+            else:
+                assert name == "describe_toolset" and arguments == {"toolset_name": group}
+                text = json.dumps(tools)
+            return SimpleNamespace(isError=False, content=[SimpleNamespace(type="text", text=text)])
+
+    session = Session()
+    session.transform = {"translation": xyz, "rotation": rotation, "scale3D": xyz} if ue59 else expected
+    asyncio.run(read_epic_camera(session, ue59))
+    assert json.loads(capsys.readouterr().out)["GetCameraTransform"] == expected
+    session.transform = {}
+    with pytest.raises(RuntimeError):
+        asyncio.run(read_epic_camera(session, ue59))
+
+
+@pytest.mark.parametrize("scenario", ["owner_changed", "expired", "ready"])
+def test_cold_readback_rechecks_owner_before_retry(preview_target, tmp_path, monkeypatch, scenario):
+    import launch_editor
+    import discover
+
+    project, snapshot, editor, connect = preview_target
+    folder = tmp_path / "Engine/Plugins/Experimental/Toolsets/EditorToolset"
+    folder.mkdir(parents=True)
+    (folder / "EditorToolset.uplugin").write_text("{}")
+    snapshot.update(target_listeners=[{"LocalPort": 19590, "LocalAddress": "127.0.0.1"}])
+    monkeypatch.setattr(discover, "discover", lambda *a: dict(snapshot, editor_pids=[], http_candidates=[]))
+    monkeypatch.setattr(launch_editor, "prepare", lambda *a, **kw: {"discover": snapshot})
+    monkeypatch.setattr(connect, "plugin_state", lambda *a: [
+        {"plugin": "ModelContextProtocol", "enabled": True, "declared_engine": "5.9.0"}])
+    monkeypatch.setattr(connect, "handshake", lambda *a, **kw: {"tool_count": 4})
+    elapsed = 0
+
+    def advance(seconds):
+        nonlocal elapsed
+        elapsed += seconds
+
+    monkeypatch.setattr(editor, "time", SimpleNamespace(monotonic=lambda: elapsed, sleep=advance))
+    calls = []
+    owners = [59]
+    monkeypatch.setattr(discover, "snapshot", lambda: {"listeners": snapshot["target_listeners"]})
+
+    def listener_owners(listeners, port):
+        assert port == 19590
+        if calls and scenario == "expired":
+            advance(30)
+        return owners
+
+    monkeypatch.setattr(discover, "listener_owners", listener_owners)
+    monkeypatch.setattr(launch_editor, "running_editors", lambda *a: [
+        {"pid": 59, "exe": str(tmp_path / "UnrealEditor.exe")}])
+
+    def readback(args, details, env, check_identity):
+        calls.append(details["endpoint"])
+        assert len(calls) <= 2
+        if len(calls) == 2:
+            assert args.readback_timeout == 29
+        if scenario == "owner_changed":
+            owners[:] = [58]
+        return dict(details, viewport={"verified": len(calls) == 2})
+
+    monkeypatch.setattr(editor, "verify_and_register", readback)
+    args = SimpleNamespace(project=project, engine=None, provider="auto", capability="editor",
+                           client="codex", no_install=False, no_register=False,
+                           auto_enable=False, dry_run=False)
+    result = editor.auto(args)
+    assert result["ok"] == (scenario == "ready")
+    assert calls == ["http://127.0.0.1:19590/mcp"] * (2 if scenario == "ready" else 1)
