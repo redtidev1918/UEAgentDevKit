@@ -38,7 +38,8 @@ Git LFS 检测和显式恢复适用于 Windows 与 macOS。本轮实机恢复使
 
 | 环境 | 实测路线 |
 | --- | --- |
-| UE 5.9.0 · Win64 · Codex | [默认 Epic MCP](../Guides/MCP.md#win64-ue-59-隔离预览) 已验证视口、指定蓝图图引用和注册。原生 ActorLocation 另有 TestHost 证据。第三方插件、UMG、Niagara、AnimGraph 和 macOS 的 5.9 支持未签收。见[实机记录](WINDOWS_RUNTIME_REGRESSION.md)。 |
+| UE 5.9.0 · Win64 · Codex | [默认 Epic MCP](../Guides/MCP.md#win64-ue-59-隔离预览) 已验证视口、指定蓝图图引用和 Codex CLI 注册。原生 ActorLocation 另有 TestHost 证据。此路由不提供 AnimGraph 写入。见[实机记录](WINDOWS_RUNTIME_REGRESSION.md)。 |
+| UE 5.9.0 · Win64 · 外部工具 | [UE-MCP 1.4.16 直连](../Guides/MCP.md#upstream-animgraph)经本地 MCP 客户端验证现有 AnimGraph 读图、断开指定连线、改引脚默认值、编译保存、重启读回及 PIE 根骨骼变化。见[分项证据](ACCEPTANCE_HISTORY.md#upstream-animgraph)。独立 Codex 会话、其他节点、UMG、Niagara 和 macOS 未验。 |
 | UE 5.8.4 | Epic MCP 与 Niagara toolsets 读写 Niagara。Monolith 用于支持的蓝图、AnimGraph 和运行时动画查询。UmgMcp 用于按工程绑定的控件操作。 |
 | UE 5.4.4 · Windows 历史实机 | PinWright 本地 HTTP 与蓝图读回。可选 BlueprintMCP stdio 桥有独立的安装步骤及验证范围。 |
 | 其他引擎版本或商业集成 | 探测本地已装的兼容 Provider，实际读回所需资产或图后再确认能力。 |

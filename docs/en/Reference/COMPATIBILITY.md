@@ -36,7 +36,8 @@ Git LFS readiness and explicit recovery are available on Windows and macOS. This
 
 | Environment | Exercised route |
 | --- | --- |
-| UE 5.9.0 · Win64 · Codex | [Default Epic MCP](../Guides/MCP.md#win64-ue-59-preview) verified viewport, named Blueprint graphs and registration. Native ActorLocation has separate TestHost evidence. Third-party providers, UMG, Niagara, AnimGraph and macOS remain unverified on 5.9. See [runtime evidence](WINDOWS_RUNTIME_REGRESSION.md). |
+| UE 5.9.0 · Win64 · Codex | [Default Epic MCP](../Guides/MCP.md#win64-ue-59-preview) verified the viewport, named Blueprint graphs and Codex CLI registration. Native ActorLocation has separate TestHost evidence. This route does not edit AnimGraphs. See [runtime evidence](WINDOWS_RUNTIME_REGRESSION.md). |
+| UE 5.9.0 · Win64 · external tool | [Direct UE-MCP 1.4.16](../Guides/MCP.md#upstream-animgraph) verified an existing AnimGraph read, targeted disconnection, pin default change, compile, save, restart readback and PIE root bone change through a local MCP client. See [operation evidence](ACCEPTANCE_HISTORY.md#upstream-animgraph). A separate Codex session, other nodes, UMG, Niagara and macOS remain unverified. |
 | UE 5.8.4 | Epic MCP and Niagara toolsets for native Niagara readback and edits. Monolith for supported Blueprint, AnimGraph and runtime animation queries. UmgMcp for project-bound widget operations. |
 | UE 5.4.4 · Windows historical | PinWright local HTTP route and Blueprint readback. The optional BlueprintMCP stdio bridge has separate installation and coverage. |
 | Other engine builds or commercial integrations | Detect an installed compatible provider. Read back the actual requested asset or graph before accepting support. |

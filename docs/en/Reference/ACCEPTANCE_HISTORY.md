@@ -2,6 +2,26 @@
 
 Each section records its original scope and date. For current support, consult the [current matrix](COMPATIBILITY.md).
 
+## 2026-12-12 · External UE-MCP edit of an existing AnimGraph {#upstream-animgraph}
+
+Win64 UE 5.9.0 (Build ID 61469031), UE-MCP CLI and bridge 1.4.16, Node.js 26.14.0. A local MCP client called upstream directly over stdio on a backed-up C++ project copy. [Reproduction steps](../Guides/MCP.md#upstream-animgraph)
+
+| Stage | Observed result |
+| --- | --- |
+| Connect | Verified project path, instance ID, editor process and loopback listener on both launches. The port stayed the same while the process and instance changed. |
+| Read | Found 45 nodes in the existing AnimGraph. Identified the Yaw source and two pose links on Rotate Root Bone. |
+| Write | Disconnected the single Yaw input and set its default to 25°. Both pose links remained. |
+| Compile and save | Blueprint compiled with zero errors and warnings. Saving the individual asset cleared its dirty flag. |
+| Reload | The same 45 node GUIDs were present. The target retained exactly the two expected links and Yaw was 25°. |
+| PIE | In offscreen PIE, component-space root yaw changed from 0° to 25° on the target across repeated samples. The control stayed at 0°. |
+
+DevKit `0cd7310` then ran one existing native animation test on the same copy. The binary-only install exited 1 at UBT because the `UE_MCP_BridgeStatus` module definition was missing. The retry used the same version with `--install both` and disabled adaptive unity builds in the copy.
+
+- `run --native` built successfully and exited 0 with one successful Editor Automation test (NullRHI). That test checked pose and camera isolation. The 25° change was measured separately in PIE.
+- On the same report, `check-report` returned `PASS` (0) for the actual name and `NOT_RUN` (1) for a missing child test. The caller still needs to supply the correct run’s report.
+
+The offset served as a diagnostic. No manual graph edits were needed. Editor shutdown initially refused and succeeded after confirming exclusive use. New links, other node types, visual quality, concurrent editors and an independent Codex session remain untested.
+
 ## Runtime acceptance
 
 Use six labels in handoffs: researched, Skill guidance, installed, interface exercised, verified on a real UE project, formally delivered. Mark delivery against a published version and its installation check.

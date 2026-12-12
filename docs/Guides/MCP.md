@@ -56,6 +56,53 @@ $preview = @('connect', $project, '--engine', $engine, '--provider', 'epic-mcp',
 
 仅 5.8 提供服务时，再运行上方不带预览参数的 TestHost 读图命令。普通连接也必须退出 1，不能启动其他编辑器或注册端点。
 
+## 用 UE-MCP 修改 AnimGraph，再用 DevKit 验证 {#upstream-animgraph}
+
+已有可用的 MCP 客户端时，可以直接调用 [UE-MCP v1.4.16](https://github.com/db-lyon/ue-mcp/releases/tag/v1.4.16) 编辑资产。DevKit 的原生测试无需连接 MCP。两步各自可用，不需要在 DevKit 注册新的 Provider。
+
+### 准备工程副本
+
+以下示例使用 Win64 UE 5.9.0、Node.js 20 以上、C++ 构建工具和有原生测试的工程副本。下载匹配的 Win64 桥接压缩包，对照发行清单核对 SHA-256 和引擎 Build ID。解压后将 `$bridge` 指向含 `UE_MCP_Bridge.uplugin` 的目录。在副本中先备份资产，关闭编辑器。
+
+从工程副本根目录运行。
+
+```powershell
+$project = (Resolve-Path .\MyGame.uproject).Path
+$bridge = (Resolve-Path ..\UE_MCP_Bridge).Path
+npx -y ue-mcp@1.4.16 init --project $project --install both --binaries $bridge --clients codex-project --pin --no-agent-guides --yes --json
+npx -y ue-mcp@1.4.16 status --json
+```
+
+这里的 `codex-project` 只生成项目级示例配置。其他客户端可将 `npx -y ue-mcp@1.4.16 <工程绝对路径.uproject>` 作为 stdio 服务。示例用 `both` 保留模块源码，纯二进制包在本次 C++ 工程的 UBT 检查中缺少模块定义。启动匹配的编辑器，再检查状态。
+
+### 修改和复查
+
+默认 micro 模式对外显示一个 `tools` 工具。先读 `guide`，用 `describe` 查看参数。以下格式用于实际调用。
+
+```json
+{"action":"call","category":"project","method":"get_status","args":{}}
+```
+
+1. 核对 `editorTarget.projectPath`、`answeringPid`、回环端口和工程下 `Saved/UE_MCP_Bridge/port.json` 的实例信息。归属不符或不唯一时停止。重启后重新核对，即使端口未变。
+2. 用 `animation.read_anim_graph` 获取现有节点 GUID。用 `blueprint.get_connections` 确认连线两端，记录预期变化。先在 PIE 读取基准，再停止 PIE。
+3. 在 `blueprint.disconnect_pins` 指定节点、引脚及另一端的 `linkedNodeId` 和 `linkedPinName`，确认只断开目标连线。用 `blueprint.set_node_property` 修改该输入默认值。两次写入都传 `save=false`。
+4. 用 `blueprint.compile` 检查编译结果，确认图结构后调用 `asset.save`，必须提供单个 `assetPath`，省略路径可能保存全部脏资产。确认 `stillDirty=false`。关闭并重开工程，重读图与连线。
+5. 用 `editor.play_in_editor` 请求 PIE 并轮询实际状态。用 `animation.get_bone_transform` 指定 PIE Actor、骨骼与组件空间，对照基准。退出 PIE 并关闭编辑器。
+
+### 运行已有测试
+
+把目标名和测试名换成工程已有值。保留每一步的退出码。
+
+```powershell
+$test = 'MyGame.Animation.Isolation'
+$run = @(ueagent run --native --project $project --engine 'E:\Epic Games\UE_5.9' --target MyGameEditor --test $test --timeout 3600)[0]
+if ($LASTEXITCODE -ne 0) { throw "Inspect $run" }
+ueagent check-report (Join-Path $run 'Automation/index.json') --test $test
+if ($LASTEXITCODE -ne 0) { throw "Report failed in $run" }
+```
+
+测试只证明项目断言覆盖的行为。核验已有报告时可单独用 `check-report`。见[本次分项记录](../Reference/ACCEPTANCE_HISTORY.md#upstream-animgraph)。
+
 ## 常规连接与其他 Provider
 
 在 macOS 上，可对 UE 5.8 的已知蓝图运行 `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example`。先用 Epic 读回图引用，读回失败时仍可尝试其他兼容 Provider。以报告中的实际 Provider 为准。见[平台实机证据](../Reference/FEATURE_PARITY.md)。
