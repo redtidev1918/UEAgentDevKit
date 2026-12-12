@@ -5,7 +5,9 @@ description: Identify or reuse the Unreal Editor instance and provider for a Blu
 
 # Connect to the intended editor
 
-Reuse a verified endpoint while the project and PID still match. On first connection or after restart, preview the route with `ueagent connect MyGame.uproject --capability blueprint --dry-run`. Substitute the required capability. Match project path, PID and listener before writing.
+For a temporary viewport read on Windows UE 5.8.4 or 5.9.0 with Epic MCP and EditorToolset enabled, run `ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose`. Confirm the project, PID, listener and `viewport.verified` before using `viewport.transform`.
+
+For a Blueprint task, select the requested asset directly. On Win64 UE 5.9, include `--capability blueprint --asset /Game/Folder/BP_Name` even when planning with `--dry-run`. Substitute an existing asset. A dry run only describes the route. Recheck ownership on restart and before writing.
 
 Use `--no-install` to select an existing provider. A reachable endpoint only establishes transport. Read a known property, graph edge or widget from the requested asset. After editing, compile, save and read back the same value. If behavior changed, exercise its actual game consumer.
 
@@ -15,7 +17,7 @@ Use the development [platform parity matrix](https://redtidev1918.github.io/UEAg
 
 Stop probing when identity and capability are established. If readback fails, retain the provider and error stage and use its diagnostic instructions.
 
-On Win64 UE 5.9 with Codex, use ordinary `ueagent connect PROJECT` for an Epic viewport read. Use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Name` for a known Blueprint with engine BlueprintToolsets enabled. Check verified_capabilities and exact graph references. Report CLI registration separately from a real tool call in a fresh Codex session. Registration requires verified readback and can be suppressed with --no-register. Do not install 5.8 plugins or infer support for other toolsets.
+On Win64 UE 5.9 with the default Codex route, enable the engine’s BlueprintToolsets for graph reads. Check `verified_capabilities` and exact graph references in `graph.graphs`. Report CLI registration separately from a real tool call in a fresh Codex session. Registration requires verified readback and can be suppressed with --no-register. Do not install 5.8 plugins or infer support for other toolsets.
 
 Keep `--provider epic-mcp --epic-preview` for isolated Blueprint diagnostics without installation or registration. Only that mode accepts --mcp-port as an assertion on a running target. Check the owning PID before and after. Test the ordinary route separately with only the foreign listener active. Require exit 1 and no probe, socket connection or fallback. Keep readback, editing, save/reopen and PIE evidence separate.
 

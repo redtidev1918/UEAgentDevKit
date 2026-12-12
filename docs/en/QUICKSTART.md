@@ -24,7 +24,25 @@ if ($LASTEXITCODE -ne 0 -or !$view.viewport.verified) { throw ($view | ConvertTo
 $view.viewport.transform.location
 ```
 
-Move the camera in the level viewport and repeat the block. Check which of the x, y and z coordinates changed. This read skips installation and registration. For an optional configuration preview add `--dry-run` to the CLI command. A preview returns no coordinates. See the [connection guide](Guides/MCP.md) for troubleshooting.
+Move the camera in the level viewport and repeat the block. Check which of the x, y and z coordinates changed. This read skips installation and registration.
+
+### Optional route preview
+
+Run the preview separately if you only want to check configuration. Look for `eligible` in the editor role. A preview does not query the camera.
+
+```sh
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --dry-run
+```
+
+## Read an existing Blueprint {#read-blueprint}
+
+Open the project and choose an existing Blueprint. On Windows UE 5.9.0 enable the engine’s BlueprintToolsets in the project. Replace both names below, including the asset path when using `--dry-run`.
+
+```sh
+ueagent connect MyGame.uproject --capability blueprint --asset /Game/Blueprints/BP_Player --no-install --no-register
+```
+
+Check the project, PID and provider. On 5.9 look for `blueprint` in `verified_capabilities` and the requested asset in each `graph.graphs[].refPath`. A graph listing confirms a read. For other engines and setup details see the [connection guide](Guides/MCP.md).
 
 ## Run a project test
 
@@ -37,7 +55,6 @@ Save your work and close the target editor before `run --native`. On macOS, clos
 ```powershell
 $project = 'D:\Projects\MyGame\MyGame.uproject'
 ueagent doctor --project $project
-ueagent setup --skills-dir "$env:USERPROFILE\.codex\skills"
 ueagent run --native --project $project --test MyGame.Smoke
 ```
 
@@ -54,7 +71,6 @@ python -m pip install -U ueagentdevkit
 ```sh
 project="/Volumes/ExternalSSD/MyGame/MyGame.uproject"
 ueagent doctor --project "$project"
-ueagent setup --skills-dir "$HOME/.codex/skills"
 ueagent run --native --project "$project" --test MyGame.Smoke
 ```
 
@@ -74,21 +90,9 @@ python -m pip install -U ueagentdevkit
 ueagent check-report "REPORT" --test MyGame.Smoke
 ```
 
-Use the same test name as in `run`. If you installed Skills into your client’s Skills directory, reload that client.
+Use the same test name as in `run`. The CLI works independently. To install optional Skills, follow the [agent guide](Agent/GETTING_STARTED.md).
 
-[First native test](Tutorials/FIRST_AUTOMATION.md) · [Replay player input](Reference/PROJECT_PROFILE.md#scenario) · [Agent guide](Agent/GETTING_STARTED.md)
-
-## Read an existing Blueprint {#read-blueprint}
-
-Open the project in Unreal Editor first. Replace the asset path with an existing Blueprint.
-
-~~~powershell
-ueagent connect "$project" --capability blueprint --no-install --no-register --asset /Game/Blueprints/BP_Player
-~~~
-
-Use the same commands on macOS, using `"$project"`.
-
-`--dry-run` shows which provider would handle the request. Check the project, editor PID and provider. With Epic MCP on 5.9, check the requested asset path in graph.graphs. If the preview finds no provider, see the [editor connection guide](Guides/MCP.md).
+[First native test](Tutorials/FIRST_AUTOMATION.md) · [Replay player input](Reference/PROJECT_PROFILE.md#scenario)
 
 ## Troubleshooting {#troubleshooting}
 

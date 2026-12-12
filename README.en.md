@@ -51,7 +51,7 @@ Check `viewport.verified` for `true`. Move the camera in the level viewport and 
 
 ### Optional agent setup
 
-Install the bundled Skills into your AI agent's Skills directory:
+The viewport and test examples work without installing Skills. To use the bundled Skills, substitute the directory your agent loads.
 
 ```sh
 ueagent setup --skills-dir "<skills-directory>"

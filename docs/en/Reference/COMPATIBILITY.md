@@ -13,7 +13,7 @@ Use Python 3.11+. The existing workflows and runtime evidence in the table below
 
 ## Windows x64
 
-Windows workflows remain supported. v0.11.0 reran Windows CI. Real Windows UE evidence below is historical. The [runtime checklist](WINDOWS_RUNTIME_REGRESSION.md) remains available for follow-up.
+Win64 UE 5.8.4 and 5.9.0 TestHosts passed viewport reads and native Automation. For 5.9.0 the default Codex route also returned graph references for a named Blueprint. See [Windows release checks](WINDOWS_RUNTIME_REGRESSION.md) for the exact scope. Other rows retain their recorded engine and provider versions.
 
 | Capability | Delivery and evidence | Boundary |
 | --- | --- | --- |

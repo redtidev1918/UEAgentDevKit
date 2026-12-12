@@ -113,7 +113,17 @@ If the startup log reports an invalid Zen data path, use `--local-ddc <existing 
 
 For UMG stdio, run `ueagent setup --umg-plugin "PluginDir\UmgMcp.uplugin"` once. Setup uses the installed plugin's lock file and registers its Python frontend in Codex. If the alias is occupied, specify the same new `--umg-alias` at setup and connection. Run `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu` with an existing widget path. Verify the returned root and a known child.
 
-For Epic's official Unreal Engine Skills for Claude Code, enable `ModelContextProtocol` and `AllToolsets` in the project (`"TargetAllowList": ["Editor"]` keeps them out of Shipping), then run `ueagent connect MyGame.uproject --provider epic-mcp`. Epic MCP is registered in the project's `.mcp.json` as `unreal-mcp`, the name the official `unreal-mcp` skill looks for; other clients keep per-project aliases.
+### Claude Code on UE 5.8
+
+For Epic’s Unreal Engine Skills, enable `ModelContextProtocol` and `AllToolsets` for the editor target. Run the following only if you want to register the endpoint in the project’s `.mcp.json` under `unreal-mcp`.
+
+```sh
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --client claude --no-install
+```
+
+Check the project, PID and endpoint. Verify the client can actually call a tool before reporting client success. The Win64 UE 5.9 results above cover the default Codex route.
+
+### Connection troubleshooting
 
 If the listener owner differs from the project PID, check the exact project path and run the connection from the editor's Windows session. After registration, reload the client and read a graph edge, the Output Pose or a widget tree. A transport-only result still needs that asset check.
 

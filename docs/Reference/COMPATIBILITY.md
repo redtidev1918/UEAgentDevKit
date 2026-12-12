@@ -15,7 +15,7 @@ Python 需要 3.11+。下表中的既有工作流与实机证据适用于 Window
 
 ## Windows x64
 
-Windows 既有工作流继续支持。v0.11.0 本轮验证 Windows CI，以下真实 UE 结果为历史证据。后续沿用[实机回归清单](WINDOWS_RUNTIME_REGRESSION.md)。
+Win64 的 UE 5.8.4 和 5.9.0 TestHost 均通过视口读取和原生 Automation。5.9.0 的默认 Codex 路由还读回了指定蓝图的图引用。见 [Windows 发版实测](WINDOWS_RUNTIME_REGRESSION.md)。其他条目以各自记录的引擎和插件版本为准。
 
 | 能力 | 交付方式与证据 | 边界 |
 | --- | --- | --- |
