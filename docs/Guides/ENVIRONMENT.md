@@ -17,6 +17,8 @@ ueagent association
 
 ## macOS Apple Silicon
 
+如果 `doctor` 报告 `Not executable`，先在 Epic Launcher 验证安装，再用 `ls -l` 检查报错文件和磁盘挂载权限。只对已核实来源且缺少执行位的程序恢复用户执行权限。不要递归修改整个引擎。
+
 开发分支会读取 Epic Launcher 的 `com.epicgames.eglv2/installations.jsonl`，按安装 ID 核对最后一条记录，只选已安装完成的 Mac 引擎。若指定 `--engine` 后能看到版本号，但 `missing` 仍列出 UnrealBuildTool 或 UnrealEditor，请先在 Epic Launcher 完成安装。
 
 先完成 Xcode 首次启动配置，并确认 `xcrun metal --version` 可运行。若缺少 Metal Toolchain，请通过 Xcode 安装该组件。

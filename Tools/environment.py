@@ -141,6 +141,11 @@ def inspect(project, explicit):
         "editor": ("Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else
                    "Binaries/Win64/UnrealEditor-Cmd.exe")}.items()}
     missing = [p for p in paths.values() if not Path(p).is_file()]
+    if mac:
+        editor = Path(paths["editor"])
+        for tool in (editor, engine / "Binaries/Mac/ShaderCompileWorker"):
+            if tool.is_file() and not os.access(tool, os.X_OK):
+                raise ValueError(f"Not executable: {tool}. Verify the Mac engine installation and volume permissions.")
     git = ["git", "--no-optional-locks", "-C", str(project.parent)]
     revision = None
     if shutil.which("git") and subprocess.run([*git, "rev-parse", "--git-dir"], capture_output=True).returncode == 0:

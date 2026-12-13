@@ -109,7 +109,15 @@ test "$requested" = yes && test -n "$report_dir" || exit 2
 mkdir -p "$report_dir"
 printf '%s\\n' '{report}' > "$report_dir/index.json"
 ''')
+    editor.chmod(0o644)
+    with pytest.raises(ValueError, match="Not executable: .*UnrealEditor"):
+        environment.inspect(project, engine.parent)
     editor.chmod(0o755)
+    worker = engine / "Binaries/Mac/ShaderCompileWorker"
+    worker.touch()
+    with pytest.raises(ValueError, match="Not executable: .*ShaderCompileWorker"):
+        environment.inspect(project, engine.parent)
+    worker.chmod(0o755)
     artifacts = tmp_path / "Artifacts"
     source = Path(__file__).resolve().parents[1] / "ueagent.py"
     installed = os.getenv("UEAGENT_TEST_CLI")

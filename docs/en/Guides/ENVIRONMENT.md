@@ -13,6 +13,8 @@ If Automation produced no report, check `editor.log` and `console.log`. Read `bu
 
 ## macOS Apple Silicon
 
+If `doctor` reports `Not executable`, verify the installation in Epic Launcher, then check the named file with `ls -l` and inspect the volume mount options. Restore user execute permission only on verified binaries missing that bit. Avoid recursive permission changes.
+
 The development branch reads the latest entry for each installation in Epic Launcher’s `com.epicgames.eglv2/installations.jsonl`. Only completed Mac engine entries qualify. If `doctor --engine` finds a version but lists UnrealBuildTool or UnrealEditor under `missing`, finish the installation in Epic Launcher before building.
 
 Use arm64 Python 3.11+, UE for Mac, and an Xcode version supported by that engine. Complete Xcode first-launch setup and check that `xcrun metal --version` succeeds. Install Xcode’s Metal Toolchain component if it is missing. Set `--engine` or `UE5_ROOT` to the installation root containing `Engine/`. A numeric `EngineAssociation` must match the engine's major and minor version. Without an explicit root, the CLI checks the Epic Launcher manifest, Unreal's `Install.ini` registry and the default install directory. Use `--engine` if several installations match.

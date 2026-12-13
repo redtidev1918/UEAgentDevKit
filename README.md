@@ -80,7 +80,7 @@ ueagent setup --skills-dir "<skills-directory>"
 
 macOS 音视频采集仍为实验性功能。其他 UE 版本及插件组合尚未全面验证。详见[兼容性矩阵](docs/Reference/COMPATIBILITY.md)。
 
-Apple Silicon 开发分支可识别新版 Epic Launcher 已完成的安装。UE 5.9 编辑器和蓝图读取处于实验阶段。[Mac 环境配置](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)
+Apple Silicon 开发分支可识别新版 Epic Launcher 已完成的安装。用 `ueagent doctor` 检查编辑器和 ShaderCompileWorker 的执行权限。UE 5.9 编辑器和蓝图读取处于实验阶段。[Mac 环境配置](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)
 
 **Win64 UE 5.9.0** · 用 `ueagent connect PROJECT` 读取编辑器视口，追加 `--capability blueprint --asset /Game/Folder/BP_Name` 读取指定蓝图。默认选择 Epic MCP。见[配置与隔离诊断](docs/Guides/MCP.md#win64-ue-59-隔离预览)和[实机验收](docs/Reference/WINDOWS_RUNTIME_REGRESSION.md)。
 
