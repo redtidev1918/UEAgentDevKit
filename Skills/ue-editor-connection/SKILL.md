@@ -7,7 +7,7 @@ description: Identify or reuse the Unreal Editor instance and provider for a Blu
 
 On macOS, run `ueagent doctor` before launching a newly installed engine. Resolve any `Not executable` error for UnrealEditor or ShaderCompileWorker before troubleshooting MCP. Verify the named file and volume permissions first.
 
-For a temporary viewport read on Windows UE 5.8.4 or 5.9.0 with Epic MCP and EditorToolset enabled, run `ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose`. Confirm the project, PID, listener and `viewport.verified` before using `viewport.transform`.
+For a temporary viewport read on Windows UE 5.8.4 or 5.9.0, or Apple Silicon UE 5.9.0, with Epic MCP and EditorToolset enabled, run `ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose`. Confirm the project, PID, listener and `viewport.verified` before using `viewport.transform`.
 
 For a Blueprint task, select the requested asset directly. On UE 5.9 with Codex, include `--capability blueprint --asset /Game/Folder/BP_Name` even when planning with `--dry-run`. Substitute an existing asset. A dry run only describes the route. Recheck ownership on restart and before writing.
 
