@@ -8,6 +8,7 @@ Python 需要 3.11+。下表中的既有工作流与实机证据适用于 Window
 
 | 状态 | 能力与证据 |
 | --- | --- |
+| 开发分支 | Mac UE 5.9 的 Codex 路由已接入 Epic MCP 视口和指定蓝图读取。5.9 实机读回、Metal PIE 和打包待验。 |
 | 正式支持 | CLI、原生工程选择器、已登记引擎发现、原生 Automation 和报告校验。真实 TestHost 使用 Apple Silicon、Epic UE 5.8.4 与 Xcode 27.2。 |
 | 限定范围正式支持 | UE 5.8.4 上已实测的 Epic MCP、Monolith 0.25.0 和 UmgMcp 1.0.12 工作流、渲染联机 PIE、本地 ARM64 Shipping 暂存与启动、带保护的存储恢复。见[实机矩阵](FEATURE_PARITY.md)。 |
 | 实验性 | 视口与游戏音频采集、OBS 和独立 ScreenCaptureKit。已有真实音视频样本，持续运动质量和时序仍需验收。 |

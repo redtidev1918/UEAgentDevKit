@@ -4,6 +4,12 @@ import re
 import subprocess
 
 
+def project_arguments(args):
+    projects = [arg.split("=", 1)[1] if arg.lower().startswith("-project=") else arg
+                for arg in args if arg.lower().endswith(".uproject")]
+    return projects if all(Path(arg).is_absolute() for arg in projects) else []
+
+
 def snapshot():
     import psutil
 
@@ -16,9 +22,7 @@ def snapshot():
         try:
             args = process.cmdline()
             identity.update(ExecutablePath=process.exe(), CommandLine=" ".join(args), Arguments=args[1:],
-                            ProjectArguments=[arg for arg in args[1:]
-                                              if Path(arg).suffix.lower() == ".uproject"
-                                              and Path(arg).is_absolute()])
+                            ProjectArguments=project_arguments(args[1:]))
         except psutil.NoSuchProcess:
             continue
         except psutil.AccessDenied:

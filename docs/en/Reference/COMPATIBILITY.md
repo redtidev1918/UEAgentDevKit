@@ -6,6 +6,7 @@ Use Python 3.11+. The existing workflows and runtime evidence in the table below
 
 | Status | Capability and evidence |
 | --- | --- |
+| Development branch | Mac UE 5.9 Epic MCP routing covers the editor viewport and a named Blueprint with Codex. Live readback, Metal PIE and packaging on 5.9 await verification. |
 | Supported | CLI, project picker, registered engine discovery, native Automation and report validation. Real Apple Silicon TestHost used Epic UE 5.8.4 and Xcode 27.2. |
 | Supported within recorded scope | Epic MCP, Monolith 0.25.0 and UmgMcp 1.0.12 workflows on UE 5.8.4, rendered network PIE, local ARM64 Shipping staging and launch, and guarded storage recovery. See the [evidence matrix](FEATURE_PARITY.md). |
 | Experimental | Viewport and game audio capture, OBS and independent ScreenCaptureKit. Individual cases recorded real audio and video. Consistent moving-scene quality and timing remain open. |

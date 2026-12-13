@@ -13,6 +13,8 @@ If Automation produced no report, check `editor.log` and `console.log`. Read `bu
 
 ## macOS Apple Silicon
 
+The development branch reads the latest entry for each installation in Epic Launcher’s `com.epicgames.eglv2/installations.jsonl`. Only completed Mac engine entries qualify. If `doctor --engine` finds a version but lists UnrealBuildTool or UnrealEditor under `missing`, finish the installation in Epic Launcher before building.
+
 Use arm64 Python 3.11+, UE for Mac, and an Xcode version supported by that engine. Complete Xcode first-launch setup and check that `xcrun metal --version` succeeds. Install Xcode’s Metal Toolchain component if it is missing. Set `--engine` or `UE5_ROOT` to the installation root containing `Engine/`. A numeric `EngineAssociation` must match the engine's major and minor version. Without an explicit root, the CLI checks the Epic Launcher manifest, Unreal's `Install.ini` registry and the default install directory. Use `--engine` if several installations match.
 
 Run these commands from the DevKit checkout. Copy the descriptor and source on the first run and reuse the same disposable host afterwards. Close all Unreal Editor instances first. On macOS, the process check reports editor PIDs, and the isolated run requires all editors to be closed.
