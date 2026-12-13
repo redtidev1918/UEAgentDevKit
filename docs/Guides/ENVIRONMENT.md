@@ -17,6 +17,10 @@ ueagent association
 
 ## macOS Apple Silicon
 
+如果 `doctor` 报告 `Not executable`，先在 Epic Launcher 验证安装，再用 `ls -l` 检查报错文件和磁盘挂载权限。只对已核实来源且缺少执行位的程序恢复用户执行权限。不要递归修改整个引擎。
+
+CLI 会读取 Epic Launcher 的 `com.epicgames.eglv2/installations.jsonl`，按安装 ID 核对最后一条记录，只选已安装完成的 Mac 引擎。若指定 `--engine` 后能看到版本号，但 `missing` 仍列出 UnrealBuildTool 或 UnrealEditor，请先在 Epic Launcher 完成安装。
+
 先完成 Xcode 首次启动配置，并确认 `xcrun metal --version` 可运行。若缺少 Metal Toolchain，请通过 Xcode 安装该组件。
 
 使用 arm64 Python 3.11+、Mac 版 UE 和该引擎版本支持的 Xcode。`--engine` 指向包含 `Engine/` 的安装根目录，也可设置 `UE5_ROOT`。项目的数字 `EngineAssociation` 必须匹配 UE 主次版本。省略引擎路径时会核对 Epic Launcher 清单、Unreal 的 `Install.ini` 安装登记及默认安装目录。匹配到多个安装时用 `--engine` 指定。

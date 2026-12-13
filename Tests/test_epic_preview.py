@@ -198,7 +198,9 @@ def test_default_59_playtest_preset_cannot_mask_missing_mcp(preview_target, tmp_
     assert "endpoint missing" in editor.summarize_report(result)["error"]
 
 
-def test_default_59_scope_and_no_install(preview_target, tmp_path, monkeypatch):
+@pytest.mark.parametrize("platform", ["win32", "darwin"])
+def test_default_59_scope_and_no_install(preview_target, tmp_path, monkeypatch, platform):
+    monkeypatch.setattr("sys.platform", platform)
     project, snapshot, editor, connect = preview_target
     snapshot["editor_pids"] = []
     snapshot["http_candidates"] = []

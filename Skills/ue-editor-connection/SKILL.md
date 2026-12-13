@@ -5,9 +5,11 @@ description: Identify or reuse the Unreal Editor instance and provider for a Blu
 
 # Connect to the intended editor
 
-For a temporary viewport read on Windows UE 5.8.4 or 5.9.0 with Epic MCP and EditorToolset enabled, run `ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose`. Confirm the project, PID, listener and `viewport.verified` before using `viewport.transform`.
+On macOS, run `ueagent doctor` before launching a newly installed engine. Resolve any `Not executable` error for UnrealEditor or ShaderCompileWorker before troubleshooting MCP. Verify the named file and volume permissions first.
 
-For a Blueprint task, select the requested asset directly. On Win64 UE 5.9, include `--capability blueprint --asset /Game/Folder/BP_Name` even when planning with `--dry-run`. Substitute an existing asset. A dry run only describes the route. Recheck ownership on restart and before writing.
+For a temporary viewport read on Windows UE 5.8.4 or 5.9.0, or Apple Silicon UE 5.9.0, with Epic MCP and EditorToolset enabled, run `ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose`. Confirm the project, PID, listener and `viewport.verified` before using `viewport.transform`.
+
+For a Blueprint task, select the requested asset directly. On UE 5.9 with Codex, include `--capability blueprint --asset /Game/Folder/BP_Name` even when planning with `--dry-run`. Substitute an existing asset. A dry run only describes the route. Recheck ownership on restart and before writing.
 
 Use `--no-install` to select an existing provider. A reachable endpoint only establishes transport. Read a known property, graph edge or widget from the requested asset. After editing, compile, save and read back the same value. If behavior changed, exercise its actual game consumer.
 
@@ -28,3 +30,5 @@ For Mac UE 5.8 UmgMcp, use the pinned source build on a disposable SSD host. Ver
 For Mac HTTP fallback, keep the attempted-provider report and the exact live owner. Use `ueagent inspector` with the verified connect report to snapshot a Provider schema.
 
 Check `ueagent doctor --project PROJECT` before first launch from a new checkout. Resolve reported Git LFS asset pointers through the project hygiene skill before connecting. Keep installation, global initialization and content recovery explicit.
+
+On Apple Silicon UE 5.9, treat Epic MCP as experimental. Check the completed engine with `doctor` first. Use `--no-install --no-register` for the first read and verify the matching PID, loopback listener and requested viewport or graph.

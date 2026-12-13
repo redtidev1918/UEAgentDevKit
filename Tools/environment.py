@@ -29,6 +29,7 @@ def find_engine(association, explicit):
         registered = installs["Installations"] if installs.has_section("Installations") else {}
         numeric = re.fullmatch(r"\d+\.\d+", association)
         candidates = set()
+        registered_roots = []
         if numeric:
             app = "UE_" + association
             default = Path("/Users/Shared/Epic Games") / app
@@ -42,11 +43,29 @@ def find_engine(association, explicit):
                         root = Path(location).resolve()
                         if (root / "Engine/Build/Build.version").is_file():
                             candidates.add(root)
+            journal = epic.parent / "com.epicgames.eglv2/installations.jsonl"
+            if journal.is_file():
+                latest = {}
+                for line in journal.read_text(encoding="utf-8-sig").splitlines():
+                    try:
+                        entry = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(entry, dict) and isinstance(entry.get("installationId"), str):
+                        latest[entry["installationId"]] = entry
+                for entry in latest.values():
+                    location = entry.get("dir")
+                    if (entry.get("artifactId") == app and entry.get("platform") == "Mac"
+                            and entry.get("namespace") == "ue" and entry.get("complete") is True
+                            and isinstance(location, str) and Path(location).is_absolute()):
+                        registered_roots.append(Path(location))
         key = association.strip("{}").casefold()
         for identifier, location in registered.items():
             if not Path(location).is_absolute() or (not numeric and identifier.strip("{}").casefold() != key):
                 continue
-            root = Path(location).resolve()
+            registered_roots.append(Path(location))
+        for root in registered_roots:
+            root = root.resolve()
             version = root / "Engine/Build/Build.version"
             if not version.is_file():
                 continue
@@ -122,6 +141,11 @@ def inspect(project, explicit):
         "editor": ("Binaries/Mac/UnrealEditor.app/Contents/MacOS/UnrealEditor" if mac else
                    "Binaries/Win64/UnrealEditor-Cmd.exe")}.items()}
     missing = [p for p in paths.values() if not Path(p).is_file()]
+    if mac:
+        editor = Path(paths["editor"])
+        for tool in (editor, engine / "Binaries/Mac/ShaderCompileWorker"):
+            if tool.is_file() and not os.access(tool, os.X_OK):
+                raise ValueError(f"Not executable: {tool}. Verify the Mac engine installation and volume permissions.")
     git = ["git", "--no-optional-locks", "-C", str(project.parent)]
     revision = None
     if shutil.which("git") and subprocess.run([*git, "rev-parse", "--git-dir"], capture_output=True).returncode == 0:

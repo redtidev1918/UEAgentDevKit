@@ -28,6 +28,24 @@ def test_mac_launcher_reads_mounted_install_and_ignores_stale_rows(tmp_path, mon
     assert environment.find_engine("9.17", None) == engine
 
 
+def test_mac_eglv2_uses_latest_install_state(tmp_path, monkeypatch):
+    monkeypatch.delenv("UE5_ROOT", raising=False)
+    monkeypatch.setattr(environment.Path, "home", lambda: tmp_path)
+    engine = tmp_path / "External SSD/UE_9.17"
+    version = engine / "Engine/Build/Build.version"
+    version.parent.mkdir(parents=True)
+    version.write_text('{"MajorVersion":9,"MinorVersion":17}')
+    journal = tmp_path / "Library/Application Support/com.epicgames.eglv2/installations.jsonl"
+    journal.parent.mkdir(parents=True)
+    entry = dict(installationId="A", artifactId="UE_9.17", platform="Mac", namespace="ue",
+                 dir=str(engine), complete=True)
+    journal.write_text('{}\n' + json.dumps(entry) + '\n{"partial"')
+    assert environment.find_engine("9.17", None) == engine
+    journal.write_text(json.dumps(entry) + "\n" + json.dumps(dict(entry, complete=False)))
+    with pytest.raises(ValueError, match="Supply --engine"):
+        environment.find_engine("9.17", None)
+
+
 def test_mac_registered_engine_matches_version_and_guid(tmp_path, monkeypatch):
     monkeypatch.delenv("UE5_ROOT", raising=False)
     monkeypatch.setattr(environment.Path, "home", lambda: tmp_path)
@@ -40,6 +58,14 @@ def test_mac_registered_engine_matches_version_and_guid(tmp_path, monkeypatch):
     registry.write_text(f"[Installations]\nABCD-5678={engine}\n")
     assert environment.find_engine("9.17", None) == engine
     assert environment.find_engine("{ABCD-5678}", None) == engine
+
+
+def test_mac_project_arguments_preserve_spaces_and_reject_ambiguous_paths():
+    from Tools.provider.scripts.mac_processes import project_arguments
+
+    project = "/Volumes/Test Drive/My Game.uproject"
+    assert project_arguments(["-Project=" + project, "-game"]) == [project]
+    assert project_arguments([project, "-project=Other.uproject"]) == []
 
 
 def test_mac_editor_pid_with_spaces(monkeypatch):
@@ -83,7 +109,15 @@ test "$requested" = yes && test -n "$report_dir" || exit 2
 mkdir -p "$report_dir"
 printf '%s\\n' '{report}' > "$report_dir/index.json"
 ''')
+    editor.chmod(0o644)
+    with pytest.raises(ValueError, match="Not executable: .*UnrealEditor"):
+        environment.inspect(project, engine.parent)
     editor.chmod(0o755)
+    worker = engine / "Binaries/Mac/ShaderCompileWorker"
+    worker.touch()
+    with pytest.raises(ValueError, match="Not executable: .*ShaderCompileWorker"):
+        environment.inspect(project, engine.parent)
+    worker.chmod(0o755)
     artifacts = tmp_path / "Artifacts"
     source = Path(__file__).resolve().parents[1] / "ueagent.py"
     installed = os.getenv("UEAGENT_TEST_CLI")

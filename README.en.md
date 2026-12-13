@@ -80,6 +80,8 @@ Reload your client to get started. For client-specific configuration, plugin set
 
 Audio and video capture on macOS remains experimental. Other UE versions and plugin combinations have not been comprehensively tested. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
 
+On Apple Silicon, `ueagent doctor` recognizes completed Epic Launcher v2 installs and checks execute permissions. Native Automation and Epic MCP viewport reads passed on UE 5.9.0. Named Blueprint reads remain unverified. [Mac setup](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon)
+
 **Win64 UE 5.9.0** · `ueagent connect PROJECT` reads the viewport through Epic MCP. Add `--capability blueprint --asset /Game/Folder/BP_Name` for graph readback. See [setup and diagnostics](docs/en/Guides/MCP.md#win64-ue-59-preview) and [runtime evidence](docs/en/Reference/WINDOWS_RUNTIME_REGRESSION.md).
 
 ## Contributing
