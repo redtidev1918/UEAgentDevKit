@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.1...v0.13.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **mac:** detect Epic Launcher v2 installs and connect to UE 5.9 editor ([90e70ab](https://github.com/redtidev1918/UEAgentDevKit/commit/90e70ab5dc1d7df82a8e067433c2d28931bd0f44))
+
+
+### Documentation
+
+* refresh download page (v0.13.1) ([346fe74](https://github.com/redtidev1918/UEAgentDevKit/commit/346fe74d4cd1f9d5318a99ecd2132ac6077411d6))
+
 ## [0.13.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.0...v0.13.1) (2026-12-12)
 
 
