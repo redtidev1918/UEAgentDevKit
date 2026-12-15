@@ -10,6 +10,10 @@
 
 **本版验收范围。** 候选 `1f43c24` 的 Windows CI 通过。Windows UE 5.9 原生 C++ 测试工程严格验收与离线复核均为 `PASS`，产物身份为 `VERIFIED`。该候选的 macOS CI 因托管运行器容量不足未执行，Apple Silicon 真实 UE 未验证。两项豁免仅限 0.14.1，后续版本恢复常规门槛。
 
+**Later CI on the documentation commit.** The [macOS job on b12f030](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) ran the installed CLI and regression tests successfully. It did not run Unreal Engine.
+
+**后续记录。** 文档提交 `b12f030` 触发的 macOS CI 已通过 CLI 与回归测试，未运行 UE。自 `1f43c24` 起，发版整理仅涉及文档和发布记录。
+
 ## [0.14.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.2...v0.14.0) (2026-12-15)
 
 **0.14.0 validation scope.** Real Unreal Engine builds on Windows x64 and Apple Silicon macOS are waived for this release only. The effective compiler concurrency limit and host behavior under a real UE build remain unverified on both platforms. The cause of the Windows freezes is unresolved. Both CI platforms must pass before publication. See the [release checklist](docs/en/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.md)).

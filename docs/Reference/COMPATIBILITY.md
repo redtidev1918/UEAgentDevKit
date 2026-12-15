@@ -11,6 +11,7 @@
 | [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | 通过，包括自动化测试、制品校验、wheel 与源码包分别安装。 |
 | Windows x64 · UE 5.9.0 | 原生 C++ 小工程 AgentDevTestHost 运行 `DevKit.Observation.ActorLocation`。Editor Automation 使用 NullRHI，严格验收和离线复核均为 `PASS`，清单 `COMPLETE`，产物 `VERIFIED`。未测试渲染画面。 |
 | [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | 候选的两次排队均因托管运行器容量不足而结束，测试步骤未执行。 |
+| [文档提交 b12f030 的 macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | 后续自动触发的 CLI 安装检查和回归测试通过，未运行 UE。 |
 | Apple Silicon 真实 UE | 未验证。本次没有在该平台运行原生构建和 Editor Automation。 |
 
 **两项 macOS 豁免仅适用于 0.14.1。** 后续版本仍需通过常规双平台验收。参阅[必跑清单与产物身份](../Agent/VERIFICATION.md#strict-automation)。

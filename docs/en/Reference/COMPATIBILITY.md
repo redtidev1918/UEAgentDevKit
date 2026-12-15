@@ -11,6 +11,7 @@ This update covers required test completeness and native artifact identity. Rele
 | [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | Passed tests, package checks and separate installations of the wheel and source distribution. |
 | Windows x64 with UE 5.9.0 | The native C++ AgentDevTestHost ran `DevKit.Observation.ActorLocation` under Editor Automation with NullRHI. The live and offline verdicts were `PASS`, with a `COMPLETE` list and `VERIFIED` artifact identity. Rendering was outside this test. |
 | [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | Both attempts for the candidate ended in the queue because hosted runners were unavailable. No test steps ran. |
+| [macOS CI on documentation commit b12f030](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | The subsequent automated run passed installed CLI checks and regression tests. It did not run UE. |
 | Unreal Engine on Apple Silicon | Unverified. No native build or Editor Automation result was collected on this platform. |
 
 **Both macOS checks were waived for 0.14.1 only.** The usual two-platform requirements apply to subsequent releases. See [strict acceptance](../Agent/VERIFICATION.md#strict-automation).
