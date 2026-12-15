@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.14.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.1...v0.14.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **cli:** report the active DevKit version with --version ([#75](https://github.com/redtidev1918/UEAgentDevKit/issues/75)) ([6dac7e7](https://github.com/redtidev1918/UEAgentDevKit/commit/6dac7e7f96069c41e39b6f8ff93db57309c758cc))
+
+
+### Documentation
+
+* distinguish reusable evidence from project acceptance in optional delivery reviews ([fd13102](https://github.com/redtidev1918/UEAgentDevKit/commit/fd13102d00e3d575020e310af7ecc7b6b01c99d2))
+* refresh download page (v0.14.1) ([192903c](https://github.com/redtidev1918/UEAgentDevKit/commit/192903c8354b55184404c906828fc51847e8130e))
+* separate evidence reuse from project acceptance ([812ba2d](https://github.com/redtidev1918/UEAgentDevKit/commit/812ba2dbd461fd9de025f4464fea873f190968b8))
+
 ## [0.14.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.0...v0.14.1) (2026-12-15)
 
 * **Automation.** `run` and `check-report` accept a required list of exact test paths via `--expect-tests`. Strict results separate reported outcomes, completeness and native project module identity. Offline verification uses `--evidence` with the original run directory. Existing selector-only calls retain their original scope.
