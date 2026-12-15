@@ -9,7 +9,7 @@
 | 实施改动 | `ue-development-workflow` | 真实消费者表现出目标变化。 |
 | 读取或编辑资产 | `ue-editor-connection` | 工程、PID、Provider 和指定读回一致。 |
 | 测试或复现缺陷 | `ue-automation-evidence` | 具名测试报告或游戏状态回答了问题。 |
-| 构建、录制或清理 | `ue-project-hygiene` | 输出卷预算与所需恢复检查通过。Windows 构建还须符合[构建护栏](../Guides/HYGIENE.md#windows-构建护栏)。 |
+| 构建、录制或清理 | `ue-project-hygiene` | 输出卷预算与所需恢复检查通过。Windows 和 macOS 构建还须符合[构建护栏](../Guides/HYGIENE.md#build-resources)。 |
 
 ## 安装 Skills
 

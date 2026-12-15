@@ -35,15 +35,16 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 ```text
 usage: ueagent [-h]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
                   ...
 
 UE project inspection, isolated Automation, and offline report validation.
 
 positional arguments:
-  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
+  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
     setup               Inspect dependencies and configure local providers
     association         Inspect the .uproject file association as JSON
+    resources           Plan builds, check load and review interruptions
     uap-lab             Build the pinned UnrealAgentPlayer and exercise a
                         disposable rendered host
     pie                 Run rendered PIE movement and evidence capture in a
@@ -159,8 +160,12 @@ options:
 
 ```text
 usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
-                      [--engine ENGINE] [--test TEST] [--target TARGET]
-                      [--native] [--skip-build] [--editor-arg EDITOR_ARG]
+                      [--engine ENGINE]
+                      [--build-policy {auto,conservative,balanced,performance}]
+                      [--max-actions MAX_ACTIONS]
+                      [--monitor {standard,minimal,off}] [--dry-run]
+                      [--test TEST] [--target TARGET] [--native]
+                      [--skip-build] [--editor-arg EDITOR_ARG]
                       [--timeout TIMEOUT]
 
 options:
@@ -168,6 +173,12 @@ options:
   --project PROJECT
   --profile PROFILE     Read project, engine and Automation defaults from JSON
   --engine ENGINE
+  --build-policy {auto,conservative,balanced,performance}
+  --max-actions MAX_ACTIONS
+                        Per-invocation upper bound, subject to resource policy
+  --monitor {standard,minimal,off}
+                        Resource sampling level
+  --dry-run             Print a read-only JSON plan without invoking UE
   --test TEST
   --target TARGET
   --native              Use UE Automation without the optional MCP provider
@@ -176,6 +187,28 @@ options:
   --editor-arg EDITOR_ARG
                         Extra flag passed to UnrealEditor-Cmd (repeatable)
   --timeout TIMEOUT     Seconds per stage
+```
+
+### `ueagent resources --help`
+
+```text
+usage: ueagent resources [-h]
+                         {plan,build,status,history,hold,acknowledge,wrap} ...
+
+Read-only build plans, single-target compilation and explicit incident review.
+
+positional arguments:
+  {plan,build,status,history,hold,acknowledge,wrap}
+    plan                Preview only
+    build               Build one named UBT target
+    status              Read live tasks and unresolved incidents
+    history             Summarize the most recent 100 tasks
+    hold                Persist a reported freeze without starting UE
+    acknowledge         Resolve one incident without rerunning it
+    wrap                Coordinate a trusted external non-build workflow
+
+options:
+  -h, --help            show this help message and exit
 ```
 
 ### `ueagent check-report --help`
@@ -292,21 +325,31 @@ options:
 ### `ueagent uap-lab --help`
 
 ```text
-usage: ueagent [-h] [--engine ENGINE] [--min-cm MIN_CM] [--video] [--audio]
+usage: ueagent [-h]
+                  [--build-policy {auto,conservative,balanced,performance}]
+                  [--max-actions MAX_ACTIONS]
+                  [--monitor {standard,minimal,off}] [--dry-run]
+                  [--engine ENGINE] [--min-cm MIN_CM] [--video] [--audio]
                   [--standalone-trace]
 
 Build and exercise a pinned UnrealAgentPlayer in a private disposable
 TestHost.
 
 options:
-  -h, --help          show this help message and exit
+  -h, --help            show this help message and exit
+  --build-policy {auto,conservative,balanced,performance}
+  --max-actions MAX_ACTIONS
+                        Per-invocation upper bound, subject to resource policy
+  --monitor {standard,minimal,off}
+                        Resource sampling level
+  --dry-run             Print a read-only JSON plan without invoking UE
   --engine ENGINE
-  --min-cm MIN_CM     Required Pawn displacement
-  --video             Encode a timestamped clip of the PIE game's viewport
-  --audio             Record the PIE master submix and mux it with the game
-                      viewport
-  --standalone-trace  Launch a bounded -game session and collect a CPU/frame
-                      trace
+  --min-cm MIN_CM       Required Pawn displacement
+  --video               Encode a timestamped clip of the PIE game's viewport
+  --audio               Record the PIE master submix and mux it with the game
+                        viewport
+  --standalone-trace    Launch a bounded -game session and collect a CPU/frame
+                        trace
 ```
 
 ### `ueagent record --help`
@@ -468,6 +511,126 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+```
+
+### `ueagent resources plan --help`
+
+```text
+usage: ueagent resources plan [-h] [--engine ENGINE] --target TARGET
+                              [--configuration {Development,Shipping,DebugGame}]
+                              [--peak-gib PEAK_GIB] [--fresh] [--rebuild]
+                              [--purpose {source,learn,feature,ab}]
+                              [--evidence EVIDENCE]
+                              [--build-policy {auto,conservative,balanced,performance}]
+                              [--max-actions MAX_ACTIONS]
+                              [--monitor {standard,minimal,off}] [--dry-run]
+                              project
+
+positional arguments:
+  project
+
+options:
+  -h, --help            show this help message and exit
+  --engine ENGINE
+  --target TARGET
+  --configuration {Development,Shipping,DebugGame}
+  --peak-gib PEAK_GIB
+  --fresh               Treat this workspace as newly isolated
+  --rebuild             Model a cold rebuild without cleaning
+  --purpose {source,learn,feature,ab}
+  --evidence EVIDENCE   Existing trace or executable for review
+  --build-policy {auto,conservative,balanced,performance}
+  --max-actions MAX_ACTIONS
+                        Per-invocation upper bound, subject to resource policy
+  --monitor {standard,minimal,off}
+                        Resource sampling level
+  --dry-run             Print a read-only JSON plan without invoking UE
+```
+
+### `ueagent resources build --help`
+
+```text
+usage: ueagent resources build [-h] [--engine ENGINE] --target TARGET
+                               [--configuration {Development,Shipping,DebugGame}]
+                               [--peak-gib PEAK_GIB] [--fresh]
+                               [--timeout TIMEOUT]
+                               [--build-policy {auto,conservative,balanced,performance}]
+                               [--max-actions MAX_ACTIONS]
+                               [--monitor {standard,minimal,off}] [--dry-run]
+                               project
+
+positional arguments:
+  project
+
+options:
+  -h, --help            show this help message and exit
+  --engine ENGINE
+  --target TARGET
+  --configuration {Development,Shipping,DebugGame}
+  --peak-gib PEAK_GIB
+  --fresh               Treat this workspace as newly isolated
+  --timeout TIMEOUT
+  --build-policy {auto,conservative,balanced,performance}
+  --max-actions MAX_ACTIONS
+                        Per-invocation upper bound, subject to resource policy
+  --monitor {standard,minimal,off}
+                        Resource sampling level
+  --dry-run             Print a read-only JSON plan without invoking UE
+```
+
+### `ueagent resources status --help`
+
+```text
+usage: ueagent resources status [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### `ueagent resources history --help`
+
+```text
+usage: ueagent resources history [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### `ueagent resources hold --help`
+
+```text
+usage: ueagent resources hold [-h]
+
+options:
+  -h, --help  show this help message and exit
+```
+
+### `ueagent resources acknowledge --help`
+
+```text
+usage: ueagent resources acknowledge [-h] --approved id
+
+positional arguments:
+  id
+
+options:
+  -h, --help  show this help message and exit
+  --approved
+```
+
+### `ueagent resources wrap --help`
+
+```text
+usage: ueagent resources wrap [-h] --kind
+                              {shader,cook,gauntlet,pie,obs,render,insights}
+                              ...
+
+positional arguments:
+  command
+
+options:
+  -h, --help            show this help message and exit
+  --kind {shader,cook,gauntlet,pie,obs,render,insights}
 ```
 
 ### `ueagent media record --help`
@@ -818,7 +981,11 @@ options:
 ### `ueagent hygiene package-build --help`
 
 ```text
-usage: ueagent package-build [-h] [--engine ENGINE] [--peak-gib PEAK_GIB]
+usage: ueagent package-build [-h]
+                                [--build-policy {auto,conservative,balanced,performance}]
+                                [--max-actions MAX_ACTIONS]
+                                [--monitor {standard,minimal,off}] [--dry-run]
+                                [--engine ENGINE] [--peak-gib PEAK_GIB]
                                 [--timeout TIMEOUT]
                                 project
 
@@ -826,9 +993,15 @@ positional arguments:
   project
 
 options:
-  -h, --help           show this help message and exit
+  -h, --help            show this help message and exit
+  --build-policy {auto,conservative,balanced,performance}
+  --max-actions MAX_ACTIONS
+                        Per-invocation upper bound, subject to resource policy
+  --monitor {standard,minimal,off}
+                        Resource sampling level
+  --dry-run             Print a read-only JSON plan without invoking UE
   --engine ENGINE
-  --peak-gib PEAK_GIB  Override the policy estimate for this build
+  --peak-gib PEAK_GIB   Override the policy estimate for this build
   --timeout TIMEOUT
 ```
 

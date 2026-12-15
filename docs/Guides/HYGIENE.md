@@ -1,31 +1,46 @@
 # 磁盘预算、缓存与 Git LFS
 
-## Windows 构建护栏
+## 构建资源与异常恢复 {#build-resources}
 
-在启动可能编译的命令前按下列顺序判断。这里的步骤由 Agent 执行，CLI 不会自动限制构建负载。
+0.14.0 增加 Windows 和 macOS 共用的构建计划与中断记录。先确认问题需要哪份证据，再决定是否编译。以下命令只读，不启动 UE。
 
-### 先排除上轮异常
+```sh
+ueagent resources status
+ueagent resources plan MyGame.uproject --target MyGame --fresh --peak-gib 8
+ueagent run --native --project MyGame.uproject --test MyGame.Smoke --dry-run
+ueagent hygiene package-build MyGame.uproject --dry-run
+ueagent resources history
+```
 
-**上轮构建已启动却没有正常结束记录，或用户报告整机冻结时，停止自动重试。** 即使已经重启、卷锁已释放或空间充足，也先保留现场。
+### 上一轮没有正常结束
 
-1. 只读核对 UBT、UAT、UBA 和编译器进程的 PID、命令行及工程归属。对照运行目录的 `commands.jsonl`、`build.log`、UBT/UAT 日志与退出记录，找出最后能确认的阶段。缺少记录时标明未知，不把最后一行当成冻结位置。
-2. 对齐同一时段的 Windows 系统事件，查看存储、资源耗尽、WHEA 和异常关机记录。报告已知证据、未知项和下次只改变的一个变量，例如固定目标和起始缓存状态，只调整并发。无法保持其他条件时注明不可直接比较。
-3. **等用户明确同意恢复**，只做获准的步骤。不要自动结束进程、禁用 UBA、修改全局 UBT 配置、迁移分页文件或删除缓存。
+先看 `active`、`latest`、`consecutive_failures` 和最后阶段。已经启动的构建没有正常结束记录，或用户报告整机冻结时，禁止自动重试。重启或磁盘空间充足都不能解除暂停。
 
-只有确认本次检查在构建启动前就被另一受管写入者的卷锁挡住，且没有上述异常，才可等待锁释放后自动重试原检查。无法确认是否启动时先查日志。
+1. 只读核对 UBT、UAT、UBA 和编译器进程的 PID、启动时间与工程归属。对照 `commands.jsonl`、`build.log`、UBT/UAT 日志、退出记录和同一时段系统事件。Windows 查存储、资源耗尽、WHEA 与异常关机，macOS 查系统日志及内存压力。最后一行日志无法精确定位冻结时刻。
+2. 同一用户的不同工作区通过 SQLite 事务登记任务。进程退出、PID 复用或开机时间变化会触发中断复核。子进程仍在时不能解除；无法确认身份时按未知处理。编译器正常报错记为失败，主动取消或超时单列。启动前仅因另一受管任务持有卷锁而失败，且无其他异常时，才允许等待释放后重试。无法确认是否启动时先查日志。
+3. 若用户报告的冻结发生在未登记的原生构建中，用 `ueagent resources hold` 记录暂停。它写入一条记录，不会杀进程。报告证据、未知项及下次只改变的一个变量，例如目标和初始缓存相同时只改并发。用户明确同意恢复并确认无残留写入后，用 `ueagent resources acknowledge ID --approved` 复核指定记录。此操作不会重跑命令。下次重新规划，先验证一个目标。CI 遇到拦截返回非零，不弹窗，不自动确认。
+4. 保留失败日志、缓存与中间文件。不要自动结束用户进程、改全局 UBT 配置、关 UBA、改分页文件、驱动或 BIOS。多个普通失败需要看编译错误，不能据此断言系统故障。
 
-### 选择最小验证范围
+### 选择工作区和负载
 
-先说清要验证的行为和版本。学 Insights 或读已有 Trace 时直接打开匹配的 `.utrace`。试现有功能或确需新样本时，优先复用匹配的可运行包，注明引擎、源码版本和构建配置。旧包只能说明该包的行为，不能验证新源码。
+- 学习 Insights 优先读已有 Trace。试现有功能优先核对可运行包，随后考虑同版本已验证的独立工作区和受控增量编译。最后才考虑创建隔离副本。`resources plan` 可用 `--purpose learn --evidence sample.utrace` 标出候选。自行核对来源、提交、未提交改动、引擎、插件、配置和内容。候选存在不代表匹配。旧包不能验证新源码，严格 A/B 要对齐输入、起始缓存与采样区间。
+- 隔离前保护原工程与未提交修改。保留实验宿主的输入清单、引擎 Build ID 和构建日志。不要跨引擎搬用 Binaries、硬链接共享可写目录或盲目复制 Intermediate。只在目标目录有限查找预编译头（PCH）和 Makefile。未看到 PCH 按冷构建估算，复用交给 UBT。`--fresh` 声明新副本，计划中的 `--rebuild` 仅模拟重建，不清缓存。
+- 核对 JSON 中的引擎、目标、可用物理内存、进程及各卷剩余空间。探针有 8 秒总时限，取不到的指标标为 `unknown`。缺少关键内存、进程、引擎或卷空间证据会拦截。默认编译峰值估算为 2 GiB，按实情提高 `--peak-gib`。大任务另按每个实际输出卷合计峰值，向上取整后运行 `ueagent hygiene preflight <已有目录> --peak-gib <增量>`。它只判断该卷扣除增量后的空间是否达到硬余量。低于建议值与硬余量的较大值时 `below_target=true`。目录下恰有一个工程描述文件才加载工程预算。空间通过不能证明内存、并发或磁盘负载安全。
 
-确需编译时，独立游戏选 Game，编辑器内的原生自动化选 Editor。一次只构建需要的目标。隔离验证优先复用兼容宿主，不默认新建完整工程或清缓存。预编译头（PCH）和中间产物是否可复用由 UnrealBuildTool（UBT）判断。
+### 执行与观测
 
-### 启动前记录负载
+确认允许编译后，`ueagent resources build MyGame.uproject --target MyGame --build-policy conservative --max-actions 1` 只编一个目标。核对本次实际命令和日志。直接调用 Build.bat、Build.sh、RunUAT、UnrealBuildTool 或生成脚本同样遵守计划与恢复规则。CLI 无法拦截外部命令，不能绕过拒绝结果。
 
-- **只读核对**工程、实际引擎版本、目标与配置。用任务管理器查看当前可用物理内存，逐卷记录中间产物、临时文件和最终输出的位置与剩余空间。结合该目标的既有产物和日志说明预计是冷构建还是增量构建。新目录缺少匹配的 PCH 时按冷构建估算，无法判断时写明原因并保守规划。
-- **逐卷检查空间**。对每个实际输出卷上的已有目录执行 `ueagent hygiene preflight <目录> --peak-gib <预计峰值增量>`，同卷合计并以整数 GiB 向上取整。v0.13.2 只对传入路径所在卷计算「剩余空间 − 预计增量」。结果达到 `reserveGiB` 时 `allowed=true`，低于 `targetFreeGiB` 与硬余量中较大者时 `below_target=true`。仅当所查目录下恰有一个 `.uproject` 时才读取该工程的预算配置。检查其他输出目录时另核对项目要求。通过预检不代表内存、I/O 或并发负载安全。
-- **声明并发上限**。内存紧张且使用外置盘的 Windows 冷构建，建议从**单目标、最多 1 个并行 Action** 开始。编译、Cook、录制和 Insights 分阶段执行，互不重叠。这是此类机器的保守起点，其他机器按实际资源决定。
-- **确认入口能落实计划**。启动前记录本次传给 UBT 的上限或自动策略，启动后从日志核对实际采用的上限，无法确认时标为未知。支持透传的构建入口可用 UBT 参数 `-MaxParallelActions=1`。v0.13.2 的 `ueagent run --native` 可能触发 Editor 编译。该入口不提供 UBT 并发参数。`--editor-arg` 只传给编辑器，`--skip-build` 不跳过原生目标的 UBT 检查。`hygiene package-build` 会连带 Cook。若入口不能保证所需上限或分阶段执行，先停下说明缺口，不按默认并发试跑。
+- 从下文存储配置读取 `buildPolicy`、`maxParallelActions`、`serialTargets`、`allowHeavyOverlap`、`resourceMonitor`、`pressureAction`。本次 `--build-policy`、`--max-actions`、`--monitor` 优先。删除覆盖字段恢复默认值。默认 `auto` 结合内存余量、冷启动、存储、目标数、其他编译与中断决定策略。`balanced` 默认交给 UBT，配置中 0 表示不指定上限。`conservative` 每次一个目标、最多一个 Action。`performance` 须显式选择，两项任务均允许重叠才可能并行，仍须遵守卷锁和高风险降级。`serialTargets` 和 `allowHeavyOverlap` 默认均为 false。
+- UE 5.8 和 5.9 的直接构建使用 `-MaxParallelActions=N`。核对 UBT 的 MaxProcessorCount override 和本地 UBA 执行器记录。请求值和日志报告值分开记录，不能推断每一瞬间的并发数。无动作单列。受限构建缺少证据或不符时阻止后续阶段。BuildCookRun 的 `-ubtargs` 无法保证覆盖 Editor 目标，要求串行或限流时拒绝组合打包与 BuildPlugin。不要把 `--editor-arg` 当 UBT 参数，也不要用 `--skip-build` 跳过原生增量检查。保留 Unity、PCH 与 UBA 默认设置。本地 UBA 执行器、Detour 文件拦截和完全禁用 UBA 是三个不同概念。在核对过的版本中 `-NoUBA` 仍可能保留本地执行器。
+- 受管 Automation、打包、PIE、Scenario、录制等共用任务记录。外部非构建任务可用 `ueagent resources wrap --kind insights -- <程序> <参数>` 登记，也支持 shader、cook、gauntlet、pie、obs、render。仅运行可信命令，包装入口只协调占用。它不限制 UE 内部线程，也不代替构建计划。
+- 账本与轮转采样默认放在 Windows 的 `%LOCALAPPDATA%/UEAgentDevKit/Resources` 或 Mac 的 `~/Library/Logs/UEAgentDevKit/Resources`。历史展示最近 100 项，未解除记录单独保留。受监测编译默认每 5 秒采样，`minimal` 每 15 秒，`off` 关闭周期采样，高风险时拒绝关闭。每次两段各约 512 KiB。结合趋势与持续异常，至少三次且跨越 10 秒才按持续压力处理。默认 `stop` 尝试取消本轮受管进程树并暂停后续工作，`warn` 只告警，高风险强制停止策略。操作系统完全冻结后无法保证运行保护代码。
+
+### Windows 构建护栏
+
+一次匿名案例中，16 GB Windows 主机的工程、引擎和输出在 USB SSD，分页文件位于机械盘。两次 UE 5.9 双目标构建分别有 183、170 个任务，并发上限为 5、6，均在编译阶段整机冻结。历史成功打包复用了游戏 PCH，也出现过存储队列满。并行生成大型 PCH、文件访问和换页压力是待测假设，无法据此归因于引擎、UBA、分页文件或硬件。
+
+这种环境的保守起点是先单独编 Game，最多一个 Action，重新检查资源后才考虑单编 Editor。再单独决定是否 Cook。打包、录制、Insights 分开，不自动升并发。此例不构成所有 16 GB 机器的永久限制。
 
 ## Git 提交前检查
 
@@ -154,7 +169,7 @@ Windows 会探测 `py -3`、`python3` 和 `python`，macOS 会探测 `python3` �
 
 ## 日常开发与发布候选包
 
-在 Windows 上先执行[构建前检查](#windows-构建护栏)。
+在 Windows 和 macOS 上先执行[构建前检查](#build-resources)。
 
 Development 模式默认运行 Scenario 的输入和断言，显式的音视频配置仍然生效。诊断可用 `--mode diagnosis` 和配置中的 `seconds` 采集短片。原生目标通过 UBT 判断哪些源文件需要重编译。保持 DDC、Zen、Cook 和当前目标的 Intermediate 可供 UE 复用。
 
@@ -165,13 +180,13 @@ Development 模式默认运行 Scenario 的输入和断言，显式的音视频�
 1. 执行 `ueagent hygiene package-build MyGame.uproject`。在返回的 stage 中测试候选程序。查询状态用 `ueagent hygiene package-status MyGame.uproject`。
 2. 验收人将候选 ID、实际检查和结果写入 JSON，例如 `{"candidate":"<id>","status":"PASS","check":"双端实机进入同一会话"}`。仅在重建输入已核实时添加 `"rebuildVerified":true`。
 3. 执行 `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`。可加 `--pin` 固定里程碑。默认 `keepPlayablePackages` 为 1。验收后先原子更新 current，再按文件清单回收可重建的旧包和已登记日志。
-4. 异常中断时先按[构建护栏](#windows-构建护栏)只读排查。确认构建已结束且决定放弃该候选后，核对生命周期、日志和 current，再用 `ueagent hygiene package-reject MyGame.uproject <id>` 结束该候选，保留失败现场。工程源码、插件依赖、Git/LFS 和既有外部交付目录由原工程管理。
+4. 异常中断时先按[构建护栏](#build-resources)只读排查。确认构建已结束且决定放弃该候选后，核对生命周期、日志和 current，再用 `ueagent hygiene package-reject MyGame.uproject <id>` 结束该候选，保留失败现场。工程源码、插件依赖、Git/LFS 和既有外部交付目录由原工程管理。
 
 在 macOS 上，同样的候选包命令面向 Apple Silicon。返回值中的 `launcher` 指向 app 包内的可执行文件。将 `UEAGENT_ARTIFACTS` 与 `TMPDIR` 设到移动 SSD。打包默认使用产物目录下的缓存，也可通过现有的 `UE-ZenDataPath` 与 `UE-LocalDataCachePath` 覆盖。先运行暂存游戏，再接受候选包。Mac 回收符合策略的旧候选包前检查清单归属和打开的文件，移出启动路径后再次验证。
 
 macOS 的 `hygiene plan`、`archive`、`verify` 和 `restore` 沿用归属清单、哈希及归档对象。恢复时保护目的位置的现有文件。Mac 手动释放要求批准计划哈希、已验成片和归档恢复、无活动写入者及原文件身份。仍有进程打开文件时拒绝释放。日志或旧包保留检查超时，延后旧数据的清理。跨卷迁移可先用 `hygiene volumes` 核对卷，再用 `hygiene migration SOURCE COPY` 核对复制后的文件路径及 SHA-256。
 
-UBT 的文本日志使用 `-Log=`。UE 5.8 安装版在读取该参数之前轮转共享的 UBA trace。UAT 使用子进程的 `uebp_LogFolder` 和 `uebp_FinalLogFolder`，目标必须是本次运行独占的目录，因为 UAT 启动时可能清空它。Win32 32/33 提示共享或锁冲突，先核对活跃写入者。Win32 5 表示当前执行身份的访问被拒绝。用同一身份检查命名文件的删除访问权、父目录策略和对应时段的安全事件；恢复前遵循[构建护栏](#windows-构建护栏)。日志初始化阶段的失败应归为构建环境故障。
+UBT 的文本日志使用 `-Log=`。UE 5.8 安装版在读取该参数之前轮转共享的 UBA trace。UAT 使用子进程的 `uebp_LogFolder` 和 `uebp_FinalLogFolder`，目标必须是本次运行独占的目录，因为 UAT 启动时可能清空它。Win32 32/33 提示共享或锁冲突，先核对活跃写入者。Win32 5 表示当前执行身份的访问被拒绝。用同一身份检查命名文件的删除访问权、父目录策略和对应时段的安全事件；恢复前遵循[构建护栏](#build-resources)。日志初始化阶段的失败应归为构建环境故障。
 
 
 ```powershell

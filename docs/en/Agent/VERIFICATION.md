@@ -1,6 +1,6 @@
 # Tool side effects and verification
 
-Before Windows verification, use the [Windows build guardrails](../Guides/HYGIENE.md#windows-build-guardrails) to decide whether compilation is needed. After an interrupted build or a reported system freeze, investigate read-only and wait for explicit user approval to resume.
+Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. After an interrupted build or a reported system freeze, investigate read-only and wait for explicit user approval to resume.
 
 ## Two-editor target isolation
 

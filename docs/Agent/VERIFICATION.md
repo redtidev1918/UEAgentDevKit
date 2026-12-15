@@ -1,6 +1,6 @@
 # 工具副作用与验收契约
 
-Windows 验证前先按[Windows 构建护栏](../Guides/HYGIENE.md#windows-构建护栏)判断是否需要编译。上轮异常中断或用户报告整机冻结时，先只读排查，等待用户明确同意恢复。
+Windows 和 macOS 验证前先按[构建资源检查](../Guides/HYGIENE.md#build-resources)判断是否需要编译。上轮异常中断或用户报告整机冻结时，先只读排查，等待用户明确同意恢复。
 
 ## 双编辑器目标隔离
 

@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-The core wheel depends on the MCP Python SDK. Provider activation, native game builds, graphics capture and external diagnostics have separate requirements. [Current support matrix](docs/en/Reference/COMPATIBILITY.md)
+The core wheel depends on the MCP Python SDK and [psutil](https://github.com/giampaolo/psutil) for host and process measurements on Windows and macOS. Provider activation, native game builds, graphics capture and external diagnostics have separate requirements. [Current support matrix](docs/en/Reference/COMPATIBILITY.md)
 
 | Distribution | Component and terms |
 | --- | --- |

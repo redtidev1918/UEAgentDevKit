@@ -4,7 +4,7 @@
 
 在 macOS（Apple Silicon UE 5.8.4）上，用 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 保存实际 Provider 工具清单（历史实测读到 31 个 Monolith 工具；可选 Inspector 包可能提示 Node 版本建议）。
 
-在 Windows 上先按[Windows 构建护栏](HYGIENE.md#windows-构建护栏)选择已有 Trace、可运行包或必要的编译目标。若上轮构建异常中断或整机冻结，先按该节只读排查，暂停以下复现步骤。
+在 Windows 和 macOS 上先按[构建资源检查](HYGIENE.md#build-resources)选择已有 Trace、可运行包或必要的编译目标。若上轮构建异常中断或整机冻结，先按该节只读排查，暂停以下复现步骤。
 
 ## 按问题选择诊断方法
 

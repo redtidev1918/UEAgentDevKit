@@ -5,7 +5,7 @@ description: Select a focused native Automation or PIE check for a change and co
 
 # Verify the change
 
-Before Windows verification, read the [Windows build guardrails](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#windows-build-guardrails) in `docs/en/Guides/HYGIENE.md` or the installed `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Native verification can trigger compilation. If a build lacks a normal completion record or the user reports a freeze, investigate read-only and wait for explicit approval to resume.
+Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
 
 In Development, run `ueagent run --native --project MyGame.uproject --test MyGame.Smoke` with the game's exact test name or dot-separated group and editor flags. UBT chooses the incremental actions. For rendered input and game assertions use `ueagent scenario MyGame.uproject --profile playtest.json`. Select `--mode diagnosis` when the question needs media and the profile specifies a capture duration.
 

@@ -55,7 +55,21 @@ def summarize_doctor(env):
 
 
 def execute(args):
-    project = args.project.resolve()
+    from Tools.Hygiene import build_policy, jobs, resources
+    project = args.project.resolve(strict=True)
+    target = args.target or project.stem + "Editor"
+    plan = build_policy.plan(project, args.engine, args, "automation", {target: "Development"})
+    if getattr(args, "dry_run", False):
+        return resources.preview(plan)
+    build_policy.require(plan)
+    with jobs.Job("automation", project, plan) as job:
+        code = _execute(args, project, plan, job)
+        job.update(exit=code)
+        return code
+
+
+def _execute(args, project, plan, job):
+    from Tools.Hygiene import resources, build_watch, jobs
     from Tools.Hygiene.lfs import require_assets
     require_assets(project)
     mac = sys.platform == "darwin"
@@ -65,8 +79,10 @@ def execute(args):
     from Tools.Hygiene.lifecycle import begin, finish, budget
     begin(folder, project, "automation", {"argv":sys.argv[1:],"engine":str(args.engine) if args.engine else None})
     print(folder, flush=True)
+    write(folder / "resource-plan.json", plan)
     test = args.test
     result = dict(status="ERROR", test=test, scope="Editor Automation / NullRHI")
+    result["resource_job"] = job.row["id"]
     write(folder / "manifest.json", dict(project=str(project), expected=test, seed=None,
           utc=datetime.now(timezone.utc).isoformat(), invocation=sys.argv[1:]))
     commands = folder / "commands.jsonl"
@@ -77,20 +93,18 @@ def execute(args):
         options = {"start_new_session": True} if mac else {"creationflags": subprocess.CREATE_NO_WINDOW}
         return subprocess.Popen(argv, stdout=output, stderr=subprocess.STDOUT, **options)
 
-    def stop(process, build=False):
+    def stop(process):
         if process.poll() is None:
             if mac:
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
-            elif build:
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
             else:
                 process.kill()
-            process.wait(10 if build else None)
+            process.wait()
 
-    from Tools.Hygiene.storage import VolumeBudget
+    from Tools.Hygiene.storage import VolumeBudget, build_logs
     monitor = None
     try:
         monitor = VolumeBudget(project, folder)
@@ -120,27 +134,19 @@ def execute(args):
             raise ValueError("Unsupported Windows batch path character")
         result["build"] = "incremental UBT" if build_required else "content-only native automation"
         if build_required:
-            build = [env["paths"]["build"], target, "Mac" if mac else "Win64", "Development",
-                     f"-Project={project}", "-WaitMutex"]
-            if mac:
-                build.insert(0, "/bin/bash")
-            engine_dir = Path(env["engine"]) / "Engine"
-            from Tools.Hygiene.storage import build_logs
-            native_logs = build_logs(folder, engine_dir)
-            build.append(f"-Log={native_logs / 'UBT.log'}")
-            runtimes = list((engine_dir / "Binaries/ThirdParty/DotNet").glob("*/win-x64/dotnet.exe"))
-            if not mac and len(runtimes) == 1 and (engine_dir / "Build/InstalledBuild.txt").exists():
-                build[:1] = [str(runtimes[0]), env["paths"]["ubt"]]
-            if args.native or (project == HOST and (Path(env["engine"]) / "Engine/Build/InstalledBuild.txt").exists()):
-                build.append("-NoHotReloadFromIDE")
-            with (folder / "build.log").open("wb") as log:
+            if env["version"] != plan["host"]["version"]:
+                raise ValueError("Engine changed after resource planning")
+            logs = build_logs(folder, Path(env["engine"]) / "Engine")
+            build = resources.build_args(env, project, target, "Development", logs / "UBT.log", plan)
+            path = folder / "build.log"
+            with path.open("wb") as log:
                 build_proc = start(build, log)
-                try:
-                    result["build_exit"] = monitor.wait(build_proc, args.timeout)
-                finally:
-                    stop(build_proc, build=True)
+                result["build_exit"] = build_watch.supervise(job, plan, path, build_proc, monitor, args.timeout)
+                result["concurrency"] = job.row["verification"]
             if result["build_exit"]:
                 raise ValueError("Build failed; inspect build.log")
+        if any(row.get("hold") for row in jobs.status()["active"]):
+            raise ValueError("Incident recorded during build. Automation withheld")
         engine_log = folder / "editor.log"
         report_dir = folder / "Automation"
         extra_args = list(getattr(args, "editor_arg", None) or [])
@@ -158,6 +164,7 @@ def execute(args):
             proc = start(argv, output)
             deadline = time.monotonic() + args.timeout
             try:
+                job.running(proc, stage="automation")
                 while not args.native and proc.poll() is None and time.monotonic() < deadline:
                     monitor.check()
                     if engine_log.exists() and f"Starting MCP server on port {port}" in engine_log.read_text(errors="replace"):
@@ -191,10 +198,16 @@ def execute(args):
             result.update(status="ERROR", error="Editor exit or MCP discovery failed")
         if not index.exists():
             result["detail"] = "No Automation/index.json; inspect editor.log"
+    except (jobs.Unsafe, subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+        write(folder / "result.json", dict(result, status="ERROR", error=str(error)))
+        finish(folder, "ERROR", detail=type(error).__name__)
+        raise
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         result.update(status="ERROR", error=str(error))
+    finally:
+        if monitor:
+            monitor.close()
     if monitor:
-        monitor.close()
         result["minimum_sampled_free_bytes"] = monitor.minimum
         result["storage"] = monitor.measurements()
     write(folder / "result.json", result)
@@ -212,6 +225,26 @@ def execute(args):
 
 
 def main():
+    from Tools.Hygiene import jobs, resources
+    action = sys.argv[1:2]
+    if action == ["resources"]:
+        return resources.main(sys.argv[2:])
+    heavy = action and (action[0] in ("pie", "scenario", "verify-animation", "record") or
+                        action == ["media"] and sys.argv[2:3] in (["window"], ["record"], ["compare-video"]))
+    if heavy and not set(sys.argv[2:]).intersection({"-h", "--help", "--dry-run"}):
+        try:
+            with jobs.Job(action[0]) as job:
+                job.running()
+                code = dispatch()
+                job.update(exit=code)
+                return code
+        except (OSError, ValueError) as exc:
+            print(json.dumps(dict(status="ERROR", error=str(exc))))
+            return 1
+    return dispatch()
+
+
+def dispatch():
     action = sys.argv[1:2]
     commands = {"connect": "connect_editor", "pie": "pie_behavior", "pie-lab": "make_pie_lab",
                 "timeline": "timeline", "compare": "compare_behavior", "mux": "mux", "record": "record",
@@ -237,7 +270,11 @@ def main():
     if sys.argv[1:2] == ["uap-lab"]:
         from Tools.uap_lab import main as uap_lab
         del sys.argv[1]
-        return uap_lab()
+        try:
+            return uap_lab()
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(json.dumps(dict(status="ERROR", error=str(error))))
+            return 1
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="action", required=True)
     setup = subs.add_parser("setup", help="Inspect dependencies and configure local providers")
@@ -254,6 +291,7 @@ def main():
     modes.add_argument("--wizard", action="store_true", help="Open the interactive diagnosis and repair wizard")
     modes.add_argument("--launcher-reports-error", action="store_true",
                              help="Record that Epic still shows the file association warning")
+    subs.add_parser("resources", help="Plan builds, check load and review interruptions")
     subs.add_parser("uap-lab", help="Build the pinned UnrealAgentPlayer and exercise a disposable rendered host")
     for action in ("inspector", "windows", "media", "hygiene"):
         subs.add_parser(action)
@@ -271,6 +309,8 @@ def main():
             discovery.add_argument("--mcp-url", help="List tools at an explicit loopback endpoint")
             sub.add_argument("--verbose", action="store_true", help="Print full environment JSON instead of a concise summary")
         if name == "run":
+            from Tools.Hygiene.build_policy import options
+            options(sub)
             sub.add_argument("--test")
             sub.add_argument("--target")
             sub.add_argument("--native", action="store_true", help="Use UE Automation without the optional MCP provider")

@@ -8,9 +8,10 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
-COMMANDS = ((), *((name,) for name in ("setup", "connect", "association", "doctor", "run",
+COMMANDS = ((), *((name,) for name in ("setup", "connect", "association", "doctor", "run", "resources",
     "check-report", "pie-lab", "pie", "scenario", "verify-animation", "uap-lab", "record", "mux", "media", "timeline", "compare",
     "inspector", "windows", "pck", "hygiene")),
+    *(("resources", name) for name in ("plan", "build", "status", "history", "hold", "acknowledge", "wrap")),
     *(("media", name) for name in ("record", "compare", "check-frames", "windows", "window", "analyze", "compare-video")))
 HYGIENE = (
     "preflight", "volumes", "menu", "discover", "audit", "lfs-audit", "dedup",

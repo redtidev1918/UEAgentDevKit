@@ -5,7 +5,7 @@ description: Choose the next implementation and acceptance check when changing g
 
 # Deliver a gameplay change
 
-Before planning a Windows build, follow the [Windows build guardrails](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#windows-build-guardrails) in `docs/en/Guides/HYGIENE.md` or the installed `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Check whether a matching package or trace answers the question before creating a new host. After an interrupted build or system freeze, stop for read-only investigation and explicit approval to resume.
+Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
 
 Read the game's handoff and find the actual .uproject, map and consumer. On first use, run `ueagent doctor --project MyGame.uproject` and compare the resolved project and engine with the intended build. Reuse that identity until the environment changes.
 

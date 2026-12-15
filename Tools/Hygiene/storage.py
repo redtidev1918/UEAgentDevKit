@@ -45,7 +45,9 @@ def build_logs(run, engine):
 
 DEFAULTS = {"reserveGiB": 20, "targetFreeGiB": 50, "recordByDefault": False,
             "keepPlayablePackages": 1, "reuseCompatibleLabs": True, "autoPruneOwnedScratch": True,
-            "keepSuccessfulLogs": 2, "packagePeakGiB": 30}
+            "keepSuccessfulLogs": 2, "packagePeakGiB": 30,
+            "buildPolicy": "auto", "maxParallelActions": 0, "resourceMonitor": "standard",
+            "pressureAction": "stop", "allowHeavyOverlap": False, "serialTargets": False}
 
 
 def policy(project=None):

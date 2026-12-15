@@ -5,7 +5,9 @@ description: Plan Windows UE builds, assess cold builds and interrupted runs, an
 
 # Protect project inputs and evidence
 
-Before a Windows build or package, read the [Windows build guardrails](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#windows-build-guardrails) in `docs/en/Guides/HYGIENE.md` or the matching installed manual at `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Check for an interrupted build or reported freeze first. In either case, limit work to read-only checks until the user explicitly approves resuming. For a cold build on a memory-constrained PC with external storage, plan one target and one action at a time, even if the disk check passes.
+Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
+
+For a constrained cold build use one target and one action at a time. Check actual executor evidence. A successful disk check alone cannot authorize the workload.
 
 Use the same named PIE lab for matching inputs. For a release use `ueagent hygiene package-build MyGame.uproject` and test the returned candidate stage. Promote its ID only after checking the actual executable. Pin irreplaceable builds. A Win32 5 trace preflight failure needs a check of that file's effective delete access. A sharing violation needs a check of active writers.
 

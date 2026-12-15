@@ -1,31 +1,46 @@
 # Storage budgets, caches and Git LFS
 
-## Windows build guardrails
+## Build resources
 
-Apply these checks before any command that could compile code. The agent follows this procedure. The CLI does not enforce a build load limit.
+Version 0.14.0 adds shared planning and incident records for Windows and macOS. Decide what evidence is needed before compiling. These read-only examples do not start UE.
 
-### Check the previous run first
+```sh
+ueagent resources status
+ueagent resources plan MyGame.uproject --target MyGame --fresh --peak-gib 8
+ueagent run --native --project MyGame.uproject --test MyGame.Smoke --dry-run
+ueagent hygiene package-build MyGame.uproject --dry-run
+ueagent resources history
+```
 
-**Do not retry automatically if a build started without a normal completion record or the user reports a system freeze.** Preserve the evidence even after a reboot, lock release or successful disk check.
+### Review an unfinished build
 
-1. Inspect remaining UBT, UAT, UBA and compiler processes without changing them. Match PIDs and command lines to the project. Compare the run's `commands.jsonl`, `build.log`, UBT/UAT logs and exit records. Identify the last confirmed stage and any missing evidence. The last log line cannot pinpoint a freeze.
-2. Check Windows System events around that time for storage issues, resource exhaustion, WHEA reports and unexpected shutdowns. Summarize the evidence, unknowns and one proposed change. For example, vary only concurrency while holding the target and initial cache state fixed. Flag any differences that prevent a direct comparison.
-3. **Wait for explicit user approval to resume** and stay within the approved scope. Do not automatically kill processes, disable UBA, edit global UBT settings, move the page file or clear caches.
+Check `active`, `latest`, `consecutive_failures` and the last stage. Never retry automatically after a started build lacks a normal completion record or a user reports a freeze. Rebooting and passing a disk check do not lift the hold.
 
-Only wait for a lock and automatically retry the same check if another managed writer demonstrably blocked it **before the build started** and neither incident condition applies. If startup is uncertain, inspect the logs first.
+1. Inspect UBT, UAT, UBA and compiler PIDs, creation times and project ownership without changing them. Compare `commands.jsonl`, `build.log`, UBT/UAT logs, exit records and system events for the same interval. Review Windows storage, exhaustion, WHEA and shutdown events or Mac system logs and memory pressure. The last log line cannot pinpoint a freeze.
+2. SQLite transactions coordinate workspaces for the same user. Check for a lost owner, PID reuse or a changed boot time. A live child prevents clearance. Treat unverifiable identity as unknown. Compiler errors, cancellation and timeout have separate records. Wait and retry a managed volume lock only when it demonstrably blocked startup and neither incident condition applies. Investigate ambiguous starts first.
+3. For an untracked native freeze, `ueagent resources hold` writes a hold without killing processes. Summarize evidence, unknowns and one proposed change. For example, change concurrency alone with matching targets and cache state. After explicit user approval and confirmation that writers have stopped, run `ueagent resources acknowledge ID --approved` for that record. It never replays a command. Reassess before a single-target build. CI returns nonzero on refusal without prompting or self-approval.
+4. Preserve logs, caches and intermediates. Never automatically kill user processes, edit global UBT settings, disable UBA, move the page file or change drivers or firmware. Repeated compiler errors alone do not establish system failure.
 
-### Choose the smallest check
+### Workspace and load
 
-State which behavior and revision need verification. For an Insights lesson or trace review, open a suitable existing `.utrace`. To try an existing feature or collect a new sample, prefer a matching runnable package. Record the engine, revision and configuration. An older package can demonstrate its own behavior only. It cannot validate newer source.
+- Prefer a suitable trace for an Insights lesson. Try a matching package for an existing feature, then a verified isolated workspace, incremental compilation and finally a fresh copy. Use `resources plan` with `--purpose learn --evidence sample.utrace` to identify a candidate. Check provenance, revision, local edits, engine, plugins, configuration and content. Existence alone cannot establish a match. Older packages cannot validate newer source. Match inputs, cache state and capture intervals for strict A/B work.
+- Protect the original project and uncommitted work. Keep the lab input manifest, engine Build ID and logs. Avoid cross-version binaries, hard-linked writable trees and blind Intermediate copies. Bounded target directory checks look for precompiled headers (PCHs) and Makefiles. Plan for a cold build if no matching PCH is seen. UBT decides reuse. Mark new labs with `--fresh`. Planning with `--rebuild` models cold work without cleaning.
+- Check engine, targets, available RAM, processes and free space by volume in the JSON. The host probe has an eight-second timeout. Unavailable metrics are `unknown`. Missing critical memory, process, engine or disk-space evidence blocks execution. The default compilation estimate is 2 GiB. Adjust `--peak-gib` as needed. For large work, also total peak growth on each output volume, round up and run `ueagent hygiene preflight <existing-directory> --peak-gib <estimate>`. It checks free space minus that estimate against the reserve on the supplied volume only. Below the greater of target and reserve it reports `below_target=true`. Project overrides load only when that directory directly contains exactly one project descriptor. Passing says nothing about memory, concurrency or I/O safety.
 
-If compilation is necessary, select Game for a standalone game or Editor for native Editor Automation. Build only the required target. Reuse a compatible isolated host when possible. Avoid creating a full project copy or clearing caches by default. Let UnrealBuildTool (UBT) decide whether precompiled headers (PCHs) and intermediates are reusable.
+### Execution and monitoring
 
-### Record the load before launch
+Once approved, `ueagent resources build MyGame.uproject --target MyGame --build-policy conservative --max-actions 1` compiles one target. Verify the actual command and logs. Apply the same planning and recovery rules to Build.bat, Build.sh, RunUAT, UnrealBuildTool and generated scripts. The CLI cannot intercept arbitrary native commands. Never bypass a blocked plan.
 
-- **Inspect without changing state.** Verify the project, resolved engine version, target and configuration. Read available physical memory in Task Manager. Record paths and free space by volume for intermediates, temporary files and final output. Use target artifacts and logs to explain whether you expect a cold or incremental build. Budget a fresh directory without matching PCHs as cold. Record uncertainty and plan conservatively.
-- **Check disk space per volume.** Run `ueagent hygiene preflight <directory> --peak-gib <estimate>` on an existing directory on each output volume. Combine peak growth on that volume and round up to whole GiB. In v0.13.2, preflight subtracts estimated growth from free space on the supplied volume only. It sets `allowed=true` at or above `reserveGiB` and `below_target=true` below the larger of `targetFreeGiB` and the reserve. Project overrides load only when the checked directory directly contains exactly one `.uproject`. Check project requirements separately. Passing says nothing about available RAM, I/O pressure or safe concurrency.
-- **Choose an action limit.** For a cold Windows build with limited memory and external storage, start with **one target and at most one parallel action**. Keep compilation, cooking, recording and Insights in separate stages without overlap. This conservative starting point depends on the machine and workload.
-- **Verify the entry point.** Record the cap or automatic policy supplied to UBT before launch. Check the effective limit in the build log and report it as unknown if unconfirmed. Use UBT's `-MaxParallelActions=1` only where the build entry point forwards it. In v0.13.2, `ueagent run --native` can build an Editor target and exposes no UBT concurrency option. Only the editor receives `--editor-arg`, and `--skip-build` still checks native targets through UBT. `hygiene package-build` also cooks. If the entry point cannot honor the required limit or separate the stages, stop and report the gap before starting a default build.
+- The storage files below accept `buildPolicy`, `maxParallelActions`, `serialTargets`, `allowHeavyOverlap`, `resourceMonitor` and `pressureAction`. Per-command `--build-policy`, `--max-actions` and `--monitor` take priority. Remove overrides to restore defaults. Default `auto` considers headroom, cold work, storage, target count, competing compilers and interruptions. Balanced mode normally delegates to UBT. A stored limit of 0 means automatic. Conservative mode uses one target and one action at a time. Performance mode requires explicit selection. Both jobs must opt in to overlap. Risk limits and volume locks still apply. Both Boolean settings default to false.
+- Direct UE 5.8 and 5.9 builds support `-MaxParallelActions=N`. Check the MaxProcessorCount override and local UBA executor messages. A requested cap and an executor-reported limit are distinct from instantaneous process counts. No work is recorded separately. Missing or conflicting cap evidence blocks later stages. BuildCookRun's `-ubtargs` cannot guarantee coverage of the Editor target. Combined packaging and BuildPlugin refuse policies requiring serialization or an explicit cap. Only the editor receives `--editor-arg`. Native UBT checks still apply with `--skip-build`. Leave Unity, PCH and UBA defaults intact. Local UBA execution, Detour file interception and complete UBA disablement differ. In the inspected versions `-NoUBA` can retain the local executor.
+- Managed Automation, packaging, PIE, Scenario and recording share job records. Coordinate trusted external non-build programs with `ueagent resources wrap --kind insights -- <executable> <args>`. Other kinds include shader, cook, gauntlet, pie, obs and render. This wrapper coordinates occupancy only. It does not limit internal threads or replace a build plan.
+- The ledger and rotating samples live under `%LOCALAPPDATA%/UEAgentDevKit/Resources` on Windows or `~/Library/Logs/UEAgentDevKit/Resources` on Mac. History shows the latest 100 jobs. Outstanding holds remain visible separately. Monitored builds sample every 5 seconds by default, every 15 with `minimal`. High-risk plans refuse `off`. Each job keeps two segments of about 512 KiB each. Review trends and sustained pressure over at least three observations spanning ten seconds. Default `stop` attempts to cancel the managed process tree and withholds later stages. High risk overrides `warn`. No protection code can be guaranteed to run once the OS freezes.
+
+### Windows build guardrails
+
+In one anonymized case, a 16 GB Windows host used an external USB SSD for the engine, project and output, with a page file on a hard drive. Two UE 5.9 dual-target builds froze the machine during compilation with 183 and 170 actions and limits of 5 and 6. A successful run reused Game PCHs and also saw a full storage queue. Parallel PCH generation, file access and paging pressure remain hypotheses. No specific engine, executor, paging or hardware fault was established.
+
+For that workload start with Game alone and one action, recheck resources before Editor and decide separately whether to cook. Separate packaging, recording and Insights. Do not raise concurrency automatically. This example does not permanently limit all 16 GB machines.
 
 ## Git pre-commit check
 
@@ -129,7 +144,7 @@ The following anonymized record summarizes an exFAT-to-NTFS conversion of a port
 
 ## Development runs and release candidates
 
-On Windows, apply the [build guardrails](#windows-build-guardrails) first.
+On Windows and macOS, apply the [build guardrails](#build-resources) first.
 
 Development scenarios run inputs and assertions by default. Explicit audio and video settings still apply. Select `--mode diagnosis` and specify `seconds` for a short capture. UBT checks dependencies on every native target run. Keep DDC, Zen, Cook and active-target intermediates available to UE.
 
@@ -140,13 +155,13 @@ Use a flat JSON object in `%LOCALAPPDATA%/UEAgentDevKit/storage.json` for machin
 1. Run `ueagent hygiene package-build MyGame.uproject` and test the executable in the returned stage. Inspect `ueagent hygiene package-status MyGame.uproject` for the candidate and current IDs.
 2. Record the candidate ID and the actual acceptance check in JSON, for example `{"candidate":"<id>","status":"PASS","check":"Both clients entered the same session"}`. Add `"rebuildVerified":true` only after checking rebuild inputs.
 3. Run `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`. Use `--pin` for a milestone. The default `keepPlayablePackages` is one. Promotion commits the current pointer before retiring registered files and logs of reproducible older stages.
-4. After an interruption, follow the [build guardrails](#windows-build-guardrails) for read-only investigation. Once the build has ended and you decide to dismiss the candidate, inspect its lifecycle, logs and current ID. Run `ueagent hygiene package-reject MyGame.uproject <id>` to dismiss the candidate and retain the incident. Source, plugin dependencies, Git/LFS and external deliveries stay under project ownership.
+4. After an interruption, follow the [build guardrails](#build-resources) for read-only investigation. Once the build has ended and you decide to dismiss the candidate, inspect its lifecycle, logs and current ID. Run `ueagent hygiene package-reject MyGame.uproject <id>` to dismiss the candidate and retain the incident. Source, plugin dependencies, Git/LFS and external deliveries stay under project ownership.
 
 On macOS, the same candidate commands target Apple Silicon and use the returned `launcher` inside the staged app. Set `UEAGENT_ARTIFACTS` and `TMPDIR` to SSD directories. Mac packaging uses SSD cache folders below the artifact directory by default. The existing `UE-ZenDataPath` and `UE-LocalDataCachePath` environment values override those locations. Test the staged game before promotion. Mac retirement checks manifest ownership and open files before moving the old stage out of its launch path and validating it again.
 
 On macOS, `hygiene plan`, `archive`, `verify` and `restore` use the same owned-run hashes and archive objects. Restore publishes without replacing an existing file. Mac scratch release requires the approved plan digest, a decoded and hash-verified run, a verified archive restore, an idle writer check and the original file identity. An open reader or writer blocks release. A retention check timeout defers cleanup. For cross-volume migrations, check volume identity with `hygiene volumes` and verify the copied tree and SHA-256 with `hygiene migration SOURCE COPY`.
 
-UBT text logs accept `-Log=`. Installed UE 5.8 rotates its shared UBA trace before parsing that argument. UAT accepts child environment variables `uebp_LogFolder` and `uebp_FinalLogFolder`. Use a fresh run-owned directory because UAT can clear its log folder at startup. Win32 32/33 indicates a sharing or lock conflict. Identify active writers. For Win32 5, inspect effective delete access on the named file, parent directory policy and security events at the time of failure. Follow the [build guardrails](#windows-build-guardrails) before resuming. Record a log initialization failure as a build environment failure.
+UBT text logs accept `-Log=`. Installed UE 5.8 rotates its shared UBA trace before parsing that argument. UAT accepts child environment variables `uebp_LogFolder` and `uebp_FinalLogFolder`. Use a fresh run-owned directory because UAT can clear its log folder at startup. Win32 32/33 indicates a sharing or lock conflict. Identify active writers. For Win32 5, inspect effective delete access on the named file, parent directory policy and security events at the time of failure. Follow the [build guardrails](#build-resources) before resuming. Record a log initialization failure as a build environment failure.
 
 
 ```powershell

@@ -43,6 +43,9 @@ def test_installer_checks_build_and_publishes_pinned_package(tmp_path, monkeypat
 
 def test_mac_source_install_checks_mac_modules_and_engine_build(tmp_path, monkeypatch):
     import Tools.Hygiene.lifecycle
+    from Tools.Hygiene import build_policy, jobs
+    monkeypatch.setattr(jobs, "root", lambda: tmp_path / "jobs")
+    monkeypatch.setattr(build_policy, "plan", lambda *a: {"allowed": True})
 
     monkeypatch.setattr(provider_install.sys, "platform", "darwin")
     monkeypatch.setattr(Tools.Hygiene.lifecycle, "space_budget", lambda *_: {"allowed": True})

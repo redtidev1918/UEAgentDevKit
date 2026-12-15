@@ -55,3 +55,14 @@ Git LFS readiness and explicit recovery are available on Windows and macOS. This
 | Pending | Packaged multiplayer, distribution signing, unverified provider features and older engines. |
 
 The [editor guide](../Guides/MCP.md) covers provider selection. The [diagnostics guide](../Guides/DIAGNOSTICS.md) covers permissions and recovery. The [dependency notices](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md) identify separate installations and licenses.
+
+## Build governance in 0.14.0
+
+| Platform | Measurements and fallback | Evidence limits |
+|---|---|---|
+| Windows x64 | psutil memory, CPU and processes, GetPerformanceInfo commit, PDH pages and storage counters, volume bus hints | Mock hosts, temporary directories, subprocess and executor log tests. Real UE 5.8/5.9 builds, effective action limits and pressure cancellation remain unverified. |
+| Apple Silicon macOS | Available unified memory, OS pressure, swap and diskutil volume attributes. No Windows commit estimate | Mock and fixture CLI coverage. Real UE builds, sampling accuracy and pressure cancellation remain unverified. |
+
+The maintainer waived real UE build acceptance on both platforms for 0.14.0 only. Windows and macOS CI remain required. Older engine and provider results cannot validate these changes. This release aims to reduce high-load risk. It does not establish a fix for system freezes. Do not induce a freeze to test it. See [planning and recovery](../Guides/HYGIENE.md#build-resources).
+
+For rollback, pin `ueagentdevkit==0.13.2` with the original extras in a separate environment. Back up and remove new configuration keys first and restore matching Skills. Honor outstanding holds manually because older clients cannot read this ledger. Maintenance for 0.14.x prioritizes UE and MCP compatibility, build stability, bug fixes and security updates. Reconsider larger modules when a concrete need and maintenance capacity are identified.

@@ -9,7 +9,7 @@ Before starting a task, read the project's instructions and last handoff. Identi
 | Implementing a change | `ue-development-workflow` | The real consumer exhibits the expected change. |
 | An editor asset read or edit | `ue-editor-connection` | Project, PID, provider, and requested readback match. |
 | A test or reproduction | `ue-automation-evidence` | The named report or observed game state answers the question. |
-| A build, recording, or cleanup | `ue-project-hygiene` | The destination budget and required recovery checks pass. Windows builds also meet the [build guardrails](../Guides/HYGIENE.md#windows-build-guardrails). |
+| A build, recording, or cleanup | `ue-project-hygiene` | The destination budget and required recovery checks pass. Windows and macOS builds also meet the [build guardrails](../Guides/HYGIENE.md#build-resources). |
 
 ## Install Skills
 
