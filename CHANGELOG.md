@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Planned for 0.14.0rc1: evaluate build resource checks and recovery after interruptions against the 0.13.2 baseline. The 0.14.0 release depends on [acceptance checks and rollback verification](docs/en/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.md)). The 0.14.x series will focus on maintenance.
+
 ## [0.13.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.1...v0.13.2) (2026-12-13)
 
 
