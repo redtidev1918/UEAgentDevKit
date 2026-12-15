@@ -24,6 +24,6 @@ Use [OBS Studio and the real player path](docs/en/Guides/MEDIA.md) for public sh
 ## 证据分类单一清单
 1. OBS 连续录制=公开玩家演示首选。2. 固定步长离屏逐帧=技术证据，不证明实时帧率。3. FFrameGrabber 视口读回=技术采集，非演示默认。4. Automation/Scenario=自动化测试证据。玩家路径、预检、四级验收见 MEDIA/VERIFICATION 双语文档。
 
-## 0.14.1 maintenance handoff · 2026-12-15
+## 0.14.1 validation record · 2026-12-15
 
-Resume on `codex/0.14.1-native-acceptance`. Read the [investigation and pending regressions](docs/en/CONTRIBUTING.md#native-acceptance-0141) ([中文](docs/CONTRIBUTING.md#native-acceptance-0141)). The two-case Water example reproduced a one-case PASS in Python only. No runtime changes, permanent tests, full suite or UE verification yet. Start with the failing fixture. Limit work to completeness and artifact identity. Preserve the HexKingdom pause. Do not rebuild Windborne for reproduction, clear caches, or carry forward the 0.14.0 waiver. The PATH CLI lacked resources support during investigation. The checkout CLI supported it. Recheck status before any build.
+The [0.14.1 platform results](docs/en/Reference/COMPATIBILITY.md#strict-0141) ([中文](docs/Reference/COMPATIBILITY.md#strict-0141)) cover required test completeness and native artifact identity at `1f43c24`. Windows CI and a Windows UE 5.9 native TestHost passed. Hosted capacity prevented macOS CI from starting for that candidate. Unreal Engine on Apple Silicon was unverified. Both exceptions expire with 0.14.1. Preserve the HexKingdom pause.

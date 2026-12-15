@@ -2,6 +2,19 @@
 
 > Scope: this page records **tested operating systems, Unreal Engine versions, and provider boundaries**. For troubleshooting see the [Diagnostics guide](../Guides/DIAGNOSTICS.md); for detailed historical runs see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
 
+## Strict acceptance in 0.14.1 {#strict-0141}
+
+This update covers required test completeness and native artifact identity. Release preparation after [candidate 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175) only changed documentation and release records.
+
+| Check | Evidence and scope |
+| --- | --- |
+| [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | Passed tests, package checks and separate installations of the wheel and source distribution. |
+| Windows x64 with UE 5.9.0 | The native C++ AgentDevTestHost ran `DevKit.Observation.ActorLocation` under Editor Automation with NullRHI. The live and offline verdicts were `PASS`, with a `COMPLETE` list and `VERIFIED` artifact identity. Rendering was outside this test. |
+| [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | Both attempts for the candidate ended in the queue because hosted runners were unavailable. No test steps ran. |
+| Unreal Engine on Apple Silicon | Unverified. No native build or Editor Automation result was collected on this platform. |
+
+**Both macOS checks were waived for 0.14.1 only.** The usual two-platform requirements apply to subsequent releases. See [strict acceptance](../Agent/VERIFICATION.md#strict-automation).
+
 ## At a glance: out of the box vs configured
 
 Requires Python 3.11+. Once `ueagentdevkit` is installed, here is what each workflow needs:

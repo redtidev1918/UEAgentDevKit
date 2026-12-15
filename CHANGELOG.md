@@ -1,10 +1,14 @@
 # Changelog
 
-## 0.14.1 candidate
+## [0.14.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.0...v0.14.1) (2026-12-15)
 
 * **Automation.** `run` and `check-report` accept a required list of exact test paths via `--expect-tests`. Strict results separate reported outcomes, completeness and native project module identity. Offline verification uses `--evidence` with the original run directory. Existing selector-only calls retain their original scope.
 * **自动化验收。** 只有部分用例出现在报告中时，严格模式会列出缺项。编辑器实际加载的工程模块也要与构建记录匹配。缺少可靠凭据时保留原始结果并将产物标为 `UNVERIFIED`。
-* **Release checks.** The 0.14.0 real-build exception expired. Track Windows x64 and Apple Silicon macOS separately in the [release checklist](docs/en/CONTRIBUTING.md#native-acceptance-0141) ([中文](docs/CONTRIBUTING.md#native-acceptance-0141)).
+* **Strict verdict.** Every listed case must finish and pass in this run and the artifact must be `VERIFIED`. A missing case, a proven mismatch (`STALE`) or insufficient evidence (`UNVERIFIED`) prevents a strict pass. A reported failure remains `FAIL`.
+
+**Validation for 0.14.1 only.** [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) passed on [1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175). On Windows x64, the UE 5.9 native C++ TestHost ran `DevKit.Observation.ActorLocation` in Editor Automation with NullRHI. Strict acceptance and offline review returned `PASS` with artifact identity `VERIFIED`. The candidate's [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) never started because hosted runners were unavailable. Real Unreal Engine execution on Apple Silicon remains unverified. Both macOS gates were waived for 0.14.1 only. Subsequent releases retain the normal requirements.
+
+**本版验收范围。** 候选 `1f43c24` 的 Windows CI 通过。Windows UE 5.9 原生 C++ 测试工程严格验收与离线复核均为 `PASS`，产物身份为 `VERIFIED`。该候选的 macOS CI 因托管运行器容量不足未执行，Apple Silicon 真实 UE 未验证。两项豁免仅限 0.14.1，后续版本恢复常规门槛。
 
 ## [0.14.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.2...v0.14.0) (2026-12-15)
 

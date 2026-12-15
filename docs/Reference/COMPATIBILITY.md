@@ -2,6 +2,19 @@
 
 > 职责边界：本页仅记录**实际测试过的系统、引擎与 Provider 能力边界**。具体排障方法见[诊断指南](../Guides/DIAGNOSTICS.md)，历史实机细节见[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
+## 0.14.1 严格验收范围 {#strict-0141}
+
+本次只调整必跑用例完整性和原生构建产物身份判定。[候选 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175)之后的发布整理仅涉及文档和发布记录。
+
+| 检查项 | 证据和范围 |
+| --- | --- |
+| [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | 通过，包括自动化测试、制品校验、wheel 与源码包分别安装。 |
+| Windows x64 · UE 5.9.0 | 原生 C++ 小工程 AgentDevTestHost 运行 `DevKit.Observation.ActorLocation`。Editor Automation 使用 NullRHI，严格验收和离线复核均为 `PASS`，清单 `COMPLETE`，产物 `VERIFIED`。未测试渲染画面。 |
+| [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | 候选的两次排队均因托管运行器容量不足而结束，测试步骤未执行。 |
+| Apple Silicon 真实 UE | 未验证。本次没有在该平台运行原生构建和 Editor Automation。 |
+
+**两项 macOS 豁免仅适用于 0.14.1。** 后续版本仍需通过常规双平台验收。参阅[必跑清单与产物身份](../Agent/VERIFICATION.md#strict-automation)。
+
 ## 一览：哪些开箱即用，哪些需要配置
 
 Python 需要 3.11+。安装 `ueagentdevkit` 后，各项能力的前置条件如下：

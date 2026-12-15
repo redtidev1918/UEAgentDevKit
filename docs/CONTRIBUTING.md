@@ -50,7 +50,9 @@ UEAgentDevKit 首先是开发工具，其次才是工程知识库。写作与审
 
 计划从 `0.14.x` 起以维护为主，优先处理 UE 版本兼容、MCP 集成、构建稳定性与资源管理、缺陷修复和安全更新，暂缓新增大型功能模块。
 
-## 0.14.1 验收误报调查（2026-12-15） {#native-acceptance-0141}
+## 0.14.1 验收误报修复（2026-12-15） {#native-acceptance-0141}
+
+本次采用 `1f43c24` 的验收结果。Windows 本地全量测试 233 项通过、14 项跳过，Windows CI 通过。首次启动编辑器生成了 `Config/DefaultInput.ini`，构建输入发生变化，严格判定为 `UNVERIFIED`。在新测试工程构建前准备该文件后，UE 5.9 的原生用例通过，实际加载模块与构建产物一致。详见[分平台记录](Reference/COMPATIBILITY.md#strict-0141)。该候选的 macOS CI 因运行器容量不足未执行，Apple Silicon 真实 UE 未验证。仅 0.14.1 豁免这两项，后续版本仍执行下方常规检查。
 
 **历史复现。** 基线为 `main@6696469abf00d2b8da2566e08724ff5a0624a8da`，发布标签 `v0.14.0` 指向 `3b83530`。最初只运行了下面的 Python 最小示例，未启动 UE。用例名是缩短后的示例，未使用游戏资产。
 
@@ -64,13 +66,13 @@ print(summarize(report, "Water"))
 
 实际输出为 `PASS`，计数为 1。旧接口只知道选择器，不知道第二项应当执行。单项通过无法证明完整性。
 
-### 接手位置
+### 实现与证据
 
 - `ueagent.py` 的 `execute` 和 `_execute` 依次执行资源规划、按需增量构建、启动编辑器、读取本轮 `Automation/index.json`，再写入 `result.json` 和 `report.md`。现有运行目录带时间及随机标识。缺报告通常为 `ERROR`，日志明确无匹配时为 `NOT_RUN`。
 - `Tools/report.py` 的 `summarize` 分别记录逐项结果、清单完整性和产物身份。不带清单的离线 `check-report` 保留 `verdict` 的原有语义。
 - `Tools/artifact_identity.py` 在同一运行目录记录构建输入、产物和 Editor 实载模块。检查 Windows 与 Mac 工程声明的原生模块。没有可靠凭据或无法观察加载时保留 `UNVERIFIED`。
 
-### 0.14.1 候选验收
+### 0.14.1 严格验收
 
 用 `--expect-tests` 启用[严格验收](Agent/VERIFICATION.md#strict-automation)。离线核对加 `--evidence` 指向原运行目录。清单无效或为空直接报错。只计本轮报告内全名相符且已结束的用例。发现列表、前缀、相似日志、跳过或未结束均不能补足清单。
 

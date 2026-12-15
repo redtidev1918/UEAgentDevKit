@@ -41,7 +41,9 @@ Limit release claims to verified risk controls. The cause of the Windows host fr
 
 The plan for `0.14.x` prioritizes UE compatibility, MCP integration, build stability and resource management, bug fixes and security updates. Defer major new modules during maintenance.
 
-## 0.14.1 acceptance investigation (2026-12-15) {#native-acceptance-0141}
+## 0.14.1 acceptance fixes (2026-12-15) {#native-acceptance-0141}
+
+Validation used `1f43c24`. The local Windows suite had 233 passes and 14 skips. Windows CI passed. On the first run the editor generated `Config/DefaultInput.ini` after the build, so the changed inputs produced `UNVERIFIED`. A fresh test host with that file prepared before compilation passed the native UE 5.9 test and matched the loaded module to the build. See [platform results](Reference/COMPATIBILITY.md#strict-0141). Hosted runner capacity prevented macOS CI from starting on the candidate. Real UE on Apple Silicon remains unverified. The exception covers these two checks for 0.14.1 only. The usual checklist still applies to later releases.
 
 **Original reproduction.** The baseline is `main@6696469abf00d2b8da2566e08724ff5a0624a8da`. Tag `v0.14.0` points to `3b83530`. The initial investigation used the minimal Python example below with shortened names and no game assets or UE process.
 
@@ -55,13 +57,13 @@ print(summarize(report, "Water"))
 
 The observed verdict was `PASS` with one case. The selector alone gives the evaluator no way to know that the second case was required.
 
-### Where to resume
+### Implementation and evidence
 
 - In `ueagent.py`, `execute` and `_execute` plan resources, build incrementally when needed, launch the editor, read the run's `Automation/index.json` and write `result.json` and `report.md`. Run directories include a timestamp and random identifier. Missing reports usually yield `ERROR`, or `NOT_RUN` if the log explicitly reports no matches.
 - In `Tools/report.py`, `summarize` records per-case outcomes, completeness and artifact identity separately. Offline `check-report` retains the original `verdict` semantics when no list is supplied.
 - `Tools/artifact_identity.py` records build inputs, outputs and observed module loads in the same run directory. It covers native modules declared by the Windows or Mac project. Missing provenance or unavailable load observations leave the artifact `UNVERIFIED`.
 
-### Acceptance criteria for the 0.14.1 candidate
+### Strict acceptance in 0.14.1
 
 Enable [strict acceptance](Agent/VERIFICATION.md#strict-automation) with `--expect-tests`. Offline review also takes `--evidence` pointing to the original run directory. Reject empty or invalid manifests. Count only exact, terminal cases from this invocation. Discovery, prefix matches, similar log messages, skipped and unfinished cases cannot establish completion.
 
