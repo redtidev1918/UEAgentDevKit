@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.14.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.2...v0.14.0) (2026-12-15)
+
+**0.14.0 validation scope.** Real Unreal Engine builds on Windows x64 and Apple Silicon macOS are waived for this release only. The effective compiler concurrency limit and host behavior under a real UE build remain unverified on both platforms. The cause of the Windows freezes is unresolved. Both CI platforms must pass before publication. See the [release checklist](docs/en/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.md)).
+
+**本次验收范围** 仅 0.14.0 豁免 Windows 与 Apple Silicon macOS 的真实 UE 构建验收。UE 5.8/5.9 的实机并发上限、压力响应和完整工作流尚未验证。整机冻结根因未定。详见[构建资源与异常恢复](docs/Guides/HYGIENE.md#build-resources)。
+
+### Features
+
+* **resources:** coordinate builds and require explicit recovery after interruptions ([#70](https://github.com/redtidev1918/UEAgentDevKit/issues/70)) ([7c0840a](https://github.com/redtidev1918/UEAgentDevKit/commit/7c0840a1bb7aabb8a550f0ce12a89d01914f06df))
+
+
+### Documentation
+
+* redesign bilingual docsite for newcomer onboarding ([ce5d708](https://github.com/redtidev1918/UEAgentDevKit/commit/ce5d708ea8c43c9fcbf278aef397f3f7e1908654))
+* refresh download page (v0.13.2) ([eeefbd2](https://github.com/redtidev1918/UEAgentDevKit/commit/eeefbd2af21b698cc7373c81696a727196e56666))
+* separate Metal PIE controls from rendering acceptance ([#69](https://github.com/redtidev1918/UEAgentDevKit/issues/69)) ([a5b2e8f](https://github.com/redtidev1918/UEAgentDevKit/commit/a5b2e8f80c4faa74f78a580f8df4f1994f09661d))
+
 ## [0.13.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.1...v0.13.2) (2026-12-13)
 
 
