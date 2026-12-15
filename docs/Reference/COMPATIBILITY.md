@@ -1,18 +1,27 @@
-# 当前能力与兼容性
+# 功能与兼容性矩阵
 
 > 职责边界：本页仅记录**实际测试过的系统、引擎与 Provider 能力边界**。具体排障方法见[诊断指南](../Guides/DIAGNOSTICS.md)，历史实机细节见[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
-Python 需要 3.11+。下表中的既有工作流与实机证据适用于 Windows x64。引擎小版本、具体输入、测量和例外保存在[历史实机验收](ACCEPTANCE_HISTORY.md)。
+## 一览：哪些开箱即用，哪些需要配置
 
-## macOS Apple Silicon
+Python 需要 3.11+。安装 `ueagentdevkit` 后，各项能力的前置条件如下：
 
-| 状态 | 能力与证据 |
+| 类别 | 包含能力 | 是否需要 MCP | 额外前提 |
+| --- | --- | --- | --- |
+| **CLI 开箱即用** | 工程与引擎发现（`doctor`）、原生 Automation 测试（`run --native`）、报告核验（`check-report`）、磁盘预检与工程治理（`hygiene`） | **不需要** | 本机 UE 工程（C++ 目标需匹配编译器） |
+| **编辑器连接与资产操作** | 视口读回、Blueprint / AnimGraph / Niagara / UMG 读写 | **需要** | 对应引擎版本的兼容 MCP 后端（见下方「引擎与 Provider」） |
+| **玩法重放与视觉对比** | PIE 输入重放与断言（`scenario`）、视频分析与画面对比（`media`）、OBS 录制 | 按需（渲染 PIE 依赖编辑器后端） | 游戏侧 Scenario 配置、按需安装 `ueagentdevkit[media]` / FFmpeg / OBS |
+| **原生诊断工具链** | UBT 编译数据库 + clangd、Unreal Insights、RenderDoc、Gauntlet | **不需要** | 直接调用上游官方工具 |
+
+## 引擎与 Provider 实测路线
+
+| 环境 | 实测路线 |
 | --- | --- |
-| UE 5.9.0 · Apple M4 | 2026-12-13 实测 ARM64 编译、NullRHI 原生 Automation、Epic MCP 视口读回。游戏工程另通过 Metal SM6 双人 PIE，实测启动和客户端转向。该次测试仅覆盖联机和操控，画面仍有异常。指定蓝图读取、打包和音频质量待验。 |
-| 正式支持 | CLI、原生工程选择器、已登记引擎发现、原生 Automation 和报告校验。真实 TestHost 使用 Apple Silicon、Epic UE 5.8.4 与 Xcode 27.2。 |
-| 限定范围正式支持 | UE 5.8.4 上已实测的 Epic MCP、Monolith 0.25.0 和 UmgMcp 1.0.12 工作流、渲染联机 PIE、本地 ARM64 Shipping 暂存与启动、带保护的存储恢复。见[实机矩阵](FEATURE_PARITY.md)。 |
-| 实验性 | 视口与游戏音频采集、OBS 和独立 ScreenCaptureKit。已有真实音视频样本，持续运动质量和时序仍需验收。 |
-| 待验 | 打包多人、分发签名、尚未验证的 Provider 能力及旧版引擎。 |
+| UE 5.9.0 · Win64 · Codex | [默认 Epic MCP](../Guides/MCP.md#win64-ue-59-隔离预览) 已验证视口、指定蓝图图引用和 Codex CLI 注册。原生 `DevKit.Observation.ActorLocation` 另有 TestHost 证据。此路由不提供 AnimGraph 写入。见[实机记录](WINDOWS_RUNTIME_REGRESSION.md)。 |
+| UE 5.9.0 · Win64 · 外部工具 | [UE-MCP 1.4.16 直连](../Guides/MCP.md#upstream-animgraph)经本地 MCP 客户端验证现有 AnimGraph 读图、断开指定连线、改引脚默认值、编译保存、重启读回及 PIE 根骨骼变化。见[分项证据](ACCEPTANCE_HISTORY.md#upstream-animgraph)。独立 Codex 会话、其他节点、UMG、Niagara 和 macOS 未验。 |
+| UE 5.8.4 · Win64 / macOS | Epic MCP 与 Niagara toolsets 读写 Niagara。Monolith 用于支持的蓝图、AnimGraph 和运行时动画查询。UmgMcp 用于按工程绑定的控件操作。 |
+| UE 5.4.4 · Win64（历史实机） | PinWright 本地 HTTP 与蓝图读回。可选 BlueprintMCP stdio 桥有独立的安装步骤及验证范围。 |
+| 其他引擎版本或商业集成 | 探测本地已装的兼容 Provider，实际读回所需资产或图后再确认能力。 |
 
 ## Windows x64
 
@@ -21,7 +30,7 @@ Win64 的 UE 5.8.4 和 5.9.0 TestHost 均通过视口读取和原生 Automation�
 | 能力 | 交付方式与证据 | 边界 |
 | --- | --- | --- |
 | 工程识别、Profile、原生 Automation、报告判定 | 内置 CLI | 使用目标工程和构建中存在的完整测试名或按点分段的组名。 |
-| 编辑器操作 | 可选 MCP Provider | 对持有工程的编辑器验证所需能力，见下表。 |
+| 编辑器操作 | 可选 MCP Provider | 对持有工程的编辑器验证所需能力，见上表。 |
 | 输入重放、断言与时间线 | 内置 Scenario 与证据工具 | 游戏维护地图、输入、时间映射和业务断言，渲染 Scenario 依赖其支持的编辑器 Provider。 |
 | 内部视口与游戏混音 | 可选 UE 采集插件和媒体依赖，已在 PIE 实测 | 首次录制前在目标项目安装并编译插件。 |
 | 外部游戏窗口 | 可选 OBS 集成，0.8.1 的精确标题 Game Capture 已在打包 D3D12 Development 游戏实测 | 使用独占场景。另一个 Shipping 进程拒绝访问。显式 Windows Graphics Capture 仍属实验性，在测试账号受阻。 |
@@ -35,14 +44,14 @@ Win64 的 UE 5.8.4 和 5.9.0 TestHost 均通过视口读取和原生 Automation�
 
 Git LFS 检测和显式恢复适用于 Windows 与 macOS。本轮实机恢复使用 Apple Silicon 上的 Windborne 检出，Windows 覆盖为 CI。详见[环境指南](../Guides/ENVIRONMENT.md#git-lfs)。
 
-## 引擎与 Provider
+## macOS Apple Silicon
 
-| 环境 | 实测路线 |
+| 状态 | 能力与证据 |
 | --- | --- |
-| UE 5.9.0 · Win64 · Codex | [默认 Epic MCP](../Guides/MCP.md#win64-ue-59-隔离预览) 已验证视口、指定蓝图图引用和 Codex CLI 注册。原生 ActorLocation 另有 TestHost 证据。此路由不提供 AnimGraph 写入。见[实机记录](WINDOWS_RUNTIME_REGRESSION.md)。 |
-| UE 5.9.0 · Win64 · 外部工具 | [UE-MCP 1.4.16 直连](../Guides/MCP.md#upstream-animgraph)经本地 MCP 客户端验证现有 AnimGraph 读图、断开指定连线、改引脚默认值、编译保存、重启读回及 PIE 根骨骼变化。见[分项证据](ACCEPTANCE_HISTORY.md#upstream-animgraph)。独立 Codex 会话、其他节点、UMG、Niagara 和 macOS 未验。 |
-| UE 5.8.4 | Epic MCP 与 Niagara toolsets 读写 Niagara。Monolith 用于支持的蓝图、AnimGraph 和运行时动画查询。UmgMcp 用于按工程绑定的控件操作。 |
-| UE 5.4.4 · Windows 历史实机 | PinWright 本地 HTTP 与蓝图读回。可选 BlueprintMCP stdio 桥有独立的安装步骤及验证范围。 |
-| 其他引擎版本或商业集成 | 探测本地已装的兼容 Provider，实际读回所需资产或图后再确认能力。 |
+| UE 5.9.0 · Apple M4 | 2026-12-13 实测 ARM64 编译、NullRHI 原生 Automation、Epic MCP 视口读回。游戏工程另通过 Metal SM6 双人 PIE，实测启动和客户端转向。该次测试仅覆盖联机和操控，画面仍有异常。指定蓝图读取、打包和音频质量待验。 |
+| 正式支持 | CLI、原生工程选择器、已登记引擎发现、原生 Automation 和报告校验。真实 TestHost 使用 Apple Silicon、Epic UE 5.8.4 与 Xcode 27.2。 |
+| 限定范围正式支持 | UE 5.8.4 上已实测的 Epic MCP、Monolith 0.25.0 和 UmgMcp 1.0.12 工作流、渲染联机 PIE、本地 ARM64 Shipping 暂存与启动、带保护的存储恢复。见[实机矩阵](FEATURE_PARITY.md)。 |
+| 实验性 | 视口与游戏音频采集、OBS 和独立 ScreenCaptureKit。已有真实音视频样本，持续运动质量和时序仍需验收。 |
+| 待验 | 打包多人、分发签名、尚未验证的 Provider 能力及旧版引擎。 |
 
 路由见[编辑器指南](../Guides/MCP.md)，权限和恢复见[诊断指南](../Guides/DIAGNOSTICS.md)，独立安装的依赖及许可见[第三方说明](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md)。

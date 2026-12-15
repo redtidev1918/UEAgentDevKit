@@ -3,14 +3,31 @@
   --vp-c-brand-2: #3e4fbd;
   --vp-c-brand-3: #3443a8;
   --vp-c-brand-soft: #edf0fc;
-  --command-surface: #f6f6f7;
+  --devkit-surface: #f7f8fb;
+  --devkit-surface-strong: #ffffff;
+  --devkit-border: rgba(24, 32, 66, 0.11);
+  --devkit-pass-bg: rgba(16, 152, 102, 0.12);
+  --devkit-pass-fg: #0b7a52;
+  --devkit-fail-bg: rgba(206, 62, 62, 0.1);
+  --devkit-fail-fg: #b42b2b;
+  --devkit-opt-bg: rgba(52, 67, 168, 0.08);
+  --devkit-opt-fg: #3443a8;
 }
+
 .dark {
   --vp-c-brand-1: #a9b3ff;
   --vp-c-brand-2: #bac2ff;
   --vp-c-brand-3: #414fae;
   --vp-c-brand-soft: #262c53;
-  --command-surface: #202023;
+  --devkit-surface: #1b1d24;
+  --devkit-surface-strong: #22252f;
+  --devkit-border: rgba(255, 255, 255, 0.1);
+  --devkit-pass-bg: rgba(45, 212, 150, 0.15);
+  --devkit-pass-fg: #6ee7b7;
+  --devkit-fail-bg: rgba(248, 113, 113, 0.15);
+  --devkit-fail-fg: #fca5a5;
+  --devkit-opt-bg: rgba(169, 179, 255, 0.14);
+  --devkit-opt-fg: #c2caff;
 }
 
 .command-home-page .VPHome {
@@ -18,205 +35,460 @@
 }
 
 .command-home-page .VPHomeContent {
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 0 clamp(20px, 5vw, 64px);
+  padding: 0 clamp(20px, 5vw, 56px);
 }
 
-.command-home {
-  padding: clamp(42px, 7.8vw, 104px) 0 28px;
+.devkit-home {
+  padding: clamp(40px, 7vw, 84px) 0 40px;
 }
 
-.command-hero {
-  display: grid;
-  grid-template-columns: 1.04fr 1fr;
-  align-items: center;
-  gap: clamp(28px, 5.3vw, 76px);
-  padding-bottom: clamp(38px, 6vw, 84px);
-}
-
-.command-terminal-bar,
-.command-meta {
-  font-family: var(--vp-font-family-mono);
-  font-size: 13px;
-}
-
-.command-home h1 {
-  margin: 0;
-  font-size: clamp(38px, 5vw, 68px);
-  line-height: 1.04;
-  letter-spacing: -0.055em;
-  overflow-wrap: anywhere;
-}
-
-.command-home .command-title {
-  margin: 17px 0 8px;
-  color: var(--vp-c-text-1);
-  font-size: clamp(19px, 2.2vw, 27px);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.command-home .command-description {
-  margin: 0;
-  color: var(--vp-c-text-2);
-  line-height: 1.65;
-}
-
-.command-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  margin-top: 22px;
-}
-
-.command-home .command-actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  border-radius: 5px;
-  padding: 0 14px;
-  text-decoration: none;
-}
-
-.command-home .command-primary {
-  background: var(--vp-c-brand-3);
-  color: #fff;
-}
-
-.command-home .command-primary:hover {
-  background: var(--vp-c-brand-2);
-  color: #fff;
-}
-
-.dark .command-home .command-primary:hover {
-  background: #5262c4;
-}
-
-.command-home .command-secondary {
-  color: var(--vp-c-text-1);
-  border: 1px solid var(--vp-c-divider);
-}
-
-.command-terminal {
-  min-width: 0;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 7px;
-  background: var(--command-surface);
-}
-
-.command-terminal-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 16px;
+/* Hero */
+.devkit-hero {
+  padding-bottom: clamp(44px, 6.5vw, 72px);
   border-bottom: 1px solid var(--vp-c-divider);
-  color: var(--vp-c-text-2);
 }
 
-.command-copy {
-  min-height: 32px;
-  padding: 0 7px;
+.devkit-hero-inner {
+  max-width: 780px;
+}
+
+.devkit-brand {
+  margin: 0 0 14px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--vp-c-brand-1);
 }
 
-.command-copy:hover {
-  text-decoration: underline;
+.devkit-home .devkit-tagline {
+  margin: 0;
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--vp-c-text-1);
 }
 
-.command-terminal-body {
-  min-height: 152px;
-  padding: 21px clamp(13px, 2vw, 23px);
+.devkit-description {
+  margin: 20px 0 0;
+  font-size: clamp(16px, 1.8vw, 18px);
+  line-height: 1.7;
+  color: var(--vp-c-text-2);
+}
+
+.devkit-subdescription {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.devkit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.devkit-home .devkit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.devkit-home .devkit-btn-primary {
+  background: var(--vp-c-brand-3);
+  color: #ffffff;
+}
+
+.devkit-home .devkit-btn-primary:hover {
+  background: var(--vp-c-brand-2);
+  color: #ffffff;
+}
+
+.dark .devkit-home .devkit-btn-primary:hover {
+  background: #5262c4;
+}
+
+.devkit-home .devkit-btn-secondary {
+  background: var(--devkit-surface);
+  color: var(--vp-c-text-1);
+  border: 1px solid var(--devkit-border);
+}
+
+.devkit-home .devkit-btn-secondary:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.devkit-home .devkit-btn-ghost {
+  color: var(--vp-c-text-2);
+  border: 1px solid transparent;
+  padding: 0 12px;
+}
+
+.devkit-home .devkit-btn-ghost:hover {
+  color: var(--vp-c-text-1);
+}
+
+.devkit-install-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 24px;
+}
+
+.devkit-install-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 10px 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--devkit-border);
+  background: var(--devkit-surface);
   font-family: var(--vp-font-family-mono);
   font-size: 14px;
-  line-height: 1.65;
 }
 
-.command-entry + .command-entry {
-  margin-top: 13px;
-}
-
-.command-input {
-  display: flex;
-  gap: 9px;
-}
-
-.command-input span {
+.devkit-prompt {
   color: var(--vp-c-brand-1);
   user-select: none;
 }
 
-.command-home .command-input code,
-.command-home .command-terminal pre {
+.devkit-install-box code {
   padding: 0;
   background: transparent;
   color: var(--vp-c-text-1);
   font-size: inherit;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.command-home .command-terminal pre {
-  margin: 6px 0 0;
+.devkit-copy-btn {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--devkit-border);
+  background: var(--devkit-surface-strong);
+  color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.devkit-copy-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.devkit-platform {
+  margin: 0;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
   color: var(--vp-c-text-2);
 }
 
-.command-home .command-list {
+/* Sections */
+.devkit-section {
+  padding: clamp(44px, 6vw, 68px) 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.devkit-section-head h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: clamp(22px, 2.8vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vp-c-text-1);
+}
+
+/* Showcase */
+.devkit-showcase-question {
+  margin: 14px 0 0;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+}
+
+.devkit-showcase-summary {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--vp-c-text-2);
+}
+
+.devkit-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.devkit-metric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--devkit-border);
+  background: var(--devkit-surface);
+}
+
+.devkit-metric-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.devkit-metric-value {
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.devkit-metric-after .devkit-metric-value {
+  color: var(--devkit-pass-fg);
+}
+
+.devkit-metric-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.devkit-badge-fail {
+  background: var(--devkit-fail-bg);
+  color: var(--devkit-fail-fg);
+}
+
+.devkit-badge-pass {
+  background: var(--devkit-pass-bg);
+  color: var(--devkit-pass-fg);
+}
+
+.devkit-figure {
+  margin: 18px 0 0;
+}
+
+.devkit-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--devkit-border);
+}
+
+.devkit-figure figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+.devkit-showcase-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 18px;
+}
+
+.devkit-home .devkit-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+
+.devkit-home .devkit-link-btn:hover {
+  text-decoration: underline;
+}
+
+.devkit-home .devkit-link-btn-muted {
+  color: var(--vp-c-text-2);
+  font-weight: 500;
+}
+
+.devkit-home .devkit-link-btn-muted:hover {
+  color: var(--vp-c-text-1);
+}
+
+/* Workflows */
+.devkit-workflow-table {
+  margin-top: 22px;
+  border: 1px solid var(--devkit-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--devkit-surface-strong);
+}
+
+.devkit-workflow-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 16px;
+  padding: 12px 20px;
+  background: var(--devkit-surface);
+  border-bottom: 1px solid var(--devkit-border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-text-2);
+}
+
+.devkit-home .devkit-workflow-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.command-home .command-list li {
-  display: grid;
-  grid-template-columns: minmax(130px, .62fr) minmax(190px, 1.2fr) minmax(0, 1fr);
-  align-items: baseline;
-  gap: 16px;
+.devkit-home .devkit-workflow-list li {
   margin: 0;
-  padding: 16px 0;
+}
+
+.devkit-home .devkit-workflow-list li + li {
   border-top: 1px solid var(--vp-c-divider);
 }
 
-.command-home .command-list a,
-.command-home .command-meta a {
+.devkit-home .devkit-workflow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 12px 16px;
+  padding: 15px 20px;
   text-decoration: none;
+  color: inherit;
+  transition: background-color 0.14s ease;
 }
 
-.command-home .command-list a:hover,
-.command-home .command-meta a:hover {
+.devkit-home .devkit-workflow-row:hover {
+  background: var(--devkit-surface);
+}
+
+.devkit-workflow-goal {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--vp-c-text-1);
+}
+
+.devkit-workflow-dest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.devkit-workflow-action {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+}
+
+.devkit-workflow-row:hover .devkit-workflow-action {
   text-decoration: underline;
 }
 
-.command-home .command-list p {
-  margin: 0;
+.devkit-arrow {
+  display: inline-block;
+  transition: transform 0.14s ease;
+}
+
+.devkit-workflow-row:hover .devkit-arrow {
+  transform: translateX(3px);
+}
+
+.devkit-req-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.devkit-req-ready {
+  background: var(--devkit-pass-bg);
+  color: var(--devkit-pass-fg);
+}
+
+.devkit-req-optional {
+  background: var(--devkit-opt-bg);
+  color: var(--devkit-opt-fg);
+}
+
+.devkit-workflows-note {
+  margin: 16px 0 0;
+  font-size: 14px;
   color: var(--vp-c-text-2);
 }
 
-.command-home .command-list code {
-  justify-self: start;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.command-meta {
+/* Footer */
+.devkit-footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px 24px;
-  padding-top: 19px;
-  border-top: 1px solid var(--vp-c-divider);
+  gap: 12px 24px;
+  padding-top: 24px;
+  font-size: 13px;
   color: var(--vp-c-text-2);
 }
 
-@media (max-width: 760px) {
-  .command-hero {
+.devkit-footer-meta {
+  font-family: var(--vp-font-family-mono);
+}
+
+.devkit-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.devkit-home .devkit-footer-nav a {
+  color: var(--vp-c-text-2);
+  text-decoration: none;
+}
+
+.devkit-home .devkit-footer-nav a:hover {
+  color: var(--vp-c-brand-1);
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .devkit-metrics {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .command-home .command-list li {
+  .devkit-workflow-head {
+    display: none;
+  }
+
+  .devkit-home .devkit-workflow-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    gap: 6px;
+    padding: 14px 16px;
+  }
+
+  .devkit-workflow-dest {
+    justify-content: flex-start;
   }
 }

@@ -5,23 +5,27 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-blue)](docs/en/Reference/COMPATIBILITY.md)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-[简体中文](README.md) · [Documentation](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Quickstart](docs/en/QUICKSTART.md) · [Download](docs/en/download.md)
+[简体中文](README.md) · [Documentation](https://redtidev1918.github.io/UEAgentDevKit/en/) · [Quickstart](docs/en/QUICKSTART.md) · [Compatibility](docs/en/Reference/COMPATIBILITY.md) · [Download](docs/en/download.md)
 
-UEAgentDevKit is an open-source development toolkit for Unreal Engine, combining a CLI, MCP integrations, and Agent Skills on Windows and macOS. Developers and AI agents can use the same tools to connect to the editor, work with assets, run automated tests, verify gameplay, and manage projects.
+Let AI agents and automation scripts operate Unreal Engine, test games, and verify changes.
 
-## Features
+Connect to Unreal Editor from the command line, run native automation tests, replay player input, capture gameplay visuals, and generate verifiable test reports. Works standalone or alongside AI coding tools such as Codex and Claude Code.
 
-- **Editor integration** — Read and edit Blueprints, AnimBPs, Niagara and UMG through compatible MCP plugins.
-- **Automated testing and playtesting** — Run UE Automation tests, replay input in PIE, and check game state and multiplayer behavior.
-- **Visual comparison and diagnostics** — Capture screenshots and audiovisual recordings, compare behavior before and after edits, and assist performance and rendering investigations.
-- **Project management** — Discover engine installations, detect and recover Git LFS assets, check disk space, and manage build artifacts and backups.
-- **Agent Skills** — Reusable workflows for UE development, editor connections, testing, and project maintenance, with a mature-solution-first approach before custom implementation.
+## See what it can do
 
-## Demo
+After editing a Blueprint, how do you verify gameplay behavior actually changed? Replay the exact same player input (`W` held for 0.7 s) on the same test map and compare character displacement before and after the change (`0 m` `FAIL` before → `16 m` `PASS` after; measured on UE 5.8.4 · Windows x64):
 
-![Unreal Engine editor operations and automated playtesting](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+![Same W input before and after a Blueprint edit on the test map](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png)
 
-[Blueprint before/after comparison](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [Test data](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+[View full verification steps](docs/en/Agent/VERIFICATION.md#reproduce-blueprint) · [Inspect raw test report](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json) · [Editor and playtest GIF](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+
+## Capabilities
+
+- **Automated testing & report verification (no MCP needed)** — Discover local engines and projects, run native UE Automation tests, and independently verify exported JSON reports.
+- **Editor connection & asset operations (requires compatible MCP)** — Connect to the exact Unreal Editor owning your project via Epic MCP or compatible providers to inspect and edit Blueprints, AnimGraphs, Niagara, and UMG.
+- **Gameplay replay & visual comparison** — Replay project-owned inputs with assertions in PIE, record video/audio, and compare frames side by side.
+- **Project hygiene & diagnostics** — Audit and recover Git LFS assets, preflight disk space, manage staged builds and backups, and integrate clangd, Unreal Insights, RenderDoc, and Gauntlet.
+- **Agent Skills** — Reusable workflows for Codex, Claude Code, and other AI coding agents covering development, editor connections, verification, and project hygiene.
 
 ## Installation
 
@@ -37,37 +41,55 @@ Alternatively, use `python -m pip install ueagentdevkit` in a Python virtual env
 
 ## Quickstart
 
-### Read your viewport camera
+### 1. Run your first native automation test (no MCP required)
 
-On Windows with UE 5.8.4 or 5.9.0, open your level and start [Epic MCP with EditorToolset](docs/en/QUICKSTART.md#viewport). From the project directory, replace `MyGame.uproject` with your project file. This read skips plugin installation and client registration.
+Save and close the target editor (on macOS, close all Unreal Editor instances) and replace `MyGame.uproject` with your UE 5.8 or 5.9 project. If your project has no custom tests yet, run the built-in `System.Core.Serialization.CbField.None` test:
 
 ```sh
-ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose
+ueagent doctor --project MyGame.uproject
+ueagent run --native --project MyGame.uproject --test System.Core.Serialization.CbField.None
 ```
 
-Check `viewport.verified` for `true`. Move the camera in the level viewport and run the command again. The coordinates in `viewport.transform.location` should change.
+After seeing `PASS`, verify the exported `Automation/index.json` independently:
 
-**No MCP yet?** [Run a built-in UE 5.8 test](docs/en/Tutorials/FIRST_AUTOMATION.md) with the two-file sample. Check for `PASS` and inspect `Automation/index.json` in the run directory.
+```sh
+ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
+```
 
-### Optional agent setup
+Don't have a project handy? Follow [First automation test](docs/en/Tutorials/FIRST_AUTOMATION.md) with the two-file blank sample (includes both UE 5.8 and UE 5.9 notes).
 
-The viewport and test examples work without installing Skills. To use the bundled Skills, substitute the directory your agent loads.
+### 2. Optional: connect to Unreal Editor via MCP
+
+You only need MCP when reading viewports or inspecting/editing Blueprints, AnimGraphs, Niagara, or UMG inside a running editor. Preview eligible backends first:
+
+```sh
+ueagent connect MyGame.uproject --dry-run
+```
+
+See [Editor connection & MCP](docs/en/Guides/MCP.md) for Epic MCP / EditorToolset setup, camera-coordinate checks, Blueprint readback, and project ownership verification.
+
+### 3. Optional: install bundled Agent Skills
+
+The CLI works standalone. To use the bundled Skills with Codex, Claude Code, or another agent client, substitute the directory your client loads:
 
 ```sh
 ueagent setup --skills-dir "<skills-directory>"
 ```
 
-Reload your client to get started. For client-specific configuration, plugin setup and your first test, see the [Agent guide](docs/en/Agent/GETTING_STARTED.md) and [Quickstart](docs/en/QUICKSTART.md).
+Reload your client to activate them. See [Agent & Skills setup](docs/en/Agent/GETTING_STARTED.md) and [Quickstart](docs/en/QUICKSTART.md).
 
 ## Documentation
 
-| | |
+| What I want to do | Start here |
 | --- | --- |
-| [Editor integration](docs/en/Guides/MCP.md) | MCP plugins and asset operations |
-| [Automation](docs/en/Tutorials/FIRST_AUTOMATION.md) | Run your first UE test |
-| [Media and visual comparison](docs/en/Guides/MEDIA.md) | Capture, extract frames and compare; [continuous capture](docs/en/Guides/OFFSCREEN_CAPTURE.md) |
-| [Project management](docs/en/Guides/HYGIENE.md) | Git pre-commit checks, LFS, storage and recovery |
-| [CLI reference](docs/en/Reference/CLI.md) | Commands and arguments |
+| Install from scratch and get a first result | [Quickstart](docs/en/QUICKSTART.md) |
+| Let AI operate Unreal Editor | [Editor connection & MCP](docs/en/Guides/MCP.md) |
+| Build and run native tests automatically | [First automation test](docs/en/Tutorials/FIRST_AUTOMATION.md) |
+| Verify gameplay behavior | [Profiles & Scenarios](docs/en/Reference/PROJECT_PROFILE.md#scenario) |
+| Compare visuals before and after | [Recording & visual comparison](docs/en/Guides/MEDIA.md) · [Offscreen capture](docs/en/Guides/OFFSCREEN_CAPTURE.md) |
+| Diagnose performance & multiplayer | [Performance, rendering & multiplayer](docs/en/Guides/DIAGNOSTICS.md) |
+| Protect project artifacts & disk space | [Storage, cache & Git hygiene](docs/en/Guides/HYGIENE.md) |
+| Integrate into CI & inspect all CLI flags | [CLI reference](docs/en/Reference/CLI.md) |
 
 ## Compatibility
 
@@ -75,14 +97,10 @@ Reload your client to get started. For client-specific configuration, plugin set
 | --- | --- |
 | Operating system | Windows x64, macOS arm64 (Apple Silicon) |
 | Python | 3.11+ |
-| Unreal Engine | Tested on Windows with UE 5.4.4, 5.8.4 and 5.9.0, and on macOS with UE 5.8.4 (feature coverage varies by version) |
-| MCP plugins | Selected according to engine version, operating system, and plugin capabilities |
+| Unreal Engine | Tested on Windows with UE 5.4.4, 5.8.4, and 5.9.0; on macOS with UE 5.8.4 and 5.9.0 (feature coverage varies by version) |
+| MCP backends | Native Automation requires no MCP; editor asset operations depend on engine version, OS, and verified provider coverage |
 
-Audio and video capture on macOS remains experimental. Other UE versions and plugin combinations have not been comprehensively tested. See the [compatibility matrix](docs/en/Reference/COMPATIBILITY.md).
-
-On Apple Silicon, `ueagent doctor` recognizes completed Epic Launcher v2 installs and checks execute permissions. Native Automation and Epic MCP viewport reads passed on UE 5.9.0. Named Blueprint reads remain unverified. [Mac setup](docs/en/Guides/ENVIRONMENT.md#macos-apple-silicon)
-
-**Win64 UE 5.9.0** · `ueagent connect PROJECT` reads the viewport through Epic MCP. Add `--capability blueprint --asset /Game/Folder/BP_Name` for graph readback. See [setup and diagnostics](docs/en/Guides/MCP.md#win64-ue-59-preview) and [runtime evidence](docs/en/Reference/WINDOWS_RUNTIME_REGRESSION.md).
+Audio and video capture on macOS remains experimental, and other UE versions or plugin combinations have not been comprehensively verified. See the [Compatibility matrix](docs/en/Reference/COMPATIBILITY.md) and [Windows runtime regression](docs/en/Reference/WINDOWS_RUNTIME_REGRESSION.md).
 
 ## Contributing
 

@@ -1,64 +1,30 @@
-# First session
+# Quickstart
 
-> **Win64 UE 5.9.0** If installed with `uv`, run `uv tool upgrade ueagentdevkit`. Follow the [connection guide](Guides/MCP.md#win64-ue-59-preview) to enable the engine tools and verify the viewport or a known Blueprint.
+Install `ueagent` from scratch and get your first concrete, verifiable result in a few minutes.
 
-Use Python 3.11+ and an Unreal project that opens locally. Windows C++ targets need matching Visual Studio and Windows SDK versions. On Apple Silicon, use arm64 Python, UE for Mac, and a matching Xcode and Metal Toolchain.
+**Key thing to know first**: inspecting your environment, running native UE Automation tests, and verifying reports require **no MCP plugins**. You only need an editor MCP backend when you want the CLI or an AI agent to read or edit Blueprints, AnimGraphs, Niagara, or UMG inside a running Unreal Editor.
 
-If your project does not have an Automation test yet, start with the sample in [Your first native test](Tutorials/FIRST_AUTOMATION.md).
+## Prerequisites
 
-## Recommended installation (uv)
+- **OS**: Windows x64 or macOS Apple Silicon (arm64)
+- **Python**: 3.11+
+- **Unreal Engine**: a local UE project that opens on your machine (see the [Compatibility matrix](Reference/COMPATIBILITY.md) for tested versions)
+- **For C++ projects**: matching Visual Studio and Windows SDK on Windows; arm64 Python, UE for Mac, and matching Xcode and Metal Toolchain on Apple Silicon
 
-On both Windows and macOS, installing in an isolated environment with [uv](https://docs.astral.sh/uv/) is recommended so you do not have to manage a virtual environment inside your game project:
+## 1. Install the CLI
+
+On both Windows and macOS, installing in an isolated environment with [uv](https://docs.astral.sh/uv/) is recommended so you do not need to manage a virtual environment inside your game project:
 
 ```sh
 uv tool install ueagentdevkit
 ```
 
-## Read your viewport camera {#viewport}
+To update an existing installation, run `uv tool upgrade ueagentdevkit`.
 
-On Windows with UE 5.8.4 or 5.9.0, enable ModelContextProtocol and EditorToolset in the project. Restart the editor if prompted. Open a level, run `ModelContextProtocol.StartServer` in the editor console if MCP is stopped, and keep the editor open. Run PowerShell from the project directory and substitute the project filename.
+<details>
+<summary>Alternative: install with pip in a virtual environment</summary>
 
-```powershell
-$view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0 -or !$view.viewport.verified) { throw ($view | ConvertTo-Json -Depth 6) }
-$view.viewport.transform.location
-```
-
-Move the camera in the level viewport and repeat the block. Check which of the x, y and z coordinates changed. This read skips installation and registration.
-
-### Optional route preview
-
-Run the preview separately if you only want to check configuration. Look for `eligible` in the editor role. A preview does not query the camera.
-
-```sh
-ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --dry-run
-```
-
-## Read an existing Blueprint {#read-blueprint}
-
-Open the project and choose an existing Blueprint. On Windows UE 5.9.0 enable the engine’s BlueprintToolsets in the project. Replace both names below, including the asset path when using `--dry-run`.
-
-```sh
-ueagent connect MyGame.uproject --capability blueprint --asset /Game/Blueprints/BP_Player --no-install --no-register
-```
-
-Check the project, PID and provider. On 5.9 look for `blueprint` in `verified_capabilities` and the requested asset in each `graph.graphs[].refPath`. A graph listing confirms a read. For other engines and setup details see the [connection guide](Guides/MCP.md).
-
-## Run a project test
-
-Replace the example project path and `MyGame.Smoke` with your `.uproject` path and an existing test name or dot-separated group. Stop after `doctor` and check the engine path, `missing`, and `lfs.unresolved_assets`. If the engine is missing, add `--engine` to both `doctor` and `run` and pass the folder that contains `Engine/`. [Recover any Git LFS assets](Guides/ENVIRONMENT.md#git-lfs) before running the test.
-
-Save your work and close the target editor before `run --native`. On macOS, close all Unreal Editor instances.
-
-## Windows · PowerShell
-
-```powershell
-$project = 'D:\Projects\MyGame\MyGame.uproject'
-ueagent doctor --project $project
-ueagent run --native --project $project --test MyGame.Smoke
-```
-
-If you prefer `pip` in a dedicated virtual environment:
+Windows (PowerShell):
 
 ```powershell
 py -3 -m venv .venv
@@ -66,15 +32,7 @@ py -3 -m venv .venv
 python -m pip install -U ueagentdevkit
 ```
 
-## macOS · zsh / Bash
-
-```sh
-project="/Volumes/ExternalSSD/MyGame/MyGame.uproject"
-ueagent doctor --project "$project"
-ueagent run --native --project "$project" --test MyGame.Smoke
-```
-
-If you prefer `pip` in a dedicated virtual environment:
+macOS (zsh / Bash):
 
 ```sh
 python3 -m venv .venv
@@ -82,18 +40,87 @@ source .venv/bin/activate
 python -m pip install -U ueagentdevkit
 ```
 
-## Check the test result {#check-result}
+</details>
 
-`ueagent run` prints the report directory on its first line. Check that `result.json` reports `PASS`. Replace `REPORT` with the path to the exported `Automation/index.json` and run:
+## 2. Run your first native test (no MCP required)
 
-```sh
-ueagent check-report "REPORT" --test MyGame.Smoke
+Use an existing UE project (works on both UE 5.8 and UE 5.9) to complete the full loop: detect the engine → run a native Automation test → verify the exported report.
+
+> Don't have a project or custom test handy? Follow [First automation test](Tutorials/FIRST_AUTOMATION.md) with the two-file blank sample (includes both UE 5.8 and UE 5.9 instructions).
+
+Save your work and **close the target editor** before running `run --native` (on macOS, close all Unreal Editor instances).
+
+### Windows · PowerShell
+
+Replace `$project` with your `.uproject` path. Replace the test name with your own test or dot-separated group (such as `MyGame.Smoke`), or keep the engine's built-in `System.Core.Serialization.CbField.None` if your project does not have custom tests yet:
+
+```powershell
+$project = 'D:\Projects\MyGame\MyGame.uproject'
+
+# 1. Inspect the engine path, missing tools, and Git LFS readiness
+ueagent doctor --project $project
+
+# 2. Run a native Automation test (NullRHI)
+ueagent run --native --project $project --test System.Core.Serialization.CbField.None
 ```
 
-Use the same test name as in `run`. The CLI works independently. To install optional Skills, follow the [agent guide](Agent/GETTING_STARTED.md).
+### macOS · zsh / Bash
 
-[First native test](Tutorials/FIRST_AUTOMATION.md) · [Replay player input](Reference/PROJECT_PROFILE.md#scenario)
+```sh
+project="/Volumes/ExternalSSD/MyGame/MyGame.uproject"
 
-## Troubleshooting {#troubleshooting}
+# 1. Inspect the engine path, missing tools, and Git LFS readiness
+ueagent doctor --project "$project"
 
-For engine associations or a missing editor, use the [environment guide](Guides/ENVIRONMENT.md). For capture, use the [media guide](Guides/MEDIA.md). Check the [current matrix](Reference/COMPATIBILITY.md) before selecting a provider or graphics API.
+# 2. Run a native Automation test (NullRHI)
+ueagent run --native --project "$project" --test System.Core.Serialization.CbField.None
+```
+
+After `doctor`, verify three fields before running:
+
+- `engine` points to the intended UE root; if auto-discovery cannot find it, pass `--engine "<folder containing Engine/>"` to both `doctor` and `run`.
+- `missing` is empty.
+- `lfs.unresolved_assets` is empty; if unresolved pointers appear, [recover Git LFS assets](Guides/ENVIRONMENT.md#git-lfs) first.
+
+## 3. Verify the test result {#check-result}
+
+`ueagent run` prints the run directory on its first line. Once `result.json` reports `PASS`, verify the exported UE report independently by replacing `REPORT` with `<run-dir>/Automation/index.json`:
+
+```sh
+ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
+```
+
+Use the same test name passed to `run`. Receiving `"status": "PASS"` with exit code `0` confirms your end-to-end automation and report-verification pipeline works.
+
+## 4. Connect to Unreal Editor (optional, for AI asset operations) {#viewport}
+
+Configure an editor MCP connection when you want the CLI or an AI agent to inspect the viewport, read Blueprint graphs, or edit assets in a running Unreal Editor.
+
+1. Start with a read-only route preview to see which providers match your project and engine:
+
+```sh
+ueagent connect MyGame.uproject --dry-run
+```
+
+2. Follow the [Editor connection & MCP guide](Guides/MCP.md#viewport) to enable Epic MCP and its toolsets, run a camera-coordinate smoke check, read back a named Blueprint, and verify project ownership.
+
+## 5. Optional: install bundled Skills for Codex or Claude Code
+
+The CLI works standalone. If you also use Codex, Claude Code, or another compatible AI coding tool, install the four bundled UE workflow Skills into your client's Skills directory:
+
+```sh
+ueagent setup --skills-dir "<YOUR_CLIENT_SKILLS_DIRECTORY>"
+```
+
+Reload your client to activate them. See [Agent & Skills setup](Agent/GETTING_STARTED.md) for details.
+
+## Next steps & troubleshooting {#troubleshooting}
+
+| What to do next | Guide |
+| --- | --- |
+| Walk through the two-file sample (with UE 5.8 and UE 5.9 notes) | [First automation test](Tutorials/FIRST_AUTOMATION.md) |
+| Enable Epic MCP, read camera coordinates or Blueprints, verify ownership | [Editor connection & MCP](Guides/MCP.md) |
+| Replay player input in PIE and assert game state | [Profiles & Scenarios](Reference/PROJECT_PROFILE.md#scenario) |
+| Record gameplay and compare visuals before and after edits | [Recording & visual comparison](Guides/MEDIA.md) |
+| Check tested OS, engine, and provider coverage | [Compatibility matrix](Reference/COMPATIBILITY.md) |
+| Fix engine discovery, file associations, or Git LFS pointers | [Environment & associations](Guides/ENVIRONMENT.md) |

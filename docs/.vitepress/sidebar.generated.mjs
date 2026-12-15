@@ -6,8 +6,12 @@ export default {
       "text": "快速开始",
       "items": [
         {
-          "text": "首次使用",
+          "text": "快速开始",
           "link": "/QUICKSTART"
+        },
+        {
+          "text": "第一次自动化测试",
+          "link": "/Tutorials/FIRST_AUTOMATION"
         },
         {
           "text": "下载发行包",
@@ -16,75 +20,71 @@ export default {
       ]
     },
     {
-      "text": "Agent 与编辑器开发",
+      "text": "编辑器与 AI Agent",
       "items": [
         {
-          "text": "安装与使用 Skills",
-          "link": "/Agent/GETTING_STARTED"
-        },
-        {
-          "text": "编辑器与 Provider",
+          "text": "编辑器连接与 MCP",
           "link": "/Guides/MCP"
+        },
+        {
+          "text": "Agent 与 Skills 接入",
+          "link": "/Agent/GETTING_STARTED"
         }
       ]
     },
     {
-      "text": "测试与验证",
+      "text": "测试与行为验证",
       "items": [
         {
-          "text": "第一个原生测试",
-          "link": "/Tutorials/FIRST_AUTOMATION"
-        },
-        {
-          "text": "选择验证模式",
-          "link": "/Agent/VERIFICATION"
-        },
-        {
-          "text": "Profile 与 Scenario",
+          "text": "输入重放与 Scenario",
           "link": "/Reference/PROJECT_PROFILE"
-        }
-      ]
-    },
-    {
-      "text": "问题诊断与视觉媒体",
-      "items": [
-        {
-          "text": "性能、渲染与联机",
-          "link": "/Guides/DIAGNOSTICS"
         },
         {
-          "text": "视觉与媒体",
-          "link": "/Guides/MEDIA"
+          "text": "验证模式与验收标准",
+          "link": "/Agent/VERIFICATION"
         }
       ]
     },
     {
-      "text": "工程治理",
+      "text": "录制、对比与诊断",
       "items": [
         {
-          "text": "存储与恢复",
-          "link": "/Guides/HYGIENE"
+          "text": "录制与视觉对比",
+          "link": "/Guides/MEDIA"
         },
         {
           "text": "离屏逐帧录制",
           "link": "/Guides/OFFSCREEN_CAPTURE"
         },
         {
-          "text": "环境与文件关联",
+          "text": "性能、渲染与联机诊断",
+          "link": "/Guides/DIAGNOSTICS"
+        }
+      ]
+    },
+    {
+      "text": "工程治理与环境",
+      "items": [
+        {
+          "text": "磁盘、缓存与 Git 保护",
+          "link": "/Guides/HYGIENE"
+        },
+        {
+          "text": "环境配置与文件关联",
           "link": "/Guides/ENVIRONMENT"
         }
       ]
     },
     {
-      "text": "参考手册",
+      "text": "参考与兼容性",
       "items": [
         {
-          "text": "CLI 命令",
-          "link": "/Reference/CLI"
+          "text": "功能与兼容性矩阵",
+          "link": "/Reference/COMPATIBILITY"
         },
         {
-          "text": "当前能力矩阵",
-          "link": "/Reference/COMPATIBILITY"
+          "text": "CLI 命令参考",
+          "link": "/Reference/CLI"
         },
         {
           "text": "双平台功能对等",
@@ -101,7 +101,7 @@ export default {
       ]
     },
     {
-      "text": "开发者与架构",
+      "text": "架构与贡献",
       "items": [
         {
           "text": "运行链路与归属",
@@ -123,8 +123,12 @@ export default {
       "text": "Getting started",
       "items": [
         {
-          "text": "First session",
+          "text": "Quickstart",
           "link": "/en/QUICKSTART"
+        },
+        {
+          "text": "First automation test",
+          "link": "/en/Tutorials/FIRST_AUTOMATION"
         },
         {
           "text": "Downloads",
@@ -133,75 +137,71 @@ export default {
       ]
     },
     {
-      "text": "Agent and editor development",
+      "text": "Editor & AI Agents",
       "items": [
         {
-          "text": "Use the four Skills",
-          "link": "/en/Agent/GETTING_STARTED"
-        },
-        {
-          "text": "Editor and providers",
+          "text": "Editor connection & MCP",
           "link": "/en/Guides/MCP"
+        },
+        {
+          "text": "Agent & Skills setup",
+          "link": "/en/Agent/GETTING_STARTED"
         }
       ]
     },
     {
-      "text": "Testing and verification",
+      "text": "Testing & verification",
       "items": [
         {
-          "text": "First native test",
-          "link": "/en/Tutorials/FIRST_AUTOMATION"
-        },
-        {
-          "text": "Choose verification depth",
-          "link": "/en/Agent/VERIFICATION"
-        },
-        {
-          "text": "Profiles and Scenarios",
+          "text": "Profiles & Scenarios",
           "link": "/en/Reference/PROJECT_PROFILE"
-        }
-      ]
-    },
-    {
-      "text": "Diagnostics and media",
-      "items": [
-        {
-          "text": "Performance, rendering and multiplayer",
-          "link": "/en/Guides/DIAGNOSTICS"
         },
         {
-          "text": "Visual and media evidence",
-          "link": "/en/Guides/MEDIA"
+          "text": "Verification & acceptance",
+          "link": "/en/Agent/VERIFICATION"
         }
       ]
     },
     {
-      "text": "Project hygiene",
+      "text": "Capture, comparison & diagnostics",
       "items": [
         {
-          "text": "Storage and recovery",
-          "link": "/en/Guides/HYGIENE"
+          "text": "Recording & visual comparison",
+          "link": "/en/Guides/MEDIA"
         },
         {
           "text": "Offscreen frame capture",
           "link": "/en/Guides/OFFSCREEN_CAPTURE"
         },
         {
-          "text": "Environment and file associations",
+          "text": "Performance, rendering & multiplayer",
+          "link": "/en/Guides/DIAGNOSTICS"
+        }
+      ]
+    },
+    {
+      "text": "Project hygiene & environment",
+      "items": [
+        {
+          "text": "Storage, cache & Git hygiene",
+          "link": "/en/Guides/HYGIENE"
+        },
+        {
+          "text": "Environment & associations",
           "link": "/en/Guides/ENVIRONMENT"
         }
       ]
     },
     {
-      "text": "Reference",
+      "text": "Reference & compatibility",
       "items": [
         {
-          "text": "CLI commands",
-          "link": "/en/Reference/CLI"
+          "text": "Compatibility matrix",
+          "link": "/en/Reference/COMPATIBILITY"
         },
         {
-          "text": "Current support matrix",
-          "link": "/en/Reference/COMPATIBILITY"
+          "text": "CLI reference",
+          "link": "/en/Reference/CLI"
         },
         {
           "text": "Platform feature parity",
@@ -218,14 +218,14 @@ export default {
       ]
     },
     {
-      "text": "Developer architecture",
+      "text": "Architecture & contributing",
       "items": [
         {
-          "text": "Execution and ownership",
+          "text": "Execution & ownership",
           "link": "/en/Architecture/OVERVIEW"
         },
         {
-          "text": "Evidence and artifact layout",
+          "text": "Evidence & artifact layout",
           "link": "/en/Architecture/ARTIFACTS"
         },
         {

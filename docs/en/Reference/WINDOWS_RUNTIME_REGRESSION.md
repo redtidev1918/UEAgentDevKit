@@ -2,7 +2,7 @@
 
 ## Win64 installed package · 0.13.0 (2026-12-12)
 
-The PyPI wheel read the viewport on separate 5.8.4 and 5.9.0 hosts and returned EventGraph and UserConstructionScript for a named 5.9.0 Blueprint. The [camera example](../QUICKSTART.md#viewport) also ran from the checkout. After moving the 5.9 camera by 100 units on X, the CLI read 75201.91 then 75301.91. Y and Z stayed fixed. The camera was restored.
+The PyPI wheel read the viewport on separate 5.8.4 and 5.9.0 hosts and returned EventGraph and UserConstructionScript for a named 5.9.0 Blueprint. The [camera example](../Guides/MCP.md#viewport) also ran from the checkout. After moving the 5.9 camera by 100 units on X, the CLI read 75201.91 then 75301.91. Y and Z stayed fixed. The camera was restored.
 
 Without MCP, the [BlankBlueprint sample](../Tutorials/FIRST_AUTOMATION.md) ran `System.Core.Serialization.CbField.None` on 5.8.4. Native Automation and independent report verification both exited 0. The installed CLI also verified that report. This built-in serialization test covers the test pipeline only.
 

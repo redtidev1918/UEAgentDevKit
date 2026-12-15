@@ -5,27 +5,31 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20arm64-blue)](docs/Reference/COMPATIBILITY.md)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-[English](README.en.md) · [文档](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](docs/QUICKSTART.md) · [下载](docs/download.md)
+[English](README.en.md) · [文档站](https://redtidev1918.github.io/UEAgentDevKit/) · [快速开始](docs/QUICKSTART.md) · [功能与兼容性](docs/Reference/COMPATIBILITY.md) · [下载](docs/download.md)
 
-UEAgentDevKit 是一套面向 Unreal Engine 的开源开发工具，提供命令行接口（CLI）、MCP 集成和 Agent Skills，支持 Windows 与 macOS。开发者和 AI Agent 可以使用同一套工具连接编辑器、操作资产、运行自动化测试、验证游戏行为及管理工程。
+让 AI Agent 和自动化脚本操作 Unreal Engine、测试游戏、验证修改结果。
 
-## 功能
+通过命令行连接 UE 编辑器，运行自动化测试，重放玩家输入，采集游戏画面，并生成可核对的测试报告。支持独立使用，也可以配合 Codex、Claude Code 等 AI 编程工具使用。
 
-- **编辑器集成** — 通过兼容的 MCP 插件读取和修改 Blueprint、AnimBP、Niagara 和 UMG。
-- **自动化测试与试玩** — 运行 UE Automation 测试，在 PIE 中重放输入、检查游戏状态和多人行为。
-- **视觉对比与诊断** — 采集画面和音视频，对比修改前后的表现，辅助性能与渲染问题排查。
-- **工程管理** — 识别引擎、检测和恢复 Git LFS 资产、检查磁盘空间、管理构建产物与备份。
-- **Agent Skills** — 为 AI 助手提供可复用的 UE 开发、编辑器连接、测试与工程维护工作流，优先复用官方功能和成熟工具，再决定是否自研。
+## 看看它能做什么
 
-## 演示
+修改蓝图后，如何确认游戏行为真的发生了变化？在同一张测试地图中重放相同的玩家输入（按住 W 键 0.7 秒），对比修改前后的角色位移（修改前移动 0 米 `FAIL`，修改后移动 16 米 `PASS`，实测环境：UE 5.8.4 · Windows x64）：
 
-![Unreal Engine 编辑器操作与自动化试玩演示](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+![同一测试地图、同一段 W 输入，蓝图修改前后的实际画面对照](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png)
 
-[蓝图修改前后对比](https://redtidev1918.github.io/UEAgentDevKit/demo/blueprint-before-after.png) · [测试数据](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json)
+[查看完整验证过程](docs/Agent/VERIFICATION.md#reproduce-blueprint) · [查看原始测试报告](https://redtidev1918.github.io/UEAgentDevKit/Reference/parity-run.json) · [编辑器与试玩动态演示](https://redtidev1918.github.io/UEAgentDevKit/demo/editor-demo.gif)
+
+## 核心能力
+
+- **自动化测试与报告核验（无需 MCP）** — 识别引擎与工程环境，运行原生 UE Automation 测试，并独立核对导出的 JSON 报告。
+- **编辑器连接与资产操作（需兼容 MCP 后端）** — 通过 Epic MCP 或兼容 Provider 连接持有当前工程的编辑器，读取和修改 Blueprint、AnimGraph、Niagara 和 UMG。
+- **玩法重放与视觉对比** — 在 PIE 中重放项目定义的玩家输入并执行断言，录制音视频并对比修改前后的画面表现。
+- **工程治理与诊断** — 检测和恢复 Git LFS 资产、检查输出盘空间、管理构建产物与备份，并串联 clangd、Unreal Insights、RenderDoc 与 Gauntlet 诊断流程。
+- **Agent Skills** — 为 Codex、Claude Code 等 AI 编程工具提供可复用的 UE 开发、连接、验证与治理工作流。
 
 ## 安装
 
-需要 Python 3.11+、Windows x64 或 Apple Silicon Mac，以及本机的 Unreal Engine 工程。
+需要 Python 3.11+、Windows x64 或 Apple Silicon Mac，以及本机可打开的 Unreal Engine 工程。
 
 推荐使用 [uv](https://docs.astral.sh/uv/) 隔离安装：
 
@@ -37,37 +41,55 @@ uv tool install ueagentdevkit
 
 ## 快速开始
 
-### 读出编辑器里的相机坐标
+### 1. 运行第一次原生自动化测试（无需 MCP）
 
-在 Windows 的 UE 5.8.4 或 5.9.0 中打开关卡，启动[带 EditorToolset 的 Epic MCP](docs/QUICKSTART.md#viewport)。在工程目录执行下列命令，把 `MyGame.uproject` 换成自己的工程文件名。这次读取跳过插件安装和客户端注册。
+保存并关闭目标编辑器（macOS 关闭所有 Unreal Editor），将 `MyGame.uproject` 换成你的 UE 5.8 或 5.9 工程路径。如果工程尚未编写自定义测试，可直接运行引擎自带的 `System.Core.Serialization.CbField.None`：
 
 ```sh
-ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose
+ueagent doctor --project MyGame.uproject
+ueagent run --native --project MyGame.uproject --test System.Core.Serialization.CbField.None
 ```
 
-确认 `viewport.verified` 为 `true`。在关卡视口里移动相机，再运行一次。对比两次的 `viewport.transform.location`，可以看到坐标变化。
+看到 `PASS` 后，用导出的 `Automation/index.json` 路径独立核对报告：
 
-**还没配置 MCP？** 用两个示例文件[运行 UE 5.8 自带测试](docs/Tutorials/FIRST_AUTOMATION.md)。看到 `PASS` 后，打开本次运行目录中的 `Automation/index.json` 查看结果。
+```sh
+ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
+```
 
-### 可选的 Agent 配置
+没有现成工程？按[第一次自动化测试](docs/Tutorials/FIRST_AUTOMATION.md)使用两文件空白示例（含 UE 5.8 与 UE 5.9 说明）。
 
-视口读取和原生测试都可以单独运行。需要安装内置 Skills 时，将路径换成客户端实际加载的目录。
+### 2. 需要 AI 操作编辑器时：连接 UE 编辑器
+
+只有需要读取视口或读写蓝图、AnimGraph、Niagara、UMG 资产时才需要配置 MCP。先运行只读预览查看可用后端：
+
+```sh
+ueagent connect MyGame.uproject --dry-run
+```
+
+完整的 Epic MCP / EditorToolset 启用步骤、相机坐标连通性检查、蓝图读回与工程归属校验见[编辑器连接与 MCP 指南](docs/Guides/MCP.md)。
+
+### 3. 可选：安装内置 Agent Skills
+
+CLI 可以完全独立使用。需要配合 Codex、Claude Code 等 AI 工具时，将路径换成客户端实际加载的 Skills 目录：
 
 ```sh
 ueagent setup --skills-dir "<skills-directory>"
 ```
 
-重新加载客户端即可开始使用。具体客户端配置、插件安装和首次测试见 [Agent 指南](docs/Agent/GETTING_STARTED.md)与[快速开始](docs/QUICKSTART.md)。
+重新加载客户端即可生效。详见 [Agent 与 Skills 接入](docs/Agent/GETTING_STARTED.md) 与 [快速开始](docs/QUICKSTART.md)。
 
-## 文档
+## 文档导航
 
-| | |
+| 我想做什么 | 从这里开始 |
 | --- | --- |
-| [编辑器连接](docs/Guides/MCP.md) | MCP 插件与资产操作 |
-| [自动化测试](docs/Tutorials/FIRST_AUTOMATION.md) | 运行第一个 UE 测试 |
-| [媒体与画面对比](docs/Guides/MEDIA.md) | 录制、抽帧与对照；[连续录屏](docs/Guides/OFFSCREEN_CAPTURE.md) |
-| [工程管理](docs/Guides/HYGIENE.md) | Git 提交检查、Git LFS、磁盘与恢复 |
-| [CLI 手册](docs/Reference/CLI.md) | 完整命令与参数 |
+| 从零安装并跑通第一次操作 | [快速开始](docs/QUICKSTART.md) |
+| 让 AI 操作 UE 编辑器 | [编辑器连接与 MCP](docs/Guides/MCP.md) |
+| 自动编译、运行原生测试 | [第一次自动化测试](docs/Tutorials/FIRST_AUTOMATION.md) |
+| 验证游戏玩法是否正常 | [输入重放与 Scenario](docs/Reference/PROJECT_PROFILE.md#scenario) |
+| 对比修改前后的画面 | [录制与视觉对比](docs/Guides/MEDIA.md) · [离屏逐帧录制](docs/Guides/OFFSCREEN_CAPTURE.md) |
+| 排查性能和联机问题 | [性能、渲染与联机诊断](docs/Guides/DIAGNOSTICS.md) |
+| 保护工程与磁盘空间 | [磁盘、缓存与 Git 保护](docs/Guides/HYGIENE.md) |
+| 接入持续集成与查阅完整参数 | [CLI 命令参考](docs/Reference/CLI.md) |
 
 ## 兼容性
 
@@ -75,14 +97,10 @@ ueagent setup --skills-dir "<skills-directory>"
 | --- | --- |
 | 操作系统 | Windows x64、macOS arm64（Apple Silicon） |
 | Python | 3.11+ |
-| Unreal Engine | Windows 已测试 UE 5.4.4、5.8.4、5.9.0；macOS 已测试 UE 5.8.4（具体功能因版本而异） |
-| MCP 插件 | 按引擎版本、操作系统和插件能力选择 |
+| Unreal Engine | Windows 已实测 UE 5.4.4、5.8.4、5.9.0；macOS 已实测 UE 5.8.4、5.9.0（具体功能因版本而异） |
+| MCP 后端 | 原生自动化测试无需 MCP；编辑器资产操作按引擎版本、系统与实测能力选择 |
 
-macOS 音视频采集仍为实验性功能。其他 UE 版本及插件组合尚未全面验证。详见[兼容性矩阵](docs/Reference/COMPATIBILITY.md)。
-
-在 Apple Silicon 上，`ueagent doctor` 可识别新版 Epic Launcher 安装并检查程序执行权限。UE 5.9.0 已实测原生 Automation 和 Epic MCP 视口读取，指定蓝图读取待验。[Mac 环境配置](docs/Guides/ENVIRONMENT.md#macos-apple-silicon)
-
-**Win64 UE 5.9.0** · 用 `ueagent connect PROJECT` 读取编辑器视口，追加 `--capability blueprint --asset /Game/Folder/BP_Name` 读取指定蓝图。默认选择 Epic MCP。见[配置与隔离诊断](docs/Guides/MCP.md#win64-ue-59-隔离预览)和[实机验收](docs/Reference/WINDOWS_RUNTIME_REGRESSION.md)。
+macOS 音视频采集仍为实验性功能；其他 UE 版本及插件组合尚未全面验证。完整实测边界见[功能与兼容性矩阵](docs/Reference/COMPATIBILITY.md)与 [Windows 实机回归](docs/Reference/WINDOWS_RUNTIME_REGRESSION.md)。
 
 ## 参与贡献
 

@@ -3,51 +3,90 @@ layout: home
 pageClass: command-home-page
 landing:
   name: UEAgentDevKit
-  title: "Unreal Engine tools for developers, CI and AI agents."
-  description: "Read a live camera position, run tests and check reports. To try the command, open a level in UE 5.8.4 or 5.9.0 on Windows with Epic MCP and EditorToolset enabled. Replace MyGame.uproject with your project file."
-  start: "Try a built-in test without MCP"
-  startUrl: "/en/Tutorials/FIRST_AUTOMATION.html"
-  repository: "https://github.com/redtidev1918/UEAgentDevKit"
-  copy: "Copy install command"
+  tagline: "Let AI agents and automation scripts operate Unreal Engine, test games, and verify changes."
+  description: "Connect to Unreal Editor from the command line, run native automation tests, replay player input, capture gameplay visuals, and generate verifiable test reports."
+  subdescription: "Works standalone or alongside AI coding tools such as Codex and Claude Code."
+  primaryAction:
+    label: "Quickstart"
+    link: "/en/QUICKSTART.html"
+  secondaryAction:
+    label: "Features & Compatibility"
+    link: "/en/Reference/COMPATIBILITY.html"
+  repository:
+    label: "GitHub"
+    link: "https://github.com/redtidev1918/UEAgentDevKit"
+    external: true
+  installCommand: "uv tool install ueagentdevkit"
+  copy: "Copy"
   copied: "Copied"
-  copyCommand: "uv tool install ueagentdevkit"
-  terminal:
-    - command: uv tool install ueagentdevkit
-    - command: '$view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json'
-    - command: '$view.viewport.transform.location'
-      output: 'Example location (rounded)  x 75202   y 85553   z 44621'
-  commands:
-    - name: "Read the viewport camera"
-      description: "Start Epic MCP and verify your camera coordinates."
-      command: "ueagent connect"
-      link: "/en/QUICKSTART.html#viewport"
-    - name: "Run a focused test"
-      description: "Run a named UE Automation test and export its report."
-      command: "ueagent run --native"
-      link: "/en/Tutorials/FIRST_AUTOMATION.html"
-    - name: "Replay gameplay input"
-      description: "Exercise project-owned inputs and assertions in PIE."
-      command: "ueagent scenario"
-      link: "/en/Reference/PROJECT_PROFILE.html"
-    - name: "Diagnose a reproducible problem"
-      description: "Inspect thread timings, a rendering frame or per-role network logs."
-      command: "Unreal Insights / RenderDoc"
-      link: "/en/Guides/DIAGNOSTICS.html"
-    - name: "Compare two recordings"
-      description: "Align both clips to the same event before comparing behavior."
-      command: "ueagent media compare-video"
-      link: "/en/Guides/MEDIA.html"
-    - name: "Protect project artifacts"
-      description: "Check the output volume before a large run and verify recovery before cleanup."
-      command: "ueagent hygiene preflight"
+  platform: "Windows · macOS · Python 3.11+ · MIT"
+  showcase:
+    heading: "See what it can do"
+    question: "After editing a Blueprint, how do you verify gameplay behavior actually changed?"
+    summary: "Replay the same player input on the same test map and compare character displacement before and after the edit."
+    beforeLabel: "Before"
+    beforeValue: "0 m moved"
+    beforeStatus: "FAIL"
+    afterLabel: "After"
+    afterValue: "16 m moved"
+    afterStatus: "PASS"
+    image: "/demo/blueprint-before-after.png"
+    imageAlt: "Side-by-side gameplay comparison on the same test map with identical W input before and after a Blueprint edit (0 m before, 16 m after)"
+    environment: "Measured on UE 5.8.4 · Windows x64 (Template_Default map, W key held 0.7 s, 5 cm pass threshold)"
+    processLink:
+      label: "View full verification steps"
+      link: "/en/Agent/VERIFICATION.html#reproduce-blueprint"
+    reportLink:
+      label: "Inspect raw test report"
+      link: "/Reference/parity-run.json"
+  workflows:
+    heading: "Choose how you want to start"
+    goalHeader: "What I want to do"
+    startHeader: "Start here"
+    items:
+      - goal: "Let AI operate Unreal Editor"
+        action: "Connect editor & configure MCP"
+        requirement: "Needs compatible MCP"
+        requirementTone: "optional"
+        link: "/en/Guides/MCP.html"
+      - goal: "Build and run tests automatically"
+        action: "First automation test"
+        requirement: "No MCP needed"
+        requirementTone: "ready"
+        link: "/en/Tutorials/FIRST_AUTOMATION.html"
+      - goal: "Verify gameplay behavior"
+        action: "Input replay & runtime assertions"
+        requirement: "Project Scenario"
+        requirementTone: "optional"
+        link: "/en/Reference/PROJECT_PROFILE.html#scenario"
+      - goal: "Compare visuals before and after"
+        action: "Recording & visual comparison"
+        requirement: "Media / OBS extra"
+        requirementTone: "optional"
+        link: "/en/Guides/MEDIA.html"
+      - goal: "Diagnose performance & multiplayer"
+        action: "Performance & network diagnostics"
+        requirement: "Native toolchain"
+        requirementTone: "ready"
+        link: "/en/Guides/DIAGNOSTICS.html"
+      - goal: "Integrate into CI pipelines"
+        action: "CLI & report verification"
+        requirement: "No MCP needed"
+        requirementTone: "ready"
+        link: "/en/Reference/CLI.html"
+    note: "Running native Automation tests requires no MCP. Editor asset operations require a compatible MCP backend."
+  footerLinks:
+    - label: "Agent & Skills"
+      link: "/en/Agent/GETTING_STARTED.html"
+    - label: "Storage & Git hygiene"
       link: "/en/Guides/HYGIENE.html"
-  demoAlt: "Same W input before and after a Blueprint change in the test map"
-  demoCaption: "Blueprint playtest · Before 0 m / after 16 m. View run data."
-  platform: "Windows x64 · macOS Apple Silicon · Python 3.11+ · MIT"
-  preview: { name: "Win64 UE 5.9 connections", link: "/en/Guides/MCP.html#win64-ue-59-preview" }
-  evidence: { name: "Showcase and verification", link: "/en/Agent/VERIFICATION.html" }
-  support: { name: "Current support", link: /en/Reference/COMPATIBILITY.html }
-  related: { name: "Unreal Editor MCP", link: "https://redtidev1918.github.io/unreal-editor-mcp/en/" }
+    - label: "Showcase & verification"
+      link: "/en/Agent/VERIFICATION.html"
+    - label: "Downloads"
+      link: "/en/download.html"
+    - label: "Unreal Editor MCP"
+      link: "https://redtidev1918.github.io/unreal-editor-mcp/en/"
+      external: true
 ---
 
 <CommandHome />

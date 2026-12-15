@@ -1,16 +1,27 @@
-# Current support matrix
+# Compatibility matrix
 
-Use Python 3.11+. The existing workflows and runtime evidence in the table below apply to Windows x64. The [historical acceptance record](ACCEPTANCE_HISTORY.md) preserves the engine versions, inputs, measurements and exceptions.
+> Scope: this page records **tested operating systems, Unreal Engine versions, and provider boundaries**. For troubleshooting see the [Diagnostics guide](../Guides/DIAGNOSTICS.md); for detailed historical runs see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
 
-## macOS Apple Silicon
+## At a glance: out of the box vs configured
 
-| Status | Capability and evidence |
+Requires Python 3.11+. Once `ueagentdevkit` is installed, here is what each workflow needs:
+
+| Category | Capabilities | MCP needed? | Additional prerequisites |
+| --- | --- | --- | --- |
+| **Out-of-the-box CLI** | Project & engine discovery (`doctor`), native Automation tests (`run --native`), report verification (`check-report`), disk preflight & project hygiene (`hygiene`) | **No** | Local UE project (matching compiler toolchain for C++ targets) |
+| **Editor connection & assets** | Viewport readback, Blueprint / AnimGraph / Niagara / UMG read & edit | **Yes** | Compatible MCP backend for your engine version (see Engine & provider table below) |
+| **Gameplay replay & visual diff** | PIE input replay & assertions (`scenario`), video analysis & comparison (`media`), OBS recording | Depends (rendered PIE uses an editor provider) | Project Scenario JSON; optional `ueagentdevkit[media]`, FFmpeg, or OBS |
+| **Native diagnostic toolchains** | UBT compilation database + clangd, Unreal Insights, RenderDoc, Gauntlet | **No** | Upstream official tools |
+
+## Engine and provider compatibility
+
+| Environment | Exercised route |
 | --- | --- |
-| UE 5.9.0 · Apple M4 | ARM64 build, native NullRHI Automation and Epic MCP viewport readback passed on 2026-12-13. A separate game project passed two-player Metal SM6 PIE with client steering observed. The PIE check covers networking and controls only. Rendering issues remain open. Named Blueprint reads, packaging and audio quality remain unverified. |
-| Supported | CLI, project picker, registered engine discovery, native Automation and report validation. Real Apple Silicon TestHost used Epic UE 5.8.4 and Xcode 27.2. |
-| Supported within recorded scope | Epic MCP, Monolith 0.25.0 and UmgMcp 1.0.12 workflows on UE 5.8.4, rendered network PIE, local ARM64 Shipping staging and launch, and guarded storage recovery. See the [evidence matrix](FEATURE_PARITY.md). |
-| Experimental | Viewport and game audio capture, OBS and independent ScreenCaptureKit. Individual cases recorded real audio and video. Consistent moving-scene quality and timing remain open. |
-| Pending | Packaged multiplayer, distribution signing, unverified provider features and older engines. |
+| UE 5.9.0 · Win64 · Codex | [Default Epic MCP](../Guides/MCP.md#win64-ue-59-preview) verified the viewport, named Blueprint graphs and Codex CLI registration. Native `DevKit.Observation.ActorLocation` has separate TestHost evidence. This route does not edit AnimGraphs. See [runtime evidence](WINDOWS_RUNTIME_REGRESSION.md). |
+| UE 5.9.0 · Win64 · external tool | [Direct UE-MCP 1.4.16](../Guides/MCP.md#upstream-animgraph) verified an existing AnimGraph read, targeted disconnection, pin default change, compile, save, restart readback and PIE root bone change through a local MCP client. See [operation evidence](ACCEPTANCE_HISTORY.md#upstream-animgraph). A separate Codex session, other nodes, UMG, Niagara and macOS remain unverified. |
+| UE 5.8.4 · Win64 / macOS | Epic MCP and Niagara toolsets for native Niagara readback and edits. Monolith for supported Blueprint, AnimGraph and runtime animation queries. UmgMcp for project-bound widget operations. |
+| UE 5.4.4 · Win64 (historical) | PinWright local HTTP route and Blueprint readback. The optional BlueprintMCP stdio bridge has separate installation and coverage. |
+| Other engine builds or commercial integrations | Detect an installed compatible provider. Read back the actual requested asset or graph before accepting support. |
 
 ## Windows x64
 
@@ -19,7 +30,7 @@ Win64 UE 5.8.4 and 5.9.0 TestHosts passed viewport reads and native Automation. 
 | Capability | Delivery and evidence | Boundary |
 | --- | --- | --- |
 | Project discovery, profiles, native Automation, report validation | Built-in CLI | Use a full test name or a dot-separated test group available in the selected project and build. |
-| Editor operations | Optional MCP providers | Verify the requested capability on the editor that owns the project. See the provider table below. |
+| Editor operations | Optional MCP providers | Verify the requested capability on the editor that owns the project. See the provider table above. |
 | Input replay, assertions and timeline | Built-in Scenario and evidence tools | Games provide maps, inputs, timeline mappings and pass conditions. Rendered Scenario requires its supported editor provider. |
 | Internal viewport and master mix | Optional UE capture plugin and media extra, verified in PIE | Install the plugin in the target and build it before recording. |
 | External game window | Optional OBS integration, verified on a packaged D3D12 Development game with exact-title Game Capture in 0.8.1 | Use an exclusive scene. Another Shipping process denied access. Explicit Windows Graphics Capture is experimental and was blocked on the test account. |
@@ -33,14 +44,14 @@ Win64 UE 5.8.4 and 5.9.0 TestHosts passed viewport reads and native Automation. 
 
 Git LFS readiness and explicit recovery are available on Windows and macOS. This release verified recovery on a Windborne checkout on Apple Silicon, with Windows coverage from CI. See the [environment guide](../Guides/ENVIRONMENT.md#git-lfs).
 
-## Engine and provider compatibility
+## macOS Apple Silicon
 
-| Environment | Exercised route |
+| Status | Capability and evidence |
 | --- | --- |
-| UE 5.9.0 · Win64 · Codex | [Default Epic MCP](../Guides/MCP.md#win64-ue-59-preview) verified the viewport, named Blueprint graphs and Codex CLI registration. Native ActorLocation has separate TestHost evidence. This route does not edit AnimGraphs. See [runtime evidence](WINDOWS_RUNTIME_REGRESSION.md). |
-| UE 5.9.0 · Win64 · external tool | [Direct UE-MCP 1.4.16](../Guides/MCP.md#upstream-animgraph) verified an existing AnimGraph read, targeted disconnection, pin default change, compile, save, restart readback and PIE root bone change through a local MCP client. See [operation evidence](ACCEPTANCE_HISTORY.md#upstream-animgraph). A separate Codex session, other nodes, UMG, Niagara and macOS remain unverified. |
-| UE 5.8.4 | Epic MCP and Niagara toolsets for native Niagara readback and edits. Monolith for supported Blueprint, AnimGraph and runtime animation queries. UmgMcp for project-bound widget operations. |
-| UE 5.4.4 · Windows historical | PinWright local HTTP route and Blueprint readback. The optional BlueprintMCP stdio bridge has separate installation and coverage. |
-| Other engine builds or commercial integrations | Detect an installed compatible provider. Read back the actual requested asset or graph before accepting support. |
+| UE 5.9.0 · Apple M4 | ARM64 build, native NullRHI Automation and Epic MCP viewport readback passed on 2026-12-13. A separate game project passed two-player Metal SM6 PIE with client steering observed. The PIE check covers networking and controls only. Rendering issues remain open. Named Blueprint reads, packaging and audio quality remain unverified. |
+| Supported | CLI, project picker, registered engine discovery, native Automation and report validation. Real Apple Silicon TestHost used Epic UE 5.8.4 and Xcode 27.2. |
+| Supported within recorded scope | Epic MCP, Monolith 0.25.0 and UmgMcp 1.0.12 workflows on UE 5.8.4, rendered network PIE, local ARM64 Shipping staging and launch, and guarded storage recovery. See the [evidence matrix](FEATURE_PARITY.md). |
+| Experimental | Viewport and game audio capture, OBS and independent ScreenCaptureKit. Individual cases recorded real audio and video. Consistent moving-scene quality and timing remain open. |
+| Pending | Packaged multiplayer, distribution signing, unverified provider features and older engines. |
 
 The [editor guide](../Guides/MCP.md) covers provider selection. The [diagnostics guide](../Guides/DIAGNOSTICS.md) covers permissions and recovery. The [dependency notices](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md) identify separate installations and licenses.

@@ -1,8 +1,75 @@
-# Connect to a project and read assets
+# Editor connection & MCP
 
-## Win64 UE 5.9 default connection {#win64-ue-59-preview}
+Connect `ueagent` and AI coding agents (such as Codex or Claude Code) to a live Unreal Editor instance to inspect viewports, read or edit Blueprints, AnimGraphs, Niagara, and UMG assets, and verify project ownership.
 
-The default Codex client uses the engine’s Epic MCP. Enable ModelContextProtocol. Viewport reads use EditorToolset. Explicitly enable BlueprintToolsets in the project for graph reads. Registration follows verified readback. Use `--no-register` for a temporary connection.
+> **Do you need this page?**
+>
+> - Running native Automation tests (`ueagent run --native`) and report checks (`ueagent check-report`) requires **no MCP**. Start with [First automation test](../Tutorials/FIRST_AUTOMATION.md) instead.
+> - Follow this guide when you want the CLI or an AI agent to inspect or modify assets inside a running Unreal Editor or drive rendered PIE sessions.
+
+## Overview: Epic MCP, Toolsets, and Providers
+
+Unreal Engine 5.8.4 and 5.9.0 ship with an experimental built-in **Epic MCP (`ModelContextProtocol` plugin)**, which exposes capabilities through modular toolsets:
+
+- **`EditorToolset`**: basic editor inspection such as level viewport camera coordinates.
+- **`BlueprintToolsets`** (UE 5.9.0): readback of Blueprint graph structures (`EventGraph`, `UserConstructionScript`).
+- **`NiagaraToolsets`** (UE 5.8.4): native Niagara system readback and editing.
+
+Tested backends by engine version and task (full boundaries in the [Compatibility matrix](../Reference/COMPATIBILITY.md)):
+
+| Goal | UE 5.9.0 (Win64) | UE 5.8.4 (Win64 / Mac) | UE 5.4.4 (Win64) |
+| --- | --- | --- | --- |
+| Viewport connectivity check | Epic MCP + `EditorToolset` | Epic MCP + `EditorToolset` | — |
+| Blueprint readback / edit | Epic MCP + `BlueprintToolsets` (readback) | Monolith / Epic MCP | PinWright / BlueprintMCP |
+| AnimGraph | Direct UE-MCP 1.4.16 (section below) | Monolith | — |
+| Niagara | — | Epic MCP + `NiagaraToolsets` | — |
+| UMG widgets | — | UmgMcp | — |
+
+## First connection: read the viewport camera (connectivity & ownership check) {#viewport}
+
+Why start by reading the camera location? It is a **read-only, zero-risk** smoke check that proves the CLI reached the exact Unreal Editor process owning your project (not a different open editor) and that the MCP server is actively answering requests.
+
+### Prerequisites
+
+1. In a Windows UE 5.8.4 or 5.9.0 project, enable **`ModelContextProtocol`** and **`EditorToolset`**, restart the editor if prompted, and open a level.
+2. If the MCP server is not running yet, execute `ModelContextProtocol.StartServer` in the editor console.
+3. Keep the editor open.
+
+### 1. Optional: read-only route preview
+
+Run a preview first if you only want to inspect plugin and routing eligibility without querying the live viewport:
+
+```sh
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --dry-run
+```
+
+Check that the `editor` role reports `eligible`. A dry run does not query camera coordinates.
+
+### 2. Read live viewport camera coordinates
+
+Open PowerShell in your project root and replace `MyGame.uproject` with your project filename (`--no-install --no-register` keeps this check read-only without installing plugins or modifying agent configs):
+
+```powershell
+$view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$view.viewport.verified) { throw ($view | ConvertTo-Json -Depth 6) }
+$view.viewport.transform.location
+```
+
+Move the camera in the level viewport and run the block again. Seeing `x`, `y`, or `z` change confirms connectivity and project ownership.
+
+## Read an existing Blueprint {#read-blueprint}
+
+Open the project and pick an existing Blueprint. On Windows UE 5.9.0, explicitly enable the engine's **`BlueprintToolsets`** plugin. Replace both names below (keep `--asset` even when using `--dry-run`):
+
+```sh
+ueagent connect MyGame.uproject --capability blueprint --asset /Game/Blueprints/BP_Player --no-install --no-register
+```
+
+Check the returned project path, PID, and provider. On UE 5.9, verify that `verified_capabilities` contains `blueprint` and each `graph.graphs[].refPath` matches the requested asset. A graph listing proves readback only; edits, compile, save, and runtime behavior are verified separately.
+
+## Win64 UE 5.9 default connection & ownership isolation {#win64-ue-59-preview}
+
+The default Codex client uses the engine’s Epic MCP. Enable `ModelContextProtocol`. Viewport reads use `EditorToolset`. Explicitly enable `BlueprintToolsets` in the project for graph reads. Registration follows verified readback. Use `--no-register` for a temporary connection.
 
 ```powershell
 ueagent connect D:\Games\MyGame\MyGame.uproject
@@ -56,6 +123,34 @@ Optional `--mcp-port` checks the running preview. It cannot redirect the request
 
 With only 5.8 serving MCP, repeat the ordinary TestHost graph command above without preview flags. It must exit 1 without launching another editor or registering an endpoint.
 
+## Regular connections and other providers
+
+On macOS, use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example` with a known UE 5.8 Blueprint. Epic provides the first graph-reference probe. Other compatible providers remain candidates if that readback fails. The report identifies which provider passed. See [platform evidence](../Reference/FEATURE_PARITY.md).
+
+Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Connect can install compatible catalog packages after checking their hash and Build ID. Use `--build-source` to authorize a supported source build or `--no-install` to use existing plugins. Close the target editor before authorizing `--auto-enable`. Obtain commercial plugins from the vendor. [Installation and compatibility](../Reference/COMPATIBILITY.md)
+
+If the startup log reports an invalid Zen data path, use `--local-ddc <existing writable directory>` to select a filesystem cache for that launch.
+
+For UMG stdio, run `ueagent setup --umg-plugin "PluginDir\UmgMcp.uplugin"` once. Setup uses the installed plugin's lock file and registers its Python frontend in Codex. If the alias is occupied, specify the same new `--umg-alias` at setup and connection. Run `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu` with an existing widget path. Verify the returned root and a known child.
+
+### Claude Code on UE 5.8
+
+For Epic’s Unreal Engine Skills, enable `ModelContextProtocol` and `AllToolsets` for the editor target. Run the following only if you want to register the endpoint in the project’s `.mcp.json` under `unreal-mcp`.
+
+```sh
+ueagent connect MyGame.uproject --capability editor --provider epic-mcp --client claude --no-install
+```
+
+Check the project, PID and endpoint. Verify the client can actually call a tool before reporting client success. The Win64 UE 5.9 results above cover the default Codex route.
+
+### Connection troubleshooting
+
+If the listener owner differs from the project PID, check the exact project path and run the connection from the editor's Windows session. After registration, reload the client and read a graph edge, the Output Pose or a widget tree. A transport-only result still needs that asset check.
+
+If startup times out, consult `startup.editor_log` and `startup.launch_log`. A nonzero `turnkey_sdk_exit_code` points to the AutomationTool log and the launching user's access to the shared Build.bat lock. If startup fails from a checkout-local virtual environment, retry with a separate installation using `uv tool install ueagentdevkit`.
+
+v0.11.0 accepts `--build-source` for pinned Monolith and UmgMcp sources on UE 5.8 Mac. Use an explicit disposable project and engine root on the SSD. Build logs are retained under the project’s `Saved/ProviderBuilds`. Check the [feature parity matrix](../Reference/FEATURE_PARITY.md) for live verification.
+
 ## Edit an AnimGraph with UE-MCP and verify with DevKit {#upstream-animgraph}
 
 Use an existing MCP client to edit the asset directly through [UE-MCP v1.4.16](https://github.com/db-lyon/ue-mcp/releases/tag/v1.4.16). DevKit native tests run independently of MCP. Neither step requires a new DevKit provider.
@@ -103,34 +198,6 @@ if ($LASTEXITCODE -ne 0) { throw "Report failed in $run" }
 
 The test covers only its own assertions. Use `check-report` alone on an existing report. See the [operation record](../Reference/ACCEPTANCE_HISTORY.md#upstream-animgraph).
 
-## Regular connections and other providers
-
-On macOS, use `ueagent connect PROJECT --capability blueprint --asset /Game/Folder/BP_Example` with a known UE 5.8 Blueprint. Epic provides the first graph-reference probe. Other compatible providers remain candidates if that readback fails. The report identifies which provider passed. See [platform evidence](../Reference/FEATURE_PARITY.md).
-
-Preview routing with `ueagent connect MyGame.uproject --dry-run`. Select `--capability blueprint` or `--capability animgraph` for graph work. Connect can install compatible catalog packages after checking their hash and Build ID. Use `--build-source` to authorize a supported source build or `--no-install` to use existing plugins. Close the target editor before authorizing `--auto-enable`. Obtain commercial plugins from the vendor. [Installation and compatibility](../Reference/COMPATIBILITY.md)
-
-If the startup log reports an invalid Zen data path, use `--local-ddc <existing writable directory>` to select a filesystem cache for that launch.
-
-For UMG stdio, run `ueagent setup --umg-plugin "PluginDir\UmgMcp.uplugin"` once. Setup uses the installed plugin's lock file and registers its Python frontend in Codex. If the alias is occupied, specify the same new `--umg-alias` at setup and connection. Run `ueagent connect MyGame.uproject --capability umg --widget /Game/UI/WBP_Menu` with an existing widget path. Verify the returned root and a known child.
-
-### Claude Code on UE 5.8
-
-For Epic’s Unreal Engine Skills, enable `ModelContextProtocol` and `AllToolsets` for the editor target. Run the following only if you want to register the endpoint in the project’s `.mcp.json` under `unreal-mcp`.
-
-```sh
-ueagent connect MyGame.uproject --capability editor --provider epic-mcp --client claude --no-install
-```
-
-Check the project, PID and endpoint. Verify the client can actually call a tool before reporting client success. The Win64 UE 5.9 results above cover the default Codex route.
-
-### Connection troubleshooting
-
-If the listener owner differs from the project PID, check the exact project path and run the connection from the editor's Windows session. After registration, reload the client and read a graph edge, the Output Pose or a widget tree. A transport-only result still needs that asset check.
-
-If startup times out, consult `startup.editor_log` and `startup.launch_log`. A nonzero `turnkey_sdk_exit_code` points to the AutomationTool log and the launching user's access to the shared Build.bat lock. If startup fails from a checkout-local virtual environment, retry with a separate installation using `uv tool install ueagentdevkit`.
-
-v0.11.0 accepts `--build-source` for pinned Monolith and UmgMcp sources on UE 5.8 Mac. Use an explicit disposable project and engine root on the SSD. Build logs are retained under the project’s `Saved/ProviderBuilds`. Check the feature parity matrix for live verification.
-
 ## Edit a Niagara system with Epic's toolset {#edit-a-niagara-system-with-epics-toolset}
 
 Enable the bundled `ModelContextProtocol` and `NiagaraToolsets` for the Editor target in UE 5.8.4. Without `--asset`, the read-only probe uses the engine's DirectionalBurst template.
@@ -149,7 +216,7 @@ Use the attached MCP client for this exercise in a blank project.
 
 `transport-only` means the endpoint matched but the asset probe did not pass. See `niagara.stage` for toolset discovery, tool schema, asset reads and response decoding. The CLI connects and verifies access. Epic supplies the editing calls, and asset saving uses the stock editor.
 
-## Probe a known HTTP endpoint
+## Probe a known HTTP endpoint (including UE 5.4 PinWright)
 
 On UE 5.4.4 PinWright issues a project-specific bearer token. Start the editor with `--auto-enable --no-register`. From the project root in PowerShell, set `$env:PINWRIGHT_TOKEN = (Get-Content .\Saved\PinWright\gateway-token -Raw).Trim()`, rerun `ueagent connect .\MyGame.uproject --capability blueprint`, and start Codex in that shell. Only the variable name is registered. Set `UEAGENT_PINWRIGHT_TOKEN_ENV` to use a separate variable per concurrent project. Reload the variable and restart the client when the editor rotates the token.
 

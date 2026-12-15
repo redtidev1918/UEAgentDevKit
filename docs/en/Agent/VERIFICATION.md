@@ -40,7 +40,7 @@ Before positioning a project, designing showcase storyboards, or drafting extern
 
 Record failures and untested paths separately from passes. Use an explicit input and reproducible scene for visible behavior. If MCP evidence only covers the endpoint, verify the editor project and PID before relying on tool output.
 
-## Reproduce a Blueprint behavior change
+## Reproduce a Blueprint behavior change {#reproduce-blueprint}
 
 On UE 5.8.4 with Monolith installed, run `ueagent pie-lab --monolith "PluginDir\Monolith.uplugin" --movement-fixture`. Set `$project` to the printed project path.
 

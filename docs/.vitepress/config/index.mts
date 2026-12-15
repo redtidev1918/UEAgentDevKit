@@ -24,7 +24,9 @@ export default defineConfig({
       themeConfig: {
         ...managed.locales?.root?.themeConfig,
         nav: [
-          { text: '文档', link: '/QUICKSTART' },
+          { text: '快速开始', link: '/QUICKSTART' },
+          { text: '编辑器连接', link: '/Guides/MCP' },
+          { text: '兼容性', link: '/Reference/COMPATIBILITY' },
           { text: 'CLI', link: '/Reference/CLI' },
           { text: '下载', link: '/download' },
           { text: 'GitHub', link: repo },
@@ -36,7 +38,9 @@ export default defineConfig({
       themeConfig: {
         ...managed.locales?.en?.themeConfig,
         nav: [
-          { text: 'Docs', link: '/en/QUICKSTART' },
+          { text: 'Quickstart', link: '/en/QUICKSTART' },
+          { text: 'Editor & MCP', link: '/en/Guides/MCP' },
+          { text: 'Compatibility', link: '/en/Reference/COMPATIBILITY' },
           { text: 'CLI', link: '/en/Reference/CLI' },
           { text: 'Download', link: '/en/download' },
           { text: 'GitHub', link: repo },
