@@ -1,5 +1,32 @@
 # Storage budgets, caches and Git LFS
 
+## Windows build guardrails
+
+Apply these checks before any command that could compile code. The agent follows this procedure. The CLI does not enforce a build load limit.
+
+### Check the previous run first
+
+**Do not retry automatically if a build started without a normal completion record or the user reports a system freeze.** Preserve the evidence even after a reboot, lock release or successful disk check.
+
+1. Inspect remaining UBT, UAT, UBA and compiler processes without changing them. Match PIDs and command lines to the project. Compare the run's `commands.jsonl`, `build.log`, UBT/UAT logs and exit records. Identify the last confirmed stage and any missing evidence. The last log line cannot pinpoint a freeze.
+2. Check Windows System events around that time for storage issues, resource exhaustion, WHEA reports and unexpected shutdowns. Summarize the evidence, unknowns and one proposed change. For example, vary only concurrency while holding the target and initial cache state fixed. Flag any differences that prevent a direct comparison.
+3. **Wait for explicit user approval to resume** and stay within the approved scope. Do not automatically kill processes, disable UBA, edit global UBT settings, move the page file or clear caches.
+
+Only wait for a lock and automatically retry the same check if another managed writer demonstrably blocked it **before the build started** and neither incident condition applies. If startup is uncertain, inspect the logs first.
+
+### Choose the smallest check
+
+State which behavior and revision need verification. For an Insights lesson or trace review, open a suitable existing `.utrace`. To try an existing feature or collect a new sample, prefer a matching runnable package. Record the engine, revision and configuration. An older package can demonstrate its own behavior only. It cannot validate newer source.
+
+If compilation is necessary, select Game for a standalone game or Editor for native Editor Automation. Build only the required target. Reuse a compatible isolated host when possible. Avoid creating a full project copy or clearing caches by default. Let UnrealBuildTool (UBT) decide whether precompiled headers (PCHs) and intermediates are reusable.
+
+### Record the load before launch
+
+- **Inspect without changing state.** Verify the project, resolved engine version, target and configuration. Read available physical memory in Task Manager. Record paths and free space by volume for intermediates, temporary files and final output. Use target artifacts and logs to explain whether you expect a cold or incremental build. Budget a fresh directory without matching PCHs as cold. Record uncertainty and plan conservatively.
+- **Check disk space per volume.** Run `ueagent hygiene preflight <directory> --peak-gib <estimate>` on an existing directory on each output volume. Combine peak growth on that volume and round up to whole GiB. In v0.13.2, preflight subtracts estimated growth from free space on the supplied volume only. It sets `allowed=true` at or above `reserveGiB` and `below_target=true` below the larger of `targetFreeGiB` and the reserve. Project overrides load only when the checked directory directly contains exactly one `.uproject`. Check project requirements separately. Passing says nothing about available RAM, I/O pressure or safe concurrency.
+- **Choose an action limit.** For a cold Windows build with limited memory and external storage, start with **one target and at most one parallel action**. Keep compilation, cooking, recording and Insights in separate stages without overlap. This conservative starting point depends on the machine and workload.
+- **Verify the entry point.** Record the cap or automatic policy supplied to UBT before launch. Check the effective limit in the build log and report it as unknown if unconfirmed. Use UBT's `-MaxParallelActions=1` only where the build entry point forwards it. In v0.13.2, `ueagent run --native` can build an Editor target and exposes no UBT concurrency option. Only the editor receives `--editor-arg`, and `--skip-build` still checks native targets through UBT. `hygiene package-build` also cooks. If the entry point cannot honor the required limit or separate the stages, stop and report the gap before starting a default build.
+
 ## Git pre-commit check
 
 Since 0.12.1, the PyPI wheel ships the installer, template and checker. Choose the root containing `Hooks/` and make that root available to Git. Git and Python 3.11+ are required.
@@ -102,6 +129,8 @@ The following anonymized record summarizes an exFAT-to-NTFS conversion of a port
 
 ## Development runs and release candidates
 
+On Windows, apply the [build guardrails](#windows-build-guardrails) first.
+
 Development scenarios run inputs and assertions by default. Explicit audio and video settings still apply. Select `--mode diagnosis` and specify `seconds` for a short capture. UBT checks dependencies on every native target run. Keep DDC, Zen, Cook and active-target intermediates available to UE.
 
 Use a flat JSON object in `%LOCALAPPDATA%/UEAgentDevKit/storage.json` for machine defaults and `Config/UEAgentStorage.json` for project overrides. Defaults are 20 GiB for `reserveGiB`, 50 for the advisory `targetFreeGiB` and 30 for `packagePeakGiB`. The existing budget environment variables take precedence. Automation and packaging coordinate managed writers for the same user and sample project, output and temporary volumes. Volume deltas include unrelated activity.
@@ -111,13 +140,13 @@ Use a flat JSON object in `%LOCALAPPDATA%/UEAgentDevKit/storage.json` for machin
 1. Run `ueagent hygiene package-build MyGame.uproject` and test the executable in the returned stage. Inspect `ueagent hygiene package-status MyGame.uproject` for the candidate and current IDs.
 2. Record the candidate ID and the actual acceptance check in JSON, for example `{"candidate":"<id>","status":"PASS","check":"Both clients entered the same session"}`. Add `"rebuildVerified":true` only after checking rebuild inputs.
 3. Run `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`. Use `--pin` for a milestone. The default `keepPlayablePackages` is one. Promotion commits the current pointer before retiring registered files and logs of reproducible older stages.
-4. For a failed or interrupted build, inspect its lifecycle, logs and current ID. Run `ueagent hygiene package-reject MyGame.uproject <id>` to dismiss the candidate and retain the incident. Source, plugin dependencies, Git/LFS and external deliveries stay under project ownership.
+4. After an interruption, follow the [build guardrails](#windows-build-guardrails) for read-only investigation. Once the build has ended and you decide to dismiss the candidate, inspect its lifecycle, logs and current ID. Run `ueagent hygiene package-reject MyGame.uproject <id>` to dismiss the candidate and retain the incident. Source, plugin dependencies, Git/LFS and external deliveries stay under project ownership.
 
 On macOS, the same candidate commands target Apple Silicon and use the returned `launcher` inside the staged app. Set `UEAGENT_ARTIFACTS` and `TMPDIR` to SSD directories. Mac packaging uses SSD cache folders below the artifact directory by default. The existing `UE-ZenDataPath` and `UE-LocalDataCachePath` environment values override those locations. Test the staged game before promotion. Mac retirement checks manifest ownership and open files before moving the old stage out of its launch path and validating it again.
 
 On macOS, `hygiene plan`, `archive`, `verify` and `restore` use the same owned-run hashes and archive objects. Restore publishes without replacing an existing file. Mac scratch release requires the approved plan digest, a decoded and hash-verified run, a verified archive restore, an idle writer check and the original file identity. An open reader or writer blocks release. A retention check timeout defers cleanup. For cross-volume migrations, check volume identity with `hygiene volumes` and verify the copied tree and SHA-256 with `hygiene migration SOURCE COPY`.
 
-UBT text logs accept `-Log=`. Installed UE 5.8 rotates its shared UBA trace before parsing that argument. UAT accepts child environment variables `uebp_LogFolder` and `uebp_FinalLogFolder`. Use a fresh run-owned directory because UAT can clear its log folder at startup. Win32 32/33 indicates a sharing or lock conflict. Identify active writers. For Win32 5, inspect effective delete access on the named file, parent directory policy and security events at the time of failure. Retry from a development session with normal project build access. Record a log initialization failure as a build environment failure.
+UBT text logs accept `-Log=`. Installed UE 5.8 rotates its shared UBA trace before parsing that argument. UAT accepts child environment variables `uebp_LogFolder` and `uebp_FinalLogFolder`. Use a fresh run-owned directory because UAT can clear its log folder at startup. Win32 32/33 indicates a sharing or lock conflict. Identify active writers. For Win32 5, inspect effective delete access on the named file, parent directory policy and security events at the time of failure. Follow the [build guardrails](#windows-build-guardrails) before resuming. Record a log initialization failure as a build environment failure.
 
 
 ```powershell
@@ -128,7 +157,7 @@ ueagent hygiene cache-review .
 ueagent hygiene volumes .
 ```
 
-The audit commands write JSON reports. If preflight returns `allowed: false`, reduce the peak budget or change the output location. LFS auditing checks local state. Remote recoverability requires a separate download and verification.
+The audit commands write JSON reports. Stop if preflight returns `allowed: false`. Reduce the actual workload or choose a volume with sufficient space, then estimate again. Never lower the estimate just to pass. LFS auditing checks local state. Remote recoverability requires a separate download and verification.
 
 For a cleanup, run `volumes` before and after on a directory that will remain on the target volume. On NTFS, `fsutil hardlink list "path\to\candidate"` shows the names of an existing file. Check before unlinking it. Its storage can remain allocated while another name exists. Leave upload queues to the sync client.
 

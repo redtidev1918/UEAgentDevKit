@@ -2,12 +2,14 @@
 
 On macOS, use `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` to list the exact live Provider schema. Apple Silicon UE 5.8.4 returned 31 Monolith tools after the CLI checked the project, PID and listener. The optional Inspector package may report a Node version advisory.
 
+On Windows, use the [Windows build guardrails](HYGIENE.md#windows-build-guardrails) to choose an existing trace, runnable package or required target. After a build interruption or system freeze, follow the read-only investigation there before considering any reproduction below.
+
 ## Choose a diagnostic by the question
 
 | Question | First check | Evidence to keep |
 | --- | --- | --- |
 | Which C++ implementation runs? | Generate a compilation database for the editor target, then use the agent's clangd definitions and references. Follow the class default and the map's actual consumer. | Target, engine version, selected translation unit and diagnostics |
-| Which thread took the time? | Capture a short Insights trace during the suspect action. Export timer statistics headlessly. Use PresentMon for presented frames and RenderDoc for one problematic GPU frame. | Trace, event boundaries and filtered CSV |
+| Which thread took the time? | Inspect an existing Insights trace first. Capture only if the required interval is missing. Export timer statistics headlessly. Use PresentMon for presented frames and RenderDoc for one problematic GPU frame. | Trace, event boundaries and filtered CSV |
 | Did a remote player observe the change? | Use the game's existing multiplayer test or a Gauntlet node with a server and two clients. Assert unique owners, authority and peer state, then disconnect one player. | Per-role logs, build, transport, map, input and assertions |
 | Which asset is the game using? | Query Asset Registry in Editor Python, load the selected asset and inspect its skeleton and material slots. Follow the reference from the map or pawn. Reopen after saving edits. | Object paths and cold readback |
 | Can this input be recovered? | Run Hygiene preflight and the project's archive verification. For a separate restic repository run `restic check --read-data`, restore to a new directory and compare file hashes. | Snapshot ID, restore directory and both SHA-256 values |

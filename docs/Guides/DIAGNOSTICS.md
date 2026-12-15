@@ -4,12 +4,14 @@
 
 在 macOS（Apple Silicon UE 5.8.4）上，用 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 保存实际 Provider 工具清单（历史实测读到 31 个 Monolith 工具；可选 Inspector 包可能提示 Node 版本建议）。
 
+在 Windows 上先按[Windows 构建护栏](HYGIENE.md#windows-构建护栏)选择已有 Trace、可运行包或必要的编译目标。若上轮构建异常中断或整机冻结，先按该节只读排查，暂停以下复现步骤。
+
 ## 按问题选择诊断方法
 
 | 要回答的问题 | 第一步 | 要保留的证据 |
 | --- | --- | --- |
 | 哪段 C++ 在实际运行？ | 让 UBT 为编辑器目标生成编译数据库，用 Agent 的 clangd 查定义和引用，再沿地图与类默认值找到实际消费者。 | 引擎、目标、源文件、诊断 |
-| 卡在了哪条线程？ | 在问题动作前后录制 Insights Trace，无界面导出计时器。显示帧间隔用 PresentMon；需要定位某次绘制时再打开 RenderDoc。 | Trace、事件边界和筛选后的 CSV |
+| 卡在了哪条线程？ | 先看覆盖该动作的已有 Insights Trace，缺少所需区间时再采集。可无界面导出计时器。显示帧间隔用 PresentMon；需要定位某次绘制时再打开 RenderDoc。 | Trace、事件边界和筛选后的 CSV |
 | 另一名玩家看到了变化吗？ | 运行游戏已有联机用例或 Gauntlet 节点，启动服务端和两个客户端，断言各自拥有的 Pawn、权威与远端状态，再断开一人。 | 各角色日志、构建、地图、传输方式、输入与断言 |
 | 游戏用了哪个资产？ | 在 Editor Python 查询 Asset Registry，载入指定资产，读骨架和材质槽，再从正式地图或 Pawn 确认引用。修改后重启读回。 | 对象路径、重启读回值 |
 | 能恢复这份输入吗？ | 做 Hygiene 空间预检与归档验证。使用独立 restic 仓库时执行 `restic check --read-data`，恢复到新目录，比较两份文件的 SHA-256。 | 快照 ID、恢复路径和哈希 |

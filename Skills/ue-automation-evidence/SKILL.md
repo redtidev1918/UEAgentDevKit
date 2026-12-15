@@ -5,9 +5,13 @@ description: Select a focused native Automation or PIE check for a change and co
 
 # Verify the change
 
+Before Windows verification, read the [Windows build guardrails](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#windows-build-guardrails) in `docs/en/Guides/HYGIENE.md` or the installed `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Native verification can trigger compilation. If a build lacks a normal completion record or the user reports a freeze, investigate read-only and wait for explicit approval to resume.
+
 In Development, run `ueagent run --native --project MyGame.uproject --test MyGame.Smoke` with the game's exact test name or dot-separated group and editor flags. UBT chooses the incremental actions. For rendered input and game assertions use `ueagent scenario MyGame.uproject --profile playtest.json`. Select `--mode diagnosis` when the question needs media and the profile specifies a capture duration.
 
-Run numerical and logic checks in the background by default with `ueagent run --native` (NullRHI). On Windows, keep foreground PIE running in a separate, identified project instance and stagger only large builds. Use a separate checkout of the same revision when both checks need the same game. On macOS, follow the isolated-run editor requirements. If another managed writer holds a shared output or temporary volume lock, the agent waits for release and automatically retries the same check. Record the observed contention and retry outcome. A lock conflict alone does not put the task in a queue. Investigate other reservation errors separately.
+Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements.
+
+Wait for lock release and automatically retry the same check only for confirmed pre-build volume contention that meets the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately.
 
 On Apple Silicon, use a matching Mac UE and Xcode, pass `--engine` when needed, and close all Unreal Editor instances before the native run. Verify `result.json` and the named test in `Automation/index.json`. Label an actual editor run as Editor Automation / NullRHI. The bundled TestHost passed `DevKit.Observation.ActorLocation` on Apple Silicon with UE 5.8.4. Fixture-engine CI covers Python orchestration only.
 

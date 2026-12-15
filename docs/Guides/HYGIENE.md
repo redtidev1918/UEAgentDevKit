@@ -1,5 +1,32 @@
 # 磁盘预算、缓存与 Git LFS
 
+## Windows 构建护栏
+
+在启动可能编译的命令前按下列顺序判断。这里的步骤由 Agent 执行，CLI 不会自动限制构建负载。
+
+### 先排除上轮异常
+
+**上轮构建已启动却没有正常结束记录，或用户报告整机冻结时，停止自动重试。** 即使已经重启、卷锁已释放或空间充足，也先保留现场。
+
+1. 只读核对 UBT、UAT、UBA 和编译器进程的 PID、命令行及工程归属。对照运行目录的 `commands.jsonl`、`build.log`、UBT/UAT 日志与退出记录，找出最后能确认的阶段。缺少记录时标明未知，不把最后一行当成冻结位置。
+2. 对齐同一时段的 Windows 系统事件，查看存储、资源耗尽、WHEA 和异常关机记录。报告已知证据、未知项和下次只改变的一个变量，例如固定目标和起始缓存状态，只调整并发。无法保持其他条件时注明不可直接比较。
+3. **等用户明确同意恢复**，只做获准的步骤。不要自动结束进程、禁用 UBA、修改全局 UBT 配置、迁移分页文件或删除缓存。
+
+只有确认本次检查在构建启动前就被另一受管写入者的卷锁挡住，且没有上述异常，才可等待锁释放后自动重试原检查。无法确认是否启动时先查日志。
+
+### 选择最小验证范围
+
+先说清要验证的行为和版本。学 Insights 或读已有 Trace 时直接打开匹配的 `.utrace`。试现有功能或确需新样本时，优先复用匹配的可运行包，注明引擎、源码版本和构建配置。旧包只能说明该包的行为，不能验证新源码。
+
+确需编译时，独立游戏选 Game，编辑器内的原生自动化选 Editor。一次只构建需要的目标。隔离验证优先复用兼容宿主，不默认新建完整工程或清缓存。预编译头（PCH）和中间产物是否可复用由 UnrealBuildTool（UBT）判断。
+
+### 启动前记录负载
+
+- **只读核对**工程、实际引擎版本、目标与配置。用任务管理器查看当前可用物理内存，逐卷记录中间产物、临时文件和最终输出的位置与剩余空间。结合该目标的既有产物和日志说明预计是冷构建还是增量构建。新目录缺少匹配的 PCH 时按冷构建估算，无法判断时写明原因并保守规划。
+- **逐卷检查空间**。对每个实际输出卷上的已有目录执行 `ueagent hygiene preflight <目录> --peak-gib <预计峰值增量>`，同卷合计并以整数 GiB 向上取整。v0.13.2 只对传入路径所在卷计算「剩余空间 − 预计增量」。结果达到 `reserveGiB` 时 `allowed=true`，低于 `targetFreeGiB` 与硬余量中较大者时 `below_target=true`。仅当所查目录下恰有一个 `.uproject` 时才读取该工程的预算配置。检查其他输出目录时另核对项目要求。通过预检不代表内存、I/O 或并发负载安全。
+- **声明并发上限**。内存紧张且使用外置盘的 Windows 冷构建，建议从**单目标、最多 1 个并行 Action** 开始。编译、Cook、录制和 Insights 分阶段执行，互不重叠。这是此类机器的保守起点，其他机器按实际资源决定。
+- **确认入口能落实计划**。启动前记录本次传给 UBT 的上限或自动策略，启动后从日志核对实际采用的上限，无法确认时标为未知。支持透传的构建入口可用 UBT 参数 `-MaxParallelActions=1`。v0.13.2 的 `ueagent run --native` 可能触发 Editor 编译。该入口不提供 UBT 并发参数。`--editor-arg` 只传给编辑器，`--skip-build` 不跳过原生目标的 UBT 检查。`hygiene package-build` 会连带 Cook。若入口不能保证所需上限或分阶段执行，先停下说明缺口，不按默认并发试跑。
+
 ## Git 提交前检查
 
 从 0.12.1 起，PyPI wheel 随包提供安装器、模板和检查器。先确定包含 `Hooks/` 的根目录，再把该路径提供给 Git。需要 Git 和 Python 3.11+。
@@ -127,6 +154,8 @@ Windows 会探测 `py -3`、`python3` 和 `python`，macOS 会探测 `python3` �
 
 ## 日常开发与发布候选包
 
+在 Windows 上先执行[构建前检查](#windows-构建护栏)。
+
 Development 模式默认运行 Scenario 的输入和断言，显式的音视频配置仍然生效。诊断可用 `--mode diagnosis` 和配置中的 `seconds` 采集短片。原生目标通过 UBT 判断哪些源文件需要重编译。保持 DDC、Zen、Cook 和当前目标的 Intermediate 可供 UE 复用。
 
 机器配置为 `%LOCALAPPDATA%/UEAgentDevKit/storage.json`，工程配置为 `Config/UEAgentStorage.json`，两者都是平铺 JSON 对象，工程字段优先。默认硬余量 `reserveGiB` 为 20，建议余量 `targetFreeGiB` 为 50，打包估算 `packagePeakGiB` 为 30。原有两个预算环境变量优先。自动化与打包协调本机同一用户下的受管写入，并在运行期间采样工程、输出和临时卷。卷的净变化包含其他进程写入。
@@ -136,13 +165,13 @@ Development 模式默认运行 Scenario 的输入和断言，显式的音视频�
 1. 执行 `ueagent hygiene package-build MyGame.uproject`。在返回的 stage 中测试候选程序。查询状态用 `ueagent hygiene package-status MyGame.uproject`。
 2. 验收人将候选 ID、实际检查和结果写入 JSON，例如 `{"candidate":"<id>","status":"PASS","check":"双端实机进入同一会话"}`。仅在重建输入已核实时添加 `"rebuildVerified":true`。
 3. 执行 `ueagent hygiene package-accept MyGame.uproject <id> --evidence acceptance.json`。可加 `--pin` 固定里程碑。默认 `keepPlayablePackages` 为 1。验收后先原子更新 current，再按文件清单回收可重建的旧包和已登记日志。
-4. 构建失败或中断后查看同一候选的生命周期、日志和 current。用 `ueagent hygiene package-reject MyGame.uproject <id>` 结束该候选，保留失败现场。工程源码、插件依赖、Git/LFS 和既有外部交付目录由原工程管理。
+4. 异常中断时先按[构建护栏](#windows-构建护栏)只读排查。确认构建已结束且决定放弃该候选后，核对生命周期、日志和 current，再用 `ueagent hygiene package-reject MyGame.uproject <id>` 结束该候选，保留失败现场。工程源码、插件依赖、Git/LFS 和既有外部交付目录由原工程管理。
 
 在 macOS 上，同样的候选包命令面向 Apple Silicon。返回值中的 `launcher` 指向 app 包内的可执行文件。将 `UEAGENT_ARTIFACTS` 与 `TMPDIR` 设到移动 SSD。打包默认使用产物目录下的缓存，也可通过现有的 `UE-ZenDataPath` 与 `UE-LocalDataCachePath` 覆盖。先运行暂存游戏，再接受候选包。Mac 回收符合策略的旧候选包前检查清单归属和打开的文件，移出启动路径后再次验证。
 
 macOS 的 `hygiene plan`、`archive`、`verify` 和 `restore` 沿用归属清单、哈希及归档对象。恢复时保护目的位置的现有文件。Mac 手动释放要求批准计划哈希、已验成片和归档恢复、无活动写入者及原文件身份。仍有进程打开文件时拒绝释放。日志或旧包保留检查超时，延后旧数据的清理。跨卷迁移可先用 `hygiene volumes` 核对卷，再用 `hygiene migration SOURCE COPY` 核对复制后的文件路径及 SHA-256。
 
-UBT 的文本日志使用 `-Log=`。UE 5.8 安装版在读取该参数之前轮转共享的 UBA trace。UAT 使用子进程的 `uebp_LogFolder` 和 `uebp_FinalLogFolder`，目标必须是本次运行独占的目录，因为 UAT 启动时可能清空它。Win32 32/33 提示共享或锁冲突，先核对活跃写入者。Win32 5 表示当前执行身份的访问被拒绝。用同一身份检查命名文件的删除访问权、父目录策略和对应时段的安全事件；在具有正常工程构建权限的开发会话复跑同一命令。日志初始化阶段的失败应归为构建环境故障。
+UBT 的文本日志使用 `-Log=`。UE 5.8 安装版在读取该参数之前轮转共享的 UBA trace。UAT 使用子进程的 `uebp_LogFolder` 和 `uebp_FinalLogFolder`，目标必须是本次运行独占的目录，因为 UAT 启动时可能清空它。Win32 32/33 提示共享或锁冲突，先核对活跃写入者。Win32 5 表示当前执行身份的访问被拒绝。用同一身份检查命名文件的删除访问权、父目录策略和对应时段的安全事件；恢复前遵循[构建护栏](#windows-构建护栏)。日志初始化阶段的失败应归为构建环境故障。
 
 
 ```powershell
@@ -153,7 +182,7 @@ ueagent hygiene cache-review .
 ueagent hygiene volumes .
 ```
 
-审计命令在报告目录写 JSON。预检的 `allowed` 为 false 时应调低预算或换输出位置。LFS 审计检查本地工作树和对象，远端可恢复性需另行下载并校验。
+审计命令在报告目录写 JSON。预检返回 `allowed=false` 时停止操作。实际缩小任务或改用空间充足的输出卷后重新估算，不能只调低申报值。LFS 审计检查本地工作树和对象，远端可恢复性需另行下载并校验。
 
 清理前后，在目标卷上会继续保留的目录执行 `volumes`。NTFS 上可在删除候选文件前运行 `fsutil hardlink list "路径\候选文件"` 查看它的所有文件名。只要其他硬链接仍在，数据就可能继续占用磁盘。上传队列交给同步客户端管理。
 

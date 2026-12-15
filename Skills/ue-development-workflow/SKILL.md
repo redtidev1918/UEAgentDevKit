@@ -5,6 +5,8 @@ description: Choose the next implementation and acceptance check when changing g
 
 # Deliver a gameplay change
 
+Before planning a Windows build, follow the [Windows build guardrails](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#windows-build-guardrails) in `docs/en/Guides/HYGIENE.md` or the installed `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Check whether a matching package or trace answers the question before creating a new host. After an interrupted build or system freeze, stop for read-only investigation and explicit approval to resume.
+
 Read the game's handoff and find the actual .uproject, map and consumer. On first use, run `ueagent doctor --project MyGame.uproject` and compare the resolved project and engine with the intended build. Reuse that identity until the environment changes.
 
 For Apple Silicon, select the Mac UE root with `--engine` or `UE5_ROOT`, then use `ueagent run --native` for focused validation. Check `missing` before building and use the platform table to choose supported workflows. The Apple Silicon acceptance scope is the bundled TestHost with UE 5.8.4 using Editor Automation / NullRHI.
