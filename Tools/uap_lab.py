@@ -50,6 +50,8 @@ def restore_uap(dest, archive):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    from Tools.Hygiene import build_policy, jobs, resources
+    build_policy.options(parser)
     parser.add_argument("--engine")
     parser.add_argument("--min-cm", type=float, default=5.0, help="Required Pawn displacement")
     parser.add_argument("--video", action="store_true", help="Encode a timestamped clip of the PIE game's viewport")
@@ -59,6 +61,20 @@ def main():
     if not math.isfinite(args.min_cm) or args.min_cm < 0:
         parser.error("--min-cm must be finite and nonnegative")
     engine = find_engine("5.8", args.engine) / "Engine"
+    project = ROOT / "Tools/TestHost/AgentDevTestHost.uproject"
+    args.fresh = True
+    plan = build_policy.plan(project, engine.parent, args, "uap", {"AgentDevTestHostEditor": "Development"})
+    if args.dry_run:
+        return resources.preview(plan)
+    build_policy.require(plan)
+    with jobs.Job("uap", project, plan) as job:
+        code = exercise(args, engine, plan, job)
+        job.update(exit=code)
+        return code
+
+
+def exercise(args, engine, plan, job):
+    from Tools.Hygiene import build_watch, storage, jobs
     mac = sys.platform == "darwin"
     platform = "Mac" if mac else "Win64"
     build = (["/bin/bash", str(engine / "Build/BatchFiles/Mac/Build.sh")] if mac
@@ -82,10 +98,22 @@ def main():
             shutil.copytree(ROOT / "Tools/Capture/ViewportCapture", host / "Plugins/ViewportCapture")
             desc["Plugins"].append({"Name":"ViewportCapture","Enabled":True})
         project.write_text(json.dumps(desc))
-        with (run/"build.log").open("w") as log:
-            subprocess.run([*build,"AgentDevTestHostEditor",platform,
-                "Development","-Project="+str(project),"-NoHotReloadFromIDE",
-                "-NoHotReload","-WaitMutex"],stdout=log,stderr=subprocess.STDOUT,check=True,timeout=900)
+        budget_monitor = storage.VolumeBudget(project, run)
+        try:
+            budget_monitor.acquire()
+            budget_monitor.check(plan["estimated_peak_bytes"])
+            argv = [*build, "AgentDevTestHostEditor", platform, "Development", "-Project=" + str(project),
+                    "-NoHotReloadFromIDE", "-NoHotReload", "-WaitMutex"]
+            if plan["max_actions"]:
+                argv.append(f"-MaxParallelActions={plan['max_actions']}")
+            with (run / "build.log").open("wb") as log:
+                process = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT, start_new_session=mac,
+                                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                if build_watch.supervise(job, plan, run / "build.log", process, budget_monitor, 900):
+                    raise ValueError("UAP host compilation failed")
+            job.running(stage="exercise")
+        finally:
+            budget_monitor.close()
         startup = host / "Content/Python"
         startup.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / "Tools/TestHost/UAPSmoke.py", startup / "init_unreal.py")
@@ -143,6 +171,9 @@ def main():
                 "yuv420p",str(run/"gameplay.mp4")],check=True,timeout=120)
             result["video"] = "gameplay.mp4"
             (run/"result.json").write_text(json.dumps(result,indent=2))
+    except (jobs.Unsafe, subprocess.TimeoutExpired):
+        finish(run, "FAIL")
+        raise
     except (ImportError, OSError, ValueError, subprocess.SubprocessError) as exc:
         result={"status":"ERROR","error":str(exc),"project":str(project),"revision":PIN}
         (run/"failure.json").write_text(json.dumps(result,indent=2))

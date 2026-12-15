@@ -27,6 +27,8 @@ flowchart TD
 
 ## 组件、接口与归属
 
+[构建资源治理](../Guides/HYGIENE.md#build-resources)沿用现有引擎发现、工程配置、卷锁和运行记录。`Tools/Hygiene/host.py` 只读采样，`build_policy.py` 生成计划，`jobs.py` 在本机用户目录以 SQLite 事务协调不同工作区，`build_watch.py` 核对执行器日志和持续压力。宿主机协调补充工作区卷锁，保留 UE 内部必要的并行任务。原生命令由发起者负责遵守同一规范。
+
 | 组件 | 输入与输出 | 源码入口 |
 | --- | --- | --- |
 | Project Profile / 环境 | 相对工程路径、引擎路径及 Automation 默认值解析为目标；显式 CLI 参数优先。 | `Tools/project_profile.py`、`Tools/environment.py` |

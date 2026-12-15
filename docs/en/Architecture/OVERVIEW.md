@@ -27,6 +27,8 @@ flowchart TD
 
 ## Ownership and interfaces
 
+[Build resource planning](../Guides/HYGIENE.md#build-resources) reuses engine discovery, storage settings, volume locks and run evidence. In `Tools/Hygiene`, `host.py` samples the host, `build_policy.py` chooses the plan, `jobs.py` coordinates workspaces through per-user SQLite transactions and `build_watch.py` checks executor output and sustained pressure. Coordination complements volume locks while allowing a workflow's internal parallelism. Agents remain responsible for native commands they start independently.
+
 | Component | Input → output | Owning source |
 | --- | --- | --- |
 | Project Profile / environment | Relative project and engine paths plus optional Automation defaults → resolved target. Explicit CLI arguments take precedence. | `Tools/project_profile.py`, `Tools/environment.py` |

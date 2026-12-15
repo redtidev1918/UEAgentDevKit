@@ -88,7 +88,7 @@ def test_mac_native_cli(tmp_path, selector):
     (version.parent / "InstalledBuild.txt").touch()
     build = engine / "Build/BatchFiles/Mac/Build.sh"
     build.parent.mkdir(parents=True)
-    build.write_text('#!/bin/sh\ntest "$1" = AgentDevTestHostEditor && test "$2" = Mac\n')
+    build.write_text('#!/bin/sh\ntest "$1" = AgentDevTestHostEditor && test "$2" = Mac && echo "Target is up to date"\n')
     build.chmod(0o755)
     (build.parent.parent / "RunUAT.sh").touch()
     ubt = engine / "Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll"
@@ -125,7 +125,7 @@ printf '%s\\n' '{report}' > "$report_dir/index.json"
 
     def invoke(*args):
         return subprocess.run([*cli, *args], cwd=tmp_path, check=True, text=True,
-                              capture_output=True, env=dict(os.environ, UEAGENT_ARTIFACTS=str(artifacts),
+                              capture_output=True, env=dict(os.environ, UEAGENT_ARTIFACTS=str(artifacts), LOCALAPPDATA=str(tmp_path),
                                                            UEAGENT_RESERVE_GIB="0")).stdout
 
     identity = ("--project", str(project), "--engine", str(engine.parent))

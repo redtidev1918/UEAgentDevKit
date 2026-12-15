@@ -169,6 +169,17 @@ def build_mac_source(engine, descriptor, output):
 
 
 def install(project, engine, package, assert_closed, source=False):
+    if not source:
+        return _install(project, engine, package, assert_closed, source)
+    from Tools.Hygiene import build_policy, jobs
+    plan = build_policy.plan(project, engine, None, "plugin", {"HostProjectEditor": "Development"})
+    build_policy.require(plan)
+    with jobs.Job("plugin", project, plan) as job:
+        job.running(stage="BuildPlugin")
+        return _install(project, engine, package, assert_closed, source)
+
+
+def _install(project, engine, package, assert_closed, source):
     name, version, url, digest = package
     folder = project.parent / "Plugins"
     assert_closed()

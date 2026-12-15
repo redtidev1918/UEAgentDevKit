@@ -156,6 +156,8 @@ def main(argv=None):
         command = sub.add_parser(name)
         command.add_argument("project", type=Path)
         if name == "package-build":
+            from .build_policy import options
+            options(command)
             command.add_argument("--engine", type=Path)
             command.add_argument("--peak-gib", type=int, help="Override the policy estimate for this build")
             command.add_argument("--timeout", type=int, default=7200)
@@ -209,6 +211,10 @@ def main(argv=None):
     try:
         if op.startswith("package-"):
             from Tools.Hygiene.packages import manage
+            if op == "package-build" and args.dry_run:
+                from .build_policy import package_plan
+                from .resources import preview
+                return preview(package_plan(args))
             print(json.dumps(manage(args), indent=2))
             return 0
         if op == "preflight":

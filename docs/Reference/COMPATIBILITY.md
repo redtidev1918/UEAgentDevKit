@@ -55,3 +55,14 @@ Git LFS 检测和显式恢复适用于 Windows 与 macOS。本轮实机恢复使
 | 待验 | 打包多人、分发签名、尚未验证的 Provider 能力及旧版引擎。 |
 
 路由见[编辑器指南](../Guides/MCP.md)，权限和恢复见[诊断指南](../Guides/DIAGNOSTICS.md)，独立安装的依赖及许可见[第三方说明](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md)。
+
+## 0.14.0 构建资源治理
+
+| 平台 | 采样与降级 | 证据边界 |
+|---|---|---|
+| Windows x64 | psutil 物理内存、CPU 与进程，GetPerformanceInfo 提交量，PDH 读页和磁盘计数器，卷总线提示 | 模拟主机、临时目录、子进程及执行器日志测试。真实 UE 5.8/5.9 构建、限流效果和压力取消待验。 |
+| Apple Silicon macOS | 统一内存可用量、系统压力、Swap、diskutil 卷属性。无 Windows 提交量推算 | Mock 与 CLI 夹具验证。真实 UE 构建、采样精度及压力取消待验。 |
+
+0.14.0 经维护者明确同意，仅本次豁免双平台真实 UE 构建门槛。仍要求 Windows 与 macOS CI 通过。既有引擎和 Provider 实测不替代本版验收。本版旨在降低高负载风险，未证明解决整机冻结。无需制造冻结验证。详见[构建计划与恢复](../Guides/HYGIENE.md#build-resources)。
+
+如需回退，在独立环境固定 `ueagentdevkit==0.13.2`，保留原有 extras。先备份并移除本版新增配置字段，恢复匹配版本的 Skills。旧 CLI 不识别新任务账本，未解除的暂停仍须遵守。0.14.x 以引擎和 MCP 兼容性、构建稳定性、缺陷与安全维护为主。大型新模块暂缓，待新的实际需求和维护预算明确后重评。

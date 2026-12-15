@@ -43,6 +43,8 @@ Alternatively, use `python -m pip install ueagentdevkit` in a Python virtual env
 
 ### 1. Run your first native automation test (no MCP required)
 
+Native tests can trigger compilation. Review the [build resource checks](docs/en/Guides/HYGIENE.md#build-resources) before starting on Windows or macOS.
+
 Save and close the target editor (on macOS, close all Unreal Editor instances) and replace `MyGame.uproject` with your UE 5.8 or 5.9 project. If your project has no custom tests yet, run the built-in `System.Core.Serialization.CbField.None` test:
 
 ```sh

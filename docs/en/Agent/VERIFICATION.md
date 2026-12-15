@@ -1,5 +1,7 @@
 # Tool side effects and verification
 
+Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. After an interrupted build or a reported system freeze, investigate read-only and wait for explicit user approval to resume.
+
 ## Two-editor target isolation
 
 Follow the [reproduction steps](../Guides/MCP.md#win64-ue-59-preview). Record absolute project paths, executables, PIDs, listener addresses, Blueprint parents and exit codes. Compare ownership before and after. The positive control must capture graph references for the requested asset and show that tracing detects the target port. For rejections, check `probe.py` child processes, socket events and Windows asyncio IOCP connections to rule out handshakes, asset calls and fallback ports. Confirm the control service still responds with a 5.8 viewport read.
@@ -20,7 +22,7 @@ On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagen
 - Commands print concise summaries by default; read full logs and evidence on disk only when needed (or pass `--verbose`).
 - Passing Automation, generated video, a live process, or a successful package build only proves that check; real gameplay acceptance requires human playtest.
 
-Run numerical and logic checks in the background by default with `ueagent run --native` (NullRHI). On Windows, keep foreground PIE running in a separate, identified project instance and stagger only large builds. Use a separate checkout of the same revision when both checks need the same game. On macOS, follow the isolated-run editor requirements. If another managed writer holds a shared output or temporary volume lock, the agent waits for release and automatically retries the same check. Record the observed contention and retry outcome. A lock conflict alone does not put the task in a queue. Investigate other reservation errors separately.
+Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements. Wait for lock release and retry automatically only for pre-build volume contention that meets the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately.
 
 ## Scale census and coverage-gap audit
 

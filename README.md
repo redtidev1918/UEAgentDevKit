@@ -43,6 +43,8 @@ uv tool install ueagentdevkit
 
 ### 1. 运行第一次原生自动化测试（无需 MCP）
 
+原生测试可能触发编译，先查[构建资源检查](docs/Guides/HYGIENE.md#build-resources)。
+
 保存并关闭目标编辑器（macOS 关闭所有 Unreal Editor），将 `MyGame.uproject` 换成你的 UE 5.8 或 5.9 工程路径。如果工程尚未编写自定义测试，可直接运行引擎自带的 `System.Core.Serialization.CbField.None`：
 
 ```sh

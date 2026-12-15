@@ -2,6 +2,8 @@
 
 Keep behavior, regression checks, README, Skills and the bilingual docsite in the same change. Label the scope of runtime evidence and keep project-specific inputs and assets with their game.
 
+Before a Windows or macOS build, including native verification, packaging, or generated scripts, check `ueagent resources status` and follow [build resource planning and recovery](docs/en/Guides/HYGIENE.md#build-resources). Use the same checks before invoking Build.bat, Build.sh, RunUAT or UnrealBuildTool directly. A freeze or missing completion record takes precedence over retries. Never bypass a blocked plan with a native command. Preserve evidence and wait for explicit user approval.
+
 ## Mature-solution-first selection
 
 Before implementing, inventory official UE facilities, native platform APIs and mature open-source tools. Compare them against the required viewport coverage, audio, real-time cadence, reproducibility, maintenance cost and evidence scope; record why an existing option does not fit. Prefer a mature solution when it meets acceptance criteria. Build a custom capture or orchestration path only after validating that existing options are insufficient. Run a short end-to-end sample first and verify frame cadence, audio sync, failure handling and full output decoding before scaling to a long recording. Do not treat “quick to code” as a selection criterion.

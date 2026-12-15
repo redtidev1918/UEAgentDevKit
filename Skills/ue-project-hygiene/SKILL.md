@@ -1,9 +1,13 @@
 ---
 name: ue-project-hygiene
-description: Check the output volume, retained evidence and recoverability before a large UE build, recording, copy or cleanup.
+description: Plan Windows UE builds, assess cold builds and interrupted runs, and check storage and recovery before packaging, recording, copying or cleanup.
 ---
 
 # Protect project inputs and evidence
+
+Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
+
+For a constrained cold build use one target and one action at a time. Check actual executor evidence. A successful disk check alone cannot authorize the workload.
 
 Use the same named PIE lab for matching inputs. For a release use `ueagent hygiene package-build MyGame.uproject` and test the returned candidate stage. Promote its ID only after checking the actual executable. Pin irreplaceable builds. A Win32 5 trace preflight failure needs a check of that file's effective delete access. A sharing violation needs a check of active writers.
 

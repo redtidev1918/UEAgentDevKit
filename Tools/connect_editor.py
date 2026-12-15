@@ -13,6 +13,7 @@ import socket
 import time
 from urllib.parse import urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from environment import find_engine, read_json
 from provider_install import install, package_for
 

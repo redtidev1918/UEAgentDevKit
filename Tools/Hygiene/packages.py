@@ -8,7 +8,6 @@ from pathlib import Path
 import plistlib
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import uuid
@@ -79,10 +78,21 @@ def mac_launcher(stage, project_name):
 
 
 def build(project, root, args, history):
+    from . import build_policy, jobs
+    plan = build_policy.package_plan(args)
+    build_policy.require(plan)
+    with jobs.Job("package", project, plan) as job:
+        return _build(project, root, args, history, job, plan)
+
+
+def _build(project, root, args, history, job, plan):
+    from .build_watch import supervise
     from Tools.Hygiene.lfs import require_assets
 
     require_assets(project)
     env = inspect(project, args.engine)
+    if env["version"] != plan["host"]["version"]:
+        raise ValueError("Engine changed after planning")
     if env["editors"]:
         raise ValueError("Close active editors before a Shipping build")
     key = uuid.uuid4().hex
@@ -114,7 +124,8 @@ def build(project, root, args, history):
     monitor = VolumeBudget(project, root, *([Path(env["engine"]), zen, ddc] if mac else []))
     monitor.check(args.peak_gib * 1024**3)
     run.mkdir()
-    options = {"engine": env["engine"], "argv": argv}
+    save(run / "resource-plan.json", plan)
+    options = {"engine": env["engine"], "argv": argv, "resource_job": job.row["id"]}
     if mac:
         options.update(zen=str(zen), ddc=str(ddc))
     begin(run, project, "shipping-candidate", options)
@@ -129,19 +140,9 @@ def build(project, root, args, history):
             native_env.update({"UE-ZenDataPath": str(zen), "UE-LocalDataCachePath": str(ddc)})
         with (run / "build.log").open("wb") as log:
             process = subprocess.Popen(argv, stdout=log, stderr=subprocess.STDOUT,
-                                       env=native_env, start_new_session=mac)
-            try:
-                code = monitor.wait(process, args.timeout)
-            finally:
-                if process.poll() is None:
-                    if mac:
-                        try:
-                            os.killpg(process.pid, signal.SIGKILL)
-                        except ProcessLookupError:
-                            pass
-                        process.wait()
-                    else:
-                        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=True)
+                                       env=native_env, start_new_session=mac,
+                                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            code = supervise(job, plan, run / "build.log", process, monitor, args.timeout)
         if code:
             raise ValueError(f"UAT exited {code}, inspect {run}")
         if mac:
@@ -155,12 +156,12 @@ def build(project, root, args, history):
             if Path(name).suffix.lower() in {".log", ".json", ".txt"}
         }})
         finish(run, "READY", storage=monitor.measurements())
-    except Exception as exc:
+    except (Exception, KeyboardInterrupt) as exc:
         finish(run, "FAIL", detail=str(exc), storage=monitor.measurements())
         raise
     finally:
         monitor.close()
-    result = {"candidate": key, "stage": str(stage)}
+    result = {"candidate": key, "stage": str(stage), "resource_job": job.row["id"]}
     if mac:
         result["launcher"] = str(launcher)
     return result
