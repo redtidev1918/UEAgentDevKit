@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.14.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.2...v0.14.0) (2026-12-15)
+
+
+### Features
+
+* **resources:** coordinate builds and require explicit recovery after interruptions ([#70](https://github.com/redtidev1918/UEAgentDevKit/issues/70)) ([7c0840a](https://github.com/redtidev1918/UEAgentDevKit/commit/7c0840a1bb7aabb8a550f0ce12a89d01914f06df))
+
+
+### Documentation
+
+* redesign bilingual docsite for newcomer onboarding ([ce5d708](https://github.com/redtidev1918/UEAgentDevKit/commit/ce5d708ea8c43c9fcbf278aef397f3f7e1908654))
+* refresh download page (v0.13.2) ([eeefbd2](https://github.com/redtidev1918/UEAgentDevKit/commit/eeefbd2af21b698cc7373c81696a727196e56666))
+* separate Metal PIE controls from rendering acceptance ([#69](https://github.com/redtidev1918/UEAgentDevKit/issues/69)) ([a5b2e8f](https://github.com/redtidev1918/UEAgentDevKit/commit/a5b2e8f80c4faa74f78a580f8df4f1994f09661d))
+
 ## [0.13.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.1...v0.13.2) (2026-12-13)
 
 
