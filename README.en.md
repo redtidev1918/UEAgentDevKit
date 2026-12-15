@@ -35,6 +35,7 @@ Install in an isolated environment with [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv tool install ueagentdevkit
+ueagent --version
 ```
 
 Alternatively, use `python -m pip install ueagentdevkit` in a Python virtual environment.

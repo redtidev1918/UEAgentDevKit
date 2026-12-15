@@ -259,6 +259,20 @@ def _execute(args, project, plan, job, *, expected=None):
     return 0 if result["status"] == "PASS" else 1
 
 
+class ShowVersion(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        # A checkout can run under a Python that also has an older wheel.
+        project = ROOT / "pyproject.toml"
+        if project.is_file():
+            import tomllib
+            version = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["version"]
+        else:
+            from importlib.metadata import version as installed_version
+            version = installed_version("ueagentdevkit")
+        print(f"ueagent {version}")
+        parser.exit()
+
+
 def main():
     from Tools.Hygiene import jobs, resources
     action = sys.argv[1:2]
@@ -311,6 +325,7 @@ def dispatch():
             print(json.dumps(dict(status="ERROR", error=str(error))))
             return 1
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action=ShowVersion, nargs=0, help="Show the UEAgentDevKit version and exit")
     subs = parser.add_subparsers(dest="action", required=True)
     setup = subs.add_parser("setup", help="Inspect dependencies and configure local providers")
     setup.add_argument("--install-lfs", action="store_true", help="Install official Git LFS through the platform package manager")
