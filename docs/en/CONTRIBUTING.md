@@ -24,3 +24,18 @@ UEAgentDevKit is a developer toolkit first and a knowledge base second. Distingu
 5. **Measured evidence** (raw observations kept as historical proof, not universal defaults)
 
 Core page boundaries: `Guides/HYGIENE.md` covers safe storage/migration/recovery rules; `Guides/ENVIRONMENT.md` covers OS toolchains and associations; `Guides/DIAGNOSTICS.md` covers troubleshooting workflows; `Reference/COMPATIBILITY.md` covers verified support matrices; `Reference/ACCEPTANCE_HISTORY.md` stores historical runtime evidence.
+
+## 0.14.0 release plan and maintenance scope
+
+Use `0.13.2` as the stable baseline. The plan is to evaluate build resource checks and interruption recovery in `0.14.0rc1` before releasing `0.14.0`. All checks below are pending. For each check, record the candidate commit, environment, result and evidence link.
+
+- [ ] Pass automated tests and CI on Windows x64 and Apple Silicon macOS.
+- [ ] Run a real UE build on each platform. Review the resource assessment before launch and verify the effective concurrency limit against the plan in the executor log.
+- [ ] Simulate an interruption and restart the tool. Verify that it does not retry a high-risk build automatically. Test ordinary compiler errors and user cancellation separately. A host freeze need not be reproduced.
+- [ ] Check supported UE 5.8 and 5.9 CLI, MCP, diagnostics and recording workflows against the [compatibility matrix](Reference/COMPATIBILITY.md). Record differences and gaps in coverage.
+- [ ] Reconcile both documentation sites, packaged Skills and the CHANGELOG. Distinguish guidance, enforced limits and behavior verified on hardware.
+- [ ] Roll back from the candidate to `0.13.2`, confirm the CLI version and verify that existing workflows still run.
+
+Limit release claims to verified risk controls. The cause of the Windows host freezes remains unknown.
+
+The plan for `0.14.x` prioritizes UE compatibility, MCP integration, build stability and resource management, bug fixes and security updates. Defer major new modules during maintenance.
