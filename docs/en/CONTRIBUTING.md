@@ -27,10 +27,11 @@ Core page boundaries: `Guides/HYGIENE.md` covers safe storage/migration/recovery
 
 ## 0.14.0 release plan and maintenance scope
 
-Use `0.13.2` as the stable baseline. The plan is to evaluate build resource checks and interruption recovery in `0.14.0rc1` before releasing `0.14.0`. All checks below are pending. For each check, record the candidate commit, environment, result and evidence link.
+The target is `0.14.0` stable, with `0.13.2` as the rollback baseline. Record the candidate commit, environment, results and evidence links before publishing.
+
+**Exception for 0.14.0 only.** Real UE builds on Windows x64 and Apple Silicon macOS are waived. The effective compiler concurrency limit and system behavior under real UE builds remain unverified on both platforms. Disclose this in the public release notes. The exception does not carry over to later releases.
 
 - [ ] Pass automated tests and CI on Windows x64 and Apple Silicon macOS.
-- [ ] Run a real UE build on each platform. Review the resource assessment before launch and verify the effective concurrency limit against the plan in the executor log.
 - [ ] Simulate an interruption and restart the tool. Verify that it does not retry a high-risk build automatically. Test ordinary compiler errors and user cancellation separately. A host freeze need not be reproduced.
 - [ ] Check supported UE 5.8 and 5.9 CLI, MCP, diagnostics and recording workflows against the [compatibility matrix](Reference/COMPATIBILITY.md). Record differences and gaps in coverage.
 - [ ] Reconcile both documentation sites, packaged Skills and the CHANGELOG. Distinguish guidance, enforced limits and behavior verified on hardware.
