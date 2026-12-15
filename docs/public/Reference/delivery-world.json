@@ -1,0 +1,200 @@
+{
+  "example": "World — anonymized recovery review. Synthetic paths, sizes and SHA-256 use the UTF-8 path as sample bytes.",
+  "candidate": "candidate-B",
+  "platform": "Win64 editor / remote LFS store A",
+  "scenario": "Recover the main map and 25 related objects at the recorded revision.",
+  "cold_read": {
+    "evidence": "review/cold.json",
+    "instances": 163,
+    "criterion": "All 163 placements survived reopening.",
+    "evidence_status": "REUSE",
+    "acceptance_status": "PASS",
+    "reason": "Cold readback confirmed placements only.",
+    "next_action": "retain"
+  },
+  "criterion": "Every candidate pointer matches an independently retrieved object by path, size and SHA-256.",
+  "pointers": [
+    {
+      "path": "Maps/Main.umap",
+      "bytes": 14,
+      "sha256": "ff3bffa616d6ee0e02fc3605f034ed3ee067c975e6f8fab996149c958c7417c4"
+    },
+    {
+      "path": "Props/Asset01.uasset",
+      "bytes": 20,
+      "sha256": "39e36042ad5ec1f10ae8ffc7572cf51347b9204f66bb59ebb975cb5c9cc61a68"
+    },
+    {
+      "path": "Props/Asset02.uasset",
+      "bytes": 20,
+      "sha256": "38e0260438a6f54c141c9500a59332f6826fbc8a4fea113aa16b25b6f0fc66ac"
+    },
+    {
+      "path": "Props/Asset03.uasset",
+      "bytes": 20,
+      "sha256": "6d47577af5e80849fe186d729a101356c6e24fa8feb97efa1c27ae88e04ef76c"
+    },
+    {
+      "path": "Props/Asset04.uasset",
+      "bytes": 20,
+      "sha256": "21420eee5e1b22dcf9a89ee18948b1ad17fb0bcc903c4c8b3b86c6019407814f"
+    },
+    {
+      "path": "Props/Asset05.uasset",
+      "bytes": 20,
+      "sha256": "1fcbd99a9f996bc13b4e43473d1f49bf9ae4ed207e0aefafbb7acbf34c1ece59"
+    },
+    {
+      "path": "Props/Asset06.uasset",
+      "bytes": 20,
+      "sha256": "a6bd7c0a7564f24fe5e302add40e67b90586f32c6d9b0915cd9612bd5ae4804f"
+    },
+    {
+      "path": "Props/Asset07.uasset",
+      "bytes": 20,
+      "sha256": "a0bd2c0c0706fa607d4a9449695998e69035374c1197762f7e37c2faf0be2889"
+    },
+    {
+      "path": "Props/Asset08.uasset",
+      "bytes": 20,
+      "sha256": "1a38fb963226441e1c1e525bb76594a9a3524f560df7610b2a291492eb91b55e"
+    },
+    {
+      "path": "Props/Asset09.uasset",
+      "bytes": 20,
+      "sha256": "7249e4758e7d1434d0084207bd2f8a2f5aa60f708e3747114fecf75a64f44891"
+    },
+    {
+      "path": "Props/Asset10.uasset",
+      "bytes": 20,
+      "sha256": "ecafc1bd979555e214f98811c57c7702418a513660e0cda9b0df53fc9de698d0"
+    },
+    {
+      "path": "Props/Asset11.uasset",
+      "bytes": 20,
+      "sha256": "efd545e7b7acdecc28e37c6e5a61e8eef9e7a5b73929bc04bcd0d7c2808d583e"
+    },
+    {
+      "path": "Props/Asset12.uasset",
+      "bytes": 20,
+      "sha256": "486dac204fe3c52359cfdb5479ad89fc5e9ce950bc8fc50c769f55bcc17cc0fa"
+    },
+    {
+      "path": "Props/Asset13.uasset",
+      "bytes": 20,
+      "sha256": "c511bec736fcf80312efb136f75e975bf98b1ed13790289efa85260815717bb5"
+    },
+    {
+      "path": "Props/Asset14.uasset",
+      "bytes": 20,
+      "sha256": "052387f7927f0c8c3150c40b213c9dcf3481414f84ace7d4ee26dc8425e294ca"
+    },
+    {
+      "path": "Props/Asset15.uasset",
+      "bytes": 20,
+      "sha256": "ac0e4ce6c6478a55001f53427f054b703dbe6550579a838803679b594950b3e3"
+    },
+    {
+      "path": "Props/Asset16.uasset",
+      "bytes": 20,
+      "sha256": "f99f1febda44202b0a1a9a59aa100d0b070e8be0316e974d5cd65687b7620541"
+    },
+    {
+      "path": "Props/Asset17.uasset",
+      "bytes": 20,
+      "sha256": "a7ff2dfca7d6c67796b0f3dcf02033001362b4b216461587bbcca9a5e6a9fe4d"
+    },
+    {
+      "path": "Props/Asset18.uasset",
+      "bytes": 20,
+      "sha256": "10e1accb9fedb427b91579fd34004244bf7c0ca7b9ffa9302304b8553c41b6c4"
+    },
+    {
+      "path": "Props/Asset19.uasset",
+      "bytes": 20,
+      "sha256": "76bb07c2f9536eccb9e2c90b7e0811846474cae6467946264c480a9c54100a9f"
+    },
+    {
+      "path": "Props/Asset20.uasset",
+      "bytes": 20,
+      "sha256": "f531845539ff7344f949db377c6fb5aee8961f712a84cc783800277ca849a18c"
+    },
+    {
+      "path": "Props/Asset21.uasset",
+      "bytes": 20,
+      "sha256": "0579266acac2cb3f2e925f42938c77243d1cd41598021ecbc610adc07b2f3efb"
+    },
+    {
+      "path": "Props/Asset22.uasset",
+      "bytes": 20,
+      "sha256": "89a8c7cba05cce56f5690ebfdc32024b413c80a5c3c0badf60bd5dcb5d74efff"
+    },
+    {
+      "path": "Props/Asset23.uasset",
+      "bytes": 20,
+      "sha256": "4e5aee93dc522059be319edac859bf491957fb6abec906ee9387a63675ff8903"
+    },
+    {
+      "path": "Props/Asset24.uasset",
+      "bytes": 20,
+      "sha256": "88beb24a80a778aa5a95551bda90983f85aad64d303760bb2335654a9b196718"
+    },
+    {
+      "path": "Props/Layer.umap",
+      "bytes": 16,
+      "sha256": "7e8fbe6c4b4aa95e0a58b42d01f1f73ed814065c43f5d5475fbbcb29a76b5722"
+    }
+  ],
+  "main_map_only": {
+    "evidence": "review/map-only.json",
+    "readbacks": [
+      {
+        "path": "Maps/Main.umap",
+        "bytes": 14,
+        "sha256": "ff3bffa616d6ee0e02fc3605f034ed3ee067c975e6f8fab996149c958c7417c4"
+      }
+    ],
+    "evidence_status": "GAP",
+    "acceptance_status": "PENDING",
+    "missing_count": 25,
+    "missing_paths": [
+      "Props/Asset01.uasset",
+      "Props/Asset02.uasset",
+      "Props/Asset03.uasset",
+      "Props/Asset04.uasset",
+      "Props/Asset05.uasset",
+      "Props/Asset06.uasset",
+      "Props/Asset07.uasset",
+      "Props/Asset08.uasset",
+      "Props/Asset09.uasset",
+      "Props/Asset10.uasset",
+      "Props/Asset11.uasset",
+      "Props/Asset12.uasset",
+      "Props/Asset13.uasset",
+      "Props/Asset14.uasset",
+      "Props/Asset15.uasset",
+      "Props/Asset16.uasset",
+      "Props/Asset17.uasset",
+      "Props/Asset18.uasset",
+      "Props/Asset19.uasset",
+      "Props/Asset20.uasset",
+      "Props/Asset21.uasset",
+      "Props/Asset22.uasset",
+      "Props/Asset23.uasset",
+      "Props/Asset24.uasset",
+      "Props/Layer.umap"
+    ],
+    "reason": "Only the map has a verified remote readback.",
+    "next_action": "verify_missing_objects"
+  },
+  "completed_review": {
+    "evidence": "review/all-readbacks.json",
+    "verified_count": 26,
+    "missing_count": 0,
+    "missing_paths": [],
+    "evidence_status": "REUSE",
+    "acceptance_status": "PASS",
+    "reason": "A separate remote readback matched all 26 objects for this revision. This historical result does not establish availability today.",
+    "next_action": "retain"
+  }
+}

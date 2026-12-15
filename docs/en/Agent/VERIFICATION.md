@@ -2,6 +2,37 @@
 
 Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. After an interrupted build or a reported system freeze, investigate read-only and wait for explicit user approval to resume.
 
+## Optional delivery evidence checklist {#delivery-evidence}
+
+Start with one question, such as “Are clothing textures sharp on the first transition to standing after landing on this phone with this Android package?” Review motion continuity separately. The project defines the criteria and decides the outcome. This manual checklist leaves commands, exit codes and build safeguards unchanged.
+
+| Record per question | What to check |
+| --- | --- |
+| Criterion and scenario | Identify platform, device, map, input, camera, flags and first or repeat run. Name the one variable changed in a comparison. |
+| Candidate and scope | Identify the project, commit and artifact actually used. Compare installed bytes with the candidate digest, including separate data files where applicable. A shared commit cannot establish package identity. |
+| Evidence and source | List required evidence types, report paths, digests and observations. Check contents and provenance. Logs can explain texture residency. Visual findings require matching footage and human review. |
+| Handoff | Separate reuse decision and project verdict. Record reasons, candidate commit and evidence paths. For open issues, list missing evidence, blocker, resolution condition and smallest next action. |
+
+Check existing reports first. For native cases, use [strict verification](#strict-automation) and inspect `raw_status`, `completeness`, `artifact` and actual coverage. Editor module identity cannot establish which package ran on a phone.
+
+- **REUSE** — Existing evidence answers this question. Footage showing a motion discontinuity can support a failed project verdict. Keep the clip and investigate the fix without recording the same defect again.
+- **GAP** — The candidate is known and evidence can be obtained. After cold readback and a main map check, compare the full candidate LFS pointer list against independent remote readbacks by path, size and SHA-256. Check only the difference. An empty difference supports reuse of that recovery result. Present availability is a separate question.
+- **BLOCKED** — Candidate identity is unknown or a required device or permission is unavailable. Record the blocker and stop the affected action. A device need not remain online when existing evidence suffices.
+
+**Decide evidence sufficiency and feature acceptance separately.** `evidence_status` describes reuse. The project assigns `acceptance_status` against its criterion and records `next_action`. Use `PENDING` for unanswered questions. Preserve a confirmed `FAIL` even if another task is blocked. These manual examples use replacement identifiers, paths and digests.
+
+| One question per row | `evidence_status` | `acceptance_status` | `next_action` |
+| --- | --- | --- | --- |
+| [Rider](/Reference/delivery-rider.json) used one package and device, starting a new process per mode. Only the control showed sustained blur on first landing. | `REUSE` | `PASS` | `retain` |
+| Human review of the same clips found a silhouette jump at the pose switch. | `REUSE` | `FAIL` | `fix` |
+| [World](/Reference/delivery-world.json) confirmed 163 placements after reopening. Only the main map has a readback among 26 delivery objects. | `GAP` | `PENDING` | `verify_missing_objects` |
+| Independent remote readback matched all 26 objects for that candidate. | `REUSE` | `PASS` | `retain` |
+| The installed integration package has no digest tying it to the tested package. | `BLOCKED` | `PENDING` | `identify_candidate` |
+
+To review the World example, compare `pointers` with `main_map_only.readbacks` by path. Subtract only matches with equal byte counts and SHA-256. The remaining 25 paths should match `missing_paths` exactly. Keep the later `completed_review` separate from the earlier snapshot.
+
+Only when a gap requires compilation, check `ueagent resources status` and `ueagent resources plan` under the [resource guide](../Guides/HYGIENE.md#build-resources). The plan addresses build safety. Reuse decisions grant no permission to run, schedule, judge visuals or merge. Leave a reviewable commit or an evidenced blocker before continuing with the next independent question.
+
 ## Two-editor target isolation
 
 Follow the [reproduction steps](../Guides/MCP.md#win64-ue-59-preview). Record absolute project paths, executables, PIDs, listener addresses, Blueprint parents and exit codes. Compare ownership before and after. The positive control must capture graph references for the requested asset and show that tracing detects the target port. For rejections, check `probe.py` child processes, socket events and Windows asyncio IOCP connections to rule out handshakes, asset calls and fallback ports. Confirm the control service still responds with a 5.8 viewport read.
@@ -18,7 +49,6 @@ On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagen
 | **Diagnosis** | Reproducing or isolating a specific defect | Enable video/audio capture, `media compare`, `media check-frames`, bone traces, or Unreal Insights only when needed. Stop once the root cause is found or fixed. |
 | **Release** | Milestone delivery | Full regression, recorded gameplay with audio, Shipping packaging, full evidence bundle, and Git/LFS audit. Never the default for routine edits. |
 
-- Reuse existing build, test, and Editor connection results on the same code and asset version, citing the `git_sha` and input basis.
 - Commands print concise summaries by default; read full logs and evidence on disk only when needed (or pass `--verbose`).
 - Passing Automation, generated video, a live process, or a successful package build only proves that check; real gameplay acceptance requires human playtest.
 

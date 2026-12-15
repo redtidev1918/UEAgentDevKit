@@ -1,0 +1,43 @@
+{
+  "example": "Rider — anonymized review. All identifiers, hashes and evidence paths are illustrative.",
+  "candidate": {
+    "commit": "candidate-A",
+    "apk_sha256": "1ebfda2e1030aa75f400326e0c3341600e59c9c93a291120f87d266376607dae",
+    "installed_sha256": "1ebfda2e1030aa75f400326e0c3341600e59c9c93a291120f87d266376607dae"
+  },
+  "platform": "Android / Vulkan / device A",
+  "scenario": "Same close camera and approach. First landing in a fresh process per mode. Repeat landings excluded.",
+  "evidence": [
+    {
+      "mode": "preload disabled",
+      "process": "A",
+      "clip": "review/disabled-first.mp4",
+      "log": "review/disabled-first.txt",
+      "resident_mips_at_first_standing_sample": 7
+    },
+    {
+      "mode": "default",
+      "process": "B",
+      "clip": "review/default-first.mp4",
+      "log": "review/default-first.txt",
+      "resident_mips_at_first_standing_sample": 12
+    }
+  ],
+  "review": "review/first-landing.md",
+  "questions": [
+    {
+      "criterion": "No sustained texture blur after the first switch with default settings on this device.",
+      "evidence_status": "REUSE",
+      "acceptance_status": "PASS",
+      "reason": "Human review found the blur in the disabled run only. Residency samples corroborate the observation.",
+      "next_action": "retain"
+    },
+    {
+      "criterion": "The silhouette stays continuous across the pose switch.",
+      "evidence_status": "REUSE",
+      "acceptance_status": "FAIL",
+      "reason": "Human review found a visible jump in both clips. Texture residency does not establish continuity.",
+      "next_action": "fix"
+    }
+  ]
+}
