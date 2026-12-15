@@ -2,6 +2,9 @@
 
 ## [0.14.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.2...v0.14.0) (2026-12-15)
 
+**0.14.0 validation scope.** Real Unreal Engine builds on Windows x64 and Apple Silicon macOS are waived for this release only. The effective compiler concurrency limit and host behavior under a real UE build remain unverified on both platforms. The cause of the Windows freezes is unresolved. Both CI platforms must pass before publication. See the [release checklist](docs/en/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.md)).
+
+**本次验收范围** 仅 0.14.0 豁免 Windows 与 Apple Silicon macOS 的真实 UE 构建验收。UE 5.8/5.9 的实机并发上限、压力响应和完整工作流尚未验证。整机冻结根因未定。详见[构建资源与异常恢复](docs/Guides/HYGIENE.md#build-resources)。
 
 ### Features
 
