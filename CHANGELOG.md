@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Planned for 0.14.0rc1: evaluate build resource checks and recovery after interruptions against the 0.13.2 baseline. The 0.14.0 release depends on [acceptance checks and rollback verification](docs/en/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.md)). The 0.14.x series will focus on maintenance.
+**0.14.0 validation scope.** Real Unreal Engine builds on Windows x64 and Apple Silicon macOS are waived for this release only. The effective compiler concurrency limit and host behavior under a real UE build remain unverified on both platforms. The cause of the Windows freezes is unresolved. Both CI platforms must pass before publication. See the [release checklist](docs/en/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.md)).
 
 ## [0.13.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.1...v0.13.2) (2026-12-13)
 
