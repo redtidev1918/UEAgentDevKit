@@ -14,7 +14,7 @@ import time
 import uuid
 
 from Tools.environment import inspect, read_json
-from Tools.report import summarize, verdict
+from Tools.report import summarize, unverified, validate_expected, verdict
 
 ROOT = Path(__file__).resolve().parent
 HOST = ROOT / "TestHost/AgentDevTestHost.uproject"
@@ -56,6 +56,7 @@ def summarize_doctor(env):
 
 def execute(args):
     from Tools.Hygiene import build_policy, jobs, resources
+    expected = validate_expected(read_json(args.expect_tests), args.test) if getattr(args, "expect_tests", None) else None
     project = args.project.resolve(strict=True)
     target = args.target or project.stem + "Editor"
     plan = build_policy.plan(project, args.engine, args, "automation", {target: "Development"})
@@ -63,12 +64,20 @@ def execute(args):
         return resources.preview(plan)
     build_policy.require(plan)
     with jobs.Job("automation", project, plan) as job:
-        code = _execute(args, project, plan, job)
+        code = _execute(args, project, plan, job, expected=expected)
         job.update(exit=code)
         return code
 
 
-def _execute(args, project, plan, job):
+def _identity_result(check, *args, **kwargs):
+    # A missing or malformed receipt never erases the report's failed cases.
+    try:
+        return check(*args, **kwargs)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        return unverified(str(error))
+
+
+def _execute(args, project, plan, job, *, expected=None):
     from Tools.Hygiene import resources, build_watch, jobs
     from Tools.Hygiene.lfs import require_assets
     require_assets(project)
@@ -83,8 +92,16 @@ def _execute(args, project, plan, job):
     test = args.test
     result = dict(status="ERROR", test=test, scope="Editor Automation / NullRHI")
     result["resource_job"] = job.row["id"]
-    write(folder / "manifest.json", dict(project=str(project), expected=test, seed=None,
-          utc=datetime.now(timezone.utc).isoformat(), invocation=sys.argv[1:]))
+    manifest = dict(project=str(project), expected=test, seed=None,
+                    utc=datetime.now(timezone.utc).isoformat(), invocation=sys.argv[1:])
+    index = folder / "Automation/index.json"
+    if expected is not None:
+        from Tools import artifact_identity
+        manifest["expected_tests"] = expected
+        result.update(summarize({"tests":[]}, test, expected=expected,
+                                artifact=unverified("No completed editor run")))
+        result.update(index=str(index), raw_status="ERROR", status="ERROR")
+    write(folder / "manifest.json", manifest)
     commands = folder / "commands.jsonl"
 
     def start(argv, output):
@@ -133,6 +150,8 @@ def _execute(args, project, plan, job):
         if not mac and any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
             raise ValueError("Unsupported Windows batch path character")
         result["build"] = "incremental UBT" if build_required else "content-only native automation"
+        if expected is not None:
+            binding = artifact_identity.begin(project, env, target, folder)
         if build_required:
             if env["version"] != plan["host"]["version"]:
                 raise ValueError("Engine changed after resource planning")
@@ -161,9 +180,17 @@ def _execute(args, project, plan, job):
                 port = sock.getsockname()[1]
             argv.extend(["-EnablePlugins=ModelContextProtocol", "-ModelContextProtocolStartServer", f"-ModelContextProtocolPort={port}"])
         with (folder / "console.log").open("wb") as output:
+            if expected is not None:
+                artifact_identity.built(binding)
+                if index.exists() or index.is_symlink():
+                    raise ValueError("Automation/index.json already exists before editor launch")
+            observing = False
             proc = start(argv, output)
             deadline = time.monotonic() + args.timeout
             try:
+                if expected is not None:
+                    observer = artifact_identity.observe(binding, proc)
+                    observing = True
                 job.running(proc, stage="automation")
                 while not args.native and proc.poll() is None and time.monotonic() < deadline:
                     monitor.check()
@@ -189,13 +216,21 @@ def _execute(args, project, plan, job):
                 result["editor_exit"] = monitor.wait(proc, max(.01, deadline - time.monotonic()))
             finally:
                 stop(proc)
-        index = report_dir / "index.json"
+                if observing:
+                    result["artifact"] = _identity_result(
+                        artifact_identity.finish, binding, observer, index,
+                        result.get("editor_exit", getattr(proc, "returncode", None)))
         if index.is_file():
-            result.update(summarize(read_json(index), test))
+            result.update(summarize(read_json(index), test, expected=expected, artifact=result.get("artifact")))
         elif engine_log.exists() and "No automation tests matched" in engine_log.read_text(errors="replace"):
             result["status"] = "NOT_RUN"
-        if result["status"] == "PASS" and (result["editor_exit"] or (not args.native and not (folder / "mcp.json").exists())):
-            result.update(status="ERROR", error="Editor exit or MCP discovery failed")
+            if expected is not None:
+                result["raw_status"] = "NOT_RUN"
+        if result["editor_exit"] or (not args.native and not (folder / "mcp.json").exists()):
+            if result["status"] in ("PASS", "STALE", "UNVERIFIED"):
+                result["status"] = "ERROR"
+            if expected is not None or result["status"] == "ERROR":
+                result["error"] = "Editor exit or MCP discovery failed"
         if not index.exists():
             result["detail"] = "No Automation/index.json; inspect editor.log"
     except (jobs.Unsafe, subprocess.TimeoutExpired, KeyboardInterrupt) as error:
@@ -312,6 +347,8 @@ def dispatch():
             from Tools.Hygiene.build_policy import options
             options(sub)
             sub.add_argument("--test")
+            sub.add_argument("--expect-tests", type=Path, metavar="JSON",
+                             help="Require exact test paths from a nonempty JSON array and verified artifact identity")
             sub.add_argument("--target")
             sub.add_argument("--native", action="store_true", help="Use UE Automation without the optional MCP provider")
             sub.add_argument("--skip-build", action="store_true", help="Compatibility flag. Native targets always receive an incremental UBT check.")
@@ -320,6 +357,10 @@ def dispatch():
     check = subs.add_parser("check-report")
     check.add_argument("index", type=Path)
     check.add_argument("--test", required=True)
+    check.add_argument("--expect-tests", type=Path, metavar="JSON",
+                       help="Require exact test paths from a nonempty JSON array and verified artifact identity")
+    check.add_argument("--evidence", type=Path, metavar="RUN_FOLDER",
+                       help="Verify this index against the run's artifact receipt (requires --expect-tests)")
     args = parser.parse_args()
     try:
         if sys.platform == "darwin":
@@ -385,9 +426,21 @@ function run(args) {
         if args.action == "run":
             return execute(args)
         if args.action == "check-report":
-            state = verdict(read_json(args.index), args.test)
-            print(json.dumps({"status":state,"test":args.test}))
-            return int(state != "PASS")
+            if args.expect_tests is None:
+                if args.evidence is not None:
+                    raise ValueError("--evidence requires --expect-tests")
+                result = {"status":verdict(read_json(args.index), args.test), "test":args.test}
+            else:
+                expected = validate_expected(read_json(args.expect_tests), args.test)
+                artifact = unverified("Offline report supplied without --evidence")
+                if args.evidence is not None:
+                    from Tools import artifact_identity
+                    artifact = _identity_result(artifact_identity.verify, args.evidence, args.index,
+                                                expected=expected, test=args.test)
+                result = summarize(read_json(args.index), args.test, expected=expected, artifact=artifact)
+                result.update(test=args.test, index=str(args.index))
+            print(json.dumps(result))
+            return int(result["status"] != "PASS")
         env = inspect(args.project.resolve(), args.engine)
         from Tools.Hygiene.lfs import environment as lfs_environment, project_pointers
         pointers = project_pointers(args.project.resolve())
