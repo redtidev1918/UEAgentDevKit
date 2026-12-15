@@ -24,6 +24,36 @@ macOS 可用 `ueagent uap-lab --engine ENGINE --video --standalone-trace` 在 SS
 
 数值和逻辑验证默认用 `ueagent run --native`（NullRHI）在后台运行。Windows 资源允许且实例独立、归属明确时，可与前台 PIE 并行，大编译错开。同一游戏优先复用同版本的现有独立检出，否则串行。macOS 遵循隔离运行的编辑器关闭要求。仅在符合上述护栏的构建前卷锁冲突时，等待释放后自动重试并记录结果。其他卷预留错误单独排查。
 
+## 验收指定用例与实际加载的模块 {#strict-automation}
+
+假设本次需要验证起飞和着陆。若报告中只有起飞通过，按组名检查仍可能得到 `PASS`。在运行前把两项完整名称写进 UTF-8 文件 `expected.json`，用自己工程的真实用例替换示例。
+
+```json
+["MyGame.Flight.Launch", "MyGame.Flight.Land"]
+```
+
+按[资源检查](../Guides/HYGIENE.md#build-resources)确认允许构建后，在 Windows 或 macOS 用已有的原生 Editor Automation 入口运行。第二条命令里的两处 `RUN` 都要换成第一条打印的同一个运行目录。
+
+```sh
+ueagent run --native --project MyGame.uproject --test MyGame.Flight --expect-tests expected.json
+ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json --evidence RUN
+```
+
+清单必须是非空 JSON 数组。每个名称唯一，大小写与 `fullTestPath` 一致，属于 `--test` 指定的组或等于该选择器。不要用通配符或根据结果反推必跑项。`--evidence` 仅用于带清单的离线复核。保留整个运行目录和清单，单独的报告不能证明模块身份。
+
+| 查看字段 | 如何判断 |
+| --- | --- |
+| `raw_status`、`cases`、`failures` | 先查原始结果和失败详情。失败用例已经结束，但最终仍为 `FAIL`。 |
+| `completeness` | 每项都恰好出现一次且已成功或失败才为 `COMPLETE`。检查 `missing`、`duplicates`、`skipped`、`unfinished`。部分缺项为 `INCOMPLETE`，所有必跑项都缺失时检查 `NOT_RUN`。 |
+| `artifact` | `VERIFIED` 表示构建输入、产物和本轮编辑器实载模块可以相互核对。能证明有冲突时为 `STALE`。缺少可信记录或无法观察加载时为 `UNVERIFIED`。 |
+| `status` | 严格模式只有完整、原始通过、身份已核实且运行正常才能通过。实际失败优先，其他问题仍保留在各字段中。 |
+
+核验范围是 Windows 和 Mac 原生编辑器进程及工程描述中声明的模块。构建前没有该工程的编译产物且本轮确实编译并链接，或已有相同输入和产物的有效记录，才有依据关联二者。两种情况都要观察实际加载。Git 提交号、文件时间或 UBT 返回成功都无法单独建立这种关联。新选项沿用已有构建流程，不会为了补证据再编译一次。遇到来源不明的缓存，保留现场，不要自动清理或重试。
+
+运行目录下的 `artifact-input.json`、`artifact-build.json` 和 `artifact.json` 分别记录构建前、构建后及编辑器运行时的证据。离线核验会重读原路径的输入和模块。移动报告、替换文件或切换工作树后，旧报告可能无法再证明当前构建。没有工程原生模块的纯内容项目仍可使用普通检查。
+
+这里检查的是 Editor Automation / NullRHI。第三方插件、游戏包、画面和实际多人游玩仍需相应的独立验证。
+
 ## 规模评估与覆盖错位检查
 
 在给项目定性、规划演示分镜或编写对外说明前，先按源码目录做一次**系统普查**，不要把已有摘要或叙事文档当成项目全貌：

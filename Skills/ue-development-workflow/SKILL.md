@@ -15,6 +15,8 @@ Start with the failing behavior. Before custom implementation, compare official 
 
 ## Handoff
 
+For native acceptance of a fixed suite, agree on exact test paths up front. Use `--expect-tests` with the [automation evidence workflow](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html#strict-automation). Keep the run directory and disclose gaps in test coverage or module identity. A successful incremental build by itself cannot establish which module the editor loaded.
+
 Stop when the affected consumer passes the project's acceptance check. Save the revision, input, report, remaining uncertainty and one resume step. For a port or learning project, follow its existing upstream provenance and editable-asset requirements.
 
 When you queue work, freeze changes, adopt a workaround, or defer a task, record the observable condition that ends that decision. At handoff, check whether the release condition has been met. Once the release condition is met, proactively reassess the decision and report the evidence, updated conclusion, and next action before carrying the old decision forward.

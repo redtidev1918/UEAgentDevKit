@@ -58,6 +58,8 @@ ueagent run --native --project MyGame.uproject --test System.Core.Serialization.
 ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
 ```
 
+以上命令核对报告中已有的结果。验收一组工程用例时，先列出所有必跑的完整名称。给 `run` 加 `--expect-tests expected.json`，离线复核时给 `check-report` 再加同一清单和 `--evidence RUN_FOLDER`。缺少用例或无法确认编辑器实际加载的工程模块时，严格验收不会通过。见[严格验收示例](docs/Agent/VERIFICATION.md#strict-automation)。
+
 没有现成工程？按[第一次自动化测试](docs/Tutorials/FIRST_AUTOMATION.md)使用两文件空白示例（含 UE 5.8 与 UE 5.9 说明）。
 
 ### 2. 需要 AI 操作编辑器时：连接 UE 编辑器

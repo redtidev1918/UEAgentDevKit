@@ -9,6 +9,8 @@ Before any Windows or Mac compilation, including generated scripts and direct UB
 
 In Development, run `ueagent run --native --project MyGame.uproject --test MyGame.Smoke` with the game's exact test name or dot-separated group and editor flags. UBT chooses the incremental actions. For rendered input and game assertions use `ueagent scenario MyGame.uproject --profile playtest.json`. Select `--mode diagnosis` when the question needs media and the profile specifies a capture duration.
 
+For a required set of native tests, record exact full paths in a nonempty JSON array before execution. Add `--expect-tests expected.json` to the run. Keep its entire output directory. Use `ueagent check-report RUN/Automation/index.json --test MyGame.Smoke --expect-tests expected.json --evidence RUN` for offline review. Report raw outcomes, completeness and loaded module identity separately. Stop on missing or unverified evidence. See [strict checks](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html#strict-automation).
+
 Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements.
 
 Wait for lock release and automatically retry the same check only for confirmed pre-build volume contention that meets the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 candidate
+
+* **Automation.** `run` and `check-report` accept a required list of exact test paths via `--expect-tests`. Strict results separate reported outcomes, completeness and native project module identity. Offline verification uses `--evidence` with the original run directory. Existing selector-only calls retain their original scope.
+* **自动化验收。** 只有部分用例出现在报告中时，严格模式会列出缺项。编辑器实际加载的工程模块也要与构建记录匹配。缺少可靠凭据时保留原始结果并将产物标为 `UNVERIFIED`。
+* **Release checks.** The 0.14.0 real-build exception expired. Track Windows x64 and Apple Silicon macOS separately in the [release checklist](docs/en/CONTRIBUTING.md#native-acceptance-0141) ([中文](docs/CONTRIBUTING.md#native-acceptance-0141)).
+
 ## [0.14.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.13.2...v0.14.0) (2026-12-15)
 
 **0.14.0 validation scope.** Real Unreal Engine builds on Windows x64 and Apple Silicon macOS are waived for this release only. The effective compiler concurrency limit and host behavior under a real UE build remain unverified on both platforms. The cause of the Windows freezes is unresolved. Both CI platforms must pass before publication. See the [release checklist](docs/en/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.md)).

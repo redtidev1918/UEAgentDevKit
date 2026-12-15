@@ -24,6 +24,36 @@ On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagen
 
 Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements. Wait for lock release and retry automatically only for pre-build volume contention that meets the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately.
 
+## Verify required tests and loaded modules {#strict-automation}
+
+Suppose both launch and landing must pass. A group check can return `PASS` when only launch appears in the report. Before starting, save the required names in a UTF-8 file called `expected.json`. Replace the examples with actual project tests.
+
+```json
+["MyGame.Flight.Launch", "MyGame.Flight.Land"]
+```
+
+After [resource checks](../Guides/HYGIENE.md#build-resources) allow the build, use the existing native Editor Automation runner on Windows or macOS. Replace both occurrences of `RUN` in the second command with the same directory printed by the first.
+
+```sh
+ueagent run --native --project MyGame.uproject --test MyGame.Flight --expect-tests expected.json
+ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json --evidence RUN
+```
+
+Use a nonempty JSON array of unique, case-sensitive `fullTestPath` values equal to the selector or within its dotted group. Avoid wildcards and keep the list independent of the report. Only offline checks with an expected list accept `--evidence`. Preserve the list and the entire run directory. A standalone report cannot establish module identity.
+
+| Field | Interpretation |
+| --- | --- |
+| `raw_status`, `cases`, `failures` | Inspect reported outcomes and failure details first. A failed case counts as completed and still yields `FAIL`. |
+| `completeness` | `COMPLETE` requires exactly one success or failure per expected test. Inspect `missing`, `duplicates`, `skipped` and `unfinished`. Partial coverage yields `INCOMPLETE`. If every required path is absent, check for `NOT_RUN`. |
+| `artifact` | `VERIFIED` links build inputs and products to the modules loaded in this run. A proven mismatch yields `STALE`. Missing provenance or unavailable load observations yield `UNVERIFIED`. |
+| `status` | Strict success requires complete coverage, raw success, verified identity and normal execution. Actual failures take precedence. Other fields retain additional problems. |
+
+Identity checks cover the native Windows or Mac editor process and modules declared in the project descriptor. A clean starting state without project build products and observed compilation and linking can establish the build relationship. A previous valid record for the same inputs and outputs can also establish it. Both paths require observations of the loaded modules. Neither a Git revision, file timestamps nor UBT success alone establishes identity. The option reuses the existing build workflow without an additional build. Preserve caches of unknown origin for investigation and avoid automatic cleanups or retries.
+
+The run directory stores pre-build, post-build and runtime evidence in `artifact-input.json`, `artifact-build.json` and `artifact.json`. Offline verification rechecks inputs and modules at their original paths. Moving a report, replacing files or switching worktrees may leave the earlier run unable to prove identity for the current build. Content-only projects without native project modules can still use the regular check.
+
+These checks cover Editor Automation / NullRHI. Third-party plugins, packaged games, rendered output and multiplayer sessions require their own verification.
+
 ## Scale census and coverage-gap audit
 
 Before positioning a project, designing showcase storyboards, or drafting external claims, run a **source-level system census** instead of relying on existing summary narratives:

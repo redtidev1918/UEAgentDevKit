@@ -25,7 +25,7 @@ UEAgentDevKit is a developer toolkit first and a knowledge base second. Distingu
 
 Core page boundaries: `Guides/HYGIENE.md` covers safe storage/migration/recovery rules; `Guides/ENVIRONMENT.md` covers OS toolchains and associations; `Guides/DIAGNOSTICS.md` covers troubleshooting workflows; `Reference/COMPATIBILITY.md` covers verified support matrices; `Reference/ACCEPTANCE_HISTORY.md` stores historical runtime evidence.
 
-## 0.14.0 release plan and maintenance scope
+## Historical 0.14.0 acceptance scope
 
 The target is `0.14.0` stable, with `0.13.2` as the rollback baseline. Record the candidate commit, environment, results and evidence links before publishing.
 
@@ -43,7 +43,7 @@ The plan for `0.14.x` prioritizes UE compatibility, MCP integration, build stabi
 
 ## 0.14.1 acceptance investigation (2026-12-15) {#native-acceptance-0141}
 
-**Reproduced, fix pending.** The baseline is `main@6696469abf00d2b8da2566e08724ff5a0624a8da`. Tag `v0.14.0` points to `3b83530`. Only the minimal Python example below ran. It uses shortened names and no game assets or UE process.
+**Original reproduction.** The baseline is `main@6696469abf00d2b8da2566e08724ff5a0624a8da`. Tag `v0.14.0` points to `3b83530`. The initial investigation used the minimal Python example below with shortened names and no game assets or UE process.
 
 ```python
 from Tools.report import summarize
@@ -58,16 +58,16 @@ The observed verdict was `PASS` with one case. The selector alone gives the eval
 ### Where to resume
 
 - In `ueagent.py`, `execute` and `_execute` plan resources, build incrementally when needed, launch the editor, read the run's `Automation/index.json` and write `result.json` and `report.md`. Run directories include a timestamp and random identifier. Missing reports usually yield `ERROR`, or `NOT_RUN` if the log explicitly reports no matches.
-- In `Tools/report.py`, `summarize` selects exact names or dot-separated descendants. Offline `check-report` calls `verdict`. Both normally return 0 for `PASS` and 1 otherwise. The runner also checks editor exit and other runtime conditions. An offline report alone cannot establish launch or module identity.
-- `begin` in `Tools/Hygiene/lifecycle.py` records Git state, the project descriptor digest and engine information. `build_watch.py` records execution and resource evidence. Connecting build inputs to products and then to modules actually loaded in this invocation remains open. Reuse the existing runner and records.
+- In `Tools/report.py`, `summarize` records per-case outcomes, completeness and artifact identity separately. Offline `check-report` retains the original `verdict` semantics when no list is supplied.
+- `Tools/artifact_identity.py` records build inputs, outputs and observed module loads in the same run directory. It covers native modules declared by the Windows or Mac project. Missing provenance or unavailable load observations leave the artifact `UNVERIFIED`.
 
-### Proposed strict acceptance
+### Acceptance criteria for the 0.14.1 candidate
 
-Keep legacy calls and label their raw results. An explicit option (working name `--expect-tests`) would enable strict mode. Preserve individual results, diagnostics and report locations alongside separate completeness and artifact verdicts. Reject empty or invalid manifests. Count only exact, terminal cases from this invocation. Discovery, prefix matches, similar log messages, skipped and unfinished cases cannot establish completion. Reject historical reports.
+Enable [strict acceptance](Agent/VERIFICATION.md#strict-automation) with `--expect-tests`. Offline review also takes `--evidence` pointing to the original run directory. Reject empty or invalid manifests. Count only exact, terminal cases from this invocation. Discovery, prefix matches, similar log messages, skipped and unfinished cases cannot establish completion.
 
 Cover the project and worktree, target and configuration, engine, input digests bound at build time, products, launched executable and relevant loaded modules. Identify coverage, reasons and evidence paths. Never manufacture provenance by pairing current sources with existing DLL hashes after an incremental build. A matching commit, successful UBT exit, timestamp, path or file existence alone cannot prove identity.
 
-| Pending regression | Strict requirement |
+| Regression scenario | Strict requirement |
 | --- | --- |
 | Only Spray completed | List HistoricalVortex as missing and mark completeness `INCOMPLETE` |
 | Both passed but a known old module loaded | Preserve raw success and mark the artifact `STALE` |
@@ -76,4 +76,10 @@ Cover the project and worktree, target and configuration, engine, input digests 
 | Unknown cache origin, expired record or unobservable module load | `UNVERIFIED` with a nonzero strict exit |
 | Both completed and passed with full provenance | Require `VERIFIED` and normal execution for final `PASS` |
 
-Also test zero target executions (`NOT_RUN`), invalid manifests, skips, unfinished cases, old reports, legacy calls and simultaneous faults. Preserve actual `FAIL` and all additional reasons. Only final strict success may return 0. Run targeted tests before the full suite and documentation checks. Update the bilingual CLI generator, guides, READMEs, Skills and changelog when implemented. The 0.14.0 real-build waiver has expired.
+Also test zero target executions (`NOT_RUN`), invalid manifests, skips, unfinished cases, old reports, legacy calls and simultaneous faults. Preserve actual `FAIL` and all additional reasons. Only final strict success may return 0.
+
+### Before release
+
+- Run targeted regressions first. Verify the full Windows and macOS suites, generated CLI help, bilingual site, packaged Skills and references.
+- Record actual UE builds and Editor Automation separately on Windows x64 and Apple Silicon macOS. Preserve the candidate revision, engine version, resource plan, run directory, exit code and verdict. A disposable test host is suitable. The 0.14.0 real-build waiver has expired. Fixture tests, CI and one platform's runtime cannot establish the other platform's result.
+- Check the release version, lockfile and changelog. Use the repository's remote workflow to validate the wheel, sdist, checksums and rollback instructions for `0.14.0`. Disclose outstanding gaps in the public notes.

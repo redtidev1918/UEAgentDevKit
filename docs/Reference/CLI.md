@@ -27,6 +27,8 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 `run`、`check-report` 在 `PASS` 时退出 0，其他结果退出 1。参数解析错误通常为 2。选择器匹配完整 `fullTestPath` 或以组名加点开头的用例。`result.json` 的 `cases` 和 `counts` 记录逐例结果与计数。`NOT_RUN` 表示未匹配到用例，`FAIL` 表示报告中有失败，`ERROR` 表示结果不明确或运行出错。仅有报告还需核对正常 Editor 退出。
 `run` 依次输出运行目录与 JSON 结果。快速定位可查看 `result.json`、`report.md`、`editor.log` 及 `Automation/index.json`。治理命令常输出 JSON 报告路径，预检直接输出 JSON。查看 [副作用与验收](/Agent/VERIFICATION.md)。
 
+使用 `--expect-tests JSON` 指定必跑用例完整名称的非空数组。严格结果分列 `raw_status`、`completeness` 和 `artifact`。离线 `check-report` 用 `--evidence RUN_FOLDER` 核对同一运行目录的凭据。缺少凭据时产物为 `UNVERIFIED`。见[完整示例](/Agent/VERIFICATION.md#strict-automation)。
+
 ## 参数帮助
 
 以下输出由公开 CLI 生成。
@@ -164,8 +166,8 @@ usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
                       [--build-policy {auto,conservative,balanced,performance}]
                       [--max-actions MAX_ACTIONS]
                       [--monitor {standard,minimal,off}] [--dry-run]
-                      [--test TEST] [--target TARGET] [--native]
-                      [--skip-build] [--editor-arg EDITOR_ARG]
+                      [--test TEST] [--expect-tests JSON] [--target TARGET]
+                      [--native] [--skip-build] [--editor-arg EDITOR_ARG]
                       [--timeout TIMEOUT]
 
 options:
@@ -180,6 +182,8 @@ options:
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
   --test TEST
+  --expect-tests JSON   Require exact test paths from a nonempty JSON array
+                        and verified artifact identity
   --target TARGET
   --native              Use UE Automation without the optional MCP provider
   --skip-build          Compatibility flag. Native targets always receive an
@@ -214,14 +218,21 @@ options:
 ### `ueagent check-report --help`
 
 ```text
-usage: ueagent check-report [-h] --test TEST index
+usage: ueagent check-report [-h] --test TEST [--expect-tests JSON]
+                               [--evidence RUN_FOLDER]
+                               index
 
 positional arguments:
   index
 
 options:
-  -h, --help   show this help message and exit
+  -h, --help            show this help message and exit
   --test TEST
+  --expect-tests JSON   Require exact test paths from a nonempty JSON array
+                        and verified artifact identity
+  --evidence RUN_FOLDER
+                        Verify this index against the run's artifact receipt
+                        (requires --expect-tests)
 ```
 
 ### `ueagent pie-lab --help`
