@@ -2,6 +2,8 @@
 
 ## 公开入口
 
+用 `ueagent --version` 查看当前命令的 DevKit 版本，成功时退出码为 0。安装版读取包元数据，源码入口 `python ueagent.py --version` 读取同目录的 `pyproject.toml`。无需打开工程。
+
 使用 `ueagent setup` 检查依赖，使用 `ueagent connect MyGame.uproject` 连接编辑器。
 
 Win64 UE 5.9 默认 Codex 客户端使用 Epic MCP。用 `--capability blueprint --asset /Game/Folder/BP_Name` 读取蓝图。可加 `--no-register`。隔离诊断另加 `--provider epic-mcp --epic-preview`，禁用安装与注册，仅此模式允许用 `--mcp-port`（1–65535）校验运行中端口。见[实测步骤](../Guides/MCP.md#win64-ue-59-隔离预览)。
@@ -36,7 +38,7 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 ### `ueagent --help`
 
 ```text
-usage: ueagent [-h]
+usage: ueagent [-h] [--version]
                   {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
                   ...
 
@@ -58,6 +60,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+  --version             Show the UEAgentDevKit version and exit
 ```
 
 ### `ueagent setup --help`

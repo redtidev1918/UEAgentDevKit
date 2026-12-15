@@ -35,6 +35,7 @@
 
 ```sh
 uv tool install ueagentdevkit
+ueagent --version
 ```
 
 也可以在 Python 虚拟环境中使用 `python -m pip install ueagentdevkit`。

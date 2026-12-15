@@ -2,6 +2,8 @@
 
 ## Public entry points
 
+Run `ueagent --version` to print the DevKit version and exit with code 0. The installed command reads package metadata. From a checkout, `python ueagent.py --version` reads the adjacent `pyproject.toml`. Neither requires a project.
+
 Use `ueagent setup` to inspect dependencies and `ueagent connect MyGame.uproject` to connect.
 
 On Win64 UE 5.9 the default Codex client uses Epic MCP. Use `--capability blueprint --asset /Game/Folder/BP_Name` for graphs and optionally `--no-register`. Add `--provider epic-mcp --epic-preview` for isolated diagnostics without installation or registration. Only this mode accepts `--mcp-port` (1–65535) to check a running listener. See [examples](../Guides/MCP.md#win64-ue-59-preview).
@@ -36,7 +38,7 @@ The output below is generated from the public CLI.
 ### `ueagent --help`
 
 ```text
-usage: ueagent [-h]
+usage: ueagent [-h] [--version]
                   {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
                   ...
 
@@ -58,6 +60,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+  --version             Show the UEAgentDevKit version and exit
 ```
 
 ### `ueagent setup --help`
