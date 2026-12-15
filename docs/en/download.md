@@ -1,16 +1,16 @@
 <!-- docsite-release-repo: redtidev1918/UEAgentDevKit -->
-<!-- docsite-release-tag: v0.13.2 -->
+<!-- docsite-release-tag: v0.14.0 -->
 # Download UEAgentDevKit
 
 **Language / 语言:** [中文](/download.md) · English
 
-<!-- docsite: generated from redtidev1918/UEAgentDevKit release v0.13.2; do not edit by hand -->
+<!-- docsite: generated from redtidev1918/UEAgentDevKit release v0.14.0; do not edit by hand -->
 
 GitHub Actions generates this page from release assets. If the page has not been updated yet, check Releases for the latest version. [Releases](https://github.com/redtidev1918/UEAgentDevKit/releases)
 
-## Latest version: `v0.13.2` (2026-12-13)
+## Latest version: `v0.14.0` (2026-12-15)
 
-[Release notes and checksums](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.13.2)
+[Release notes and checksums](https://github.com/redtidev1918/UEAgentDevKit/releases/tag/v0.14.0)
 
 **Cross-Platform Support** covers Windows x64 and selected macOS Apple Silicon workflows. See the [compatibility matrix](/en/Reference/COMPATIBILITY.md) and [first session guide](/en/QUICKSTART.md).
 
@@ -24,7 +24,7 @@ For manual downloads, use `Get-FileHash -Algorithm SHA256 FILE` on Windows or `s
 
 | Platform | File | Size | Download |
 |---|---|---|---|
-| All platforms | `RELEASE-METADATA.json` | 2 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.13.2/RELEASE-METADATA.json) |
-| All platforms | `SHA256SUMS` | 0 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.13.2/SHA256SUMS) |
-| All platforms | `ueagentdevkit-0.13.2-py3-none-any.whl` | 243 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.13.2/ueagentdevkit-0.13.2-py3-none-any.whl) |
-| All platforms | `ueagentdevkit-0.13.2.tar.gz` | 241 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.13.2/ueagentdevkit-0.13.2.tar.gz) |
+| All platforms | `RELEASE-METADATA.json` | 2 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.14.0/RELEASE-METADATA.json) |
+| All platforms | `SHA256SUMS` | 0 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.14.0/SHA256SUMS) |
+| All platforms | `ueagentdevkit-0.14.0-py3-none-any.whl` | 267 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.14.0/ueagentdevkit-0.14.0-py3-none-any.whl) |
+| All platforms | `ueagentdevkit-0.14.0.tar.gz` | 263 KB | [Download](https://github.com/redtidev1918/UEAgentDevKit/releases/download/v0.14.0/ueagentdevkit-0.14.0.tar.gz) |
