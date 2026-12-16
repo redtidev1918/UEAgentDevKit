@@ -1,18 +1,14 @@
 # Changelog
 
-## [0.14.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.1...v0.14.2) (2026-12-15)
+## [0.14.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.1...v0.14.2) (2026-12-16)
 
+* **CLI** — `ueagent --version` prints `ueagent 0.14.2` and exits with code 0. The installed command reads package metadata. A source checkout reads its own project version. Running the CLI without a command still exits with code 2.
+* **版本查询** — 安装或升级后可直接运行 `ueagent --version`，无需打开 UE 工程。详见 [#75](https://github.com/redtidev1918/UEAgentDevKit/pull/75)。
+* **Agent guide** — The optional delivery evidence checklist separates evidence reuse from the project verdict. The Rider and World examples show when to reuse evidence of a failure and how to identify missing objects. See [#73](https://github.com/redtidev1918/UEAgentDevKit/pull/73).
 
-### Bug Fixes
+**Validation scope for 0.14.2 only.** Windows and macOS CLI checks and package installation checks are required. Unreal Engine builds and Editor Automation on Windows x64 and Apple Silicon were waived for this CLI patch only. No new engine compatibility is claimed.
 
-* **cli:** report the active DevKit version with --version ([#75](https://github.com/redtidev1918/UEAgentDevKit/issues/75)) ([6dac7e7](https://github.com/redtidev1918/UEAgentDevKit/commit/6dac7e7f96069c41e39b6f8ff93db57309c758cc))
-
-
-### Documentation
-
-* distinguish reusable evidence from project acceptance in optional delivery reviews ([fd13102](https://github.com/redtidev1918/UEAgentDevKit/commit/fd13102d00e3d575020e310af7ecc7b6b01c99d2))
-* refresh download page (v0.14.1) ([192903c](https://github.com/redtidev1918/UEAgentDevKit/commit/192903c8354b55184404c906828fc51847e8130e))
-* separate evidence reuse from project acceptance ([812ba2d](https://github.com/redtidev1918/UEAgentDevKit/commit/812ba2dbd461fd9de025f4464fea873f190968b8))
+**Rollback** — For a standard uv installation, run `uv tool install "ueagentdevkit==0.14.1"` with the same extras as before. Use `uv tool list` to confirm the previous version.
 
 ## [0.14.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.0...v0.14.1) (2026-12-15)
 
