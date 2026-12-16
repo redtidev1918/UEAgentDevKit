@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.14.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.1...v0.14.2) (2026-12-16)
+
+* **CLI** — `ueagent --version` prints `ueagent 0.14.2` and exits with code 0. The installed command reads package metadata. A source checkout reads its own project version. Running the CLI without a command still exits with code 2.
+* **版本查询** — 安装或升级后可直接运行 `ueagent --version`，无需打开 UE 工程。详见 [#75](https://github.com/redtidev1918/UEAgentDevKit/pull/75)。
+* **Agent guide** — The optional delivery evidence checklist separates evidence reuse from the project verdict. The Rider and World examples show when to reuse evidence of a failure and how to identify missing objects. See [#73](https://github.com/redtidev1918/UEAgentDevKit/pull/73).
+
+**Validation scope for 0.14.2 only.** Windows and macOS CLI checks and package installation checks are required. Unreal Engine builds and Editor Automation on Windows x64 and Apple Silicon were waived for this CLI patch only. No new engine compatibility is claimed.
+
+**Rollback** — For a standard uv installation, run `uv tool install "ueagentdevkit==0.14.1"` with the same extras as before. Use `uv tool list` to confirm the previous version.
+
 ## [0.14.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.0...v0.14.1) (2026-12-15)
 
 * **Automation.** `run` and `check-report` accept a required list of exact test paths via `--expect-tests`. Strict results separate reported outcomes, completeness and native project module identity. Offline verification uses `--evidence` with the original run directory. Existing selector-only calls retain their original scope.
