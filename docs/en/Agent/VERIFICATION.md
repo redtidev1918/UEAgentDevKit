@@ -4,32 +4,38 @@ Before Windows or macOS verification, use the [build resource checks](../Guides/
 
 ## Optional delivery evidence checklist {#delivery-evidence}
 
-Start with one question, such as “Are clothing textures sharp on the first transition to standing after landing on this phone with this Android package?” Review motion continuity separately. The project defines the criteria and decides the outcome. This manual checklist leaves commands, exit codes and build safeguards unchanged.
+**Agree on the scope before starting.** In the project handoff, name the deliverable, pin the candidate revision and artifact, and list required checks and explicit exclusions. Work on one required check per round. Use the project's agreed criterion. This manual checklist leaves commands, exit codes and build safeguards unchanged.
+
+Log new findings for later. Start a fix only when evidence shows that a finding fails an agreed requirement for this round. Only the user can expand the scope. After a fix, identify the new candidate and preserve the original failure evidence.
 
 | Record per question | What to check |
 | --- | --- |
 | Criterion and scenario | Identify platform, device, map, input, camera, flags and first or repeat run. Name the one variable changed in a comparison. |
 | Candidate and scope | Identify the project, commit and artifact actually used. Compare installed bytes with the candidate digest, including separate data files where applicable. A shared commit cannot establish package identity. |
 | Evidence and source | List required evidence types, report paths, digests and observations. Check contents and provenance. Logs can explain texture residency. Visual findings require matching footage and human review. |
-| Handoff | Separate reuse decision and project verdict. Record reasons, candidate commit and evidence paths. For open issues, list missing evidence, blocker, resolution condition and smallest next action. |
+| Handoff | Separate evidence sufficiency, project verdict, artifact identity and next action. Cite reasons and evidence paths. If the item stays open, name the gap, verifiable blocker, condition for resuming and smallest next step. |
 
-Check existing reports first. For native cases, use [strict verification](#strict-automation) and inspect `raw_status`, `completeness`, `artifact` and actual coverage. Editor module identity cannot establish which package ran on a phone.
+**Before compiling, cooking, installing a package or recording**, ask “What evidence is missing, and how could this operation change the verdict?” Check existing reports and clips first. Reuse what answers the question. Fill only gaps that could change the decision. If blocked, preserve the evidence and skip unrelated work.
 
-- **REUSE** — Existing evidence answers this question. Footage showing a motion discontinuity can support a failed project verdict. Keep the clip and investigate the fix without recording the same defect again.
+- **REUSE** — Existing evidence answers this question. Both passes and failures can be reused.
 - **GAP** — The candidate is known and evidence can be obtained. After cold readback and a main map check, compare the full candidate LFS pointer list against independent remote readbacks by path, size and SHA-256. Check only the difference. An empty difference supports reuse of that recovery result. Present availability is a separate question.
 - **BLOCKED** — Candidate identity is unknown or a required device or permission is unavailable. Record the blocker and stop the affected action. A device need not remain online when existing evidence suffices.
 
-**Decide evidence sufficiency and feature acceptance separately.** `evidence_status` describes reuse. The project assigns `acceptance_status` against its criterion and records `next_action`. Use `PENDING` for unanswered questions. Preserve a confirmed `FAIL` even if another task is blocked. These manual examples use replacement identifiers, paths and digests.
+`evidence_status` records whether evidence suffices. The project assigns `acceptance_status`. Use `next_action` only for the next step. Use `PENDING` for unanswered questions and keep a confirmed `FAIL` even if another task is blocked. A pass covers one item. Integration requires all agreed conditions on the same candidate.
 
-| One question per row | `evidence_status` | `acceptance_status` | `next_action` |
+Check artifact identity separately using candidate digests or the `artifact` field in [strict verification](#strict-automation). With `raw_status=PASS`, `completeness.status=COMPLETE` and `artifact.status=UNVERIFIED`, the strict result remains `UNVERIFIED`. Inspect the original run's identity records first. Editor module identity cannot establish which package ran on a phone.
+
+| Anonymized examples, one question per row | `evidence_status` | `acceptance_status` | `next_action` |
 | --- | --- | --- | --- |
 | [Rider](/Reference/delivery-rider.json) used one package and device, starting a new process per mode. Only the control showed sustained blur on first landing. | `REUSE` | `PASS` | `retain` |
-| Human review of the same clips found a silhouette jump at the pose switch. | `REUSE` | `FAIL` | `fix` |
+| When pose continuity is required, human review of the same clips shows a silhouette jump at the switch. | `REUSE` | `FAIL` | `fix` |
 | [World](/Reference/delivery-world.json) confirmed 163 placements after reopening. Only the main map has a readback among 26 delivery objects. | `GAP` | `PENDING` | `verify_missing_objects` |
 | Independent remote readback matched all 26 objects for that candidate. | `REUSE` | `PASS` | `retain` |
 | The installed integration package has no digest tying it to the tested package. | `BLOCKED` | `PENDING` | `identify_candidate` |
 
-To review the World example, compare `pointers` with `main_map_only.readbacks` by path. Subtract only matches with equal byte counts and SHA-256. The remaining 25 paths should match `missing_paths` exactly. Keep the later `completed_review` separate from the earlier snapshot.
+**Two clips from the same APK.** If this round covers only first-landing texture blur, close that item without reinstalling or recording again. Keep the pose jump as a failed follow-up. The table's `fix` applies when pose continuity is an agreed requirement. Start with the transition frames in the retained clips.
+
+**Remote map bytes.** Compare `pointers` and `main_map_only.readbacks` by path, byte count and SHA-256. The map matches. At that point, only the 25 objects in `missing_paths` need checking. Skip reimport and recompilation. For the delivery covered by the later `completed_review`, reuse all 26 matches without fetching again. Keep the earlier snapshot intact. Neither hashes nor cold readback prove flight collision behavior. If collision becomes a required check, look for observations from the same candidate and route, then verify only the missing segment.
 
 Only when a gap requires compilation, check `ueagent resources status` and `ueagent resources plan` under the [resource guide](../Guides/HYGIENE.md#build-resources). The plan addresses build safety. Reuse decisions grant no permission to run, schedule, judge visuals or merge. Leave a reviewable commit or an evidenced blocker before continuing with the next independent question.
 

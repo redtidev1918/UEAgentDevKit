@@ -9,7 +9,9 @@ Before any Windows or Mac compilation, including generated scripts and direct UB
 
 For a constrained cold build use one target and one action at a time. Check actual executor evidence. A successful disk check alone cannot authorize the workload.
 
-Use the same named PIE lab for matching inputs. For a release use `ueagent hygiene package-build MyGame.uproject` and test the returned candidate stage. Promote its ID only after checking the actual executable. Pin irreplaceable builds. A Win32 5 trace preflight failure needs a check of that file's effective delete access. A sharing violation needs a check of active writers.
+Before building, cooking, installing a package or recording, identify the missing evidence that could change the verdict. Reuse the matching candidate whenever possible.
+
+Use the same named PIE lab for matching inputs. If the release needs a new package, use `ueagent hygiene package-build MyGame.uproject` and test the returned candidate stage. Promote its ID only after checking the actual executable. Pin irreplaceable builds. A Win32 5 trace preflight failure needs a check of that file's effective delete access. A sharing violation needs a check of active writers.
 
 Estimate peak temporary space on the actual destination. For an existing output directory run `ueagent hygiene preflight . --peak-gib 4`, replacing 4 with the estimate. Honor the project's reserve and stop a large operation when the budget fails.
 
