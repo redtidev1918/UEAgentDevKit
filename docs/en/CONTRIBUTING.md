@@ -25,6 +25,12 @@ UEAgentDevKit is a developer toolkit first and a knowledge base second. Distingu
 
 Core page boundaries: `Guides/HYGIENE.md` covers safe storage/migration/recovery rules; `Guides/ENVIRONMENT.md` covers OS toolchains and associations; `Guides/DIAGNOSTICS.md` covers troubleshooting workflows; `Reference/COMPATIBILITY.md` covers verified support matrices; `Reference/ACCEPTANCE_HISTORY.md` stores historical runtime evidence.
 
+## When to add performance tooling {#performance-tooling}
+
+Defer new performance commands. First use existing tools to complete a CPU optimization in one project and a GPU optimization in another. Keep [before and after comparisons](Guides/DIAGNOSTICS.md#performance-comparison), raw traces, exports, analysis scripts, failing samples and reproduction conditions in each project.
+
+Then identify repeated manual steps. If both projects share a gap, evaluate offline analysis and comparison of existing exports first. Validate reuse in a third project. Consider automating capture only if collection itself repeatedly blocks work. If existing tools suffice, document the workflow. Keep scenarios, gameplay assertions and regression thresholds in the project.
+
 ## Historical 0.14.0 acceptance scope
 
 The target is `0.14.0` stable, with `0.13.2` as the rollback baseline. Record the candidate commit, environment, results and evidence links before publishing.

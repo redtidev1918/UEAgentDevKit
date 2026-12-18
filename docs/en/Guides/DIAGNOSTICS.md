@@ -32,6 +32,20 @@ Capture with `-trace=frame,cpu,gpu -tracefile=...` on the process executing the 
 
 PresentMon 2.x accepts `--process_id PID --timed 15 --terminate_after_timed --output_file frames.csv`. The UE-bundled 1.8 uses single dashes. Select one swap chain and phase, then compute nearest-rank P95/P99 of positive frame intervals in milliseconds. Report the 1% low convention explicitly (1000 divided by the mean of the slowest 1% of intervals). ETW access was denied on the test account. Use RenderDoc's event browser and pipeline state manually when an identified draw or render target needs inspection. [PresentMon CLI](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) · [Timing export](https://dev.epicgames.com/community/learning/knowledge-base/lwx6/unreal-engine-unreal-insights-automated-trace-analysis-and-csv-export) · [Gauntlet](https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine)
 
+### Decide whether two performance runs are comparable {#performance-comparison}
+
+Find traces and exports for the same action in both runs. Use the [delivery evidence checklist](../Agent/VERIFICATION.md#delivery-evidence) to identify gaps. DevKit 0.14.2 can replay project inputs and check gameplay assertions. `ueagent compare` compares displacement. Build monitoring measures compilation load. The experimental host enables only CPU and frame channels for its NullRHI trace. For project runs, UE captures traces and Unreal Insights exports events. Projects maintain the analysis scripts and criteria. There is no general `ueagent perf` command.
+
+Record three separate findings.
+
+| Question | Evidence to retain |
+| --- | --- |
+| What ran? | For both baseline and candidate, record the revision, engine version, build configuration and digests of the actual executable and associated data. |
+| Are the runs comparable? | Name the intended change. Match hardware, resolution, quality settings, map, seed, input, warm-up and cache state. Align the interval by event. Keep real-time runs without recording separate from diagnostic captures. |
+| Did performance change? | For comparable intervals, give sample counts, units and calculation methods. Report frame-time P50, P95 and P99 where useful. Separate game thread, render thread and GPU timings. Use agreed project thresholds for improvement, no material change or regression. Report gameplay assertions separately. |
+
+For example, if the baseline used a cold start and the candidate ran after warm-up, record the observed averages of 60 and 80 FPS. Leave the effect of the optimization unresolved. Look for a matching cold start on the candidate and collect only that interval if missing.
+
 ### Repeat a project diagnosis
 
 - **Gameplay C++.** Open the project with a clangd client using the generated database. In the actual class header, go to the definition of an overridden method. Find references from a second translation unit and use type hierarchy to open the engine base. Open the project's generated `Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp` and follow a reflected call inside its generated wrapper back to the implementation. Save paths and line numbers. If navigation fails, confirm the target built with UBT and UHT before changing source.

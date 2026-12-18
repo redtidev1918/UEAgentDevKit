@@ -35,6 +35,20 @@ clangd "--compile-commands-dir=$run" "--check=$source"
 
 PresentMon 2.x 可用 `--process_id PID --timed 15 --terminate_after_timed --output_file frames.csv`；引擎附带的 1.8 使用单横杠选项。选择同一交换链、同一游戏阶段内大于零的帧间隔，按毫秒排序，用最近秩计算 P95、P99。报告中写明 1% Low 的算法，例如用 1000 除以最慢 1% 帧间隔的均值。本次账号启动 ETW 会话时被拒绝。需要检查具体 Draw Call 或渲染目标时，用 RenderDoc 手动检查事件和管线状态。[PresentMon CLI](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md) · [Insights 导出](https://dev.epicgames.com/community/learning/knowledge-base/lwx6/unreal-engine-unreal-insights-automated-trace-analysis-and-csv-export) · [Gauntlet](https://dev.epicgames.com/documentation/en-us/unreal-engine/running-gauntlet-tests-in-unreal-engine)
 
+### 判断优化前后能否比较 {#performance-comparison}
+
+先找两次运行中同一段操作的 Trace 和导出数据，按[交付证据清单](../Agent/VERIFICATION.md#delivery-evidence)核对缺口。DevKit 0.14.2 可以复现项目操作、检查玩法断言。`ueagent compare` 比较位移，构建资源监控记录编译负载。实验宿主的 NullRHI Trace 只启用 CPU 和帧通道。项目实测由 UE 采集 Trace、Unreal Insights 导出事件，分析脚本和判据由项目维护。当前没有通用的 `ueagent perf` 命令。
+
+分别记录三项结论。
+
+| 问题 | 需要保留的依据 |
+| --- | --- |
+| 实际跑了什么？ | 分别记录基线和候选的提交、引擎版本、构建配置、实际运行的程序和配套数据摘要。 |
+| 两次能比吗？ | 写明预期改变的因素。核对硬件、分辨率、画质、地图、种子、输入、预热和缓存状态。按相同事件截取区间，分开记录无录屏实时运行和诊断采集。 |
+| 性能变了吗？ | 对可比区间写明样本数、单位和统计口径。可报告帧时间 P50、P95、P99，分列游戏线程、渲染线程和 GPU 耗时。按事先约定的项目阈值判断改善、持平或退步，单列玩法断言结果。 |
+
+例如，基线测的是冷启动，候选测的是预热后运行，即便平均帧率从 60 升到 80，也只能记录观测值。将优化结论留为证据不足，先找同样冷启动的候选数据，确实缺失时只补这一段。
+
 ### 在自己的工程复做诊断
 
 - **Gameplay C++。** 在 clangd 客户端指定 UBT 生成的编译数据库。从真实类头文件跳到一个重写方法的定义，从第二个源文件查引用，再用类型层次打开引擎基类。在 `Intermediate/Build/.../Inc/<Module>/UHT/*.gen.cpp` 中找到反射包装调用并跳回游戏函数，记录文件和行号。导航失败时先用 UBT/UHT 构建目标，再判断是否需要改源码。
