@@ -2,6 +2,12 @@
 
 > 职责边界：本页仅记录**实际测试过的系统、引擎与 Provider 能力边界**。具体排障方法见[诊断指南](../Guides/DIAGNOSTICS.md)，历史实机细节见[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
+## 0.15.0 离线 CPU 分析 {#perf-0150}
+
+Windows 上的复核使用了 UE 5.8.4 和 5.9.0 的 CPU 与帧记录。Unreal Insights 5.9.0 导出了带起止时间的 CSV。[`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) 的结果与独立计算一致。两份样本的缓存条件不同，对照命令拒绝了这组输入。
+
+[功能提交](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794)通过了 [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894868) 和 [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894842)。本版只增加离线分析能力。维护者仅为 0.15.0 豁免了 Windows x64 和 Apple Silicon 上的 UE 实机构建和编辑器自动化。现有记录不覆盖 GPU 耗时、游戏运行包身份或性能收益。
+
 ## 0.14.1 严格验收范围 {#strict-0141}
 
 本次只调整必跑用例完整性和原生构建产物身份判定。[候选 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175)之后的发布整理仅涉及文档和发布记录。
