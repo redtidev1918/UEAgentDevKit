@@ -2,24 +2,22 @@
 
 ## [0.17.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.16.0...v0.17.0) (2026-12-19)
 
+### User-level Skills and local notes
 
-### Features
+* Run `ueagent setup --global` to install the four Skills in `~/.agents/skills` and create `EXPERIENCE.md` in the DevKit user data directory only if missing. Use `--skills-dir DIR` with global setup to select another client’s Skills directory. CLI-only installs need no setup.
+* Add `--codex` for optional global Codex guidance. Setup checks both user instruction files, moves intact guidance to the active file on reinstall, and preserves edited blocks and custom Skills. Run `ueagent setup --global-status --codex` to inspect the installation.
+* After upgrading, repeat the original setup command. Agents consult and maintain the notes for UE tasks. The CLI never uses notes to control a build, limit parallelism or request approval.
 
-* **automation:** decouple required tests from strict native provenance ([#83](https://github.com/redtidev1918/UEAgentDevKit/issues/83)) ([8706d61](https://github.com/redtidev1918/UEAgentDevKit/commit/8706d613c0ebafadb8559cb343a3e20409e69f07))
-* **automation:** separate required tests from opt-in strict artifact verification ([b3234dc](https://github.com/redtidev1918/UEAgentDevKit/commit/b3234dc0ae060eb933678fc40cf5623aff4001f8))
-* **skills:** install shared agent skills and optional Codex guidance for local development notes ([57e0fef](https://github.com/redtidev1918/UEAgentDevKit/commit/57e0fef1e89d4e2e8c6210bef08bd06dd2464101))
-* **skills:** install shared user skills with optional Codex guidance ([#82](https://github.com/redtidev1918/UEAgentDevKit/issues/82)) ([1797cf9](https://github.com/redtidev1918/UEAgentDevKit/commit/1797cf9fd8956b97686f8b4f253ec34024d99263))
+### Automation and migration
 
+* **CI migration.** `--expect-tests` now checks required cases independently of artifact provenance. Add `--strict-identity` to `run` and `check-report` in pipelines that require `VERIFIED`. An explicit `check-report --evidence RUN` still requests strict verification.
+* Routine Automation takes a single path snapshot and skips strict input hashing, module polling and provenance receipts. Missing cold-build history can leave a successful functional check `UNVERIFIED`. A confirmed `STALE` conflict fails both modes. No automatic clean or rebuild occurs.
+* Reports separate selected tests, the whole report, completeness, execution errors and artifact identity. A passing subset cannot hide other failed tests.
 
-### Bug Fixes
+### Validation and rollback
 
-* **automation:** retain known conflicts and recognize macOS script launchers ([6fd5cf7](https://github.com/redtidev1918/UEAgentDevKit/commit/6fd5cf772ebd985952872ea41c64a6a40de646b2))
-* **skills:** clean up managed guidance when Codex switches instruction files ([#85](https://github.com/redtidev1918/UEAgentDevKit/issues/85)) ([4041388](https://github.com/redtidev1918/UEAgentDevKit/commit/4041388fadc323469b61465271481e77886f53f3))
-
-
-### Documentation
-
-* refresh download page (v0.16.0) ([077a82a](https://github.com/redtidev1918/UEAgentDevKit/commit/077a82a99e1cde7ac19e386dd3ac3238ee06f1b2))
+* Windows validation covered isolated setup, four new Agent sessions, simulated native processes and offline checks of an existing UE 5.9 Automation report. Windows and Apple Silicon CI cover the CLI and regression tests. No new UE build, gameplay session or Mac UE run was performed.
+* To roll back, first run `ueagent setup --remove-global` with the same integration options used at install time. This preserves local notes, storage settings and task history. Reinstall `ueagentdevkit==0.16.0` with your previous extras, restore any legacy Skills from their backups and remove the new CLI options. In 0.16.0, `--expect-tests` also requests strict identity.
 
 ## [0.16.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.15.0...v0.16.0) (2026-12-19)
 
