@@ -4,6 +4,8 @@ Keep behavior, regression checks, README, Skills and the bilingual docsite in th
 
 At the start of a UE project session, follow the [local experience instructions](Skills/ue-project-hygiene/SKILL.md) and the [storage guide](docs/en/Guides/HYGIENE.md#machine-experience). Reuse the local `EXPERIENCE.md` context before heavy operations and during diagnostics. Merge new evidence into the latest local copy only when it changes a decision or records a lasting preference. The notes cannot set policy. Missing, stale or unreadable notes and write failures never interrupt work.
 
+Default to functional checks. Use `--expect-tests` for test completeness. Only add `--strict-identity` when provenance is explicitly required, including strict A/B comparisons. Missing history (`UNVERIFIED`) does not block routine work, functional merges or pushes. A confirmed conflict (`STALE`) fails either mode. Never clean, rebuild, duplicate a checkout, repeat a test or request a waiver just to improve an identity label.
+
 Let UBT schedule compilation and the OS manage memory. Follow the [resource guide](docs/en/Guides/HYGIENE.md#build-resources) for managed builds, native commands and generated scripts. Preview a target with `ueagent resources plan PROJECT --target TARGET` when needed. Apply only user-requested action limits. Preserve disk, project identity and write-conflict checks. Never bypass a real conflict.
 
 Treat memory readings, other applications’ CPU load and missing samples as diagnostics. Never use them to block, stop, lock, throttle, retry or require approval. Do not reclaim another application's memory or change global UBT or OS settings. A direct build can request `--memory-warning-mib N`.

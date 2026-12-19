@@ -67,7 +67,9 @@ ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
 
 Before repeating a build or recording, use the [optional delivery evidence checklist](docs/en/Agent/VERIFICATION.md#delivery-evidence) to identify what existing results already answer.
 
-These commands check the results present in the report. To verify a required set of project tests, list their exact names in advance and add `--expect-tests expected.json` to `run`. For offline review, pass the same list and `--evidence RUN_FOLDER` to `check-report`. Strict acceptance requires every listed test and evidence of the project modules the editor actually loaded. See the [strict acceptance example](docs/en/Agent/VERIFICATION.md#strict-automation).
+Daily development uses incremental UBT builds. Add `--expect-tests expected.json` to `run` or `check-report` to require every listed test to run and pass. Missing build history can leave identity `UNVERIFIED` while the functional check passes. A confirmed module conflict fails both modes.
+
+For [strict provenance](docs/en/Agent/VERIFICATION.md#strict-automation), add `--strict-identity` to both execution and review. Offline `--evidence RUN_FOLDER` also opts into strict verification. Scripts that previously relied on a required test list to enforce provenance must now pass `--strict-identity`.
 
 Don't have a project handy? Follow [First automation test](docs/en/Tutorials/FIRST_AUTOMATION.md) with the two-file blank sample (includes both UE 5.8 and UE 5.9 notes).
 

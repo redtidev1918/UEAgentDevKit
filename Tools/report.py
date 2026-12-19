@@ -20,7 +20,7 @@ def unverified(reason):
     return {"status": "UNVERIFIED", "reasons": [reason]}
 
 
-def summarize(report, name, *, expected=None, artifact=None):
+def summarize(report, name, *, expected=None, artifact=None, strict_identity=False):
     tests = report["tests"]
     if not isinstance(tests, list) or any(not isinstance(row, dict) or
             not isinstance(row.get("fullTestPath"), str) or not isinstance(row.get("state"), str)
@@ -37,15 +37,28 @@ def summarize(report, name, *, expected=None, artifact=None):
             status = "ERROR"
         cases.append({"fullTestPath": path, "state": state, "status": status})
 
-    if not selected:
-        status = "NOT_RUN"
-    elif any(case["state"] == "Fail" for case in tests):
-        status = "FAIL"
-    elif any(case["status"] != "PASS" for case in cases) or any(case["state"] != "Success" for case in tests):
-        status = "ERROR"
-    else:
-        status = "PASS"
-    result = {"status": status, "cases": cases, "counts": dict(Counter(case["status"] for case in cases))}
+    def outcome(rows):
+        if not rows:
+            return "NOT_RUN"
+        if any(r["state"] == "Fail" for r in rows):
+            return "FAIL"
+        if (any(r["state"] != "Success" for r in rows)
+                or len({r["fullTestPath"] for r in rows}) != len(rows)):
+            return "ERROR"
+        return "PASS"
+
+    selected_status, report_status = outcome(selected), outcome(tests)
+    status = selected_status if report_status == "PASS" else report_status
+    if not isinstance(artifact, dict) or artifact.get("status") not in ("VERIFIED", "STALE", "UNVERIFIED"):
+        artifact = unverified("No strict artifact evidence supplied")
+    final = status
+    if status == "PASS" and (artifact["status"] == "STALE" or
+                             (strict_identity and artifact["status"] != "VERIFIED")):
+        final = artifact["status"]
+    result = dict(status=final, raw_status=status, cases=cases, artifact=artifact,
+                  selected_status=selected_status, report_status=report_status,
+                  failures=[row for row in tests if row["state"] == "Fail"],
+                  strict_identity=strict_identity, counts=dict(Counter(case["status"] for case in cases)))
     if expected is None:
         return result
 
@@ -65,24 +78,10 @@ def summarize(report, name, *, expected=None, artifact=None):
             coverage["unfinished"].append(path)
     complete = len(coverage["completed"]) == len(required)
     coverage["status"] = "COMPLETE" if complete else "INCOMPLETE"
-    if not isinstance(artifact, dict) or artifact.get("status") not in ("VERIFIED", "STALE", "UNVERIFIED"):
-        artifact = unverified("No valid artifact evidence supplied")
-    failures = [row for row in tests if row["state"] == "Fail"]
-    if failures:
-        final = "FAIL"
-    elif len(coverage["missing"]) == len(required):
-        final = "NOT_RUN"
-    elif not complete:
-        final = "INCOMPLETE"
-    elif status != "PASS":
-        final = status
-    elif artifact["status"] != "VERIFIED":
-        final = artifact["status"]
-    else:
-        final = "PASS"
-    return dict(result, raw_status=status, status=final, completeness=coverage, artifact=artifact,
-                failures=failures)
+    if status != "FAIL" and not complete:
+        final = "NOT_RUN" if len(coverage["missing"]) == len(required) else "INCOMPLETE"
+    return dict(result, status=final, completeness=coverage)
 
 
-def verdict(report, name, *, expected=None, artifact=None):
-    return summarize(report, name, expected=expected, artifact=artifact)["status"]
+def verdict(report, name, *, expected=None, artifact=None, strict_identity=False):
+    return summarize(report, name, expected=expected, artifact=artifact, strict_identity=strict_identity)["status"]

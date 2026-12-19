@@ -55,7 +55,9 @@ Keep [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/blob/main/.githu
 
 In release notes, list changes, checks and gaps per platform. For example, a shared editor startup change tested only on Windows can ship with the note “Verified on Windows. UE on Mac was not tested.” Neither Windows results nor macOS CI establishes how UE behaves on Mac. Mark unrelated checks as inapplicable. Record known failures as failures and assess their impact separately.
 
-For UE checks, follow [build resource planning](Guides/HYGIENE.md#build-resources) and record the candidate revision, engine version, test host, resource plan, run directory, exit code and verdict. [Strict acceptance](Agent/VERIFICATION.md#strict-automation) still requires test completeness and artifact identity. Historical exceptions below apply only to their named releases.
+For UE checks, follow [build resource planning](Guides/HYGIENE.md#build-resources) and record the candidate revision, engine version, test host, resource plan, run directory, exit code and verdict. Historical exceptions below apply only to their named releases.
+
+Keep test coverage and provenance separate. For a release that requires both, explicitly pass `--expect-tests expected.json --strict-identity` to `run` and [verify the original run](Agent/VERIFICATION.md#strict-automation) offline. Update older release scripts that relied on the manifest alone. A routine check can pass with `UNVERIFIED`. A confirmed conflict blocks acceptance in either mode. Never force a cold build just to improve an identity verdict.
 
 ## Historical 0.14.0 acceptance scope
 
@@ -97,7 +99,7 @@ The observed verdict was `PASS` with one case. The selector alone gives the eval
 
 ### Strict acceptance in 0.14.1
 
-Enable [strict acceptance](Agent/VERIFICATION.md#strict-automation) with `--expect-tests`. Offline review also takes `--evidence` pointing to the original run directory. Reject empty or invalid manifests. Count only exact, terminal cases from this invocation. Discovery, prefix matches, similar log messages, skipped and unfinished cases cannot establish completion.
+In 0.14.1, `--expect-tests` also enabled strict identity checks. Offline review used `--evidence` with the original run directory. The list required exact, terminal cases from that invocation. Discovery, prefix matches, similar log messages, skipped and unfinished cases could not establish completion.
 
 Cover the project and worktree, target and configuration, engine, input digests bound at build time, products, launched executable and relevant loaded modules. Identify coverage, reasons and evidence paths. Never manufacture provenance by pairing current sources with existing DLL hashes after an incremental build. A matching commit, successful UBT exit, timestamp, path or file existence alone cannot prove identity.
 

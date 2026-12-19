@@ -23,7 +23,7 @@ Windows 和 macOS 验证前先按[构建资源检查](../Guides/HYGIENE.md#build
 
 `evidence_status` 表示证据是否够用，`acceptance_status` 表示项目判定，`next_action` 只说明接下来做什么。未能判定时填 `PENDING`，已确认的 `FAIL` 即使另有阻塞也要保留。单项通过只覆盖该项，集成通过需要同一候选满足全部约定条件。
 
-产物身份另看候选摘要或[严格核验](#strict-automation)的 `artifact`。例如原生用例 `raw_status=PASS`、`completeness.status=COMPLETE`，但 `artifact.status=UNVERIFIED`，严格结果仍是 `UNVERIFIED`。先核对原运行目录的身份凭据。编辑器模块身份不能证明手机上安装了哪个包。
+先看用例实际结果和清单完整性，再看[产物身份](#strict-automation)。日常检查允许功能通过且来源仍为 `UNVERIFIED`。只有明确要求严格核验时才把来源证明列为通过条件。已证实的产物冲突在两种模式下都会使验收失败。编辑器模块身份不能证明手机上安装了哪个包。
 
 | 脱敏示例，每行一个问题 | `evidence_status` | `acceptance_status` | `next_action` |
 | --- | --- | --- | --- |
@@ -64,33 +64,61 @@ macOS 可用 `ueagent uap-lab --engine ENGINE --video --standalone-trace` 在 SS
 
 ## 验收指定用例与实际加载的模块 {#strict-automation}
 
-假设本次需要验证起飞和着陆。若报告中只有起飞通过，按组名检查仍可能得到 `PASS`。在运行前把两项完整名称写进 UTF-8 文件 `expected.json`，用自己工程的真实用例替换示例。
+### 日常功能检查 {#daily-automation}
+
+假设你只改了起飞逻辑。下面的命令会让 UBT 按需增量编译，然后启动编辑器运行起飞用例。UBT 判断目标已是最新时，编辑器仍会运行测试。
+
+```sh
+ueagent run --native --project MyGame.uproject --test MyGame.Flight.Launch
+```
+
+如果起飞和着陆都要通过，单看组名可能漏掉用例。假设报告里只有起飞通过，按组名检查仍可能得到 `PASS`。运行前把两项完整名称写进 UTF-8 文件 `expected.json`。每个名称必须唯一，大小写与 `fullTestPath` 一致，属于指定组或等于选择器。清单不能为空，也不能包含通配符。
 
 ```json
 ["MyGame.Flight.Launch", "MyGame.Flight.Land"]
 ```
 
-按[资源检查](../Guides/HYGIENE.md#build-resources)确认允许构建后，在 Windows 或 macOS 用已有的原生 Editor Automation 入口运行。第二条命令里的两处 `RUN` 都要换成第一条打印的同一个运行目录。
-
 ```sh
 ueagent run --native --project MyGame.uproject --test MyGame.Flight --expect-tests expected.json
-ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json --evidence RUN
+ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json
 ```
 
-清单必须是非空 JSON 数组。每个名称唯一，大小写与 `fullTestPath` 一致，属于 `--test` 指定的组或等于该选择器。不要用通配符或根据结果反推必跑项。`--evidence` 仅用于带清单的离线复核。保留整个运行目录和清单，单独的报告不能证明模块身份。
+把示例名称换成工程里的实际用例。已有匹配的报告时，直接用第二条命令检查，把 `RUN` 换成原运行目录。`--expect-tests` 只要求核对清单。离线检查不能单凭一份独立的报告证明编译成功、编辑器正常退出或模块身份正确。原运行目录的 `result.json` 已确认产物冲突时，保留该结论。
+
+日常运行沿用[工程与资源检查](../Guides/HYGIENE.md#build-resources)。DevKit 核对可取得的 UBT 收据与模块清单，再按编辑器 PID 取一次模块路径快照。在 `result.json` 里，`artifact.module_paths` 列出预期路径，`artifact.loaded_paths` 列出当时观察到的路径。快照可能早于模块加载。没有观察到模块时，身份保留 `UNVERIFIED`。路径一致也无法单独证明来源。
+
+日常身份检查不持续轮询、不扫描构建输入、不建立冷构建绑定，也不计算 DLL 或编辑器等严格核验所需的哈希。日常运行不写严格核验的三份产物文件。工程、引擎、LFS、磁盘和写入冲突检查仍然有效。
+
+### 何时启用严格身份核验
+
+只有交付或对照实验明确要求追溯原生模块来源时，才给 `run` 加 `--strict-identity`。它可以单独使用。下面的例子同时要求用例齐全和来源可追溯。
+
+```sh
+ueagent run --native --project MyGame.uproject --test MyGame.Flight --expect-tests expected.json --strict-identity
+ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json --strict-identity
+```
+
+离线严格检查默认从 `RUN/Automation/index.json` 定位原运行目录 `RUN`。旧脚本显式传入 `--evidence RUN` 仍会要求严格核验。原来只用 `--expect-tests` 要求严格验收的脚本，应在运行和离线核验时显式加上 `--strict-identity`。复核时沿用原测试选择器和同一份清单。原运行没有传清单时，复核也省略清单。
+
+从原运行的 `result.json` 查看构建和编辑器退出码。`run` 和 `check-report` 都分开列出选中用例和整份报告的判定。`failures` 保留报告中所有实际失败的用例。
 
 | 查看字段 | 如何判断 |
 | --- | --- |
-| `raw_status`、`cases`、`failures` | 先查原始结果和失败详情。失败用例已经结束，但最终仍为 `FAIL`。 |
-| `completeness` | 每项都恰好出现一次且已成功或失败才为 `COMPLETE`。检查 `missing`、`duplicates`、`skipped`、`unfinished`。部分缺项为 `INCOMPLETE`，所有必跑项都缺失时检查 `NOT_RUN`。 |
-| `artifact` | `VERIFIED` 表示构建输入、产物和本轮编辑器实载模块可以相互核对。能证明有冲突时为 `STALE`。缺少可信记录或无法观察加载时为 `UNVERIFIED`。 |
-| `status` | 严格模式只有完整、原始通过、身份已核实且运行正常才能通过。实际失败优先，其他问题仍保留在各字段中。 |
+| `build_exit`、`editor_exit` | 查看实际执行的阶段。编译或编辑器退出异常时，运行不能通过。 |
+| `selected_status`、`cases` | 查看 `--test` 选中的用例结果。 |
+| `report_status` | 查看整份报告的结果，包括选择范围之外的失败。 |
+| `raw_status` | 查看应用必跑清单和身份要求之前的综合结果。 |
+| `completeness` | 指定清单时，每项都恰好出现一次且已成功或失败才为 `COMPLETE`。检查 `missing`、`duplicates`、`skipped`、`unfinished`。部分缺项为 `INCOMPLETE`，所有必跑项都缺失时检查 `NOT_RUN`。 |
+| `artifact.status` | `VERIFIED` 表示严格核对通过。`UNVERIFIED` 表示无法证明完整来源。加载路径明确冲突或严格检查确认哈希不符时，`STALE` 在两种模式下都不能通过。 |
+| `strict_identity`、`status` | 前者说明是否要求严格身份，后者决定命令退出码。`PASS` 返回 0，未通过返回非零。其他字段保留各项实际结果。 |
 
-核验范围是 Windows 和 Mac 原生编辑器进程及工程描述中声明的模块。构建前没有该工程的编译产物且本轮确实编译并链接，或已有相同输入和产物的有效记录，才有依据关联二者。两种情况都要观察实际加载。Git 提交号、文件时间或 UBT 返回成功都无法单独建立这种关联。新选项沿用已有构建流程，不会为了补证据再编译一次。遇到来源不明的缓存，保留现场，不要自动清理或重试。
+例如，同一份报告里起飞通过、着陆失败。只选择起飞时，`selected_status=PASS`，但 `report_status` 和 `raw_status` 都是 `FAIL`。缩小选择范围不能抹去着陆失败。
 
-运行目录下的 `artifact-input.json`、`artifact-build.json` 和 `artifact.json` 分别记录构建前、构建后及编辑器运行时的证据。离线核验会重读原路径的输入和模块。移动报告、替换文件或切换工作树后，旧报告可能无法再证明当前构建。没有工程原生模块的纯内容项目仍可使用普通检查。
+如果两项都通过，UBT 和编辑器也都正常退出，快照中的 DLL 路径与预期一致，缺少首次构建记录仍会留下 `UNVERIFIED`。日常功能检查可以通过，严格身份核验无法通过。开发者可以继续日常开发和功能合入。不要为补齐记录而复制工程、删除缓存、强制重建、重跑已通过的用例或要求人工豁免。
 
-这里检查的是 Editor Automation / NullRHI。第三方插件、游戏包、画面和实际多人游玩仍需相应的独立验证。
+严格核验使用已有构建流程。新绑定需要在构建前确认工程没有可复用的编译产物，并观察本次编译和链接。增量构建可以复用相同输入和产物的有效绑定。两种情况都要观察编辑器实际加载的模块。保留整个运行目录。严格模式的 `artifact-input.json`、`artifact-build.json` 和 `artifact.json` 分别记录构建前、构建后和编辑器运行期的证据。离线严格检查会复核原路径的输入和模块。它不能事后用当前源码和已有 DLL 补造绑定。
+
+核验范围限于 Windows 或 Mac 上的 Editor Automation / NullRHI 和工程描述中声明的原生模块。纯蓝图工程可以正常做功能测试。第三方插件、游戏包、画面和实际多人游玩需要各自的验证证据。
 
 ## 规模评估与覆盖错位检查
 

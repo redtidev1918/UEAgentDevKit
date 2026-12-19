@@ -66,7 +66,9 @@ ueagent run --native --project .\MyGame.uproject --test System.Core.Serializatio
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke --target MyGameEditor --timeout 600
 ~~~
 
-After the run finishes, validate `<runDir>\Automation\index.json` with `ueagent check-report` for CI or handoff checks.
+After the run, use `ueagent check-report` on `Automation/index.json`. A group selector alone cannot tell you which cases were required. Add `--expect-tests expected.json` when every named case must run. You can check a matching existing report without starting the editor again.
+
+Routine checks can pass even when an incremental build lacks a historical binding. Only add `--strict-identity` if you need to establish native module provenance. A confirmed module conflict prevents either mode from passing. See [the two checks and their results](../Agent/VERIFICATION.md#strict-automation).
 
 ## macOS Apple Silicon notes {#macos}
 

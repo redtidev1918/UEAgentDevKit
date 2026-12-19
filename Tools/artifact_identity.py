@@ -1,4 +1,4 @@
-"""Evidence for strict Editor Automation. Trust local run files, not file dates.
+"""Compare the launched editor and declared project modules with UBT output.
 
 Only a clean project build can establish a new binding. Reusing an existing
 binary requires the same previously witnessed binding. Never clean a project
@@ -58,16 +58,61 @@ def _scope(row):
                                  "configuration", "names")}
 
 
-def begin(project, env, target, folder):
+def _launch(project, env, target):
     project = Path(project).resolve()
-    row = dict(folder=str(folder.resolve()), project=str(project), target=target,
+    return dict(project=str(project), target=target,
                platform="Mac" if sys.platform == "darwin" else "Win64",
                configuration="Development", engine=str(Path(env["engine"]).resolve()),
                program=str(Path(env["paths"]["editor"]).resolve()),
                names=sorted(m["Name"] for m in env["modules"]), problems=[], stale=[])
+
+
+def current(project, env, target, process):
+    """One path snapshot. Never poll, hash binaries, or create a provenance receipt."""
+    row = _launch(project, env, target)
+    expected, loaded = set(), set()
+    try:
+        if row["names"]:
+            expected = _module_paths(row, paths_only=True)
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        row["problems"].append(str(error))
+    try:
+        live = psutil.Process(process.pid)
+        program = Path(row["program"])
+        executable = live.exe()
+        try:
+            args = live.cmdline()
+        except (OSError, psutil.Error) as error:
+            args = []
+            row["problems"].append(str(error))
+        if executable and Path(executable).resolve() != program:
+            # A macOS script launcher reports its interpreter as the executable.
+            interpreter = False
+            if sys.platform == "darwin" and args[1:2] == [str(program)]:
+                with program.open("rb") as stream:
+                    interpreter = stream.read(2) == b"#!"
+            if not interpreter:
+                row["stale"].append("Actual editor path differs from launch")
+        projects = [Path(a).resolve() for a in args if a.lower().endswith(".uproject")]
+        if projects and projects != [Path(row["project"])]:
+            row["stale"].append("Editor command line names a different project")
+        if expected:
+            names = {p.name.lower() for p in expected}
+            loaded = {Path(f) for f in _loaded(live) if Path(f).name.lower() in names}
+            if loaded - expected:
+                row["stale"].append("Loaded project module path differs from UBT")
+    except (OSError, ValueError, psutil.Error, AttributeError, subprocess.SubprocessError) as error:
+        row["problems"].append(str(error))
+    return dict(status="STALE" if row["stale"] else "UNVERIFIED",
+                reasons=row["stale"] + row["problems"] + ["Strict identity not requested"],
+                module_paths=sorted(map(str, expected)), loaded_paths=sorted(map(str, loaded)))
+
+
+def begin(project, env, target, folder):
+    row = dict(_launch(project, env, target), folder=str(folder.resolve()))
     try:
         row.update(inputs=_inputs(row), editor_sha256=_digest(Path(row["program"])),
-                   cold=_empty(project.parent))
+                   cold=_empty(Path(row["project"]).parent))
         if (folder / "Automation/index.json").exists():
             row["problems"].append("Report already present before build")
         if not row["names"] or any(not re.fullmatch(r"\w+", name) for name in row["names"]):
@@ -78,25 +123,42 @@ def begin(project, env, target, folder):
     return row
 
 
-def _images(row):
+def _module_paths(row, *, paths_only=False):
     root = Path(row["project"]).parent
     binaries = root / "Binaries" / row["platform"]
-    receipt = read_json(binaries / (row["target"] + ".target"))
+    try:
+        receipt = read_json(binaries / (row["target"] + ".target"))
+    except (OSError, ValueError):
+        receipt = {}
+    if not isinstance(receipt, dict):
+        receipt = {}
+    required = dict(TargetName=row["target"], Platform=row["platform"],
+                    Configuration=row["configuration"], TargetType="Editor")
+    for key, value in required.items():
+        if receipt.get(key) and receipt[key] != value:
+            row["stale"].append(f"UBT {key} differs from the requested editor build")
     manifest = read_json(binaries / "UnrealEditor.modules")
-    if not (receipt["TargetName"] == row["target"] and receipt["Platform"] == row["platform"]
-            and receipt["Configuration"] == row["configuration"]
-            and receipt["TargetType"] == "Editor" and manifest["BuildId"]
-            and receipt["Version"]["BuildId"] == manifest["BuildId"]):
-        raise ValueError("Inconsistent UBT receipt and module manifest")
-    images = {}
+    version = receipt.get("Version")
+    build_id = version.get("BuildId") if isinstance(version, dict) else None
+    manifest_id = manifest.get("BuildId") if isinstance(manifest, dict) else None
+    if build_id and manifest_id and build_id != manifest_id:
+        row["stale"].append("UBT receipt and module manifest have different build IDs")
+    if not paths_only and not (all(receipt.get(k) for k in required) and manifest_id and build_id):
+        raise ValueError("Incomplete UBT receipt or module manifest")
+    images = set()
     for name in row["names"]:
-        path = (binaries / manifest["Modules"][name]).resolve(strict=True)
+        path = (binaries / manifest["Modules"][name]).resolve()
         if path.parent != binaries.resolve() or path.suffix not in (".dll", ".dylib"):
+            row["stale"].append("Declared project module outside expected binaries or format")
             raise ValueError("Unsupported module location")
-        images[str(path)] = _digest(path)
+        images.add(path)
     if len(images) != len(row["names"]):
         raise ValueError("Ambiguous module mapping")
     return images
+
+
+def _images(row):
+    return {str(path): _digest(path) for path in _module_paths(row)}
 
 
 def _binding(row):
@@ -132,10 +194,11 @@ def built(row):
     try:
         if (folder / "Automation/index.json").exists():
             row["problems"].append("Report predates this launch")
+        row["images"] = _images(row)
+        if row["problems"] or row["stale"]:
+            return
         if _inputs(row) != row["inputs"]:
             row["problems"].append("Build inputs changed during UBT")
-        row["images"] = _images(row)
-        if row["problems"]:
             return
         if row["cold"]:
             log = (folder / "build.log").read_text(encoding="utf-8", errors="replace")
@@ -217,8 +280,8 @@ def _evaluate(row):
     stale = list(row["stale"])
     if not row.get("actual_program") or not row.get("actual_project"):
         problems.append("Could not observe editor or project command line")
-    elif (Path(row["actual_program"]) != Path(row["program"])
-          or [Path(p) for p in row["actual_project"]] != [Path(row["project"])]):
+    if ((row.get("actual_program") and Path(row["actual_program"]) != Path(row["program"]))
+            or (row.get("actual_project") and [Path(p) for p in row["actual_project"]] != [Path(row["project"])])):
         stale.append("Actual editor or project path differs from launch")
     if not row.get("images") or not row.get("source_run"):
         problems.append("No verified native build provenance")
@@ -242,10 +305,12 @@ def finish(row, observer, index, exit_code):
         row["problems"].append("Module observation did not finish")
     try:
         row["report_sha256"] = _digest(index)
-        if _inputs(row) != row["inputs"] or _images(row) != row["images"]:
-            row["problems"].append("Inputs or outputs changed during Automation")
+        if _images(row) != row["images"]:
+            row["stale"].append("Bound project modules changed during Automation")
+        if _inputs(row) != row["inputs"]:
+            row["problems"].append("Inputs changed during Automation")
         if _digest(Path(row["program"])) != row["editor_sha256"]:
-            row["problems"].append("Editor changed during Automation")
+            row["stale"].append("Editor changed during Automation")
     except (OSError, KeyError, ValueError, TypeError) as error:
         row["problems"].append(f"Final evidence unavailable: {error}")
     result = _evaluate(row)
@@ -267,7 +332,7 @@ def verify(folder, index, *, expected, test):
     row = read_json(folder / "artifact.json")
     before = read_json(folder / "artifact-input.json")
     built_row = read_json(folder / "artifact-build.json")
-    if (manifest["expected"] != test or manifest["expected_tests"] != expected
+    if (manifest["expected"] != test or manifest.get("expected_tests") != expected
             or manifest["project"] != row["project"] or run["test"] != test
             or Path(run["index"]) != index.resolve()
             or Path(row["folder"]) != folder or index.resolve() != folder / "Automation/index.json"
@@ -280,11 +345,12 @@ def verify(folder, index, *, expected, test):
         if (run["status"] == "ERROR" or run["artifact"]["status"] != "VERIFIED"
                 or run["build_exit"] or run["editor_exit"]
                 or ("--native" not in manifest["invocation"] and not (folder / "mcp.json").is_file())
-                or not row.get("pid") or not row.get("started")
-                or _digest(Path(row["program"])) != row["editor_sha256"]):
+                or not row.get("pid") or not row.get("started")):
             return dict(status="UNVERIFIED", reasons=["Original run or editor identity no longer verifiable"])
+        if _digest(Path(row["program"])) != row["editor_sha256"]:
+            return dict(status="STALE", reasons=["Editor executable differs from the recorded build"])
         if not _cold_source(row["source_run"], _binding(row), folder):
             return dict(status="UNVERIFIED", reasons=["Missing or conflicting original build evidence"])
-        if _inputs(row) != row["inputs"] or _images(row) != row["images"]:
+        if _inputs(row) != row["inputs"] or _images(row) != row["images"] or row["stale"]:
             return dict(status="STALE", reasons=["Bound inputs or modules differ from current project"])
     return verdict

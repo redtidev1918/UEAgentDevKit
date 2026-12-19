@@ -14,7 +14,7 @@ import time
 import uuid
 
 from Tools.environment import inspect, read_json
-from Tools.report import summarize, unverified, validate_expected, verdict
+from Tools.report import summarize, unverified, validate_expected
 
 ROOT = Path(__file__).resolve().parent
 HOST = ROOT / "TestHost/AgentDevTestHost.uproject"
@@ -77,7 +77,34 @@ def _identity_result(check, *args, **kwargs):
         return unverified(str(error))
 
 
+def recorded_run(index):
+    """Keep this run's known conflicts and execution errors across selectors."""
+    folder = index.parent.parent
+    if index != folder / "Automation/index.json":
+        return {}
+    try:
+        run = read_json(folder / "result.json")
+        if Path(run["index"]).resolve() != index.resolve():
+            return {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    if run.get("status") == "STALE" and (not isinstance(run.get("artifact"), dict)
+                                         or run["artifact"].get("status") != "STALE"):
+        run["artifact"] = dict(status="STALE", reasons=["Original run recorded an artifact conflict"])
+        return run
+    try:
+        artifact = run.get("artifact", {})
+        row = read_json(folder / "artifact.json") if artifact.get("evidence") else artifact
+        images, loaded = row.get("images"), row.get("loaded")
+        if row.get("stale") or (images and loaded and any(images.get(k) != v for k, v in loaded.items())):
+            run["artifact"] = dict(status="STALE", reasons=["Recorded module evidence conflicts with this run"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return run
+
+
 def _execute(args, project, plan, job, *, expected=None):
+    from Tools import artifact_identity
     from Tools.Hygiene import resources, build_watch, jobs
     from Tools.Hygiene.lfs import require_assets
     require_assets(project)
@@ -95,12 +122,12 @@ def _execute(args, project, plan, job, *, expected=None):
     manifest = dict(project=str(project), expected=test, seed=None,
                     utc=datetime.now(timezone.utc).isoformat(), invocation=sys.argv[1:])
     index = folder / "Automation/index.json"
+    strict = getattr(args, "strict_identity", False)
     if expected is not None:
-        from Tools import artifact_identity
         manifest["expected_tests"] = expected
-        result.update(summarize({"tests":[]}, test, expected=expected,
-                                artifact=unverified("No completed editor run")))
-        result.update(index=str(index), raw_status="ERROR", status="ERROR")
+    result.update(summarize({"tests":[]}, test, expected=expected, strict_identity=strict,
+                            artifact=unverified("No completed editor run")))
+    result.update(index=str(index), raw_status="ERROR", status="ERROR")
     write(folder / "manifest.json", manifest)
     commands = folder / "commands.jsonl"
 
@@ -152,7 +179,7 @@ def _execute(args, project, plan, job, *, expected=None):
         if not mac and any(c in str(project) + env["paths"]["build"] for c in '&|<>^%!"\r\n'):
             raise ValueError("Unsupported Windows batch path character")
         result["build"] = "incremental UBT" if build_required else "content-only native automation"
-        if expected is not None:
+        if strict:
             binding = artifact_identity.begin(project, env, target, folder)
         if build_required:
             if env["version"] != plan["host"]["version"]:
@@ -182,15 +209,15 @@ def _execute(args, project, plan, job, *, expected=None):
                 port = sock.getsockname()[1]
             argv.extend(["-EnablePlugins=ModelContextProtocol", "-ModelContextProtocolStartServer", f"-ModelContextProtocolPort={port}"])
         with (folder / "console.log").open("wb") as output:
-            if expected is not None:
+            if strict:
                 artifact_identity.built(binding)
-                if index.exists() or index.is_symlink():
-                    raise ValueError("Automation/index.json already exists before editor launch")
+            if index.exists() or index.is_symlink():
+                raise ValueError("Automation/index.json already exists before editor launch")
             observing = False
             proc = start(argv, output)
             deadline = time.monotonic() + args.timeout
             try:
-                if expected is not None:
+                if strict:
                     observer = artifact_identity.observe(binding, proc)
                     observing = True
                 job.running(proc, stage="automation")
@@ -215,6 +242,8 @@ def _execute(args, project, plan, job, *, expected=None):
                             write(folder / "mcp.json", dict(port=port, pid=proc.pid, **discovery))
                             break
                     time.sleep(.25)
+                if not strict:
+                    result["artifact"] = _identity_result(artifact_identity.current, project, env, target, proc)
                 result["editor_exit"] = monitor.wait(proc, max(.01, deadline - time.monotonic()))
             finally:
                 stop(proc)
@@ -223,11 +252,10 @@ def _execute(args, project, plan, job, *, expected=None):
                         artifact_identity.finish, binding, observer, index,
                         result.get("editor_exit", getattr(proc, "returncode", None)))
         if index.is_file():
-            result.update(summarize(read_json(index), test, expected=expected, artifact=result.get("artifact")))
+            result.update(summarize(read_json(index), test, expected=expected,
+                                    artifact=result["artifact"], strict_identity=strict))
         elif engine_log.exists() and "No automation tests matched" in engine_log.read_text(errors="replace"):
-            result["status"] = "NOT_RUN"
-            if expected is not None:
-                result["raw_status"] = "NOT_RUN"
+            result["status"] = result["raw_status"] = "NOT_RUN"
         if result["editor_exit"] or (not args.native and not (folder / "mcp.json").exists()):
             if result["status"] in ("PASS", "STALE", "UNVERIFIED"):
                 result["status"] = "ERROR"
@@ -379,7 +407,9 @@ def dispatch():
             options(sub, direct=True)
             sub.add_argument("--test")
             sub.add_argument("--expect-tests", type=Path, metavar="JSON",
-                             help="Require exact test paths from a nonempty JSON array and verified artifact identity")
+                             help="Require every exact test path in a nonempty JSON array")
+            sub.add_argument("--strict-identity", action="store_true",
+                             help="Capture strict provenance and require a verified native artifact")
             sub.add_argument("--target")
             sub.add_argument("--native", action="store_true", help="Use UE Automation without the optional MCP provider")
             sub.add_argument("--skip-build", action="store_true", help="Compatibility flag. Native targets always receive an incremental UBT check.")
@@ -389,9 +419,11 @@ def dispatch():
     check.add_argument("index", type=Path)
     check.add_argument("--test", required=True)
     check.add_argument("--expect-tests", type=Path, metavar="JSON",
-                       help="Require exact test paths from a nonempty JSON array and verified artifact identity")
+                       help="Require every exact test path in a nonempty JSON array")
+    check.add_argument("--strict-identity", action="store_true",
+                       help="Require strict provenance from the run containing Automation/index.json")
     check.add_argument("--evidence", type=Path, metavar="RUN_FOLDER",
-                       help="Verify this index against the run's artifact receipt (requires --expect-tests)")
+                       help="Specify the original run directory and require strict identity")
     args = parser.parse_args()
     try:
         if sys.platform == "darwin":
@@ -468,19 +500,29 @@ function run(args) {
         if args.action == "run":
             return execute(args)
         if args.action == "check-report":
-            if args.expect_tests is None:
-                if args.evidence is not None:
-                    raise ValueError("--evidence requires --expect-tests")
-                result = {"status":verdict(read_json(args.index), args.test), "test":args.test}
-            else:
-                expected = validate_expected(read_json(args.expect_tests), args.test)
-                artifact = unverified("Offline report supplied without --evidence")
-                if args.evidence is not None:
-                    from Tools import artifact_identity
-                    artifact = _identity_result(artifact_identity.verify, args.evidence, args.index,
-                                                expected=expected, test=args.test)
-                result = summarize(read_json(args.index), args.test, expected=expected, artifact=artifact)
-                result.update(test=args.test, index=str(args.index))
+            expected = validate_expected(read_json(args.expect_tests), args.test) if args.expect_tests else None
+            strict = args.strict_identity or args.evidence is not None
+            index = args.index.resolve()
+            run = recorded_run(index)
+            artifact = run.get("artifact")
+            if not isinstance(artifact, dict) or artifact.get("status") != "STALE":
+                artifact = None
+            if strict and not artifact:
+                from Tools import artifact_identity
+                folder = args.evidence or index.parent.parent
+                artifact = _identity_result(artifact_identity.verify, folder, index,
+                                            expected=expected, test=args.test)
+            result = summarize(read_json(args.index), args.test, expected=expected,
+                               artifact=artifact, strict_identity=strict)
+            result.update(test=args.test, index=str(args.index))
+            for key in ("build_exit", "editor_exit"):
+                if key in run:
+                    result[key] = run[key]
+            if run.get("status") == "FAIL" or run.get("failures"):
+                result.update(status="FAIL", original_failures=run.get("failures", []))
+            elif (run.get("build_exit") or run.get("editor_exit") or run.get("status") == "ERROR"):
+                if result["status"] in ("PASS", "UNVERIFIED"):
+                    result.update(status="ERROR", error="Original run reported an execution error")
             print(json.dumps(result))
             return int(result["status"] != "PASS")
         env = inspect(args.project.resolve(), args.engine)

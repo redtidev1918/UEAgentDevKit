@@ -66,7 +66,9 @@ ueagent run --native --project .\MyGame.uproject --test System.Core.Serializatio
 ueagent run --native --project .\MyGame.uproject --test MyGame.Smoke --target MyGameEditor --timeout 600
 ~~~
 
-运行完成后，同样可以对输出目录下的 `Automation\index.json` 执行 `ueagent check-report` 核验结果，方便接入 CI 流水线。
+运行后可以用 `ueagent check-report` 复核 `Automation/index.json`。组名只能选出报告里已有的用例。要确认指定用例全部执行，给命令加 `--expect-tests expected.json`。已有匹配的报告时，可以直接复核，无需再启动编辑器。
+
+增量构建缺少历史绑定时，日常功能检查仍可通过。只有需要证明原生模块来源时才加 `--strict-identity`。已经确认模块冲突时，两种模式都不能通过。示例和判读方法见[用例与产物核验](../Agent/VERIFICATION.md#strict-automation)。
 
 ## macOS Apple Silicon 说明 {#macos}
 

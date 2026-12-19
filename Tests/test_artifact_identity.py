@@ -86,14 +86,16 @@ class Project:
         process.assert_called_once_with(live.pid)
         write(self.index, {"tests": [dict(fullTestPath=path, state="Success") for path in cases]})
         artifact = identity.finish(self.row, observer, self.index, code)
-        result = report.summarize(read_json(self.index), "Water", expected=EXPECTED, artifact=artifact)
+        result = report.summarize(read_json(self.index), "Water", expected=EXPECTED, artifact=artifact,
+                                  strict_identity=True)
         result.update(test="Water", build_exit=0, editor_exit=code, index=str(self.index))
         write(self.folder / "result.json", result)
         return result
 
     def offline(self):
         artifact = identity.verify(self.folder, self.index, expected=EXPECTED, test="Water")
-        return report.summarize(read_json(self.index), "Water", expected=EXPECTED, artifact=artifact)
+        return report.summarize(read_json(self.index), "Water", expected=EXPECTED, artifact=artifact,
+                                strict_identity=True)
 
 
 @pytest.fixture
@@ -130,6 +132,48 @@ def test_real_binding_cannot_fill_a_missing_case(demo):
     replay = demo.offline()
     assert replay["status"] == "INCOMPLETE"
     assert replay["artifact"]["status"] == "VERIFIED"
+
+
+@pytest.mark.parametrize("conflict", [None, "target", "id", "path", "editor", "project", "missing"])
+def test_daily_uses_only_current_output_and_observed_module(demo, monkeypatch, conflict):
+    demo.start()
+    demo.build(build_id="other" if conflict == "id" else "demo")
+    receipt = demo.image.with_name("DemoEditor.target")
+    if conflict == "target":
+        write(receipt, dict(read_json(receipt), TargetName="WrongEditor"))
+    if conflict in ("id", "path"):
+        write(receipt, dict(read_json(receipt), Configuration=None))
+    if conflict == "missing":
+        receipt.unlink()
+    for probe in ("_inputs", "_empty", "_digest", "_receipt", "_cold_source", "observe", "finish"):
+        monkeypatch.setattr(identity, probe, lambda *_: pytest.fail("unexpected strict scan"))
+    live = Mock()
+    live.cmdline.return_value = ["Wrong.uproject"] if conflict == "project" else [str(demo.project)]
+    live.exe.return_value = str(demo.root / "wrong-editor" if conflict == "editor" else demo.editor)
+    monkeypatch.setattr(identity.psutil, "Process", lambda pid: live)
+    loaded = demo.root / "Other" / demo.image.name if conflict == "path" else demo.image
+    monkeypatch.setattr(identity, "_loaded", lambda proc: {str(loaded)})
+    result = identity.current(demo.project, demo.env, "DemoEditor", SimpleNamespace(pid=1234))
+    assert result["status"] == ("UNVERIFIED" if conflict in (None, "missing") else "STALE")
+    if conflict is None:
+        assert result["module_paths"] == result["loaded_paths"] == [str(demo.image)]
+
+
+@pytest.mark.parametrize("case", ["script", "binary", "wrong-module"])
+def test_macos_launcher_only_exempts_script_interpreter(tmp_path, monkeypatch, case):
+    demo = Project(tmp_path, monkeypatch, "Mac")
+    if case != "binary":
+        write(demo.editor, "#!/bin/sh\n")
+    demo.start()
+    demo.build()
+    live = Mock()
+    live.exe.return_value = "/bin/sh"
+    live.cmdline.return_value = ["/bin/sh", str(demo.editor), str(demo.project)]
+    monkeypatch.setattr(identity.psutil, "Process", lambda pid: live)
+    image = demo.root / demo.image.name if case == "wrong-module" else demo.image
+    monkeypatch.setattr(identity, "_loaded", lambda p: {str(image)})
+    result = identity.current(demo.project, demo.env, "DemoEditor", SimpleNamespace(pid=1234))
+    assert result["status"] == ("UNVERIFIED" if case == "script" else "STALE")
 
 
 @pytest.mark.parametrize("changed", ["source", "plugin", "shader", "config"])
@@ -185,7 +229,8 @@ def test_missing_evidence_never_mints_a_binding(demo, missing):
     result = demo.run(loaded="denied" if missing == "observation" else None,
                       code=1 if missing == "normal-exit" else 0)
     assert result["raw_status"] == "PASS"
-    assert result["status"] == "UNVERIFIED" and result["artifact"]["reasons"]
+    assert result["status"] == ("STALE" if missing == "receipt-match" else "UNVERIFIED")
+    assert result["artifact"]["reasons"]
     assert not list((demo.folder.parent / "NativeBindings").glob("*.json"))
 
 
@@ -208,7 +253,7 @@ def test_offline_rechecks_the_original_run(demo, changed):
         }[changed]
         path = demo.folder / (file + ".json")
         write(path, {**read_json(path), key: value})
-    assert demo.offline()["status"] == "UNVERIFIED"
+    assert demo.offline()["status"] == ("STALE" if changed == "editor" else "UNVERIFIED")
 
 
 def test_expired_source_receipt_does_not_certify_an_incremental_build(demo):

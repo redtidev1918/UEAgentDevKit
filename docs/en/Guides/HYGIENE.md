@@ -39,7 +39,8 @@ DevKit reads legacy `pressureAction=stop` as `warn` and leaves the file intact. 
 | --- | --- |
 | UBT exits with a compiler, UHT or linker error | Read the exit code and logs, fix the issue and rebuild. |
 | User cancellation or timeout with confirmed exit | Keep the cancellation record. Start the next job normally. |
-| An action limit, test coverage or artifact identity check fails | Withhold acceptance. Developers can continue editing and building. |
+| A requested action limit or required test fails verification | Report that failure. Developers can continue editing and building. |
+| A native module lacks a build record | Keep `UNVERIFIED`. This alone only prevents [strict identity acceptance](../Agent/VERIFICATION.md#strict-automation). A confirmed conflict prevents both modes from passing. Keep the existing workspace and caches. |
 | The project or output directory has an active writer | Wait for the writer to finish. Running jobs need no unlock. Independent projects can share a disk. |
 | A user reports a freeze, lost supervision or a reboot leaves a missing result, or an exit remains uncertain | Preserve logs and intermediates. Follow the incident steps below. |
 
