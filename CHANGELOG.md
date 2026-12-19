@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.16.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.15.0...v0.16.0) (2026-12-19)
+
+
+### Features
+
+* recover verified build pressure stops without manual unlock ([#80](https://github.com/redtidev1918/UEAgentDevKit/issues/80)) ([56c0861](https://github.com/redtidev1918/UEAgentDevKit/commit/56c0861ba683a68be22e30f0eeca18498388e3ed))
+
+
+### Documentation
+
+* refresh download page (v0.15.0) ([3dd0e46](https://github.com/redtidev1918/UEAgentDevKit/commit/3dd0e46981f69dbaab760a78a90d654acafa0ed7))
+* scope native UE release checks to affected platforms and workflows ([cbc3ee8](https://github.com/redtidev1918/UEAgentDevKit/commit/cbc3ee8654fb52f169b8cac5397fa75f04c3d4d5))
+* use Windows for shared UE release checks and follow up on Mac when available ([91289e0](https://github.com/redtidev1918/UEAgentDevKit/commit/91289e0df106ec56301ecb0876a85e95a2769af9))
+
 ## [0.15.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.2...v0.15.0) (2026-12-19)
 
 * `ueagent perf analyze` measures an event, its enclosing CPU frame and overlapping waits from Unreal Insights timing exports. `ueagent perf compare` checks supplied conditions and compares sample medians. [Examples and limits](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html#performance-comparison).
