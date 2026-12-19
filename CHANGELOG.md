@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.15.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.2...v0.15.0) (2026-12-19)
+
+* `ueagent perf analyze` measures an event, its enclosing CPU frame and overlapping waits from Unreal Insights timing exports. `ueagent perf compare` checks supplied conditions and compares sample medians. [Examples and limits](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html#performance-comparison).
+* `ueagent perf analyze` 按 CPU 事件定位游戏帧，分段计算等待时间。`ueagent perf compare` 核对实验条件并比较两组样本的中位数。工具不启动 UE，也不替项目判定优化成功。[导出与复算步骤](https://redtidev1918.github.io/UEAgentDevKit/Guides/DIAGNOSTICS.html#performance-comparison)。
+
+**Validation scope for 0.15.0 only.** The maintainer waived native UE builds and Editor Automation on Windows x64 and Apple Silicon for this offline CLI release. Real timing exports from UE 5.8.4 and 5.9.0 were checked on Windows. No new UE runtime or GPU coverage is claimed.
+
+**Rollback** — Reinstall `ueagentdevkit==0.14.2` with the same extras and verify with `ueagent --version`.
+
+### Features
+
+* analyze Unreal Insights CPU events and compare compatible samples offline ([#79](https://github.com/redtidev1918/UEAgentDevKit/issues/79)) ([2d5e0ab](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794))
+
+
+### Documentation
+
+* check performance comparability before planning new tooling ([#78](https://github.com/redtidev1918/UEAgentDevKit/issues/78)) ([96b6c63](https://github.com/redtidev1918/UEAgentDevKit/commit/96b6c63829b4de7c7941995f66089aa6429460ee))
+* keep delivery checks scoped to one agreed requirement ([#77](https://github.com/redtidev1918/UEAgentDevKit/issues/77)) ([a73bbd0](https://github.com/redtidev1918/UEAgentDevKit/commit/a73bbd041816410c5140e485d80d9f06e057a01b))
+* refresh download page (v0.14.2) ([3433815](https://github.com/redtidev1918/UEAgentDevKit/commit/343381519a780533ddcce41f4f29688ab24c1ff5))
+
 ## [0.14.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.1...v0.14.2) (2026-12-16)
 
 * **CLI** — `ueagent --version` prints `ueagent 0.14.2` and exits with code 0. The installed command reads package metadata. A source checkout reads its own project version. Running the CLI without a command still exits with code 2.

@@ -2,6 +2,12 @@
 
 > Scope: this page records **tested operating systems, Unreal Engine versions, and provider boundaries**. For troubleshooting see the [Diagnostics guide](../Guides/DIAGNOSTICS.md); for detailed historical runs see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
 
+## Offline CPU analysis in 0.15.0 {#perf-0150}
+
+On Windows, Unreal Insights 5.9.0 exported timestamped CPU and frame events from UE 5.8.4 and 5.9.0 traces. [`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) reproduced independently calculated timings. It rejected a comparison with mismatched cache conditions.
+
+The [feature change](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794) passed [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894868) and [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894842). For this offline CLI release only, the maintainer waived native UE builds and Editor Automation on Windows x64 and Apple Silicon. This evidence does not establish GPU timing, game binary provenance or a performance improvement.
+
 ## Strict acceptance in 0.14.1 {#strict-0141}
 
 This update covers required test completeness and native artifact identity. Release preparation after [candidate 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175) only changed documentation and release records.
