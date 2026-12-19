@@ -117,7 +117,8 @@ def volume(path, inventory):
     while not path.exists() and path.parent != path:
         path = path.parent
     mount = path
-    while not mount.is_mount() and mount != mount.parent:
+    # Path.is_mount() does not support Windows on Python 3.11.
+    while mount != mount.parent and not os.path.ismount(mount):
         mount = mount.parent
     result = dict(volume=str(mount), free=shutil.disk_usage(path).free, bus=UNKNOWN,
                   external=UNKNOWN, medium=UNKNOWN)
