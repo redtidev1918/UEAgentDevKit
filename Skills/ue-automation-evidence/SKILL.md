@@ -17,6 +17,8 @@ For a required set of native tests, record exact full paths in a nonempty JSON a
 
 Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements.
 
+For CPU timing, reuse [Unreal Insights CSV exports](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html#performance-comparison). Run `ueagent perf analyze` per trace with its context, then `ueagent perf compare` on independent samples. Check artifact identity, equivalent inputs and shifted waits separately. A median delta alone cannot verify an optimization.
+
 Wait for lock release and automatically retry the same check only for confirmed pre-build volume contention that meets the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately.
 
 On Apple Silicon, use a matching Mac UE and Xcode, pass `--engine` when needed, and close all Unreal Editor instances before the native run. Verify `result.json` and the named test in `Automation/index.json`. Label an actual editor run as Editor Automation / NullRHI. The bundled TestHost passed `DevKit.Observation.ActorLocation` on Apple Silicon with UE 5.8.4. Fixture-engine CI covers Python orchestration only.
