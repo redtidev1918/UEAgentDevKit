@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.17.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.16.0...v0.17.0) (2026-12-19)
+
+### User-level Skills and local notes
+
+* Run `ueagent setup --global` to install the four Skills in `~/.agents/skills` and create `EXPERIENCE.md` in the DevKit user data directory only if missing. Use `--skills-dir DIR` with global setup to select another client’s Skills directory. CLI-only installs need no setup.
+* Add `--codex` for optional global Codex guidance. Setup checks both user instruction files, moves intact guidance to the active file on reinstall, and preserves edited blocks and custom Skills. Run `ueagent setup --global-status --codex` to inspect the installation.
+* After upgrading, repeat the original setup command. Agents consult and maintain the notes for UE tasks. The CLI never uses notes to control a build, limit parallelism or request approval.
+
+### Automation and migration
+
+* **CI migration.** `--expect-tests` now checks required cases independently of artifact provenance. Add `--strict-identity` to `run` and `check-report` in pipelines that require `VERIFIED`. An explicit `check-report --evidence RUN` still requests strict verification.
+* Routine Automation takes a single path snapshot and skips strict input hashing, module polling and provenance receipts. Missing cold-build history can leave a successful functional check `UNVERIFIED`. A confirmed `STALE` conflict fails both modes. No automatic clean or rebuild occurs.
+* Reports separate selected tests, the whole report, completeness, execution errors and artifact identity. A passing subset cannot hide other failed tests.
+
+### Validation and rollback
+
+* Windows validation covered isolated setup, four new Agent sessions, simulated native processes and offline checks of an existing UE 5.9 Automation report. Windows and Apple Silicon CI cover the CLI and regression tests. No new UE build, gameplay session or Mac UE run was performed.
+* To roll back, first run `ueagent setup --remove-global` with the same integration options used at install time. This preserves local notes, storage settings and task history. Reinstall `ueagentdevkit==0.16.0` with your previous extras, restore any legacy Skills from their backups and remove the new CLI options. In 0.16.0, `--expect-tests` also requests strict identity.
+
 ## [0.16.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.15.0...v0.16.0) (2026-12-19)
 
 ### Build scheduling and memory
