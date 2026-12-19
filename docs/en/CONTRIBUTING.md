@@ -31,6 +31,12 @@ UE captures traces and Unreal Insights exports events. Aggregate timer statistic
 
 Use small synthetic fixtures to test waits across boundaries, missing events, duplicate samples and mismatched conditions. Keep raw traces, exports, failing runs, scenarios, gameplay assertions and regression thresholds in the project. Consider automating capture only if it repeatedly blocks reproduction. Before adding GPU support, verify the meaning of tracks, clocks and intervals across projects.
 
+## Build scheduling and diagnostics {#build-monitoring}
+
+The OS manages memory and UBT schedules compilation. DevKit keeps engine defaults unless the user explicitly requests an action limit. It checks project identity, write conflicts and disk space. It verifies test coverage and loaded artifacts separately. Treat memory samples as diagnostics in code, scripts and Skills. Never use them to block, cancel, lock, retry or require approval.
+
+When changing these paths, feed synthetic readings to a monitor supervising a real child process. Cover sudden drops, sustained pressure, legacy settings and failed probes. Check the original exit code and the next launch. Compiler errors, confirmed cancellations and failed verification must not require an unlock. Test lost supervision and reported freezes separately. Prefer an incremental target on Windows. Avoid memory exhaustion, cache clearing and interference with other applications.
+
 ## Before release
 
 **Use Windows as the primary UE test platform for shared workflows.** Exercise the affected operations on Windows and repeat them on a Mac when available. Missing Mac runtime evidence for these changes does not block development, merging or release. No per-release waiver is needed.

@@ -35,10 +35,6 @@ def build_args(env, project, target, configuration, log, plan):
         if not build_policy.supports_no_detour(sys.platform, env.get("version")):
             raise ValueError("--no-uba-detour requires Windows UE 5.9")
         build.append("-UBANoDetour")
-    # Environment checks and volume locking can take time after the host probe.
-    if floor := plan.get("memory_floor_bytes"):
-        if problem := build_policy.floor_problem(build_policy.available_bytes(), floor):
-            raise ValueError(f"Build blocked before launch: {problem}")
     return build
 
 
@@ -77,7 +73,7 @@ def compile_one(args, plan):
         finally:
             budget.close()
     print(json.dumps(dict(run=str(run), job=job.row)))
-    return int(code != 0)
+    return code
 
 
 def parser():
@@ -131,8 +127,7 @@ def main(argv):
                             "verify source, content, engine and configuration before reuse")
             if args.op == "plan" or args.dry_run:
                 return preview(plan)
-            from . import build_retry
-            return build_retry.run(args, plan, lambda current: compile_one(args, current))
+            return compile_one(args, plan)
         if args.op == "status":
             result = jobs.status()
         elif args.op == "history":

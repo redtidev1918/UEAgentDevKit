@@ -2,6 +2,14 @@
 
 > 职责边界：本页仅记录**实际测试过的系统、引擎与 Provider 能力边界**。具体排障方法见[诊断指南](../Guides/DIAGNOSTICS.md)，历史实机细节见[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
+## 0.16.0 构建与资源保护 {#build-0160}
+
+旧候选版在一台 16 GiB 的电脑上中断了构建。当时系统还有 1.46 GiB 可用内存。0.16.0 已移除这条中断路径。UBT 负责常规编译调度。DevKit 只记录内存读数并给出提醒。[构建选项与恢复](../Guides/HYGIENE.md#build-resources)说明了旧配置的处理方式。
+
+在 Windows UE 5.9.0 上，测试将 `--memory-warning-mib` 设为 20000。第一轮显式传入 `--max-actions 1` 和 `--no-uba-detour`。重构后的第二轮只设置提醒值。UBT 自行选定了 3 个并行动作的上限。两轮各提醒一次。UBT 确认编辑器目标无需重编，实际执行 0 个动作，返回 0。三份模块的文件哈希均保持一致。工具没有留下待恢复任务。
+
+回归测试向真实子进程的监控器提供了 1.46 GiB 和 340 MiB 的模拟读数。测试分别验证了退出码 0 和 7。两次都没有发生自动取消、重试或加锁。测试没有制造整机卡死，也未验证独立包。macOS 仅做代码 CI，未运行 UE。
+
 ## 0.15.0 离线 CPU 分析 {#perf-0150}
 
 Windows 上的复核使用了 UE 5.8.4 和 5.9.0 的 CPU 与帧记录。Unreal Insights 5.9.0 导出了带起止时间的 CSV。[`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) 的结果与独立计算一致。两份样本的缓存条件不同，对照命令拒绝了这组输入。

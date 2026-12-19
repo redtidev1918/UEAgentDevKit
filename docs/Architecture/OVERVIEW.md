@@ -27,7 +27,9 @@ flowchart TD
 
 ## 组件、接口与归属
 
-[构建资源治理](../Guides/HYGIENE.md#build-resources)沿用现有引擎发现、工程配置、卷锁和运行记录。`Tools/Hygiene/host.py` 只读采样，`build_policy.py` 生成计划，`jobs.py` 在本机用户目录以 SQLite 事务协调不同工作区，`build_watch.py` 核对执行器日志和持续压力。宿主机协调补充工作区卷锁，保留 UE 内部必要的并行任务。原生命令由发起者负责遵守同一规范。
+[构建与诊断](../Guides/HYGIENE.md#build-resources)沿用 UE 的构建工具。操作系统管理内存，UBT 默认决定编译并发数。`Tools/Hygiene/build_policy.py` 生成计划，`jobs.py` 用本机 SQLite 事务协调写入任务。同一工程的构建目录不能由两个任务同时写入。两个独立工程可以共用磁盘。
+
+`host.py` 读取主机指标。`build_watch.py` 记录样本，并在构建结束后核对显式并发上限。采样失败只留下诊断缺口。执行器日志不能证实指定上限时，工具报告核验失败，开发者可以直接重新构建。磁盘预算、测试完整性和产物来源各自核验。
 
 | 组件 | 输入与输出 | 源码入口 |
 | --- | --- | --- |

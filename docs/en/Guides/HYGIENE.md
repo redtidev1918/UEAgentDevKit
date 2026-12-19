@@ -2,66 +2,75 @@
 
 ## Build resources
 
-Version 0.14.0 adds shared planning and incident records for Windows and macOS. Decide what evidence is needed before compiling. These read-only examples do not start UE.
+Since 0.16.0, the OS manages memory and UnrealBuildTool (UBT) schedules compilation by default. DevKit invokes tools, coordinates steps, verifies artifacts and records diagnostics. Normal builds need no resource settings.
+
+Use `ueagent resources build MyGame.uproject --target MyGame` for one target. `run --native` first asks UBT to check incremental work. These read-only examples do not launch UE.
 
 ```sh
-ueagent resources status
-ueagent resources plan MyGame.uproject --target MyGame --fresh --peak-gib 8
+ueagent resources plan MyGame.uproject --target MyGame
 ueagent run --native --project MyGame.uproject --test MyGame.Smoke --dry-run
 ueagent hygiene package-build MyGame.uproject --dry-run
+ueagent resources status
 ueagent resources history
 ```
 
-### Protect available RAM during compilation
+### How to interpret resource warnings
 
-Use `resources plan` to preview these options. They apply to the direct UnrealBuildTool (UBT) step of a single-target `resources build` or `run --native`. They do not cover the subsequent editor session, gameplay, cooking or combined packaging. Check the installed command's `--help` for availability.
+On a 16 GB machine with 1.46 GiB available, the default plan records the reading. That number cannot establish a freeze. CPU load, memory pressure, commit usage, other programs’ memory use and missing samples never cause DevKit to reject, throttle, stop, lock, retry or request approval. Cold builds, external drives and past failures do not select conservative mode.
 
-| Option | Behavior |
+For direct builds, `resourceMonitor` defaults to `standard` with samples about every 5 seconds. `minimal` samples about every 15 seconds. `off` disables periodic sampling. DevKit uses psutil and native metrics. A sampling exception records `monitor_error` while compilation continues. Never use external scripts to kill tasks based on RAM readings, reclaim other apps’ memory, close browsers or adjust the OS page file.
+
+The following options control direct single-target compilation in `resources build` and `run --native`. Preview them with `resources plan`. They do not configure the subsequent editor, game, Cook or combined packaging steps.
+
+| Option | Effect |
 | --- | --- |
-| `--memory-floor-mib N` | Choose the minimum available physical RAM for this host and workload in MiB. Omitting the option or passing `0` keeps the existing pressure checks alone. A positive integer adds a check about every 200 ms. Planning and launch require a reading above the floor. A reading at or below it during compilation stops the build even under the standard `warn` policy. Available memory can fall further between samples. |
-| `--retry-on-pressure` | Allow one conditional retry within this invocation. The default is off. Both a positive floor and retry require monitoring. |
-| `--no-uba-detour` | Windows UE 5.9 only. DevKit passes `-UBANoDetour` to UBT to disable file interception for this build. The local UBA executor and concurrency checks remain in use. User and engine configuration files stay unchanged. |
+| `--memory-warning-mib N` | Warn once when available RAM reaches or falls below N MiB. The default `0` disables the extra warning. The plan records `memory_warning_bytes`. With `--monitor off` only planning checks the reading. |
+| `--max-actions N` | Pass `-MaxParallelActions=N` to UE 5.8 or 5.9. For example, `--max-actions 2` requests at most two concurrent actions. |
+| `--build-policy conservative` | Explicitly request one target and one action at a time. |
+| `--no-uba-detour` | Windows UE 5.9 only. Pass `-UBANoDetour` for this invocation. It disables file interception while retaining the local UBA executor. |
 
-For example, a host that needs 2 GiB for other applications can preview `ueagent resources plan MyGame.uproject --target MyGame --memory-floor-mib 2048 --retry-on-pressure`. If the plan allows execution, change `plan` to `build`. The plan records the floor in bytes under `memory_floor_bytes` and the switches under `retry_on_pressure` and `no_uba_detour`.
-
-### Decide whether a stop needs approval
-
-DevKit uses UBT options to control compilation, psutil to sample memory and identify processes, and OS facilities to stop the managed build tree. An external script that kills `ueagent` can prevent the supervisor from recording the outcome.
-
-- **Confirmed pressure stop.** DevKit records `pressure_stopped` only after a pressure trigger and confirmed exit of the managed build tree. This stop needs no acknowledgement. The build remains unsuccessful unless a later attempt succeeds. Preserve the logs and check `resources status` for other active jobs or holds.
-- **Retry conditions.** When enabled, DevKit waits up to 120 seconds. Available RAM must recover to at least its initial planning level and exceed the configured floor. Probes must show ten consecutive seconds with sufficient RAM, no pressure flags and no other compiler activity. Other active jobs or holds block the retry immediately. DevKit then replans in conservative mode with one action at a time. Each attempt keeps separate evidence. The new plan links to the prior job through `retry_of`. A timeout, refused plan or second stop ends this invocation.
-- **Strict verification.** An interrupted cold build with `--expect-tests` gets no automatic retry. Keep that workspace. If a new binding is needed, complete the build and [strict checks](../Agent/VERIFICATION.md#strict-automation) in a separate clean checkout. Leftover incremental outputs cannot establish the original inputs.
-- **Manual recovery.** Check `approval_required` for pending holds and `conservative_next` for conservative replanning. The historical interruption flag `recovery_pending` can stay true after acknowledgement. Follow the next section after a freeze, lost supervisor, uncertain child termination or failed concurrency checks. A retry never clears an existing hold.
+DevKit reads legacy `pressureAction=stop` as `warn` and leaves the file intact. Replace the preview flag `--memory-floor-mib` with `--memory-warning-mib`. Both only set a warning level. Remove `--retry-on-pressure` from old scripts. It is accepted for compatibility and never retries.
 
 ### Review an unfinished build
 
-Check `active`, `latest`, `consecutive_failures` and the last stage. Never retry automatically after a started build lacks a completion record or a user reports a freeze. Rebooting and passing a disk check do not lift the hold.
+`ueagent resources status` shows active jobs, the latest result and `approval_required`. Failure counts are diagnostic. Only unresolved incidents require review.
 
-1. Inspect UBT, UAT, UBA and compiler PIDs, creation times and project ownership without changing them. Compare `commands.jsonl`, `build.log`, UBT/UAT logs, exit records and system events for the same interval. Review Windows storage, exhaustion, WHEA and shutdown events or Mac system logs and memory pressure. The last log line cannot pinpoint a freeze.
-2. SQLite transactions coordinate workspaces for the same user. Check for a lost owner, PID reuse or a changed boot time. A live child prevents clearance. Treat unverifiable identity as unknown. Compiler errors, cancellation and timeout have separate records. Wait and retry a managed volume lock only when it demonstrably blocked startup and neither incident condition applies. Investigate ambiguous starts first.
-3. For an untracked native freeze, `ueagent resources hold` writes a hold without killing processes. Summarize evidence, unknowns and one proposed change. For example, change concurrency alone with matching targets and cache state. After explicit user approval and confirmation that writers have stopped, run `ueagent resources acknowledge ID --approved` for that record. It never replays a command. Reassess before a single-target build. CI returns nonzero on refusal without prompting or self-approval.
-4. Preserve logs, caches and intermediates. Never automatically kill user processes, edit global UBT settings, disable UBA, move the page file or change drivers or firmware. Repeated compiler errors alone do not establish system failure.
+| Observation | Next step |
+| --- | --- |
+| UBT exits with a compiler, UHT or linker error | Read the exit code and logs, fix the issue and rebuild. |
+| User cancellation or timeout with confirmed exit | Keep the cancellation record. Start the next job normally. |
+| An action limit, test coverage or artifact identity check fails | Withhold acceptance. Developers can continue editing and building. |
+| The project or output directory has an active writer | Wait for the writer to finish. Running jobs need no unlock. Independent projects can share a disk. |
+| A user reports a freeze, lost supervision or a reboot leaves a missing result, or an exit remains uncertain | Preserve logs and intermediates. Follow the incident steps below. |
+
+1. Inspect UBT, UAT, UBA and compiler PIDs, creation times and project ownership. Compare `commands.jsonl`, `build.log`, UBT/UAT logs, exit records and system events. Review Windows storage, exhaustion, WHEA and shutdown events or Mac system logs and memory pressure. The last log line cannot pinpoint a freeze.
+2. If a reported freeze has no record, `ueagent resources hold` logs it without killing processes. A legacy hold from final memory sampling counts as a historical failure only with an exit code and confirmed supervisor and child exits. DevKit preserves the original record. Missing PIDs or RAM readings alone cannot clear an uncertain incident.
+3. For an outstanding incident, confirm that writers have stopped and obtain user approval. Run `ueagent resources acknowledge ID --approved` for that record. This does not replay a command, force the next build to run serially or require a second approval. CI returns nonzero on unresolved conflicts or incidents.
 
 ### Workspace and load
 
 - Prefer a suitable trace for an Insights lesson. Try a matching package for an existing feature, then a verified isolated workspace, incremental compilation and finally a fresh copy. Use `resources plan` with `--purpose learn --evidence sample.utrace` to identify a candidate. Check provenance, revision, local edits, engine, plugins, configuration and content. Existence alone cannot establish a match. Older packages cannot validate newer source. Match inputs, cache state and capture intervals for strict A/B work.
 - Protect the original project and uncommitted work. Keep the lab input manifest, engine Build ID and logs. Avoid cross-version binaries, hard-linked writable trees and blind Intermediate copies. Bounded target directory checks look for precompiled headers (PCHs) and Makefiles. Plan for a cold build if no matching PCH is seen. UBT decides reuse. Mark new labs with `--fresh`. Planning with `--rebuild` models cold work without cleaning.
-- Check engine, targets, available RAM, processes and free space by volume in the JSON. The host probe has an eight-second timeout. Unavailable metrics are `unknown`. Missing critical memory, process, engine or disk-space evidence blocks execution. The default compilation estimate is 2 GiB. Adjust `--peak-gib` as needed. For large work, also total peak growth on each output volume, round up and run `ueagent hygiene preflight <existing-directory> --peak-gib <estimate>`. It checks free space minus that estimate against the reserve on the supplied volume only. Below the greater of target and reserve it reports `below_target=true`. Project overrides load only when that directory directly contains exactly one project descriptor. Passing says nothing about memory, concurrency or I/O safety.
+- Check engine, targets, available RAM, processes and free space by volume in the JSON. If the diagnostic probe times out after eight seconds, the tool checks engine version and disk space separately. A missing process list is a diagnostic gap. An unknown engine version or missing required disk-space evidence still blocks the build. Compilation defaults to a 2 GiB disk growth estimate. Adjust `--peak-gib` as needed. For large work, also total peak growth on each output volume, round up and run `ueagent hygiene preflight <existing-directory> --peak-gib <estimate>`. It checks free space minus that estimate against the reserve on the supplied volume only. Below the greater of target and reserve it reports `below_target=true`. Project overrides load only when that directory directly contains exactly one project descriptor. Passing says nothing about memory, concurrency or I/O safety.
 
 ### Execution and monitoring
 
-Once approved, `ueagent resources build MyGame.uproject --target MyGame --build-policy conservative --max-actions 1` compiles one target. Verify the actual command and logs. Apply the same planning and recovery rules to Build.bat, Build.sh, RunUAT, UnrealBuildTool and generated scripts. The CLI cannot intercept arbitrary native commands. Never bypass a blocked plan.
-
-- The storage files below accept `buildPolicy`, `maxParallelActions`, `serialTargets`, `allowHeavyOverlap`, `resourceMonitor` and `pressureAction`. Per-command `--build-policy`, `--max-actions` and `--monitor` take priority. Remove overrides to restore defaults. Default `auto` considers headroom, cold work, storage, target count, competing compilers and interruptions. Balanced mode normally delegates to UBT. A stored limit of 0 means automatic. Conservative mode uses one target and one action at a time. Performance mode requires explicit selection. Both jobs must opt in to overlap. Risk limits and volume locks still apply. Both Boolean settings default to false.
-- Direct UE 5.8 and 5.9 builds support `-MaxParallelActions=N`. Check the MaxProcessorCount override and local UBA executor messages. A requested cap and an executor-reported limit are distinct from instantaneous process counts. No work is recorded separately. Missing or conflicting cap evidence blocks later stages. BuildCookRun's `-ubtargs` cannot guarantee coverage of the Editor target. Combined packaging and BuildPlugin refuse policies requiring serialization or an explicit cap. Only the editor receives `--editor-arg`. Native UBT checks still apply with `--skip-build`. Keep the Unity, PCH and UBA defaults for routine builds. Local UBA execution, Detour file interception and complete UBA disablement differ. In the inspected versions `-NoUBA` can retain the local executor.
-- Managed Automation, packaging, PIE, Scenario and recording share job records. Coordinate trusted external non-build programs with `ueagent resources wrap --kind insights -- <executable> <args>`. Other kinds include shader, cook, gauntlet, pie, obs and render. This wrapper coordinates occupancy only. It does not limit internal threads or replace a build plan.
-- The ledger and rotating samples live under `%LOCALAPPDATA%/UEAgentDevKit/Resources` on Windows or `~/Library/Logs/UEAgentDevKit/Resources` on Mac. History shows the latest 100 jobs. Outstanding holds remain visible separately. Full resource samples run every 5 seconds by default, every 15 with `minimal`. High-risk plans refuse `off`. Each job keeps two segments of about 512 KiB each. Review trends and sustained pressure over at least three observations spanning ten seconds. Default `stop` attempts to cancel the managed process tree and withholds later stages. High risk overrides `warn`. No protection code can be guaranteed to run once the OS freezes.
+- `--build-policy`, `--max-actions` and `--monitor` override `buildPolicy`, `maxParallelActions` and `resourceMonitor` respectively. The default `auto` maps to `balanced`. A stored `maxParallelActions=0` leaves scheduling to UBT. Routine builds preserve the engine settings for Unity, precompiled headers (PCHs) and Unreal Build Accelerator (UBA). See [UBT settings](#ubt-settings).
+- For an explicit cap, DevKit checks UBT's MaxProcessorCount override and local UBA executor messages after the build. Keep requested limits, executor-reported values and instantaneous process counts separate. Record up-to-date targets separately. Missing proof of a cap fails verification. BuildCookRun's `-ubtargs` cannot guarantee coverage of the Editor target. Combined packaging and BuildPlugin decline unsupported requests for serialization or an action limit. Only the editor receives `--editor-arg`. Native UBT checks still apply with `--skip-build`.
+- `serialTargets` and `allowHeavyOverlap` default to `false`. No overlap setting permits conflicting writes to the same project or output directory. Independent projects do not need `performance` mode. Managed Automation, packaging, PIE, Scenario and recording share job records. Jobs with unknown project ownership default to mutual exclusion. Register trusted external non-build programs with `ueagent resources wrap --kind insights -- <executable> <args>`. DevKit cannot intercept external Build.bat, Build.sh, RunUAT, UnrealBuildTool or generated scripts. Keep project identity, write conflict, disk budget and incident checks in these paths.
+- The ledger and rotating samples live under `%LOCALAPPDATA%/UEAgentDevKit/Resources` on Windows or `~/Library/Logs/UEAgentDevKit/Resources` on Mac. History shows the latest 100 jobs. Outstanding incidents remain visible separately. Each job keeps at most two segments of about 512 KiB each.
 
 ### Windows build guardrails
 
 In one anonymized case, a 16 GB Windows host used an external USB SSD for the engine, project and output, with a page file on a hard drive. Two UE 5.9 dual-target builds froze the machine during compilation with 183 and 170 actions and limits of 5 and 6. A successful run reused Game PCHs and also saw a full storage queue. Parallel PCH generation, file access and paging pressure remain hypotheses. No specific engine, executor, paging or hardware fault was established.
 
-For that workload start with Game alone and one action, recheck resources before Editor and decide separately whether to cook. Separate packaging, recording and Insights. Do not raise concurrency automatically. This example does not permanently limit all 16 GB machines.
+To investigate a similar incident, you can request a single target and an action limit and check the cache state. This case establishes no general RAM cutoff and does not change the default build policy.
+
+### UBT settings in UE 5.8 and 5.9 {#ubt-settings}
+
+In both source versions, `MaxParallelActions` defaults to `0`, leaving scheduling to UBT. The `ParallelExecutor` XML setting `MemoryPerActionBytes` specifies a per-action budget. The target rule `MemoryPerActionGB` defaults to `0`. UBT uses these settings to determine concurrency. DevKit needs no changes to `BuildConfiguration.xml`. See Epic’s [Build Configuration](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configuration-for-unreal-engine) and [Target Reference](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-build-tool-target-reference).
+
+Both UBT versions include `-UBANoDetour`. DevKit exposes `--no-uba-detour` only for the tested Windows UE 5.9 path.
 
 ## Git pre-commit check
 

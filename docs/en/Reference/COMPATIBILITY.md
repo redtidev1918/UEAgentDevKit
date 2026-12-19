@@ -2,6 +2,14 @@
 
 > Scope: this page records **tested operating systems, Unreal Engine versions, and provider boundaries**. For troubleshooting see the [Diagnostics guide](../Guides/DIAGNOSTICS.md); for detailed historical runs see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
 
+## Build resource controls in 0.16.0 {#build-0160}
+
+An earlier candidate stopped a build on a 16 GiB machine with 1.46 GiB available. We removed that cancellation path in 0.16.0. UBT handles normal scheduling. DevKit records memory readings and reports warnings. See [build options and recovery](../Guides/HYGIENE.md#build-resources) for legacy settings.
+
+The Windows UE 5.9.0 checks requested `--memory-warning-mib 20000`. The first run also passed `--max-actions 1` and `--no-uba-detour`. The second run used the revised supervisor and left scheduling to UBT. UBT selected a limit of three parallel actions. In both runs DevKit warned once, UBT found the Editor target up to date, ran zero actions and returned 0. Three module hashes were unchanged. No recovery was pending.
+
+Tests supplied synthetic readings of 1.46 GiB and 340 MiB to the monitor while real subprocesses ran. The supervisor preserved exit codes 0 and 7 without cancellation, retries or recovery holds. We did not induce a system freeze or verify a packaged build. macOS coverage is limited to code CI. We did not run Unreal Engine on Mac.
+
 ## Offline CPU analysis in 0.15.0 {#perf-0150}
 
 On Windows, Unreal Insights 5.9.0 exported timestamped CPU and frame events from UE 5.8.4 and 5.9.0 traces. [`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) reproduced independently calculated timings. It rejected a comparison with mismatched cache conditions.

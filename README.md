@@ -44,7 +44,9 @@ ueagent --version
 
 ### 1. 运行第一次原生自动化测试（无需 MCP）
 
-原生测试可能触发编译。先查[构建资源检查](docs/Guides/HYGIENE.md#build-resources)。编译时可以用 `--memory-floor-mib N` 指定整机可用内存下限。默认保留原有压力监测，不设置额外下限。加上 `--retry-on-pressure` 后，DevKit 可在确认受管进程退出、资源恢复并重新检查计划后重试一次。
+原生测试可能触发编译。默认由 UnrealBuildTool（UBT）决定并发数，操作系统管理内存。DevKit 调用工具、组织测试、核验产物并记录诊断数据。内存不足或采样失败只会留下记录或提醒。普通编译或链接失败后，修复错误即可重新构建。
+
+直接编译时，`--memory-warning-mib N` 可增加一次内存提醒，`--max-actions N` 可指定并发上限。两者默认都不启用。详见[构建选项和异常恢复](docs/Guides/HYGIENE.md#build-resources)。
 
 保存并关闭目标编辑器（macOS 关闭所有 Unreal Editor），将 `MyGame.uproject` 换成你的 UE 5.8 或 5.9 工程路径。如果工程尚未编写自定义测试，可直接运行引擎自带的 `System.Core.Serialization.CbField.None`：
 

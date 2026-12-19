@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.16.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.15.0...v0.16.0) (2026-12-19)
+
+### Build scheduling and memory
+
+* UBT schedules normal builds. Low available RAM, high commit, OS memory pressure and missing memory samples never make DevKit reject, throttle, stop, lock or retry a build. Legacy `pressureAction: stop` settings now produce warnings only.
+* `--memory-warning-mib N` adds an optional warning for one direct build. The default is off. `--no-uba-detour` disables file detours for one Windows UE 5.9 build. [Build options and recovery](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources)
+* DevKit retains recovery checks for a reported freeze or a lost job. It preserves build failures and exit codes.
+* The build supervisor checks explicit action limits after UBT exits. A broken probe, a failed telemetry write or a closed warning stream cannot cancel the process. Independent projects can share a volume. Writes to the same project or output directory remain mutually exclusive.
+* The pre-release flag `--memory-floor-mib` now sets a warning only. DevKit accepts `--retry-on-pressure` for compatibility and never performs the retry.
+
+**Windows validation.** An earlier candidate interrupted a build at 1.46 GiB available on a 16 GiB machine. We removed that policy. The final Windows UE 5.9 check emitted a warning and completed an up-to-date Editor target with no compile actions. Real subprocess tests replayed low-memory readings and preserved exit codes 0 and 7. We did not force a freeze or validate a full package.
+
+**macOS validation.** CI only. We did not run Unreal Engine on Mac for this release.
+
+**Rollback.** Reinstall `ueagentdevkit==0.15.0` with the same extras and omit the new options. That version uses the old pressure policy.
+
+### Documentation
+
+* refresh download page (v0.15.0) ([3dd0e46](https://github.com/redtidev1918/UEAgentDevKit/commit/3dd0e46981f69dbaab760a78a90d654acafa0ed7))
+* scope native UE release checks to affected platforms and workflows ([cbc3ee8](https://github.com/redtidev1918/UEAgentDevKit/commit/cbc3ee8654fb52f169b8cac5397fa75f04c3d4d5))
+* use Windows for shared UE release checks and follow up on Mac when available ([91289e0](https://github.com/redtidev1918/UEAgentDevKit/commit/91289e0df106ec56301ecb0876a85e95a2769af9))
+
 ## [0.15.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.2...v0.15.0) (2026-12-19)
 
 * `ueagent perf analyze` measures an event, its enclosing CPU frame and overlapping waits from Unreal Insights timing exports. `ueagent perf compare` checks supplied conditions and compares sample medians. [Examples and limits](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html#performance-comparison).

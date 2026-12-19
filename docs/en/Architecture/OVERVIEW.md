@@ -27,7 +27,9 @@ flowchart TD
 
 ## Ownership and interfaces
 
-[Build resource planning](../Guides/HYGIENE.md#build-resources) reuses engine discovery, storage settings, volume locks and run evidence. In `Tools/Hygiene`, `host.py` samples the host, `build_policy.py` chooses the plan, `jobs.py` coordinates workspaces through per-user SQLite transactions and `build_watch.py` checks executor output and sustained pressure. Coordination complements volume locks while allowing a workflow's internal parallelism. Agents remain responsible for native commands they start independently.
+[Build planning and diagnostics](../Guides/HYGIENE.md#build-resources) rely on UE’s build tools. The OS manages memory. UBT schedules compiler actions by default. In `Tools/Hygiene`, `build_policy.py` prepares the plan and `jobs.py` uses local SQLite transactions to coordinate writers. Writers cannot share a build directory. Independent projects can share a disk.
+
+`host.py` reads host metrics. `build_watch.py` records samples and checks any requested action limit after compilation. Failed probes leave gaps in diagnostics. Missing evidence of a requested limit fails verification. Developers can build again immediately. Disk budgets, test completeness and artifact identity have separate checks.
 
 | Component | Input → output | Owning source |
 | --- | --- | --- |

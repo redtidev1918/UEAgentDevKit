@@ -44,7 +44,9 @@ Alternatively, use `python -m pip install ueagentdevkit` in a Python virtual env
 
 ### 1. Run your first native automation test (no MCP required)
 
-Native tests can trigger compilation. Review the [build resource checks](docs/en/Guides/HYGIENE.md#build-resources) before starting on Windows or macOS. Use `--memory-floor-mib N` to set a host RAM floor during compilation. The default keeps existing pressure checks without an extra floor. Opt in with `--retry-on-pressure` for one retry after DevKit confirms a pressure stop, verifies resource recovery and checks a new plan.
+Native tests can trigger compilation. UnrealBuildTool (UBT) schedules actions by default. The operating system manages memory. DevKit invokes tools, coordinates tests, verifies artifacts and records diagnostics. Low memory or a failed sample produces at most a warning. After a compiler or linker error, fix the problem and build again.
+
+For a direct build, `--memory-warning-mib N` adds a memory warning and `--max-actions N` requests an action limit. Both options default to off. See [build options and incident recovery](docs/en/Guides/HYGIENE.md#build-resources).
 
 Save and close the target editor (on macOS, close all Unreal Editor instances) and replace `MyGame.uproject` with your UE 5.8 or 5.9 project. If your project has no custom tests yet, run the built-in `System.Core.Serialization.CbField.None` test:
 

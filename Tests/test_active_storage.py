@@ -167,12 +167,17 @@ def test_bounded_verbose_logs(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(sys.platform not in {"win32", "darwin"}, reason="Native volume locking")
-def test_volume_competition_and_release(tmp_path, monkeypatch):
+def test_directory_competition_and_release(tmp_path, monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     project = tmp_path / "Example.uproject"
     a, b = (storage.VolumeBudget(project, tmp_path) for _ in range(2))
     a.acquire()
     try:
+        independent = tmp_path / "Other"
+        independent.mkdir()
+        c = storage.VolumeBudget(independent / "Other.uproject", independent)
+        c.acquire()
+        c.close()
         with pytest.raises(ValueError, match="reserve output"):
             b.acquire()
     finally:
