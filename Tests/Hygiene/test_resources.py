@@ -44,17 +44,19 @@ def decide(data, targets=GAME, kind="build", **kw):
     return policy.decide(dict(storage.DEFAULTS, **kw), data, targets, kind)
 
 
-def test_cold_dual_target_stops_before_uat():
+@pytest.mark.parametrize("kind", ["automation", "plugin", "package", "uap", "build"])
+def test_cold_build_does_not_compete_with_ubt(kind):
     data = machine(16, True)
-    for kind in ("build", "package"):
-        plan = decide(data, BOTH, kind, maxParallelActions=8, buildPolicy="performance")
-        assert plan["policy"] == "conservative" and not plan["allowed"]
-        assert plan["serial_targets"] and plan["max_actions"] == 1
-        assert "external storage" in plan["risks"]
-    single = decide(data)
-    assert single["allowed"] and single["max_actions"] == 1
-    assert not decide(data, resourceMonitor="off")["allowed"]
-
+    data.update(available=int(.8 * GIB), commit=99, commit_limit=100,
+                processes=[dict(name="cl"), dict(name="flutter"), dict(name="link")])
+    targets = BOTH if kind == "package" else GAME
+    plan = decide(data, targets, kind, resourceMonitor="off")
+    assert plan["allowed"] and plan["policy"] == "balanced"
+    assert not plan["serial_targets"] and plan["max_actions"] is None
+    assert {"external storage", "other compiler activity"} <= set(plan["risks"])
+    if kind == "build":
+        assert decide(data, maxParallelActions=2)["max_actions"] == 2
+        assert decide(data, buildPolicy="conservative")["allowed"]
 
 def test_warm_host_and_internal_storage():
     for ram in (16, 64):
@@ -76,11 +78,11 @@ def test_bounded_pch_candidate(tmp_path, monkeypatch):
 
 
 def test_unknown_critical_inputs_block():
-    for key in ("physical", "available", "processes", "version"):
-        data = dict(machine(), **{key: UNKNOWN})
-        assert not decide(data)["allowed"]
+    assert not decide(dict(machine(), version=UNKNOWN))["allowed"]
     assert not decide({"error": "probe timeout"})["allowed"]
-    assert not decide(dict(machine(), pressure="critical"))["allowed"]
+    for key in ("processes", "physical", "available"):
+        assert decide(dict(machine(), **{key: UNKNOWN}))["allowed"]
+    assert decide(dict(machine(), pressure="critical"))["allowed"]
 
 
 @pytest.mark.parametrize("system", ["win32", "darwin"])
@@ -179,40 +181,31 @@ def test_unverified_or_wrong_limit_fails(tmp_path, text):
     log = tmp_path / "log"
     log.write_text(text)
     with pytest.raises(jobs.Unsafe):
-        watch.Evidence().read(log, 1, True)
+        watch.Evidence().read(log, 1)
 
 
 def test_split_log_and_noop(tmp_path):
     log = tmp_path / "log"
     log.write_bytes(LOG[:20].encode())
     ev = watch.Evidence()
-    assert ev.read(log, 1) == "pending"
+    with pytest.raises(jobs.Unsafe):
+        ev.read(log, 1)
     log.write_bytes(LOG.encode())
-    assert ev.read(log, 1, True) == "confirmed"
+    assert ev.read(log, 1) == "confirmed"
     assert ev.last_action == 1 and ev.total == 42
     log.write_text("Target is up to date\n")
-    assert watch.Evidence().read(log, 1, True) == "no actions"
+    assert watch.Evidence().read(log, 1) == "no actions"
 
 
-def test_pressure_requires_duration_and_multiple_observations(tmp_path):
-    with pytest.raises(jobs.Unsafe):
-        with jobs.Job("build") as job:
-            watcher = watch.Watch(job, decide(machine(16)), tmp_path)
-            for t, mib in [(0, 500), (5, 2048), (10, 500), (15, 500)]:
-                watcher.observe(dict(available=mib * 1024**2), t)
-            watcher.observe(dict(available=300 * 1024**2), 20)
-    assert jobs.status()["active"][0]["hold"]
-
-
-def test_probe_failure_during_conservative_run(tmp_path, monkeypatch):
-    path = tmp_path / "log"
-    path.write_text(LOG)
-    monkeypatch.setattr(host, "sample", lambda: 1 / 0)
-    with pytest.raises(jobs.Unsafe, match="Monitoring"):
-        with jobs.Job("build") as job:
-            watch.Watch(job, decide(machine(16)), path).tick()
-    assert jobs.status()["active"]
-
+def test_repeated_pressure_is_recorded_without_intervention(tmp_path, monkeypatch):
+    path = tmp_path / "samples"
+    summary = {}
+    for mib in [8000, 1499, 820, 300, 2048, 200]:
+        monkeypatch.setattr(host, "sample", lambda: dict(available=mib * 1024**2, pressure="critical"))
+        watch.sample(path, summary, 0, None)
+    assert summary == {"minimum_available": 200 * 1024**2}
+    assert len(path.read_text().splitlines()) == 6
+    assert not jobs.status()["approval_required"]
 
 @pytest.mark.parametrize("command", ["plan", "build", "run", "package"])
 def test_read_only_preview(command, tmp_path, monkeypatch, capsys):
@@ -226,9 +219,9 @@ def test_read_only_preview(command, tmp_path, monkeypatch, capsys):
         args = ["resources", command, str(project), "--target", "Demo", "--dry-run"]
     monkeypatch.setattr(sys, "argv", ["ueagent", *args])
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **kw: pytest.fail("unexpected process"))
-    assert ueagent.main() == int(command == "package")
+    assert ueagent.main() == 0
     result = json.loads(capsys.readouterr().out)
-    assert result["max_actions"] == 1
+    assert result["max_actions"] is None
     assert not jobs.root().exists()
 
 
@@ -262,7 +255,8 @@ def test_simulated_run_build_and_editor(tmp_path, monkeypatch, capsys):
         return SimpleNamespace(pid=77, poll=lambda: 0, wait=lambda *a: 0)
 
     monkeypatch.setattr(subprocess, "Popen", fake)
-    monkeypatch.setattr(sys, "argv", ["ueagent", "run", "--native", "--project", str(project), "--test", "Demo.Test"])
+    monkeypatch.setattr(sys, "argv", ["ueagent", "run", "--native", "--project", str(project),
+                                     "--test", "Demo.Test", "--max-actions", "1"])
     assert ueagent.main() == 0
     assert "-MaxParallelActions=1" in commands[0]
     assert jobs.status()["latest"][0]["verification"] == "confirmed"
@@ -293,38 +287,28 @@ def test_reported_freeze_holds_across_commands(capsys):
             pytest.fail()
     assert resources.main(["acknowledge", row["id"], "--approved"]) == 0
     status = jobs.status()
-    assert not status["active"] and status["recovery_pending"]
-    assert policy.decide(storage.DEFAULTS, machine(warm=True), GAME, "build", history=status)["max_actions"] == 1
+    assert not status["active"] and not status["recovery_pending"]
+    assert policy.decide(storage.DEFAULTS, machine(warm=True), GAME, "build", history=status)["max_actions"] is None
 
 
-def test_monitor_warn_only_and_bounded_segments(tmp_path, monkeypatch):
-    path = tmp_path / "log"
-    path.write_text(LOG)
-    plan = decide(machine(warm=True), pressureAction="warn")
-    with jobs.Job("build") as job:
-        monitor = watch.Watch(job, plan, path)
-        monitor.path.write_bytes(b"x" * 524288)
-        for t in (0, 5, 10):
-            monitor.observe({"available": 100, "processes": [{"name": "private"}]}, t)
-        assert job.row["warning"] == "sustained pressure"
-        assert monitor.path.with_suffix(".previous.jsonl").is_file()
-        assert "private" not in monitor.path.read_text()
-        monkeypatch.setattr(host, "sample", lambda: 1 / 0)
-        monitor.tick()
-        assert job.row["monitor_error"] == "ZeroDivisionError"
+def test_bounded_observations(tmp_path, monkeypatch):
+    path = tmp_path / "resource.jsonl"
+    path.write_bytes(b"x" * 524288)
+    monkeypatch.setattr(host, "sample", lambda: dict(available=1, processes=[{"name": "private"}]))
+    watch.sample(path, {}, 0, None)
+    assert path.with_suffix(".previous.jsonl").is_file()
+    assert "private" not in path.read_text()
 
 
-def test_cap_violation_cancels_only_owned_child(tmp_path, monkeypatch):
+def test_cap_verification_after_exit_cannot_cancel_or_lock(tmp_path, monkeypatch):
     path = tmp_path / "build.log"
     path.write_text(LOG.replace("1 actions", "6 actions"))
-    owned = SimpleNamespace(pid=70, wait=lambda timeout: 0)
-    stopped = []
-    monkeypatch.setattr(watch, "stop_owned", stopped.append)
+    owned = SimpleNamespace(pid=70, wait=lambda timeout: 0, poll=lambda: 0)
+    monkeypatch.setattr(watch, "stop_owned", lambda *_: pytest.fail("unexpected cancellation"))
     with pytest.raises(jobs.Unsafe):
         with jobs.Job("build") as job:
-            watch.supervise(job, decide(machine(16)), path, owned, None, 30)
-    assert stopped == [owned] and jobs.status()["active"][0]["hold"]
-
+            watch.supervise(job, decide(machine(16), buildPolicy="conservative"), path, owned, None, 30)
+    assert not jobs.status()["active"] and job.row["verification"] == "unverified"
 
 def test_timeout_degrades_without_starting_ue(tmp_path, monkeypatch):
     def timeout(*a, **kw):
@@ -333,13 +317,22 @@ def test_timeout_degrades_without_starting_ue(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "check_output", timeout)
     result = REAL_PROBE(tmp_path / "Sample.uproject", None, tmp_path, GAME)
     assert result["probe"] == UNKNOWN and not decide(result)["allowed"]
+    folder = tmp_path / "Engine/Build"
+    folder.mkdir(parents=True)
+    (folder / "Build.version").write_text('{"MajorVersion":5,"MinorVersion":9,"PatchVersion":0}')
+    monkeypatch.setattr(host.shutil, "disk_usage", lambda _: SimpleNamespace(free=100 * GIB))
+    result = REAL_PROBE(tmp_path / "Sample.uproject", tmp_path, tmp_path, GAME)
+    assert result["probe"] == UNKNOWN and result["version"] == "5.9.0"
+    assert decide(result)["allowed"] and decide(result)["max_actions"] is None
+    result["volumes"]["temp"]["free"] = 0
+    assert not decide(result)["allowed"]
 
 
-def test_low_resource_package_execution_refused_before_stage(tmp_path, monkeypatch):
+def test_explicit_unforwardable_package_cap_refused_before_stage(tmp_path, monkeypatch):
     from Tools.Hygiene import packages
     project = tmp_path / "Demo.uproject"
     project.write_text("{}")
-    args = Namespace(project=project, engine=None)
+    args = Namespace(project=project, engine=None, max_actions=2)
     monkeypatch.setattr(packages, "_build", lambda *a: pytest.fail("UAT must not run"))
     with pytest.raises(ValueError, match="UAT cannot guarantee"):
         packages.build(project, tmp_path, args, {})

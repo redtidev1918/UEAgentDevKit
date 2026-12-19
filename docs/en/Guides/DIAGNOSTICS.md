@@ -2,7 +2,7 @@
 
 On macOS, use `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` to list the exact live Provider schema. Apple Silicon UE 5.8.4 returned 31 Monolith tools after the CLI checked the project, PID and listener. The optional Inspector package may report a Node version advisory.
 
-On Windows and macOS, use the [build resource checks](HYGIENE.md#build-resources) to choose an existing trace, runnable package or required target. After a build interruption or system freeze, follow the read-only investigation there before considering any reproduction below.
+On Windows and macOS, use the [build resource checks](HYGIENE.md#build-resources) to choose an existing trace, runnable package or required target. For a reported freeze, lost supervision or an unconfirmed exit, follow the read-only investigation there before considering any reproduction below.
 
 ## Choose a diagnostic by the question
 

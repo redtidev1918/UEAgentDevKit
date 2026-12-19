@@ -2,66 +2,75 @@
 
 ## 构建资源与异常恢复 {#build-resources}
 
-0.14.0 增加 Windows 和 macOS 共用的构建计划与中断记录。先确认问题需要哪份证据，再决定是否编译。以下命令只读，不启动 UE。
+从 0.16.0 起，操作系统管理内存，UnrealBuildTool（UBT）决定编译并发数。DevKit 调用构建工具、组织后续步骤、核验产物并记录诊断数据。常规构建无需配置资源策略。
+
+直接编译一个目标时，使用 `ueagent resources build MyGame.uproject --target MyGame`。`run --native` 会先调用 UBT 检查增量构建。以下命令只读，不启动 UE。
 
 ```sh
-ueagent resources status
-ueagent resources plan MyGame.uproject --target MyGame --fresh --peak-gib 8
+ueagent resources plan MyGame.uproject --target MyGame
 ueagent run --native --project MyGame.uproject --test MyGame.Smoke --dry-run
 ueagent hygiene package-build MyGame.uproject --dry-run
+ueagent resources status
 ueagent resources history
 ```
 
-### 编译时怎样保护可用内存
+### 如何看待资源告警
 
-`resources plan` 可以预览下列选项。`resources build` 和 `run --native` 在直接调用 UnrealBuildTool（UBT）编译单个目标时使用这些选项。它们不覆盖后续的编辑器、游戏、Cook 或组合打包。先用已安装命令的 `--help` 核对选项。
+一台 16 GB 的电脑还剩 1.46 GiB 可用内存时，默认计划只记录读数。这个数值无法说明机器是否卡死。CPU 负载、内存压力、提交内存占用、其他程序的内存占用和缺失的采样都不会使 DevKit 拒绝启动、减少并发、结束进程、加锁、重试或要求审批。冷构建、外接盘和过去的失败也不会自动启用保守模式。
+
+直接编译时，`resourceMonitor` 默认使用 `standard`，约每 5 秒采样一次。`minimal` 间隔约 15 秒。`off` 关闭周期采样。读数来自 psutil 和系统接口。采样异常时，`monitor_error` 记录缺口，构建继续。不要另写脚本按内存读数停止任务，也不要回收其他应用的内存、关闭浏览器或调整系统分页文件。
+
+下列选项只影响 `resources build` 和 `run --native` 直接编译单个目标的阶段。`resources plan` 可预览选项。后续编辑器、游戏、Cook 和组合打包各自执行。
 
 | 选项 | 作用 |
 | --- | --- |
-| `--memory-floor-mib N` | 按本机和任务选择整机可用物理内存下限，单位为 MiB。省略或填 `0` 时，DevKit 只使用原有压力检查。正整数会增加约每 200 毫秒一次的检查。规划和编译前都要能读到高于下限的余量。编译中触及下限就停止，即使常规压力策略为 `warn`。采样间隔内可用内存仍可能继续下降。 |
-| `--retry-on-pressure` | 仅对本次调用启用一次有条件的重试，默认关闭。它和正数内存下限都要求开启监测。 |
-| `--no-uba-detour` | 仅限 Windows UE 5.9。DevKit 把 `-UBANoDetour` 传给 UBT，单独关闭这次编译的文件拦截。工具保留本地 UBA 执行器和并发检查，用户和引擎的配置文件保持原样。 |
+| `--memory-warning-mib N` | 可用内存达到或低于指定的 MiB 数时，工具最多提醒一次。省略或填 `0` 关闭额外提醒。计划用 `memory_warning_bytes` 记录字节数。`--monitor off` 时仅在规划阶段检查读数。 |
+| `--max-actions N` | 在 UE 5.8 和 5.9 中传入 `-MaxParallelActions=N`。例如 `--max-actions 2` 请求最多两个并行动作。 |
+| `--build-policy conservative` | 显式选择一次一个目标、最多一个编译动作。 |
+| `--no-uba-detour` | 仅限 Windows UE 5.9。向 UBT 传入 `-UBANoDetour`，仅关闭本次编译的文件拦截，保留本地 UBA 执行器。 |
 
-例如，一台机器需要为其他应用保留 2 GiB 时，可以先预览 `ueagent resources plan MyGame.uproject --target MyGame --memory-floor-mib 2048 --retry-on-pressure`。确认计划允许后，把 `plan` 换成 `build`。计划中的 `memory_floor_bytes` 按字节记录下限，`retry_on_pressure` 和 `no_uba_detour` 记录本次选择。
-
-### 停机后是否需要人工恢复
-
-DevKit 复用 UBT 的参数控制编译，使用 psutil 读取内存和进程身份，再通过操作系统停止本次构建的进程树。外部脚本直接结束 `ueagent` 会让监督进程失去记录退出结果的机会。
-
-- **已确认的资源停机。** DevKit 在压力触发后确认受管构建进程树已退出，才记录 `pressure_stopped`。这次停机不要求人工解锁。没有成功的后续记录时，该次构建没有通过。保留日志，检查 `resources status` 中是否另有活动任务或暂停记录。
-- **允许重试的条件。** 开启重试后，DevKit 最多等待 120 秒。整机可用内存要恢复到首次规划时的水平并高于所设下限。监控需要连续 10 秒确认余量达标、没有压力信号和其他编译活动。其他受管任务或暂停记录会直接阻止重试。DevKit 随后按保守策略重新规划，每次只执行一个动作。新尝试单独保存证据，并用 `retry_of` 关联上一次任务。等待超时、计划拒绝或再次停机都会结束本次调用。
-- **严格验收。** 带 `--expect-tests` 的冷构建中途停止后，DevKit 不会自动重试。保留中断目录。需要重新建立来源记录时，在另一个干净副本中完成构建和[严格核对](../Agent/VERIFICATION.md#strict-automation)。残留的增量产物无法补证首次编译前的输入。
-- **需要人工恢复。** `approval_required` 表示有待人工处理的暂停记录。`conservative_next` 表示下一次构建需要保守规划。`recovery_pending` 记录此前的异常中断，完成确认后仍可能为真。整机冻结、失去监督进程、无法确认子进程退出或并发证据异常时，按下节排查。任何重试都不能解除已有暂停。
+旧配置 `pressureAction=stop` 按 `warn` 读取，工具保留原文件。试用版脚本中的 `--memory-floor-mib` 现在只设置提醒值。请改用 `--memory-warning-mib`。`--retry-on-pressure` 仅为兼容旧脚本而保留，可以删除。它不会重试任务。
 
 ### 上一轮没有正常结束
 
-先看 `active`、`latest`、`consecutive_failures` 和最后阶段。已经启动的构建缺少结束记录，或用户报告整机冻结时，禁止自动重试。重启或磁盘空间充足都不能解除暂停。
+`ueagent resources status` 列出活动任务、最近结果和 `approval_required`。失败次数只供排查。只有待处理的事故才需要确认。
+
+| 现象 | 下一步 |
+| --- | --- |
+| C++、UHT 或链接报错，UBT 正常返回非零值 | 查看退出码和日志，修复后直接重编。 |
+| 用户取消或任务超时，已确认任务退出 | 保留取消记录。可以直接启动下一项任务。 |
+| 并发上限、用例完整性或产物身份核验失败 | 保留失败结果，不宣称验收通过。开发者仍可修改和构建。 |
+| 同一工程或输出目录仍有写入者 | 等待写入结束。运行中的任务无需解锁。不同工程可共用磁盘。 |
+| 用户报告整机冻结，或监督进程失联、系统异常重启导致完成记录缺失，或任务退出无法确认 | 保留日志和中间文件，按下列步骤排查事故。 |
 
 1. 只读核对 UBT、UAT、UBA 和编译器进程的 PID、启动时间与工程归属。对照 `commands.jsonl`、`build.log`、UBT/UAT 日志、退出记录和同一时段系统事件。Windows 查存储、资源耗尽、WHEA 与异常关机，macOS 查系统日志及内存压力。最后一行日志无法精确定位冻结时刻。
-2. 同一用户的不同工作区通过 SQLite 事务登记任务。进程退出、PID 复用或开机时间变化会触发中断复核。子进程仍在时不能解除；无法确认身份时按未知处理。编译器正常报错记为失败，主动取消或超时单列。启动前仅因另一受管任务持有卷锁而失败，且无其他异常时，才允许等待释放后重试。无法确认是否启动时先查日志。
-3. 若用户报告的冻结发生在未登记的原生构建中，用 `ueagent resources hold` 记录暂停。它写入一条记录，不会杀进程。报告证据、未知项及下次只改变的一个变量，例如目标和初始缓存相同时只改并发。用户明确同意恢复并确认无残留写入后，用 `ueagent resources acknowledge ID --approved` 复核指定记录。此操作不会重跑命令。下次重新规划，先验证一个目标。CI 遇到拦截返回非零，不弹窗，不自动确认。
-4. 保留失败日志、缓存与中间文件。不要自动结束用户进程、改全局 UBT 配置、关 UBA、改分页文件、驱动或 BIOS。多个普通失败需要看编译错误，不能据此断言系统故障。
+2. 用户报告整机冻结且工具尚无记录时，`ueagent resources hold` 可登记事故。命令不会结束进程。旧版仅因最后一次内存采样而暂停的构建，若已有明确退出码且监督进程和子进程均确认退出，工具将其作为历史失败处理，保留原记录。仅凭 PID 消失或内存读数无法解除状态不明的事故。
+3. 对仍需处理的事故，确认没有残留写入并取得用户同意后，运行 `ueagent resources acknowledge ID --approved`。命令只处理指定记录，不重跑任务，不强制下次串行，也无需对同一记录反复确认。CI 遇到未解决的冲突或事故时返回非零值。
 
 ### 选择工作区和负载
 
 - 学习 Insights 优先读已有 Trace。试现有功能优先核对可运行包，随后考虑同版本已验证的独立工作区和受控增量编译。最后才考虑创建隔离副本。`resources plan` 可用 `--purpose learn --evidence sample.utrace` 标出候选。自行核对来源、提交、未提交改动、引擎、插件、配置和内容。候选存在不代表匹配。旧包不能验证新源码，严格 A/B 要对齐输入、起始缓存与采样区间。
 - 隔离前保护原工程与未提交修改。保留实验宿主的输入清单、引擎 Build ID 和构建日志。不要跨引擎搬用 Binaries、硬链接共享可写目录或盲目复制 Intermediate。只在目标目录有限查找预编译头（PCH）和 Makefile。未看到 PCH 按冷构建估算，复用交给 UBT。`--fresh` 声明新副本，计划中的 `--rebuild` 仅模拟重建，不清缓存。
-- 核对 JSON 中的引擎、目标、可用物理内存、进程及各卷剩余空间。探针有 8 秒总时限，取不到的指标标为 `unknown`。缺少关键内存、进程、引擎或卷空间证据会拦截。默认编译峰值估算为 2 GiB，按实情提高 `--peak-gib`。大任务另按每个实际输出卷合计峰值，向上取整后运行 `ueagent hygiene preflight <已有目录> --peak-gib <增量>`。它只判断该卷扣除增量后的空间是否达到硬余量。低于建议值与硬余量的较大值时 `below_target=true`。目录下恰有一个工程描述文件才加载工程预算。空间通过不能证明内存、并发或磁盘负载安全。
+- 核对 JSON 中的引擎、目标、可用物理内存、进程及各卷剩余空间。诊断探针在 8 秒内没有返回时，工具单独核对引擎版本与磁盘空间。缺少进程清单只记为诊断缺口。无法核实引擎版本或必要卷空间时，构建计划会拒绝启动。编译时默认预估磁盘增量为 2 GiB，按实情提高 `--peak-gib`。大任务另按每个实际输出卷合计峰值，向上取整后运行 `ueagent hygiene preflight <已有目录> --peak-gib <增量>`。它只判断该卷扣除增量后的空间是否达到硬余量。低于建议值与硬余量的较大值时 `below_target=true`。目录下恰有一个工程描述文件才加载工程预算。空间通过不能证明内存、并发或磁盘负载安全。
 
 ### 执行与观测
 
-确认允许编译后，`ueagent resources build MyGame.uproject --target MyGame --build-policy conservative --max-actions 1` 只编一个目标。核对本次实际命令和日志。直接调用 Build.bat、Build.sh、RunUAT、UnrealBuildTool 或生成脚本同样遵守计划与恢复规则。CLI 无法拦截外部命令，不能绕过拒绝结果。
-
-- 从下文存储配置读取 `buildPolicy`、`maxParallelActions`、`serialTargets`、`allowHeavyOverlap`、`resourceMonitor`、`pressureAction`。本次 `--build-policy`、`--max-actions`、`--monitor` 优先。删除覆盖字段恢复默认值。默认 `auto` 结合内存余量、冷启动、存储、目标数、其他编译与中断决定策略。`balanced` 默认交给 UBT，配置中 0 表示不指定上限。`conservative` 每次一个目标、最多一个 Action。`performance` 须显式选择，两项任务均允许重叠才可能并行，仍须遵守卷锁和高风险降级。`serialTargets` 和 `allowHeavyOverlap` 默认均为 false。
-- UE 5.8 和 5.9 的直接构建使用 `-MaxParallelActions=N`。核对 UBT 的 MaxProcessorCount override 和本地 UBA 执行器记录。请求值和日志报告值分开记录，不能推断每一瞬间的并发数。无动作单列。受限构建缺少证据或不符时阻止后续阶段。BuildCookRun 的 `-ubtargs` 无法保证覆盖 Editor 目标，要求串行或限流时拒绝组合打包与 BuildPlugin。不要把 `--editor-arg` 当 UBT 参数，也不要用 `--skip-build` 跳过原生增量检查。常规构建沿用 Unity、PCH 与 UBA 默认设置。本地 UBA 执行器、Detour 文件拦截和完全禁用 UBA 是三个不同概念。在核对过的版本中 `-NoUBA` 仍可能保留本地执行器。
-- 受管 Automation、打包、PIE、Scenario、录制等共用任务记录。外部非构建任务可用 `ueagent resources wrap --kind insights -- <程序> <参数>` 登记，也支持 shader、cook、gauntlet、pie、obs、render。仅运行可信命令，包装入口只协调占用。它不限制 UE 内部线程，也不代替构建计划。
-- 账本与轮转采样默认放在 Windows 的 `%LOCALAPPDATA%/UEAgentDevKit/Resources` 或 Mac 的 `~/Library/Logs/UEAgentDevKit/Resources`。历史展示最近 100 项，未解除记录单独保留。完整资源采样默认每 5 秒一次，`minimal` 每 15 秒，`off` 关闭周期采样，高风险时拒绝关闭。每次两段各约 512 KiB。结合趋势与持续异常，至少三次且跨越 10 秒才按持续压力处理。默认 `stop` 尝试取消本轮受管进程树并暂停后续工作，`warn` 只告警，高风险强制停止策略。操作系统完全冻结后无法保证运行保护代码。
+- `--build-policy`、`--max-actions` 和 `--monitor` 分别覆盖配置里的 `buildPolicy`、`maxParallelActions` 和 `resourceMonitor`。默认 `auto` 使用 `balanced`。配置里 `maxParallelActions=0` 表示把并发交给 UBT。常规构建保留 Unity、PCH 和 Unreal Build Accelerator（UBA）的引擎设置。详见 [UBT 设置](#ubt-settings)。
+- 指定并发上限后，构建结束时再核对 UBT 日志中的 MaxProcessorCount override 和本地 UBA 执行器记录。请求上限、执行器报告值和瞬时进程数是三种不同数据。目标无需重编时单独记录。日志无法证实上限时，核验失败。BuildCookRun 的 `-ubtargs` 无法保证覆盖 Editor 目标，因此组合打包和 BuildPlugin 拒绝无法保证的显式并发上限或串行要求。`--editor-arg` 只传给编辑器。`--skip-build` 仍保留原生增量检查。
+- `serialTargets` 和 `allowHeavyOverlap` 默认均为 `false`。同一工程目录或同一输出目录的写入冲突优先于并行选项。独立工程共用磁盘时不需要额外开启 `performance`。受管 Automation、打包、PIE、Scenario 和录制共用任务记录。工程归属不明的任务默认互斥。可信的外部非编译任务可用 `ueagent resources wrap --kind insights -- <程序> <参数>` 登记。DevKit 无法拦截外部 Build.bat、Build.sh、RunUAT、UnrealBuildTool 或生成脚本。请保留工程身份、写入冲突、磁盘预算和事故检查。
+- 任务记录与采样文件默认位于 Windows 的 `%LOCALAPPDATA%/UEAgentDevKit/Resources` 或 Mac 的 `~/Library/Logs/UEAgentDevKit/Resources`。历史展示最近 100 项。工具单列尚未解除的事故。每项任务最多保留两段轮转样本，每段约 512 KiB。
 
 ### Windows 构建护栏
 
 一次匿名案例中，16 GB Windows 主机的工程、引擎和输出在 USB SSD，分页文件位于机械盘。两次 UE 5.9 双目标构建分别有 183、170 个任务，并发上限为 5、6，均在编译阶段整机冻结。历史成功打包复用了游戏 PCH，也出现过存储队列满。并行生成大型 PCH、文件访问和换页压力是待测假设，无法据此归因于引擎、UBA、分页文件或硬件。
 
-这种环境的保守起点是先单独编 Game，最多一个 Action，重新检查资源后才考虑单编 Editor。再单独决定是否 Cook。打包、录制、Insights 分开，不自动升并发。此例不构成所有 16 GB 机器的永久限制。
+诊断同类现象时，可以显式选择单目标和并发上限，并核对缓存条件。这个案例没有给出通用的内存停止线，也没有改变默认构建策略。
+
+### UE 5.8 和 5.9 的 UBT 设置 {#ubt-settings}
+
+两版源码中的 `MaxParallelActions` 默认值均为 `0`，由 UBT 自行调度。`ParallelExecutor` 使用 XML 配置项 `MemoryPerActionBytes` 估算每个动作的内存预算。目标规则 `MemoryPerActionGB` 默认值为 `0`。这些设置用于计算并发数。DevKit 无需修改 `BuildConfiguration.xml`。参见 Epic [构建配置](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configuration-for-unreal-engine)和[目标规则](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-build-tool-target-reference)。
+
+两版 UBT 源码都包含 `-UBANoDetour`。DevKit 仅在已实测的 Windows UE 5.9 路径开放 `--no-uba-detour`。
 
 ## Git 提交前检查
 

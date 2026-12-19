@@ -5,11 +5,13 @@ description: Plan Windows UE builds, assess cold builds and interrupted runs, an
 
 # Protect project inputs and evidence
 
-Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
+Let UBT schedule compilation and the OS manage memory. Follow the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md` for managed builds, native commands and generated scripts. Preview a target with `ueagent resources plan PROJECT --target TARGET` when needed. Apply only user-requested action limits. Preserve disk, project identity and write-conflict checks. Never bypass a real conflict.
 
-Check `approval_required` for holds and `conservative_next` for replanning. A confirmed `pressure_stopped` needs no acknowledgement. Do not kill the supervisor or wrap it in a retry loop. For a direct build, choose `--memory-floor-mib N` per workload if needed. `--retry-on-pressure` permits one checked retry, except for a cold `--expect-tests` build. To isolate file interception on Windows UE 5.9, use `--no-uba-detour` for one target and verify the executor log. Keep the global UBT configuration unchanged.
+Treat memory readings, other applications’ CPU load and missing samples as diagnostics. Never use them to block, stop, lock, throttle, retry or require approval. Do not reclaim another application's memory or change global UBT or OS settings. A direct build can request `--memory-warning-mib N`. To isolate file interception on Windows UE 5.9, use `--no-uba-detour` for one target and check the executor log.
 
-For a constrained cold build use one target and one action at a time. Check actual executor evidence. A successful disk check alone cannot authorize the workload.
+After compiler errors or confirmed cancellation, build again without unlocking. A failed verification limits acceptance only. For a reported freeze, lost supervision or uncertain process exit, preserve the logs and inspect `ueagent resources status`. Check `approval_required` and confirm that writers have stopped. Obtain explicit approval before acknowledging the specific incident. Do not repeat an approval after acknowledgement.
+
+A cold build keeps the same defaults. When the user requests an action cap, check executor evidence after compilation. Report any missing proof without locking later builds.
 
 Before building, cooking, installing a package or recording, identify the missing evidence that could change the verdict. Reuse the matching candidate whenever possible.
 

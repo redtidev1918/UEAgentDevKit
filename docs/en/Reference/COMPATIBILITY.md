@@ -4,9 +4,11 @@
 
 ## Build resource controls in 0.16.0 {#build-0160}
 
-The [0.16.0 candidate](https://github.com/redtidev1918/UEAgentDevKit/commit/4fe28a60598d918ae5081a271c988eabf0eb6c39) passed `-MaxParallelActions=1` and `-UBANoDetour` to UBT on Windows UE 5.9.0. UBT reported an up-to-date Editor target. The expected test passed under NullRHI. Strict verification traced the loaded modules to the previous clean build. An isolated Windows subprocess test checked managed cancellation. The tests did not induce a system freeze.
+An earlier candidate stopped a build on a 16 GiB machine with 1.46 GiB available. We removed that cancellation path in 0.16.0. UBT handles normal scheduling. DevKit records memory readings and reports warnings. See [build options and recovery](../Guides/HYGIENE.md#build-resources) for legacy settings.
 
-[Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260504), [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260541) and [documentation checks](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260506) passed. The team did not run UE on Mac. The [new options](../Guides/HYGIENE.md#build-resources) apply to direct compilation. Developers can choose an optional memory floor for each machine and workload.
+The Windows UE 5.9.0 checks requested `--memory-warning-mib 20000`. The first run also passed `--max-actions 1` and `--no-uba-detour`. The second run used the revised supervisor and left scheduling to UBT. UBT selected a limit of three parallel actions. In both runs DevKit warned once, UBT found the Editor target up to date, ran zero actions and returned 0. Three module hashes were unchanged. No recovery was pending.
+
+Tests supplied synthetic readings of 1.46 GiB and 340 MiB to the monitor while real subprocesses ran. The supervisor preserved exit codes 0 and 7 without cancellation, retries or recovery holds. We did not induce a system freeze or verify a packaged build. macOS coverage is limited to code CI. We did not run Unreal Engine on Mac.
 
 ## Offline CPU analysis in 0.15.0 {#perf-0150}
 

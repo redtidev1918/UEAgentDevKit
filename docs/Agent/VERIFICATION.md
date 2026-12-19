@@ -1,6 +1,6 @@
 # 工具副作用与验收契约
 
-Windows 和 macOS 验证前先按[构建资源检查](../Guides/HYGIENE.md#build-resources)判断是否需要编译。上轮异常中断或用户报告整机冻结时，先只读排查，等待用户明确同意恢复。DevKit 确认编译进程树因资源压力停止后，会单独记录 `pressure_stopped`。该记录不要求解锁，也不能证明自动化用例运行过。
+Windows 和 macOS 验证前先按[构建资源检查](../Guides/HYGIENE.md#build-resources)判断是否需要编译。CPU 负载和内存压力只供参考。采样失败时如实记录缺口。普通编译失败、已确认退出的取消和产物核验失败均无需解锁。用户报告整机冻结、监督进程失联或任务退出状态不明时，按事故记录复核。
 
 ## 交付证据清单（可选） {#delivery-evidence}
 
@@ -37,7 +37,7 @@ Windows 和 macOS 验证前先按[构建资源检查](../Guides/HYGIENE.md#build
 
 **地图的远端回读。** 按路径、字节数和 SHA-256 比较 `pointers` 与 `main_map_only.readbacks`，主地图字节已核对，差集正好是 `missing_paths` 的 25 项。当时只需查这 25 项，无需重导或重编。若复核的是后续 `completed_review` 已确认的同一次交付，26 项均匹配，无需再拉取。两次记录分开保留。哈希和冷读都不能证明飞行碰撞。若碰撞另列为必过项，先找同一候选、同一路线的碰撞记录，缺失时只补该段验证。
 
-仅当缺项确实需要构建时，按[资源指南](../Guides/HYGIENE.md#build-resources)核对 `ueagent resources status` 和 `ueagent resources plan`。资源计划描述能否安全构建。复用判断不授权开跑，不自动判画面、调度或合并。每轮交付可评审的提交或有证据的阻塞结论，再处理下一个独立问题。
+需要核对构建条件时，按[资源指南](../Guides/HYGIENE.md#build-resources)查看 `ueagent resources status` 和 `ueagent resources plan`。复用判断不授权开跑，不自动判画面、调度或合并。每轮交付可评审的提交或有证据的阻塞结论，再处理下一个独立问题。
 
 ## 双编辑器目标隔离
 
@@ -58,9 +58,9 @@ macOS 可用 `ueagent uap-lab --engine ENGINE --video --standalone-trace` 在 SS
 - 命令行默认输出简洁摘要，详细日志与诊断文件保存在运行目录按需读取（需要完整 JSON 时传 `--verbose`）。
 - 自动化通过、录像生成、进程存活、打包成功各自只说明对应检查通过，真实玩法验收由人工试玩单独判定。
 
-数值和逻辑验证默认用 `ueagent run --native`（NullRHI）在后台运行。Windows 资源允许且实例独立、归属明确时，可与前台 PIE 并行，大编译错开。同一游戏优先复用同版本的现有独立检出，否则串行。macOS 遵循隔离运行的编辑器关闭要求。
+数值和逻辑验证默认用 `ueagent run --native`（NullRHI）在后台运行。Windows 上，实例独立且归属明确时，后台验证可与前台 PIE 并行。同一游戏优先复用同版本的现有独立检出，否则串行。macOS 遵循隔离运行的编辑器关闭要求。
 
-构建前若仅发生卷锁冲突，先核对上述条件，等锁释放后重试并记录结果。其他卷预留错误单独排查。编译中的资源停机遵守[单次重试条件](../Guides/HYGIENE.md#build-resources)。带 `--expect-tests` 的冷构建中途停止后，即使开启 `--retry-on-pressure`，DevKit 也不会自动重试。
+其他任务正在写入同一构建目录时，等待写入结束后再启动构建。独立工程可共用磁盘。磁盘空间不足时单独排查。内存告警不会触发重试，也不改变用例结果和产物来源判定。
 
 ## 验收指定用例与实际加载的模块 {#strict-automation}
 

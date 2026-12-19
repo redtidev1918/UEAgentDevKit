@@ -47,7 +47,7 @@ DEFAULTS = {"reserveGiB": 20, "targetFreeGiB": 50, "recordByDefault": False,
             "keepPlayablePackages": 1, "reuseCompatibleLabs": True, "autoPruneOwnedScratch": True,
             "keepSuccessfulLogs": 2, "packagePeakGiB": 30,
             "buildPolicy": "auto", "maxParallelActions": 0, "resourceMonitor": "standard",
-            "pressureAction": "stop", "allowHeavyOverlap": False, "serialTargets": False}
+            "pressureAction": "warn", "allowHeavyOverlap": False, "serialTargets": False}
 
 
 def policy(project=None):
@@ -65,6 +65,10 @@ def policy(project=None):
                 if key not in DEFAULTS or type(value) is not type(DEFAULTS[key]):
                     raise ValueError(f"Invalid storage setting {key} in {path}")
                 settings[key] = value
+    # Older installations may still request "stop". Keep the file intact and
+    # apply the current advisory-only behavior to the effective settings.
+    if settings["pressureAction"] == "stop":
+        settings["pressureAction"] = "warn"
     for key, env in (("reserveGiB", "UEAGENT_RESERVE_GIB"), ("targetFreeGiB", "UEAGENT_TARGET_GIB")):
         if env in os.environ:
             settings[key] = int(os.environ[env])
@@ -81,6 +85,8 @@ class VolumeBudget:
     """Sample the volumes used by a native build, including the host temp directory."""
 
     def __init__(self, project, run, *extra_volumes):
+        from .jobs import fingerprint
+        self.writers = {fingerprint(path.resolve()) for path in (project.parent, run)}
         self.settings = policy(project)
         self.volumes = {}
         for path in (project.parent, run, Path(tempfile.gettempdir()), *extra_volumes):
@@ -91,12 +97,12 @@ class VolumeBudget:
         self.locks = ExitStack()
 
     def acquire(self):
-        """Serialize managed heavy writers sharing an output or temporary volume."""
+        """Exclude writers to the same project or output directory."""
         directory = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "UEAgentDevKit/locks"
         directory.mkdir(parents=True, exist_ok=True)
         try:
-            for device in sorted(self.volumes):
-                handle = self.locks.enter_context((directory / f"volume-{device}.lock").open("a+b"))
+            for writer in sorted(self.writers):
+                handle = self.locks.enter_context((directory / f"writer-{writer}.lock").open("a+b"))
                 if os.name == "nt":
                     import msvcrt
 
@@ -108,7 +114,7 @@ class VolumeBudget:
                     fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
             self.close()
-            raise ValueError(f"Cannot reserve output volumes: {exc}") from exc
+            raise ValueError(f"Cannot reserve output directories: {exc}") from exc
 
     def close(self):
         self.locks.close()

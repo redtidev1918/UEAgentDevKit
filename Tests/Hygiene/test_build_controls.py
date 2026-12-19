@@ -10,9 +10,9 @@ import ueagent
 from Tools.Hygiene import build_policy as policy, host, jobs, resources, storage
 
 
-FLOOR_MIB = 1875
-FLOOR = FLOOR_MIB * 1024**2
-FLAGS = ["--memory-floor-mib", str(FLOOR_MIB), "--no-uba-detour", "--retry-on-pressure"]
+WARNING_MIB = 1875
+WARNING = WARNING_MIB * 1024**2
+FLAGS = ["--memory-warning-mib", str(WARNING_MIB), "--no-uba-detour"]
 
 
 @pytest.fixture
@@ -48,10 +48,9 @@ def test_direct_controls_flow_to_plan_and_ubt(project, monkeypatch, capsys, op):
     args = (["run", "--native", "--project", str(project), "--test", "Sample.Test", "--target", "SampleEditor"]
             if op == "run" else ["resources", op, str(project), "--target", "Sample"])
     plan = invoke(monkeypatch, capsys, [*args, "--dry-run", "--max-actions", "1", *FLAGS])
-    assert plan["allowed"] and plan["no_uba_detour"] and plan["retry_on_pressure"]
-    assert plan["memory_floor_bytes"] == FLOOR
+    assert plan["allowed"] and plan["no_uba_detour"] and plan["pressure_action"] == "warn"
+    assert plan["memory_warning_bytes"] == WARNING
     monkeypatch.setattr(resources, "sys", SimpleNamespace(platform="win32"))
-    monkeypatch.setattr(policy, "available_bytes", lambda: FLOOR + 1)
     argv = command(project, plan)
     assert argv.count("-UBANoDetour") == 1 and "-MaxParallelActions=1" in argv
     assert set(FLAGS).isdisjoint(argv)
@@ -61,9 +60,8 @@ def test_direct_controls_flow_to_plan_and_ubt(project, monkeypatch, capsys, op):
 def test_controls_are_default_off_and_zero_is_explicitly_disabled(project, monkeypatch, capsys):
     args = ["resources", "plan", str(project), "--target", "Sample", "--monitor", "off"]
     plan = invoke(monkeypatch, capsys, args)
-    assert plan == invoke(monkeypatch, capsys, [*args, "--memory-floor-mib", "0"])
-    assert not plan["no_uba_detour"] and not plan["retry_on_pressure"] and plan["memory_floor_bytes"] == 0
-    monkeypatch.setattr(policy, "available_bytes", lambda: pytest.fail("floor disabled"))
+    assert plan == invoke(monkeypatch, capsys, [*args, "--memory-warning-mib", "0"])
+    assert not plan["no_uba_detour"] and plan["memory_warning_bytes"] == 0
     assert "-UBANoDetour" not in command(project, plan)
 
 
@@ -86,16 +84,59 @@ def test_installed_ubt_receives_only_the_official_switch(project, monkeypatch, c
         command(project, plan)
 
 
-@pytest.mark.parametrize("available", [FLOOR - 1, FLOOR, host.UNKNOWN, None])
-def test_memory_floor_gates_plan_and_rechecks_before_launch(project, monkeypatch, capsys, available):
-    args = ["resources", "plan", str(project), "--target", "Sample", "--memory-floor-mib", str(FLOOR_MIB)]
+@pytest.mark.parametrize("available", [WARNING + 1, WARNING, WARNING - 1, 0, host.UNKNOWN, None])
+def test_warning_never_changes_user_concurrency(project, monkeypatch, capsys, available):
+    host.probe().update(available=available, pressure="critical", commit=99, commit_limit=100)
+    args = ["resources", "plan", str(project), "--target", "Sample", "--max-actions", "6",
+            "--memory-warning-mib", str(WARNING_MIB), "--monitor", "off"]
     plan = invoke(monkeypatch, capsys, args)
-    host.probe()["available"] = available
-    blocked = invoke(monkeypatch, capsys, args, 1)
-    assert any("--memory-floor-mib" in reason for reason in blocked["blocked"])
-    monkeypatch.setattr(host, "psutil", SimpleNamespace(virtual_memory=lambda: SimpleNamespace(available=available)))
-    with pytest.raises(ValueError, match="before launch"):
-        command(project, plan)
+    assert plan["allowed"] and plan["policy"] == "balanced" and plan["max_actions"] == 6
+    assert plan["pressure_action"] == "warn"
+    assert plan["host"]["commit"] == 99 and "memory pressure" in plan["risks"]
+    warned = any("--memory-warning-mib" in risk for risk in plan["risks"])
+    assert warned == (isinstance(available, int) and available <= WARNING)
+    if not isinstance(available, int):
+        assert "host memory unavailable" in plan["risks"]
+    assert "-MaxParallelActions=6" in command(project, plan)
+
+
+@pytest.mark.parametrize("kind", ["package", "plugin"])
+def test_memory_alone_does_not_block_uat(project, kind):
+    targets = {"Sample": "Shipping", "SampleEditor": "Development"}
+    host.probe().update(available=0, physical=host.UNKNOWN, pressure="critical", commit_limit=host.UNKNOWN)
+    plan = policy.decide(dict(storage.DEFAULTS, resourceMonitor="off"), host.probe(), targets, kind)
+    assert plan["allowed"] and plan["risks"] and plan["max_actions"] is None
+    assert plan["policy"] == "balanced" and not plan["serial_targets"]
+
+
+def test_legacy_stop_config_is_advisory_without_rewriting(project, monkeypatch, capsys):
+    assert storage.DEFAULTS["pressureAction"] == "warn"
+    config = project.parent / "Config/UEAgentStorage.json"
+    config.parent.mkdir()
+    original = '{"pressureAction":"stop"}'
+    config.write_text(original)
+    assert storage.policy(project)["pressureAction"] == "warn"
+    host.probe().update(available=1)
+    args = ["resources", "plan", str(project), "--target", "Sample", "--build-policy", "conservative"]
+    plan = invoke(monkeypatch, capsys, args)
+    assert plan["allowed"] and plan["pressure_action"] == "warn" and plan["max_actions"] == 1
+    assert config.read_text() == original
+
+
+def test_no_builtin_ram_threshold(project):
+    machine = host.probe()
+    targets = {"Sample": "Development"}
+    baseline = policy.decide(storage.DEFAULTS, machine, targets, "build")
+    low = policy.decide(storage.DEFAULTS, dict(machine, available=1, physical=1024), targets, "build")
+    assert low["risks"] == baseline["risks"]
+    assert low["allowed"] and low["policy"] == "balanced" and low["max_actions"] is None
+
+
+def test_legacy_pressure_flags_are_only_a_warning(project, monkeypatch, capsys):
+    args = ["resources", "plan", str(project), "--target", "Sample"]
+    legacy = invoke(monkeypatch, capsys, [*args, "--memory-floor-mib", "2048", "--retry-on-pressure"])
+    assert legacy == invoke(monkeypatch, capsys, [*args, "--memory-warning-mib", "2048"])
+    assert legacy["max_actions"] is None and legacy["pressure_action"] == "warn"
 
 
 @pytest.mark.parametrize("platform,version", [("darwin", "5.9.0"), ("win32", "5.8.4"),
@@ -107,16 +148,9 @@ def test_detour_is_limited_to_windows_59(project, monkeypatch, capsys, platform,
     assert any("--no-uba-detour" in reason for reason in plan["blocked"])
 
 
-@pytest.mark.parametrize("extra", [["--memory-floor-mib", "1"], ["--retry-on-pressure"]])
-def test_pressure_controls_require_monitoring(project, monkeypatch, capsys, extra):
-    args = ["resources", "plan", str(project), "--target", "Sample", "--monitor", "off"]
-    plan = invoke(monkeypatch, capsys, [*args, *extra], 1)
-    assert not plan["allowed"] and any("monitoring" in reason for reason in plan["blocked"])
-
-
 def test_invalid_or_unsupported_build_controls(project, monkeypatch, capsys):
     args = ["resources", "plan", str(project), "--target", "Sample"]
-    result = invoke(monkeypatch, capsys, [*args, "--memory-floor-mib", "-1"], 1)
+    result = invoke(monkeypatch, capsys, [*args, "--memory-warning-mib", "-1"], 1)
     assert "nonnegative" in result["error"]
     plan = invoke(monkeypatch, capsys, [*args, "--target", "SampleEditor", *FLAGS], 1)
     assert not plan["allowed"]

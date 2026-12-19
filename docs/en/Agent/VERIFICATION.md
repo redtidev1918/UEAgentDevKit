@@ -1,6 +1,6 @@
 # Tool side effects and verification
 
-Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. After an interrupted build or a reported system freeze, investigate read-only and wait for explicit user approval to resume. DevKit records `pressure_stopped` separately after confirming that the managed build tree exited under pressure. That record requires no acknowledgement and provides no evidence that automation ran.
+Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. Treat CPU load and memory pressure as advisory. Report unavailable samples as gaps. Compiler errors, confirmed cancellations and failed verification require no unlock. Follow incident review for a reported freeze, lost supervision or unconfirmed exit.
 
 ## Optional delivery evidence checklist {#delivery-evidence}
 
@@ -37,7 +37,7 @@ Check artifact identity separately using candidate digests or the `artifact` fie
 
 **Remote map bytes.** Compare `pointers` and `main_map_only.readbacks` by path, byte count and SHA-256. The map matches. At that point, only the 25 objects in `missing_paths` need checking. Skip reimport and recompilation. For the delivery covered by the later `completed_review`, reuse all 26 matches without fetching again. Keep the earlier snapshot intact. Neither hashes nor cold readback prove flight collision behavior. If collision becomes a required check, look for observations from the same candidate and route, then verify only the missing segment.
 
-Only when a gap requires compilation, check `ueagent resources status` and `ueagent resources plan` under the [resource guide](../Guides/HYGIENE.md#build-resources). The plan addresses build safety. Reuse decisions grant no permission to run, schedule, judge visuals or merge. Leave a reviewable commit or an evidenced blocker before continuing with the next independent question.
+To inspect build conditions, check `ueagent resources status` and `ueagent resources plan` under the [resource guide](../Guides/HYGIENE.md#build-resources). Reuse decisions grant no permission to run, schedule, judge visuals or merge. Leave a reviewable commit or an evidenced blocker before continuing with the next independent question.
 
 ## Two-editor target isolation
 
@@ -58,9 +58,9 @@ On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagen
 - Commands print concise summaries by default; read full logs and evidence on disk only when needed (or pass `--verbose`).
 - Passing Automation, generated video, a live process, or a successful package build only proves that check; real gameplay acceptance requires human playtest.
 
-Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements.
+Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE when the instances are independent and ownership is clear. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements.
 
-If volume contention alone blocked startup, confirm the conditions above and retry after the lock clears. Record both outcomes. Investigate other reservation failures separately. For pressure during compilation, follow the [single retry conditions](../Guides/HYGIENE.md#build-resources). DevKit never automatically retries a stopped cold build with `--expect-tests`, even with `--retry-on-pressure`.
+If a writer owns the same build directory, wait for it to finish before launching that build. Independent projects can share a disk. Investigate disk-space failures separately. A memory warning never triggers a retry or changes the test result or artifact identity.
 
 ## Verify required tests and loaded modules {#strict-automation}
 

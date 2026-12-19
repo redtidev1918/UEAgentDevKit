@@ -2,19 +2,19 @@
 
 ## [0.16.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.15.0...v0.16.0) (2026-12-19)
 
-* Direct UBT builds release the job after a pressure stop only when the supervisor confirms that the observed process tree exited. An unexplained interruption or an unverified exit still requires review.
-* Use `--memory-floor-mib N` for an optional RAM floor, `--retry-on-pressure` for one conditional retry and `--no-uba-detour` to disable file detours on Windows UE 5.9 for one invocation. All three options default to off. [Build controls and recovery](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources)
+### Build scheduling and memory
 
-**Windows validation.** UE 5.9 accepted the single-action and detour switches. An incremental native Automation run passed the expected case and verified its modules against an earlier clean build. An isolated Windows subprocess test exercised cancellation. The tests did not induce a system freeze.
+* UBT schedules normal builds. Low available RAM, high commit, OS memory pressure and missing memory samples never make DevKit reject, throttle, stop, lock or retry a build. Legacy `pressureAction: stop` settings now produce warnings only.
+* `--memory-warning-mib N` adds an optional warning for one direct build. The default is off. `--no-uba-detour` disables file detours for one Windows UE 5.9 build. [Build options and recovery](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources)
+* DevKit retains recovery checks for a reported freeze or a lost job. It preserves build failures and exit codes.
+* The build supervisor checks explicit action limits after UBT exits. A broken probe, a failed telemetry write or a closed warning stream cannot cancel the process. Independent projects can share a volume. Writes to the same project or output directory remain mutually exclusive.
+* The pre-release flag `--memory-floor-mib` now sets a warning only. DevKit accepts `--retry-on-pressure` for compatibility and never performs the retry.
 
-**macOS validation.** The macOS CI checks passed. The team did not run Unreal Engine on Mac for this release.
+**Windows validation.** An earlier candidate interrupted a build at 1.46 GiB available on a 16 GiB machine. We removed that policy. The final Windows UE 5.9 check emitted a warning and completed an up-to-date Editor target with no compile actions. Real subprocess tests replayed low-memory readings and preserved exit codes 0 and 7. We did not force a freeze or validate a full package.
 
-**Rollback.** Reinstall `ueagentdevkit==0.15.0` with the same extras and check `ueagent --version`. Omit the three new flags on that version.
+**macOS validation.** CI only. We did not run Unreal Engine on Mac for this release.
 
-### Features
-
-* recover verified build pressure stops without manual unlock ([#80](https://github.com/redtidev1918/UEAgentDevKit/issues/80)) ([56c0861](https://github.com/redtidev1918/UEAgentDevKit/commit/56c0861ba683a68be22e30f0eeca18498388e3ed))
-
+**Rollback.** Reinstall `ueagentdevkit==0.15.0` with the same extras and omit the new options. That version uses the old pressure policy.
 
 ### Documentation
 

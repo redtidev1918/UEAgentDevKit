@@ -121,6 +121,8 @@ def volume(path, inventory):
         mount = mount.parent
     result = dict(volume=str(mount), free=shutil.disk_usage(path).free, bus=UNKNOWN,
                   external=UNKNOWN, medium=UNKNOWN)
+    if inventory is None:
+        return result
     if sys.platform == "win32":
         bus = inventory.get(mount.drive.rstrip(":").upper(), UNKNOWN)
         result["bus"] = bus
@@ -157,7 +159,7 @@ def artifacts(project, target, config):
                 makefile=any((d / "Makefile.bin").is_file() for d in dirs))
 
 
-def inspect_inputs(request):
+def inspect_inputs(request, *, diagnostics=True):
     from Tools.environment import find_engine, read_json
     project = Path(request["project"])
     engine = request["engine"]
@@ -171,16 +173,21 @@ def inspect_inputs(request):
                  cache=os.getenv("UE-LocalDataCachePath", UNKNOWN))
     if sys.platform == "win32" and os.getenv("ProgramData"):
         paths["uba_default"] = str(Path(os.environ["ProgramData"]) / "Epic/UnrealBuildAccelerator")
-    inventory = attempt(devices)
+    inventory = attempt(devices) if diagnostics else None
     volumes = {}
     for key, path in paths.items():
-        volumes[key] = attempt(lambda: volume(path, inventory if isinstance(inventory, dict) else {})) if path != UNKNOWN else UNKNOWN
+        if path != UNKNOWN:
+            volumes[key] = attempt(lambda: volume(path, {} if inventory == UNKNOWN else inventory))
+    if not diagnostics:
+        return dict(version=version, volumes=volumes, probe=UNKNOWN, error="optional host probe unavailable")
+    readings = attempt(sample)
     targets = {t: attempt(lambda: artifacts(project, t, config)) for t, config in request["targets"].items()}
     msvc = os.getenv("VCToolsVersion", "")
     toolchain = "MSVC environment " + msvc if msvc and msvc.replace(".", "").isdigit() else UNKNOWN
     return dict(version=version, toolchain=toolchain, executor=UNKNOWN, unity=UNKNOWN, adaptive_unity=UNKNOWN,
                 estimated_actions=UNKNOWN, volumes=volumes, artifacts=targets,
-                cores=attempt(lambda: psutil.cpu_count(logical=False)), logical=os.cpu_count() or UNKNOWN, **sample())
+                cores=attempt(lambda: psutil.cpu_count(logical=False)), logical=os.cpu_count() or UNKNOWN,
+                **(readings if isinstance(readings, dict) else {}))
 
 
 def probe(project, engine, output_dir, targets):
@@ -193,7 +200,7 @@ def probe(project, engine, output_dir, targets):
             cwd=Path(__file__).resolve().parents[2], timeout=8, stderr=subprocess.DEVNULL,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)))
     except (OSError, ValueError, subprocess.SubprocessError):
-        return {"probe": UNKNOWN, "error": "host probe failed or timed out"}
+        return inspect_inputs(request, diagnostics=False)
 
 
 class WindowsCounters:

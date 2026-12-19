@@ -171,10 +171,10 @@ usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
                       [--build-policy {auto,conservative,balanced,performance}]
                       [--max-actions MAX_ACTIONS]
                       [--monitor {standard,minimal,off}] [--no-uba-detour]
-                      [--memory-floor-mib MIB] [--retry-on-pressure]
-                      [--dry-run] [--test TEST] [--expect-tests JSON]
-                      [--target TARGET] [--native] [--skip-build]
-                      [--editor-arg EDITOR_ARG] [--timeout TIMEOUT]
+                      [--memory-warning-mib MIB] [--dry-run] [--test TEST]
+                      [--expect-tests JSON] [--target TARGET] [--native]
+                      [--skip-build] [--editor-arg EDITOR_ARG]
+                      [--timeout TIMEOUT]
 
 options:
   -h, --help            show this help message and exit
@@ -183,7 +183,7 @@ options:
   --engine ENGINE
   --build-policy {auto,conservative,balanced,performance}
   --max-actions MAX_ACTIONS
-                        Per-invocation upper bound, subject to resource policy
+                        Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
@@ -203,11 +203,9 @@ Single-target UBT controls:
   --native.
 
   --no-uba-detour       Pass -UBANoDetour to this Windows UE 5.9 build only
-  --memory-floor-mib MIB
-                        Stop the build at or below this much available RAM (0
-                        disables the extra check)
-  --retry-on-pressure   Allow one retry after a confirmed pressure stop and
-                        resource recovery
+  --memory-warning-mib MIB
+                        Warn at or below this much available RAM without
+                        stopping compilation (0 disables this warning)
 ```
 
 ### `ueagent resources --help`
@@ -367,7 +365,7 @@ options:
   -h, --help            show this help message and exit
   --build-policy {auto,conservative,balanced,performance}
   --max-actions MAX_ACTIONS
-                        Per-invocation upper bound, subject to resource policy
+                        Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
@@ -608,8 +606,8 @@ usage: ueagent resources plan [-h] [--engine ENGINE] --target TARGET
                               [--build-policy {auto,conservative,balanced,performance}]
                               [--max-actions MAX_ACTIONS]
                               [--monitor {standard,minimal,off}]
-                              [--no-uba-detour] [--memory-floor-mib MIB]
-                              [--retry-on-pressure] [--dry-run]
+                              [--no-uba-detour] [--memory-warning-mib MIB]
+                              [--dry-run]
                               project
 
 positional arguments:
@@ -627,7 +625,7 @@ options:
   --evidence EVIDENCE   Existing trace or executable for review
   --build-policy {auto,conservative,balanced,performance}
   --max-actions MAX_ACTIONS
-                        Per-invocation upper bound, subject to resource policy
+                        Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
@@ -637,11 +635,9 @@ Single-target UBT controls:
   --native.
 
   --no-uba-detour       Pass -UBANoDetour to this Windows UE 5.9 build only
-  --memory-floor-mib MIB
-                        Stop the build at or below this much available RAM (0
-                        disables the extra check)
-  --retry-on-pressure   Allow one retry after a confirmed pressure stop and
-                        resource recovery
+  --memory-warning-mib MIB
+                        Warn at or below this much available RAM without
+                        stopping compilation (0 disables this warning)
 ```
 
 ### `ueagent resources build --help`
@@ -654,8 +650,8 @@ usage: ueagent resources build [-h] [--engine ENGINE] --target TARGET
                                [--build-policy {auto,conservative,balanced,performance}]
                                [--max-actions MAX_ACTIONS]
                                [--monitor {standard,minimal,off}]
-                               [--no-uba-detour] [--memory-floor-mib MIB]
-                               [--retry-on-pressure] [--dry-run]
+                               [--no-uba-detour] [--memory-warning-mib MIB]
+                               [--dry-run]
                                project
 
 positional arguments:
@@ -671,7 +667,7 @@ options:
   --timeout TIMEOUT
   --build-policy {auto,conservative,balanced,performance}
   --max-actions MAX_ACTIONS
-                        Per-invocation upper bound, subject to resource policy
+                        Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
@@ -681,11 +677,9 @@ Single-target UBT controls:
   --native.
 
   --no-uba-detour       Pass -UBANoDetour to this Windows UE 5.9 build only
-  --memory-floor-mib MIB
-                        Stop the build at or below this much available RAM (0
-                        disables the extra check)
-  --retry-on-pressure   Allow one retry after a confirmed pressure stop and
-                        resource recovery
+  --memory-warning-mib MIB
+                        Warn at or below this much available RAM without
+                        stopping compilation (0 disables this warning)
 ```
 
 ### `ueagent resources status --help`
@@ -1106,7 +1100,7 @@ options:
   -h, --help            show this help message and exit
   --build-policy {auto,conservative,balanced,performance}
   --max-actions MAX_ACTIONS
-                        Per-invocation upper bound, subject to resource policy
+                        Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
