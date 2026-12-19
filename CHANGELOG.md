@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.17.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.16.0...v0.17.0) (2026-12-19)
+
+
+### Features
+
+* **automation:** decouple required tests from strict native provenance ([#83](https://github.com/redtidev1918/UEAgentDevKit/issues/83)) ([8706d61](https://github.com/redtidev1918/UEAgentDevKit/commit/8706d613c0ebafadb8559cb343a3e20409e69f07))
+* **automation:** separate required tests from opt-in strict artifact verification ([b3234dc](https://github.com/redtidev1918/UEAgentDevKit/commit/b3234dc0ae060eb933678fc40cf5623aff4001f8))
+* **skills:** install shared agent skills and optional Codex guidance for local development notes ([57e0fef](https://github.com/redtidev1918/UEAgentDevKit/commit/57e0fef1e89d4e2e8c6210bef08bd06dd2464101))
+* **skills:** install shared user skills with optional Codex guidance ([#82](https://github.com/redtidev1918/UEAgentDevKit/issues/82)) ([1797cf9](https://github.com/redtidev1918/UEAgentDevKit/commit/1797cf9fd8956b97686f8b4f253ec34024d99263))
+
+
+### Bug Fixes
+
+* **automation:** retain known conflicts and recognize macOS script launchers ([6fd5cf7](https://github.com/redtidev1918/UEAgentDevKit/commit/6fd5cf772ebd985952872ea41c64a6a40de646b2))
+* **skills:** clean up managed guidance when Codex switches instruction files ([#85](https://github.com/redtidev1918/UEAgentDevKit/issues/85)) ([4041388](https://github.com/redtidev1918/UEAgentDevKit/commit/4041388fadc323469b61465271481e77886f53f3))
+
+
+### Documentation
+
+* refresh download page (v0.16.0) ([077a82a](https://github.com/redtidev1918/UEAgentDevKit/commit/077a82a99e1cde7ac19e386dd3ac3238ee06f1b2))
+
 ## [0.16.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.15.0...v0.16.0) (2026-12-19)
 
 ### Build scheduling and memory
