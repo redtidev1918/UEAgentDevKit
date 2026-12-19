@@ -33,19 +33,21 @@ Use small synthetic fixtures to test waits across boundaries, missing events, du
 
 ## Before release
 
-Compare the candidate with the previous stable release. Select checks by affected behavior and combine all applicable rows. Changes that leave UE behavior on Mac untouched require neither a UE project build nor Editor Automation on Apple Silicon. They need no per-release waiver.
+**Use Windows as the primary UE test platform for shared workflows.** Exercise the affected operations on Windows and repeat them on a Mac when available. Missing Mac runtime evidence for these changes does not block development, merging or release. No per-release waiver is needed.
+
+Compare the candidate with the previous stable release. Select checks by affected behavior and combine all applicable rows. Mac-specific features and new Mac compatibility claims still need their own checks as described below.
 
 | Change | What to verify | Where to run it |
 | --- | --- | --- |
 | Documentation or translation only | Review both languages, links, site build and the CI jobs that ran | No UE session required |
 | Offline tools, CLI help or version output | Check results and exit codes with representative inputs and failure cases. For example, verify that `perf compare` rejects CSV samples with incompatible conditions | No UE session required |
 | Platform-specific behavior | Exercise the changed path. Check Windows recordings after a Windows window capture change, or the audio track on Mac after a Mac audio capture change | Test only the affected feature on its platform. Capture checks need no unrelated UE rebuild |
-| Shared UE execution paths | Exercise real builds and resource planning for scheduling changes. Check the relevant runtime results and failure paths for changes to editor startup, automation or module identity | Test each affected platform. Test both when behavior changes on both |
+| Shared UE execution paths | Exercise real builds and resource planning for scheduling changes. Check the relevant runtime results and failure paths for changes to editor startup, automation or module identity | Run UE on Windows. Repeat on Mac when available |
 | New or expanded compatibility claims | Reproduce the user operation on the proposed OS and engine version | Each new claim needs evidence from that environment |
 
 Keep [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/blob/main/.github/workflows/ci.yml) and [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/blob/main/.github/workflows/macos.yml) for code releases. The Apple Silicon runner checks installation, the CLI and Python tests. It does not launch UE. Check the version, lockfile, changelog, CLI help, bilingual site, packaged Skills and references. Use the remote release workflow to check the wheel, sdist and checksums. Verify the steps to roll back to the previous stable release.
 
-In release notes, list changes, checks and gaps per platform. Mark unrelated checks as inapplicable. If a required device is unavailable, record the gap as unverified, keep the existing support scope and defer any new success claim until tested. Distinguish a CI job that never ran from a failed test. Never classify a change affecting both platforms as platform-specific or use one platform to validate the other.
+In release notes, list changes, checks and gaps per platform. For example, a shared editor startup change tested only on Windows can ship with the note “Verified on Windows. UE on Mac was not tested.” Neither Windows results nor macOS CI establishes how UE behaves on Mac. Mark unrelated checks as inapplicable. Record known failures as failures and assess their impact separately.
 
 For UE checks, follow [build resource planning](Guides/HYGIENE.md#build-resources) and record the candidate revision, engine version, test host, resource plan, run directory, exit code and verdict. [Strict acceptance](Agent/VERIFICATION.md#strict-automation) still requires test completeness and artifact identity. Historical exceptions below apply only to their named releases.
 

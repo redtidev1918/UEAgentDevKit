@@ -94,4 +94,4 @@ $driver = '.\scripts\windows-real-ue-regression.ps1'
 | 磁盘与恢复 | 使用已校验的一次性录制，执行 plan、archive 和 verify。验证哈希错误及活动写入者时的拒绝。仅按批准计划释放，恢复后按字节对比。对测试数据验证 Git/LFS 保护、日志留存、卷预算和候选包轮换。 |
 | 诊断 | 保留 Inspector 工具清单与实际 Asset Registry 输出。核对矩阵所列平台工具及路径。性能和画面诊断采用同一输入，记录驱动、渲染器、trace 范围与帧统计。 |
 
-发版要求 Windows 与 macOS 实机报告完整，且最新 CI 通过。普通 CI 与实机条目分别记录。
+UE 5.8.4 的这套回归清单曾要求两端提供实机报告。后续发布按[发布前检查](../CONTRIBUTING.md#发布前逐项核对)选择测试。共用的 UE 执行流程以 Windows 实测为准。Mac 有条件时补测，缺少 Mac 实测不阻塞发版。维护者分别记录 CI 结果与各平台的实测范围。

@@ -94,4 +94,4 @@ Run each batch in a fresh PowerShell process when an automation caller must coll
 | Disk and recovery | Prepare a verified disposable recording. Perform plan, archive and verify. Check hash and active writer refusals. Release only the approved plan, restore and compare bytes. Verify Git/LFS protection, run retention, volume budgets and package rollover on test data. |
 | Diagnostics | Retain the Inspector schema and runtime Asset Registry output. Check the platform tools and paths in the matrix. For performance and graphics use the same input and record driver, renderer, trace scope and frame statistics. |
 
-Release requires the completed Windows and macOS runtime reports and the latest CI. Keep ordinary CI results separate from the runtime rows.
+This UE 5.8.4 checklist originally required runtime reports from both platforms. For subsequent releases, follow the [release checklist](../CONTRIBUTING.md#before-release). Test shared UE workflows on Windows and repeat them on Mac when available. Missing Mac runtime evidence for these workflows does not block release. Record CI results separately from runtime coverage on each platform.
