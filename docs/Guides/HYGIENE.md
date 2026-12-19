@@ -12,9 +12,30 @@ ueagent hygiene package-build MyGame.uproject --dry-run
 ueagent resources history
 ```
 
+### 编译时怎样保护可用内存
+
+`resources plan` 可以预览下列选项。`resources build` 和 `run --native` 在直接调用 UnrealBuildTool（UBT）编译单个目标时使用这些选项。它们不覆盖后续的编辑器、游戏、Cook 或组合打包。先用已安装命令的 `--help` 核对选项。
+
+| 选项 | 作用 |
+| --- | --- |
+| `--memory-floor-mib N` | 按本机和任务选择整机可用物理内存下限，单位为 MiB。省略或填 `0` 时，DevKit 只使用原有压力检查。正整数会增加约每 200 毫秒一次的检查。规划和编译前都要能读到高于下限的余量。编译中触及下限就停止，即使常规压力策略为 `warn`。采样间隔内可用内存仍可能继续下降。 |
+| `--retry-on-pressure` | 仅对本次调用启用一次有条件的重试，默认关闭。它和正数内存下限都要求开启监测。 |
+| `--no-uba-detour` | 仅限 Windows UE 5.9。DevKit 把 `-UBANoDetour` 传给 UBT，单独关闭这次编译的文件拦截。工具保留本地 UBA 执行器和并发检查，用户和引擎的配置文件保持原样。 |
+
+例如，一台机器需要为其他应用保留 2 GiB 时，可以先预览 `ueagent resources plan MyGame.uproject --target MyGame --memory-floor-mib 2048 --retry-on-pressure`。确认计划允许后，把 `plan` 换成 `build`。计划中的 `memory_floor_bytes` 按字节记录下限，`retry_on_pressure` 和 `no_uba_detour` 记录本次选择。
+
+### 停机后是否需要人工恢复
+
+DevKit 复用 UBT 的参数控制编译，使用 psutil 读取内存和进程身份，再通过操作系统停止本次构建的进程树。外部脚本直接结束 `ueagent` 会让监督进程失去记录退出结果的机会。
+
+- **已确认的资源停机。** DevKit 在压力触发后确认受管构建进程树已退出，才记录 `pressure_stopped`。这次停机不要求人工解锁。没有成功的后续记录时，该次构建没有通过。保留日志，检查 `resources status` 中是否另有活动任务或暂停记录。
+- **允许重试的条件。** 开启重试后，DevKit 最多等待 120 秒。整机可用内存要恢复到首次规划时的水平并高于所设下限。监控需要连续 10 秒确认余量达标、没有压力信号和其他编译活动。其他受管任务或暂停记录会直接阻止重试。DevKit 随后按保守策略重新规划，每次只执行一个动作。新尝试单独保存证据，并用 `retry_of` 关联上一次任务。等待超时、计划拒绝或再次停机都会结束本次调用。
+- **严格验收。** 带 `--expect-tests` 的冷构建中途停止后，DevKit 不会自动重试。保留中断目录。需要重新建立来源记录时，在另一个干净副本中完成构建和[严格核对](../Agent/VERIFICATION.md#strict-automation)。残留的增量产物无法补证首次编译前的输入。
+- **需要人工恢复。** `approval_required` 表示有待人工处理的暂停记录。`conservative_next` 表示下一次构建需要保守规划。`recovery_pending` 记录此前的异常中断，完成确认后仍可能为真。整机冻结、失去监督进程、无法确认子进程退出或并发证据异常时，按下节排查。任何重试都不能解除已有暂停。
+
 ### 上一轮没有正常结束
 
-先看 `active`、`latest`、`consecutive_failures` 和最后阶段。已经启动的构建没有正常结束记录，或用户报告整机冻结时，禁止自动重试。重启或磁盘空间充足都不能解除暂停。
+先看 `active`、`latest`、`consecutive_failures` 和最后阶段。已经启动的构建缺少结束记录，或用户报告整机冻结时，禁止自动重试。重启或磁盘空间充足都不能解除暂停。
 
 1. 只读核对 UBT、UAT、UBA 和编译器进程的 PID、启动时间与工程归属。对照 `commands.jsonl`、`build.log`、UBT/UAT 日志、退出记录和同一时段系统事件。Windows 查存储、资源耗尽、WHEA 与异常关机，macOS 查系统日志及内存压力。最后一行日志无法精确定位冻结时刻。
 2. 同一用户的不同工作区通过 SQLite 事务登记任务。进程退出、PID 复用或开机时间变化会触发中断复核。子进程仍在时不能解除；无法确认身份时按未知处理。编译器正常报错记为失败，主动取消或超时单列。启动前仅因另一受管任务持有卷锁而失败，且无其他异常时，才允许等待释放后重试。无法确认是否启动时先查日志。
@@ -32,9 +53,9 @@ ueagent resources history
 确认允许编译后，`ueagent resources build MyGame.uproject --target MyGame --build-policy conservative --max-actions 1` 只编一个目标。核对本次实际命令和日志。直接调用 Build.bat、Build.sh、RunUAT、UnrealBuildTool 或生成脚本同样遵守计划与恢复规则。CLI 无法拦截外部命令，不能绕过拒绝结果。
 
 - 从下文存储配置读取 `buildPolicy`、`maxParallelActions`、`serialTargets`、`allowHeavyOverlap`、`resourceMonitor`、`pressureAction`。本次 `--build-policy`、`--max-actions`、`--monitor` 优先。删除覆盖字段恢复默认值。默认 `auto` 结合内存余量、冷启动、存储、目标数、其他编译与中断决定策略。`balanced` 默认交给 UBT，配置中 0 表示不指定上限。`conservative` 每次一个目标、最多一个 Action。`performance` 须显式选择，两项任务均允许重叠才可能并行，仍须遵守卷锁和高风险降级。`serialTargets` 和 `allowHeavyOverlap` 默认均为 false。
-- UE 5.8 和 5.9 的直接构建使用 `-MaxParallelActions=N`。核对 UBT 的 MaxProcessorCount override 和本地 UBA 执行器记录。请求值和日志报告值分开记录，不能推断每一瞬间的并发数。无动作单列。受限构建缺少证据或不符时阻止后续阶段。BuildCookRun 的 `-ubtargs` 无法保证覆盖 Editor 目标，要求串行或限流时拒绝组合打包与 BuildPlugin。不要把 `--editor-arg` 当 UBT 参数，也不要用 `--skip-build` 跳过原生增量检查。保留 Unity、PCH 与 UBA 默认设置。本地 UBA 执行器、Detour 文件拦截和完全禁用 UBA 是三个不同概念。在核对过的版本中 `-NoUBA` 仍可能保留本地执行器。
+- UE 5.8 和 5.9 的直接构建使用 `-MaxParallelActions=N`。核对 UBT 的 MaxProcessorCount override 和本地 UBA 执行器记录。请求值和日志报告值分开记录，不能推断每一瞬间的并发数。无动作单列。受限构建缺少证据或不符时阻止后续阶段。BuildCookRun 的 `-ubtargs` 无法保证覆盖 Editor 目标，要求串行或限流时拒绝组合打包与 BuildPlugin。不要把 `--editor-arg` 当 UBT 参数，也不要用 `--skip-build` 跳过原生增量检查。常规构建沿用 Unity、PCH 与 UBA 默认设置。本地 UBA 执行器、Detour 文件拦截和完全禁用 UBA 是三个不同概念。在核对过的版本中 `-NoUBA` 仍可能保留本地执行器。
 - 受管 Automation、打包、PIE、Scenario、录制等共用任务记录。外部非构建任务可用 `ueagent resources wrap --kind insights -- <程序> <参数>` 登记，也支持 shader、cook、gauntlet、pie、obs、render。仅运行可信命令，包装入口只协调占用。它不限制 UE 内部线程，也不代替构建计划。
-- 账本与轮转采样默认放在 Windows 的 `%LOCALAPPDATA%/UEAgentDevKit/Resources` 或 Mac 的 `~/Library/Logs/UEAgentDevKit/Resources`。历史展示最近 100 项，未解除记录单独保留。受监测编译默认每 5 秒采样，`minimal` 每 15 秒，`off` 关闭周期采样，高风险时拒绝关闭。每次两段各约 512 KiB。结合趋势与持续异常，至少三次且跨越 10 秒才按持续压力处理。默认 `stop` 尝试取消本轮受管进程树并暂停后续工作，`warn` 只告警，高风险强制停止策略。操作系统完全冻结后无法保证运行保护代码。
+- 账本与轮转采样默认放在 Windows 的 `%LOCALAPPDATA%/UEAgentDevKit/Resources` 或 Mac 的 `~/Library/Logs/UEAgentDevKit/Resources`。历史展示最近 100 项，未解除记录单独保留。完整资源采样默认每 5 秒一次，`minimal` 每 15 秒，`off` 关闭周期采样，高风险时拒绝关闭。每次两段各约 512 KiB。结合趋势与持续异常，至少三次且跨越 10 秒才按持续压力处理。默认 `stop` 尝试取消本轮受管进程树并暂停后续工作，`warn` 只告警，高风险强制停止策略。操作系统完全冻结后无法保证运行保护代码。
 
 ### Windows 构建护栏
 

@@ -31,6 +31,14 @@ def build_args(env, project, target, configuration, log, plan):
             build[:1] = [str(runtimes[0]), env["paths"]["ubt"]]
     if plan["max_actions"]:
         build.append(f"-MaxParallelActions={plan['max_actions']}")
+    if plan.get("no_uba_detour"):
+        if not build_policy.supports_no_detour(sys.platform, env.get("version")):
+            raise ValueError("--no-uba-detour requires Windows UE 5.9")
+        build.append("-UBANoDetour")
+    # Environment checks and volume locking can take time after the host probe.
+    if floor := plan.get("memory_floor_bytes"):
+        if problem := build_policy.floor_problem(build_policy.available_bytes(), floor):
+            raise ValueError(f"Build blocked before launch: {problem}")
     return build
 
 
@@ -89,7 +97,7 @@ def parser():
             cmd.add_argument("--evidence", type=Path, help="Existing trace or executable for review")
         else:
             cmd.add_argument("--timeout", type=int, default=1800)
-        build_policy.options(cmd)
+        build_policy.options(cmd, direct=True)
     sub.add_parser("status", help="Read live tasks and unresolved incidents")
     sub.add_parser("history", help="Summarize the most recent 100 tasks")
     sub.add_parser("hold", help="Persist a reported freeze without starting UE")
@@ -123,7 +131,8 @@ def main(argv):
                             "verify source, content, engine and configuration before reuse")
             if args.op == "plan" or args.dry_run:
                 return preview(plan)
-            return compile_one(args, plan)
+            from . import build_retry
+            return build_retry.run(args, plan, lambda current: compile_one(args, current))
         if args.op == "status":
             result = jobs.status()
         elif args.op == "history":

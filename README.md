@@ -44,7 +44,7 @@ ueagent --version
 
 ### 1. 运行第一次原生自动化测试（无需 MCP）
 
-原生测试可能触发编译，先查[构建资源检查](docs/Guides/HYGIENE.md#build-resources)。
+原生测试可能触发编译。先查[构建资源检查](docs/Guides/HYGIENE.md#build-resources)。编译时可以用 `--memory-floor-mib N` 指定整机可用内存下限。默认保留原有压力监测，不设置额外下限。加上 `--retry-on-pressure` 后，DevKit 可在确认受管进程退出、资源恢复并重新检查计划后重试一次。
 
 保存并关闭目标编辑器（macOS 关闭所有 Unreal Editor），将 `MyGame.uproject` 换成你的 UE 5.8 或 5.9 工程路径。如果工程尚未编写自定义测试，可直接运行引擎自带的 `System.Core.Serialization.CbField.None`：
 

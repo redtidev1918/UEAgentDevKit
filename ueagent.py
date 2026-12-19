@@ -55,18 +55,22 @@ def summarize_doctor(env):
 
 
 def execute(args):
-    from Tools.Hygiene import build_policy, jobs, resources
+    from Tools.Hygiene import build_policy, build_retry, jobs, resources
     expected = validate_expected(read_json(args.expect_tests), args.test) if getattr(args, "expect_tests", None) else None
     project = args.project.resolve(strict=True)
     target = args.target or project.stem + "Editor"
     plan = build_policy.plan(project, args.engine, args, "automation", {target: "Development"})
     if getattr(args, "dry_run", False):
         return resources.preview(plan)
-    build_policy.require(plan)
-    with jobs.Job("automation", project, plan) as job:
-        code = _execute(args, project, plan, job, expected=expected)
-        job.update(exit=code)
-        return code
+
+    def attempt(current):
+        build_policy.require(current)
+        with jobs.Job("automation", project, current) as job:
+            code = _execute(args, project, current, job, expected=expected)
+            job.update(exit=code)
+            return code
+
+    return build_retry.run(args, plan, attempt)
 
 
 def _identity_result(check, *args, **kwargs):
@@ -136,6 +140,8 @@ def _execute(args, project, plan, job, *, expected=None):
         build_required = not args.native or bool(env["modules"] or args.target or
                                                  (project.parent / "Source").is_dir() or
                                                  any((project.parent / "Plugins").rglob("*.Build.cs")))
+        if not build_required and any(plan.get(k) for k in ("no_uba_detour", "memory_floor_bytes", "retry_on_pressure")):
+            raise ValueError("These build controls cannot apply to content-only automation without a UBT build")
         required = ("editor", "build", "ubt") if build_required else ("editor",)
         missing = [env["paths"][key] for key in required if env["paths"][key] in env["missing"]]
         if missing:
@@ -152,6 +158,7 @@ def _execute(args, project, plan, job, *, expected=None):
         result["build"] = "incremental UBT" if build_required else "content-only native automation"
         if expected is not None:
             binding = artifact_identity.begin(project, env, target, folder)
+            job.update(cold_binding=binding.get("cold", True))
         if build_required:
             if env["version"] != plan["host"]["version"]:
                 raise ValueError("Engine changed after resource planning")
@@ -364,7 +371,7 @@ def dispatch():
             sub.add_argument("--verbose", action="store_true", help="Print full environment JSON instead of a concise summary")
         if name == "run":
             from Tools.Hygiene.build_policy import options
-            options(sub)
+            options(sub, direct=True)
             sub.add_argument("--test")
             sub.add_argument("--expect-tests", type=Path, metavar="JSON",
                              help="Require exact test paths from a nonempty JSON array and verified artifact identity")

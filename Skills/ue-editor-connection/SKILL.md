@@ -7,6 +7,8 @@ description: Identify or reuse the Unreal Editor instance and provider for a Blu
 
 Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
 
+Check `approval_required` for holds and `conservative_next` for replanning. A confirmed `pressure_stopped` needs no acknowledgement. Do not kill the supervisor or wrap it in a retry loop. For a direct build, choose `--memory-floor-mib N` per workload if needed. `--retry-on-pressure` permits one checked retry, except for a cold `--expect-tests` build.
+
 On macOS, run `ueagent doctor` before launching a newly installed engine. Resolve any `Not executable` error for UnrealEditor or ShaderCompileWorker before troubleshooting MCP. Verify the named file and volume permissions first.
 
 For a temporary viewport read on Windows UE 5.8.4 or 5.9.0, or Apple Silicon UE 5.9.0, with Epic MCP and EditorToolset enabled, run `ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose`. Confirm the project, PID, listener and `viewport.verified` before using `viewport.transform`.
