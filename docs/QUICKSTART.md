@@ -8,18 +8,23 @@
 
 - **操作系统**：Windows x64 或 macOS Apple Silicon（arm64）
 - **Python**：3.11 或更高版本
-- **Unreal Engine**：本机已安装且可正常打开的 UE 工程（已实测范围见[功能与兼容性矩阵](Reference/COMPATIBILITY.md)）
+- **运行原生测试时**需要本机可打开的 UE 工程（已实测范围见[功能与兼容性矩阵](Reference/COMPATIBILITY.md)）
 - **C++ 工程额外要求**：Windows 需匹配的 Visual Studio 与 Windows SDK；Apple Silicon 需 arm64 Python、Mac 版 UE 及匹配的 Xcode 与 Metal Toolchain
 
-## 1. 安装 CLI
+## 1. 安装 CLI，按需接入 Agent
 
-在 Windows 和 macOS 上均推荐使用 [uv](https://docs.astral.sh/uv/) 隔离安装，无需在游戏工程内维护虚拟环境：
+推荐用 [uv](https://docs.astral.sh/uv/) 隔离安装。只用 CLI 时执行第一行。第二行安装四个用户级 Skills，并在本机笔记缺失时创建 `EXPERIENCE.md`。
 
 ```sh
 uv tool install ueagentdevkit
+ueagent setup --global
 ```
 
-已安装旧版本时，可执行 `uv tool upgrade ueagentdevkit` 更新。
+默认安装到 `~/.agents/skills`，不修改任何客户端的指令。支持这个目录的客户端可跨工程使用 Skills，何时加载和读取笔记由客户端决定。也可用 [`--skills-dir` 指定用户目录](Agent/GETTING_STARTED.md#global-setup)。
+
+需要 Codex 全局引导时，把第二行换成 `ueagent setup --global --codex`。新开会话后，全局引导和用户级 Skills 对新旧 UE 工程都适用。原有工程约定仍生效，无需添加项目文件。
+
+运行 `ueagent setup --global-status` 查看实际版本、路径和安装状态。若选了 `--codex`，用 `ueagent setup --global-status --codex` 一并核对生效的指令文件。
 
 <details>
 <summary>使用 pip 在独立虚拟环境中安装（备选）</summary>
@@ -104,20 +109,24 @@ ueagent connect MyGame.uproject --dry-run
 
 2. 按[编辑器连接与 MCP 指南](Guides/MCP.md#viewport)启用 Epic MCP 与对应 Toolset，完成视口相机读回、蓝图图结构读回与工程归属校验。
 
-## 5. 可选：为 Codex / Claude Code 安装内置 Skills
+## 5. 升级、修复和移除
 
-CLI 可以完全独立运行。如果你同时使用 Codex、Claude Code 等 AI 编程工具，可将内置的 4 个 UE 工作流 Skill 安装到客户端的 Skills 目录：
+升级时先更新 CLI，再同步用户目录。仅使用 CLI 时跳过第二行。安装时若指定了 `--codex` 或 `--skills-dir`，后续各条 `setup` 命令都要带上相同选项。
 
 ```sh
-ueagent setup --skills-dir "<客户端的 Skills 目录>"
+uv tool upgrade ueagentdevkit
+ueagent setup --global
 ```
 
-安装后重新加载客户端即可生效。具体客户端接入与工作流说明见 [Agent 与 Skills 接入](Agent/GETTING_STARTED.md)。
+重复运行第二行可补回缺失文件，已有笔记会保留。用文本编辑器打开 Windows 的 `%LOCALAPPDATA%\UEAgentDevKit\EXPERIENCE.md` 或 macOS 的 `~/.config/UEAgentDevKit/EXPERIENCE.md`，按日期补充适用条件和证据。[本机经验](Guides/HYGIENE.md#machine-experience)只供 Agent 参考，不会改变构建参数或阻塞工作。
+
+运行 `ueagent setup --remove-global` 可移除集成，保留笔记、配置和任务历史。手动安装 Skills 或从旧版本迁移时，参阅 [Agent 指南](Agent/GETTING_STARTED.md)。
 
 ## 下一步与排障 {#troubleshooting}
 
 | 我接下来想做什么 | 查看文档 |
 | --- | --- |
+| 排查全局引导未生效或 Skills 冲突 | [Agent 集成排障](Guides/DIAGNOSTICS.md#global-setup) |
 | 用两文件示例完整跑一遍原生测试（含 UE 5.8 / 5.9 说明） | [第一次自动化测试](Tutorials/FIRST_AUTOMATION.md) |
 | 配置 Epic MCP、读回相机坐标或指定蓝图、校验工程归属 | [编辑器连接与 MCP](Guides/MCP.md) |
 | 在 PIE 中重放玩家输入并断言游戏状态 | [输入重放与 Scenario](Reference/PROJECT_PROFILE.md#scenario) |

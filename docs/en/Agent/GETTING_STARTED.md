@@ -13,15 +13,67 @@ Before starting a task, read the project's instructions and last handoff. Identi
 
 ## Install Skills
 
-Install the bundled Skills into your client's Skills directory and reload the client:
+### Install for your account {#global-setup}
+
+On first install, run the first line with [uv](https://docs.astral.sh/uv/). Stop there for the standalone CLI. The last two lines show the general setup and read-only status check. For Codex guidance or a custom directory, substitute the corresponding commands from the table. You need neither administrator privileges nor a running editor.
+
+```sh
+uv tool install ueagentdevkit
+ueagent setup --global
+ueagent setup --global-status
+```
+
+By default, `--global` installs into the user Skills directory and creates `EXPERIENCE.md` only if missing. It leaves game projects, IDE settings and agent instructions untouched. Each client determines whether it can discover Skills and when it invokes them or reads local notes.
+
+| Choice | Install or repair | Read-only check | Remove |
+| --- | --- | --- | --- |
+| General | `ueagent setup --global` | `ueagent setup --global-status` | `ueagent setup --remove-global` |
+| Include global Codex guidance | `ueagent setup --global --codex` | `ueagent setup --global-status --codex` | `ueagent setup --remove-global --codex` |
+| Custom user directory | `ueagent setup --global --skills-dir "DIR"` | `ueagent setup --global-status --skills-dir "DIR"` | `ueagent setup --remove-global --skills-dir "DIR"` |
+
+Replace `DIR` with the absolute path of the user directory your client loads. `--codex` uses the default Skills directory and cannot be combined with `--skills-dir`. Stay on the same row across operations. The status fields `version` and `installation` identify the active tool. `skills_dir`, `skills` and `experience` show the target directory, individual Skill status and notes path.
+
+| Default location | Windows | macOS |
+| --- | --- | --- |
+| Codex instructions (`--codex` only) | `%USERPROFILE%\.codex` | `~/.codex` |
+| User Skills | `%USERPROFILE%\.agents\skills` | `~/.agents/skills` |
+| Local notes | `%LOCALAPPDATA%\UEAgentDevKit\EXPERIENCE.md` | `~/.config/UEAgentDevKit/EXPERIENCE.md` |
+
+### Optional Codex guidance
+
+Use `--codex` under the same account as Codex. If you set `CODEX_HOME`, use the same absolute path as the client. This changes only the instructions directory in the table. Codex uses a nonempty `AGENTS.override.md` there, falling back to `AGENTS.md`. Setup manages a marked UE section only in the active file reported under `instructions`.
+
+At startup Codex combines [global and project guidance](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and discovers [Skills](https://learn.chatgpt.com/docs/build-skills) in the user directory. Start a fresh session to use the workflows even in a new project without `AGENTS.md`. The guidance asks the agent to consult local notes for UE or DevKit work only.
+
+### Edit local notes
+
+To edit the notes, open the reported `EXPERIENCE.md` in a text editor, review the latest entries, and add dates, conditions and evidence locations. Keep untested suggestions separate. Each computer has its own [local notes](../Guides/HYGIENE.md#machine-experience). Work continues if the notes are missing or unwritable. Past suggestions never change build concurrency, system settings or approval requirements.
+
+### Upgrade and repair {#global-upgrade}
+
+After `uv` updates the package, refresh the files in your user directory. This example uses the general setup. If you selected other options, substitute both commands from the same row above.
+
+```sh
+uv tool upgrade ueagentdevkit
+ueagent setup --global
+ueagent setup --global-status
+```
+
+Skip the `uv` upgrade for repairs to missing Skills, notes or optional guidance. Repeating setup keeps one guidance block and preserves existing notes. For legacy copies in `~/.codex/skills` or local edits, see [Migration and conflicts](../Guides/DIAGNOSTICS.md#global-setup).
+
+### Remove the integration {#remove-global}
+
+Use the removal command in your installation row above, for example `ueagent setup --remove-global --codex`. This removes only the managed Skills and guidance block. Other instructions, `EXPERIENCE.md`, `storage.json` and task history in `Resources` stay in place. The CLI still works. To remove the package as well, check the result first, then run `uv tool uninstall ueagentdevkit`.
+
+### Copy Skills only {#manual-skills}
+
+To keep using the earlier manual installation method, specify only the client’s Skills directory. Reload the client after copying.
 
 ```sh
 ueagent setup --skills-dir "<YOUR_CLIENT_SKILLS_DIRECTORY>"
 ```
 
-To upgrade, install Skills into a fresh staging directory with the new CLI and compare each `SKILL.md` with the same release in the repository by content or SHA-256. The installer refuses files that differ. Keep custom edits, back up the installed version, and replace a Skill only after reviewing and incorporating changes. For verified copies of the old stock Skills, move those directories aside and rerun setup.
-
-Existing custom Skills are preserved. On conflict, install to a temporary directory, compare the differing files, and merge intentional local changes.
+This command only copies Skills. It skips global instructions and notes and refuses to overwrite differing files. To upgrade, install into an empty temporary directory, back up the old copies, compare each `SKILL.md` and merge intended local changes. Maintain these manual copies separately.
 
 ## Locate bundled manuals
 

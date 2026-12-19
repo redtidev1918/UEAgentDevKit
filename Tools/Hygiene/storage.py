@@ -50,10 +50,13 @@ DEFAULTS = {"reserveGiB": 20, "targetFreeGiB": 50, "recordByDefault": False,
             "pressureAction": "warn", "allowHeavyOverlap": False, "serialTargets": False}
 
 
+def machine_root():
+    return Path(os.environ.get("LOCALAPPDATA", Path.home() / ".config")) / "UEAgentDevKit"
+
+
 def policy(project=None):
     settings = DEFAULTS.copy()
-    machine = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".config"))
-    paths = [machine / "UEAgentDevKit/storage.json"]
+    paths = [machine_root() / "storage.json"]
     if project:
         paths.append(project.parent / "Config/UEAgentStorage.json")
     for path in paths:

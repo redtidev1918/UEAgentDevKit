@@ -8,18 +8,23 @@ Install `ueagent` from scratch and get your first concrete, verifiable result in
 
 - **OS**: Windows x64 or macOS Apple Silicon (arm64)
 - **Python**: 3.11+
-- **Unreal Engine**: a local UE project that opens on your machine (see the [Compatibility matrix](Reference/COMPATIBILITY.md) for tested versions)
+- **For native tests**, a local UE project that opens on your machine (see the [Compatibility matrix](Reference/COMPATIBILITY.md) for tested versions)
 - **For C++ projects**: matching Visual Studio and Windows SDK on Windows; arm64 Python, UE for Mac, and matching Xcode and Metal Toolchain on Apple Silicon
 
-## 1. Install the CLI
+## 1. Install the CLI and optionally set up an agent
 
-On both Windows and macOS, installing in an isolated environment with [uv](https://docs.astral.sh/uv/) is recommended so you do not need to manage a virtual environment inside your game project:
+Install with [uv](https://docs.astral.sh/uv/) in an isolated environment. Run the first line alone for the CLI. The second installs four user Skills and creates `EXPERIENCE.md` if missing.
 
 ```sh
 uv tool install ueagentdevkit
+ueagent setup --global
 ```
 
-To update an existing installation, run `uv tool upgrade ueagentdevkit`.
+The default setup uses `~/.agents/skills` and leaves client instructions untouched. Clients that support this directory can reuse Skills across projects. Each client decides when to load Skills and consult local notes. You can also [select a user directory with `--skills-dir`](Agent/GETTING_STARTED.md#global-setup).
+
+For global Codex guidance, replace the second line with `ueagent setup --global --codex`. In a fresh session, global guidance and user Skills apply to new and existing UE projects. Project instructions still apply. No project files need to change.
+
+Run `ueagent setup --global-status` to check the version, paths and installation status. If you chose `--codex`, run `ueagent setup --global-status --codex` to check the active instructions as well.
 
 <details>
 <summary>Alternative: install with pip in a virtual environment</summary>
@@ -104,20 +109,24 @@ ueagent connect MyGame.uproject --dry-run
 
 2. Follow the [Editor connection & MCP guide](Guides/MCP.md#viewport) to enable Epic MCP and its toolsets, run a camera-coordinate smoke check, read back a named Blueprint, and verify project ownership.
 
-## 5. Optional: install bundled Skills for Codex or Claude Code
+## 5. Upgrade, repair and remove
 
-The CLI works standalone. If you also use Codex, Claude Code, or another compatible AI coding tool, install the four bundled UE workflow Skills into your client's Skills directory:
+Update the CLI first, then refresh the user directory. For the standalone CLI, skip the second line. If you selected `--codex` or `--skills-dir` at installation, repeat that option on every subsequent `setup` command.
 
 ```sh
-ueagent setup --skills-dir "<YOUR_CLIENT_SKILLS_DIRECTORY>"
+uv tool upgrade ueagentdevkit
+ueagent setup --global
 ```
 
-Reload your client to activate them. See [Agent & Skills setup](Agent/GETTING_STARTED.md) for details.
+Rerun the second line to restore missing files. Setup preserves existing notes. Open `%LOCALAPPDATA%\UEAgentDevKit\EXPERIENCE.md` on Windows or `~/.config/UEAgentDevKit/EXPERIENCE.md` on macOS in a text editor. Add dates, conditions and evidence. [Local notes](Guides/HYGIENE.md#machine-experience) guide the agent. They never change build parameters or block work.
+
+Run `ueagent setup --remove-global` to remove the integration and keep notes, settings and task history. See the [Agent guide](Agent/GETTING_STARTED.md) for migration and manual Skills installation.
 
 ## Next steps & troubleshooting {#troubleshooting}
 
 | What to do next | Guide |
 | --- | --- |
+| Resolve missing global guidance or Skill conflicts | [Troubleshoot agent setup](Guides/DIAGNOSTICS.md#global-setup) |
 | Walk through the two-file sample (with UE 5.8 and UE 5.9 notes) | [First automation test](Tutorials/FIRST_AUTOMATION.md) |
 | Enable Epic MCP, read camera coordinates or Blueprints, verify ownership | [Editor connection & MCP](Guides/MCP.md) |
 | Replay player input in PIE and assert game state | [Profiles & Scenarios](Reference/PROJECT_PROFILE.md#scenario) |

@@ -4,6 +4,27 @@ On macOS, use `ueagent inspector --project PROJECT --report CONNECT_JSON --snaps
 
 On Windows and macOS, use the [build resource checks](HYGIENE.md#build-resources) to choose an existing trace, runnable package or required target. For a reported freeze, lost supervision or an unconfirmed exit, follow the read-only investigation there before considering any reproduction below.
 
+## Troubleshoot agent integration {#global-setup}
+
+Run `ueagent setup --global-status` under the original account. Include `--codex` or `--skills-dir "DIR"` if selected at installation. Check `complete` and `conflicts`. A successful exit means the query ran. A `complete` value of `true` confirms the files are in place for that target. To check what the client actually loaded, inspect instruction and Skill sources in a fresh session. Neither check requires UE.
+
+| Symptom | What to check |
+| --- | --- |
+| The CLI does not recognize the global options | Compare `ueagent --version` and `uv tool list`. Check the executable path with `Get-Command ueagent` on Windows or `command -v ueagent` on macOS. [Upgrade the active installation](../Agent/GETTING_STARTED.md#global-upgrade). |
+| The client cannot find the Skills | Check whether it supports `~/.agents/skills`. You can [select a different user directory](../Agent/GETTING_STARTED.md#global-setup). Installing Skills alone cannot guarantee invocation in every session. |
+| A fresh Codex session lacks guidance | Default setup skips instructions. Run `ueagent setup --global-status --codex` to check `codex_home` and `instructions`. To add guidance, run `ueagent setup --global --codex`. A nonempty `AGENTS.override.md` takes precedence. To remove the old integration before changing `CODEX_HOME` or the active file, run `ueagent setup --remove-global --codex` in the original environment. This also removes the managed Skills. |
+| Skills are missing, duplicated or out of date | Inspect `skills_dir`, `skills` and `conflicts`. Check for disabled Skills in the client or duplicate names in the project. If there are no conflicts, rerun `ueagent setup --global` with the original options and check again. Restart the client if a Skill still does not appear. |
+| `experience_present` is `false` or notes cannot be updated | Check the path in `experience` and the current user's access. Restore lost notes from backup or rerun setup for a blank template. Existing notes are preserved. Keep working and merge [local notes](HYGIENE.md#machine-experience) when writable. |
+
+### Migration and conflicts
+
+`--global --codex` checks the legacy `skills` directory under Codex home (default `~/.codex/skills`). It migrates only the `SKILL.md` files of the [four named Skills](../Agent/GETTING_STARTED.md) that match known distribution copies, allowing LF and CRLF differences. Setup keeps a `.ueagent-*.bak` backup beside an original file before changing it.
+
+If `conflicts` reports local edits, back up the affected files before resolving each conflict.
+
+- **Skill file**. Use `ueagent setup --skills-dir "<empty temporary directory>"` to extract the bundled copies and compare their contents. Globally managed copies have an extra marker at the end of `SKILL.md`. You can maintain a custom Skill separately. To resume managed updates, move that copy outside discovery directories and rerun `ueagent setup --global` with the original options.
+- **Codex guidance**. Keep personal instructions outside the markers. Restore only the managed block if a backup contains an intact copy. Otherwise review and remove only the damaged DevKit block, preserving other instructions. Retry installation or removal with `--codex`.
+
 ## Choose a diagnostic by the question
 
 | Question | First check | Evidence to keep |

@@ -5,6 +5,8 @@ description: Identify or reuse the Unreal Editor instance and provider for a Blu
 
 # Connect to the intended editor
 
+For a UE session, follow the [local experience instructions](../ue-project-hygiene/SKILL.md) for `EXPERIENCE.md`. Reuse verified facts about this host’s editor installations, connection routes and compatibility. Revisit previous failures when the version or provider changes. Treat notes as optional advice only.
+
 Let UBT schedule compilation and the OS manage memory. Follow the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md` for managed builds, native commands and generated scripts. Preview a target with `ueagent resources plan PROJECT --target TARGET` when needed. Apply only user-requested action limits. Preserve disk, project identity and write-conflict checks. Never bypass a real conflict.
 
 Treat memory readings, other applications’ CPU load and missing samples as diagnostics. Never use them to block, stop, lock, throttle, retry or require approval. Do not reclaim another application's memory or change global UBT or OS settings. A direct build can request `--memory-warning-mib N`.

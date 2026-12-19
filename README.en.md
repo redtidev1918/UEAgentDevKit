@@ -29,16 +29,20 @@ After editing a Blueprint, how do you verify gameplay behavior actually changed?
 
 ## Installation
 
-Requires Python 3.11+, Windows x64 or an Apple Silicon Mac, and a local Unreal Engine project.
-
-Install in an isolated environment with [uv](https://docs.astral.sh/uv/):
+Use Python 3.11+ and [uv](https://docs.astral.sh/uv/) on Windows x64 or an Apple Silicon Mac. Run just the first line for the standalone CLI. The second installs four Agent Skills for your account and creates local notes if missing.
 
 ```sh
 uv tool install ueagentdevkit
-ueagent --version
+ueagent setup --global
 ```
 
-Alternatively, use `python -m pip install ueagentdevkit` in a Python virtual environment.
+You can also run `python -m pip install ueagentdevkit` in a Python virtual environment. Installing the package leaves agent settings untouched.
+
+Clients that support `~/.agents/skills` can use these Skills across projects without changes to game files. Each client decides when to load them. To guide UE tasks in new Codex sessions, replace the second line with `ueagent setup --global --codex`. The default setup leaves client instructions untouched.
+
+Agents can consult [local development notes](docs/en/Guides/HYGIENE.md#machine-experience) and update them when new evidence changes a finding. Build commands never read the notes. Missing notes never block work.
+
+Run `ueagent setup --global-status` to check paths and status. After `uv tool upgrade ueagentdevkit`, run `ueagent setup --global` to refresh the integration. Use `ueagent setup --remove-global` to remove it and keep your notes, settings and task history. If you chose `--codex` or `--skills-dir`, repeat [the same option](docs/en/Agent/GETTING_STARTED.md) when checking, upgrading or removing the integration.
 
 ## Quickstart
 
@@ -77,21 +81,12 @@ ueagent connect MyGame.uproject --dry-run
 
 See [Editor connection & MCP](docs/en/Guides/MCP.md) for Epic MCP / EditorToolset setup, camera-coordinate checks, Blueprint readback, and project ownership verification.
 
-### 3. Optional: install bundled Agent Skills
-
-The CLI works standalone. To use the bundled Skills with Codex, Claude Code, or another agent client, substitute the directory your client loads:
-
-```sh
-ueagent setup --skills-dir "<skills-directory>"
-```
-
-Reload your client to activate them. See [Agent & Skills setup](docs/en/Agent/GETTING_STARTED.md) and [Quickstart](docs/en/QUICKSTART.md).
-
 ## Documentation
 
 | What I want to do | Start here |
 | --- | --- |
 | Install from scratch and get a first result | [Quickstart](docs/en/QUICKSTART.md) |
+| Configure an agent or install Skills separately | [Agent guide](docs/en/Agent/GETTING_STARTED.md) |
 | Let AI operate Unreal Editor | [Editor connection & MCP](docs/en/Guides/MCP.md) |
 | Build and run native tests automatically | [First automation test](docs/en/Tutorials/FIRST_AUTOMATION.md) |
 | Verify gameplay behavior | [Profiles & Scenarios](docs/en/Reference/PROJECT_PROFILE.md#scenario) |
