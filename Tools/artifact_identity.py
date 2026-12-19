@@ -73,13 +73,29 @@ def current(project, env, target, process):
     expected, loaded = set(), set()
     try:
         if row["names"]:
-            expected = _module_paths(row)
+            expected = _module_paths(row, paths_only=True)
     except (OSError, ValueError, TypeError, KeyError) as error:
         row["problems"].append(str(error))
     try:
         live = psutil.Process(process.pid)
-        if Path(live.exe()).resolve() != Path(row["program"]):
-            row["stale"].append("Actual editor path differs from launch")
+        program = Path(row["program"])
+        executable = live.exe()
+        try:
+            args = live.cmdline()
+        except (OSError, psutil.Error) as error:
+            args = []
+            row["problems"].append(str(error))
+        if executable and Path(executable).resolve() != program:
+            # A macOS script launcher reports its interpreter as the executable.
+            interpreter = False
+            if sys.platform == "darwin" and args[1:2] == [str(program)]:
+                with program.open("rb") as stream:
+                    interpreter = stream.read(2) == b"#!"
+            if not interpreter:
+                row["stale"].append("Actual editor path differs from launch")
+        projects = [Path(a).resolve() for a in args if a.lower().endswith(".uproject")]
+        if projects and projects != [Path(row["project"])]:
+            row["stale"].append("Editor command line names a different project")
         if expected:
             names = {p.name.lower() for p in expected}
             loaded = {Path(f) for f in _loaded(live) if Path(f).name.lower() in names}
@@ -107,22 +123,28 @@ def begin(project, env, target, folder):
     return row
 
 
-def _module_paths(row):
+def _module_paths(row, *, paths_only=False):
     root = Path(row["project"]).parent
     binaries = root / "Binaries" / row["platform"]
-    receipt = read_json(binaries / (row["target"] + ".target"))
+    try:
+        receipt = read_json(binaries / (row["target"] + ".target"))
+    except (OSError, ValueError):
+        receipt = {}
     if not isinstance(receipt, dict):
-        raise ValueError("Unreadable project target receipt")
+        receipt = {}
     required = dict(TargetName=row["target"], Platform=row["platform"],
                     Configuration=row["configuration"], TargetType="Editor")
     for key, value in required.items():
         if receipt.get(key) and receipt[key] != value:
             row["stale"].append(f"UBT {key} differs from the requested editor build")
     manifest = read_json(binaries / "UnrealEditor.modules")
-    if not all(receipt.get(k) for k in required) or not manifest["BuildId"] or not receipt["Version"]["BuildId"]:
-        raise ValueError("Incomplete UBT receipt or module manifest")
-    if receipt["Version"]["BuildId"] != manifest["BuildId"]:
+    version = receipt.get("Version")
+    build_id = version.get("BuildId") if isinstance(version, dict) else None
+    manifest_id = manifest.get("BuildId") if isinstance(manifest, dict) else None
+    if build_id and manifest_id and build_id != manifest_id:
         row["stale"].append("UBT receipt and module manifest have different build IDs")
+    if not paths_only and not (all(receipt.get(k) for k in required) and manifest_id and build_id):
+        raise ValueError("Incomplete UBT receipt or module manifest")
     images = set()
     for name in row["names"]:
         path = (binaries / manifest["Modules"][name]).resolve()

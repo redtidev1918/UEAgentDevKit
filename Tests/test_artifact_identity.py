@@ -134,18 +134,21 @@ def test_real_binding_cannot_fill_a_missing_case(demo):
     assert replay["artifact"]["status"] == "VERIFIED"
 
 
-@pytest.mark.parametrize("conflict", [None, "target", "id", "path", "editor", "missing"])
+@pytest.mark.parametrize("conflict", [None, "target", "id", "path", "editor", "project", "missing"])
 def test_daily_uses_only_current_output_and_observed_module(demo, monkeypatch, conflict):
     demo.start()
     demo.build(build_id="other" if conflict == "id" else "demo")
     receipt = demo.image.with_name("DemoEditor.target")
     if conflict == "target":
         write(receipt, dict(read_json(receipt), TargetName="WrongEditor"))
+    if conflict in ("id", "path"):
+        write(receipt, dict(read_json(receipt), Configuration=None))
     if conflict == "missing":
         receipt.unlink()
     for probe in ("_inputs", "_empty", "_digest", "_receipt", "_cold_source", "observe", "finish"):
         monkeypatch.setattr(identity, probe, lambda *_: pytest.fail("unexpected strict scan"))
     live = Mock()
+    live.cmdline.return_value = ["Wrong.uproject"] if conflict == "project" else [str(demo.project)]
     live.exe.return_value = str(demo.root / "wrong-editor" if conflict == "editor" else demo.editor)
     monkeypatch.setattr(identity.psutil, "Process", lambda pid: live)
     loaded = demo.root / "Other" / demo.image.name if conflict == "path" else demo.image
@@ -154,6 +157,23 @@ def test_daily_uses_only_current_output_and_observed_module(demo, monkeypatch, c
     assert result["status"] == ("UNVERIFIED" if conflict in (None, "missing") else "STALE")
     if conflict is None:
         assert result["module_paths"] == result["loaded_paths"] == [str(demo.image)]
+
+
+@pytest.mark.parametrize("case", ["script", "binary", "wrong-module"])
+def test_macos_launcher_only_exempts_script_interpreter(tmp_path, monkeypatch, case):
+    demo = Project(tmp_path, monkeypatch, "Mac")
+    if case != "binary":
+        write(demo.editor, "#!/bin/sh\n")
+    demo.start()
+    demo.build()
+    live = Mock()
+    live.exe.return_value = "/bin/sh"
+    live.cmdline.return_value = ["/bin/sh", str(demo.editor), str(demo.project)]
+    monkeypatch.setattr(identity.psutil, "Process", lambda pid: live)
+    image = demo.root / demo.image.name if case == "wrong-module" else demo.image
+    monkeypatch.setattr(identity, "_loaded", lambda p: {str(image)})
+    result = identity.current(demo.project, demo.env, "DemoEditor", SimpleNamespace(pid=1234))
+    assert result["status"] == ("UNVERIFIED" if case == "script" else "STALE")
 
 
 @pytest.mark.parametrize("changed", ["source", "plugin", "shader", "config"])

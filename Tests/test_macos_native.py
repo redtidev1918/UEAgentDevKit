@@ -124,9 +124,11 @@ printf '%s\\n' '{report}' > "$report_dir/index.json"
     cli = [installed] if installed else [sys.executable, str(source)]
 
     def invoke(*args):
-        return subprocess.run([*cli, *args], cwd=tmp_path, check=True, text=True,
-                              capture_output=True, env=dict(os.environ, UEAGENT_ARTIFACTS=str(artifacts), LOCALAPPDATA=str(tmp_path),
-                                                           UEAGENT_RESERVE_GIB="0")).stdout
+        proc = subprocess.run([*cli, *args], cwd=tmp_path, text=True, capture_output=True,
+                              env=dict(os.environ, UEAGENT_ARTIFACTS=str(artifacts),
+                                       LOCALAPPDATA=str(tmp_path), UEAGENT_RESERVE_GIB="0"))
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        return proc.stdout
 
     identity = ("--project", str(project), "--engine", str(engine.parent))
     doctor = json.loads(invoke("doctor", *identity, "--verbose"))

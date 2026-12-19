@@ -77,25 +77,30 @@ def _identity_result(check, *args, **kwargs):
         return unverified(str(error))
 
 
-def recorded_conflict(index):
-    """An offline test selection cannot erase a known conflict from this run."""
-    if index.name != "index.json" or index.parent.name != "Automation":
-        return None
+def recorded_run(index):
+    """Keep this run's known conflicts and execution errors across selectors."""
+    folder = index.parent.parent
+    if index != folder / "Automation/index.json":
+        return {}
     try:
-        run = read_json(index.parent.parent / "result.json")
-        artifact = run["artifact"]
+        run = read_json(folder / "result.json")
         if Path(run["index"]).resolve() != index.resolve():
-            return None
-        if artifact["status"] == "STALE":
-            return artifact
-        row = artifact
-        if artifact.get("evidence"):
-            row = read_json(index.parent.parent / "artifact.json")
+            return {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    if run.get("status") == "STALE" and (not isinstance(run.get("artifact"), dict)
+                                         or run["artifact"].get("status") != "STALE"):
+        run["artifact"] = dict(status="STALE", reasons=["Original run recorded an artifact conflict"])
+        return run
+    try:
+        artifact = run.get("artifact", {})
+        row = read_json(folder / "artifact.json") if artifact.get("evidence") else artifact
         images, loaded = row.get("images"), row.get("loaded")
         if row.get("stale") or (images and loaded and any(images.get(k) != v for k, v in loaded.items())):
-            return dict(status="STALE", reasons=["Recorded module evidence conflicts with this run"])
+            run["artifact"] = dict(status="STALE", reasons=["Recorded module evidence conflicts with this run"])
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         pass
+    return run
 
 
 def _execute(args, project, plan, job, *, expected=None):
@@ -497,15 +502,27 @@ function run(args) {
         if args.action == "check-report":
             expected = validate_expected(read_json(args.expect_tests), args.test) if args.expect_tests else None
             strict = args.strict_identity or args.evidence is not None
-            artifact = recorded_conflict(args.index)
+            index = args.index.resolve()
+            run = recorded_run(index)
+            artifact = run.get("artifact")
+            if not isinstance(artifact, dict) or artifact.get("status") != "STALE":
+                artifact = None
             if strict and not artifact:
                 from Tools import artifact_identity
-                folder = args.evidence or args.index.parent.parent
-                artifact = _identity_result(artifact_identity.verify, folder, args.index,
+                folder = args.evidence or index.parent.parent
+                artifact = _identity_result(artifact_identity.verify, folder, index,
                                             expected=expected, test=args.test)
             result = summarize(read_json(args.index), args.test, expected=expected,
                                artifact=artifact, strict_identity=strict)
             result.update(test=args.test, index=str(args.index))
+            for key in ("build_exit", "editor_exit"):
+                if key in run:
+                    result[key] = run[key]
+            if run.get("status") == "FAIL" or run.get("failures"):
+                result.update(status="FAIL", original_failures=run.get("failures", []))
+            elif (run.get("build_exit") or run.get("editor_exit") or run.get("status") == "ERROR"):
+                if result["status"] in ("PASS", "UNVERIFIED"):
+                    result.update(status="ERROR", error="Original run reported an execution error")
             print(json.dumps(result))
             return int(result["status"] != "PASS")
         env = inspect(args.project.resolve(), args.engine)

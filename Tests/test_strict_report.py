@@ -167,6 +167,23 @@ def test_new_selector_inherits_only_the_matching_run_conflict(tmp_path, monkeypa
     assert json.loads(capsys.readouterr().out)["status"] == "PASS"
 
 
+@pytest.mark.parametrize("error, artifact", [("STALE", {"status": "STALE"}), ("STALE", None),
+                                            ("ERROR", {"status": "UNVERIFIED"}), ("FAIL", None)])
+def test_relative_report_keeps_execution_failures(tmp_path, monkeypatch, capsys, error, artifact):
+    index = tmp_path / "Automation/index.json"
+    index.parent.mkdir()
+    ueagent.write(index, NEW)
+    ueagent.write(tmp_path / "result.json", dict(test="Water", index=str(index), status=error,
+                  editor_exit=5 if error == "ERROR" else 0,
+                  failures=[{"fullTestPath": "Water.Spray", "state": "Fail"}] if error == "FAIL" else [],
+                  artifact=artifact))
+    monkeypatch.chdir(index.parent)
+    monkeypatch.setattr(sys, "argv", ["ueagent", "check-report", "index.json", "--test", "Water"])
+    assert ueagent.main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == error and result["selected_status"] == "PASS"
+
+
 @pytest.fixture
 def native_run(tmp_path, monkeypatch):
     """Exercise the CLI, replacing UE, filesystem probes and the persistent job ledger."""
