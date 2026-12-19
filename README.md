@@ -67,7 +67,9 @@ ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
 
 需要重新构建或录制吗？先用[可选的交付证据清单](docs/Agent/VERIFICATION.md#delivery-evidence)核对已有结果，只补未回答的问题。
 
-以上命令核对报告中已有的结果。验收一组工程用例时，先列出所有必跑的完整名称。给 `run` 加 `--expect-tests expected.json`，离线复核时给 `check-report` 再加同一清单和 `--evidence RUN_FOLDER`。缺少用例或无法确认编辑器实际加载的工程模块时，严格验收不会通过。见[严格验收示例](docs/Agent/VERIFICATION.md#strict-automation)。
+日常开发沿用 UBT 增量构建。给 `run` 或 `check-report` 加 `--expect-tests expected.json`，要求清单中的每项用例都运行并通过。缺少历史绑定时，功能可以通过，产物来源仍为 `UNVERIFIED`。明确的模块冲突会使两种模式都失败。
+
+需要[严格来源验收](docs/Agent/VERIFICATION.md#strict-automation)时，在运行和复核时都加 `--strict-identity`。离线指定 `--evidence RUN_FOLDER` 也会启用严格核验。依赖旧版清单隐式核验来源的脚本，升级时请显式加上 `--strict-identity`。
 
 没有现成工程？按[第一次自动化测试](docs/Tutorials/FIRST_AUTOMATION.md)使用两文件空白示例（含 UE 5.8 与 UE 5.9 说明）。
 

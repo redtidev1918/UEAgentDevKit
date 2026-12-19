@@ -27,7 +27,7 @@ Start with the failing behavior. Before custom implementation, compare official 
 
 ## Handoff
 
-For native acceptance of a fixed suite, agree on exact test paths up front. Use `--expect-tests` with the [automation evidence workflow](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html#strict-automation). Keep the run directory and disclose gaps in test coverage or module identity. A successful incremental build by itself cannot establish which module the editor loaded.
+Default to functional checks. Use `--expect-tests` for test completeness. Only add `--strict-identity` when provenance is explicitly required, including strict A/B comparisons. Missing history (`UNVERIFIED`) does not block routine work, functional merges or pushes. A confirmed conflict (`STALE`) fails either mode. Never clean, rebuild, duplicate a checkout, repeat a test or request a waiver just to improve an identity label.
 
 Stop when the selected check is answered. Hand off the scoped result with the revision, input and evidence path. If blocked, cite the evidence, the condition for resuming and the smallest next action. Leave unrelated work for later. For a port or learning project, follow its existing upstream provenance and editable-asset requirements.
 

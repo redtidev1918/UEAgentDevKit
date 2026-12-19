@@ -23,7 +23,7 @@ Log new findings for later. Start a fix only when evidence shows that a finding 
 
 `evidence_status` records whether evidence suffices. The project assigns `acceptance_status`. Use `next_action` only for the next step. Use `PENDING` for unanswered questions and keep a confirmed `FAIL` even if another task is blocked. A pass covers one item. Integration requires all agreed conditions on the same candidate.
 
-Check artifact identity separately using candidate digests or the `artifact` field in [strict verification](#strict-automation). With `raw_status=PASS`, `completeness.status=COMPLETE` and `artifact.status=UNVERIFIED`, the strict result remains `UNVERIFIED`. Inspect the original run's identity records first. Editor module identity cannot establish which package ran on a phone.
+Check reported outcomes and coverage separately from [artifact identity](#strict-automation). A functional check can pass while provenance remains `UNVERIFIED`. Require proof of origin only when strict verification was requested. A confirmed conflict prevents acceptance in either mode. Editor module identity cannot establish which package ran on a phone.
 
 | Anonymized examples, one question per row | `evidence_status` | `acceptance_status` | `next_action` |
 | --- | --- | --- | --- |
@@ -64,33 +64,61 @@ If a writer owns the same build directory, wait for it to finish before launchin
 
 ## Verify required tests and loaded modules {#strict-automation}
 
-Suppose both launch and landing must pass. A group check can return `PASS` when only launch appears in the report. Before starting, save the required names in a UTF-8 file called `expected.json`. Replace the examples with actual project tests.
+### Everyday functional checks {#daily-automation}
+
+If you changed launch behavior, run the launch case. UBT schedules any necessary incremental work. The editor still runs the test when UBT reports that the target is up to date.
+
+```sh
+ueagent run --native --project MyGame.uproject --test MyGame.Flight.Launch
+```
+
+Suppose both launch and landing must pass. A group check can return `PASS` when only launch appears in the report. Before starting, save a nonempty list of required names in a UTF-8 file called `expected.json`. Each entry must be a unique, case-sensitive `fullTestPath` equal to the selector or within its dotted group. Wildcards are invalid.
 
 ```json
 ["MyGame.Flight.Launch", "MyGame.Flight.Land"]
 ```
 
-After [resource checks](../Guides/HYGIENE.md#build-resources) allow the build, use the existing native Editor Automation runner on Windows or macOS. Replace both occurrences of `RUN` in the second command with the same directory printed by the first.
-
 ```sh
 ueagent run --native --project MyGame.uproject --test MyGame.Flight --expect-tests expected.json
-ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json --evidence RUN
+ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json
 ```
 
-Use a nonempty JSON array of unique, case-sensitive `fullTestPath` values equal to the selector or within its dotted group. Avoid wildcards and keep the list independent of the report. Only offline checks with an expected list accept `--evidence`. Preserve the list and the entire run directory. A standalone report cannot establish module identity.
+Use actual project test names. If a matching report already exists, run only the second command and replace `RUN` with the original run folder. `--expect-tests` requests a completeness check only. A standalone report cannot establish build success, normal editor exit or module identity. An offline check preserves a confirmed artifact conflict recorded in the corresponding `result.json`.
+
+A routine run keeps the [project and resource checks](../Guides/HYGIENE.md#build-resources). DevKit checks available UBT receipts and module manifests, then takes one snapshot of module paths for the editor PID. In `result.json`, compare expected paths in `artifact.module_paths` with observed paths in `artifact.loaded_paths`. A module may load after the snapshot. A missing observation leaves identity `UNVERIFIED`. Matching paths alone cannot establish provenance.
+
+The routine identity check skips repeated polling, build input scans, cold build bindings and strict hashes, including DLL and editor hashes. It writes no strict artifact files. Project, engine, LFS, disk and write-conflict checks still apply.
+
+### When to require strict identity
+
+Use `--strict-identity` when a delivery or controlled experiment explicitly requires native module provenance. You can use this option on its own. This example requires both coverage and provenance.
+
+```sh
+ueagent run --native --project MyGame.uproject --test MyGame.Flight --expect-tests expected.json --strict-identity
+ueagent check-report RUN/Automation/index.json --test MyGame.Flight --expect-tests expected.json --strict-identity
+```
+
+An offline strict check infers the original folder `RUN` from `RUN/Automation/index.json`. Existing scripts that pass `--evidence RUN` still request strict verification. Scripts that previously relied on `--expect-tests` alone for strict acceptance must now add `--strict-identity` to the run and offline check. Reuse the original selector and the same list. If the run omitted the list, omit it during verification too.
+
+Read `result.json` for the original build and editor exits. Both `run` and `check-report` separate the selected cases from the full report. Check `failures` for all reported failures.
 
 | Field | Interpretation |
 | --- | --- |
-| `raw_status`, `cases`, `failures` | Inspect reported outcomes and failure details first. A failed case counts as completed and still yields `FAIL`. |
-| `completeness` | `COMPLETE` requires exactly one success or failure per expected test. Inspect `missing`, `duplicates`, `skipped` and `unfinished`. Partial coverage yields `INCOMPLETE`. If every required path is absent, check for `NOT_RUN`. |
-| `artifact` | `VERIFIED` links build inputs and products to the modules loaded in this run. A proven mismatch yields `STALE`. Missing provenance or unavailable load observations yield `UNVERIFIED`. |
-| `status` | Strict success requires complete coverage, raw success, verified identity and normal execution. Actual failures take precedence. Other fields retain additional problems. |
+| `build_exit`, `editor_exit` | Check each stage that ran. A build failure or abnormal editor exit prevents a successful run. |
+| `selected_status`, `cases` | Read the results for the cases selected by `--test`. |
+| `report_status` | Check the whole report, including failures outside the selection. |
+| `raw_status` | Read the combined outcome before applying the required list or identity policy. |
+| `completeness` | With an expected list, `COMPLETE` requires exactly one success or failure per required test. Inspect `missing`, `duplicates`, `skipped` and `unfinished`. Partial coverage yields `INCOMPLETE`. If every required path is absent, check for `NOT_RUN`. |
+| `artifact.status` | `VERIFIED` establishes strict provenance. `UNVERIFIED` leaves provenance unproven. A confirmed conflict yields `STALE` and prevents success in both modes. Examples include a different loaded path or a digest mismatch established by a strict check. |
+| `strict_identity`, `status` | The first field indicates whether the command requires strict identity. The second determines the exit code. `PASS` returns 0. Other outcomes return nonzero. Inspect the individual results even when the command fails. |
 
-Identity checks cover the native Windows or Mac editor process and modules declared in the project descriptor. A clean starting state without project build products and observed compilation and linking can establish the build relationship. A previous valid record for the same inputs and outputs can also establish it. Both paths require observations of the loaded modules. Neither a Git revision, file timestamps nor UBT success alone establishes identity. The option reuses the existing build workflow without an additional build. Preserve caches of unknown origin for investigation and avoid automatic cleanups or retries.
+Suppose launch passes but landing fails in the same report. Selecting only launch gives `selected_status=PASS`. Both `report_status` and `raw_status` remain `FAIL`. Narrowing the selector cannot turn that report into a pass.
 
-The run directory stores pre-build, post-build and runtime evidence in `artifact-input.json`, `artifact-build.json` and `artifact.json`. Offline verification rechecks inputs and modules at their original paths. Moving a report, replacing files or switching worktrees may leave the earlier run unable to prove identity for the current build. Content-only projects without native project modules can still use the regular check.
+If both tests pass, UBT and the editor exit normally and the observed DLL path matches the expected path, a missing first build record still leaves provenance `UNVERIFIED`. A routine check can pass. A strict check cannot. Normal work and functional merges can proceed. Never copy a project, delete caches, force a rebuild, rerun passing cases or seek a waiver solely to fill that gap.
 
-These checks cover Editor Automation / NullRHI. Third-party plugins, packaged games, rendered output and multiplayer sessions require their own verification.
+Strict verification uses the same build workflow. A new binding requires a clean starting state without reusable project build products and evidence of compilation and linking. An incremental run can reuse a valid binding for the same inputs and products. Both paths require observations of the loaded modules. Retain the full run folder. Strict runs store pre-build, post-build and runtime evidence in `artifact-input.json`, `artifact-build.json` and `artifact.json`. Offline strict verification rechecks inputs and modules at their original paths. Pairing today's sources with existing DLLs cannot establish a past binding.
+
+These checks cover Editor Automation / NullRHI on Windows or Mac and native modules declared in the project descriptor. Blueprint-only projects can use regular functional tests. Third-party plugins, packaged games, rendered output and multiplayer sessions require their own evidence.
 
 ## Scale census and coverage-gap audit
 

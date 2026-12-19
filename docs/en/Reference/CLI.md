@@ -29,7 +29,7 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 `run` and `check-report` return 0 on `PASS` and 1 otherwise. Argument parsing normally returns 2. Selectors match a full `fullTestPath` or descendants of a group followed by a dot. The run writes individual verdicts and totals to `cases` and `counts` in `result.json`. `NOT_RUN` signals no matching test, `FAIL` a failed case in the report, and `ERROR` ambiguous output or execution failure. Check normal editor exit as well as the report.
 `run` prints the run directory and then its result JSON. Inspect `result.json`, `report.md`, `editor.log` and `Automation/index.json`. Hygiene commands often print a JSON report path. Preflight prints JSON directly. See [side effects and verification](/en/Agent/VERIFICATION.md).
 
-Use `--expect-tests JSON` with a nonempty array of exact required paths. Strict results separate `raw_status`, `completeness` and `artifact`. Offline `check-report` uses `--evidence RUN_FOLDER` to check the original run's receipt. Missing evidence leaves the artifact `UNVERIFIED`. See the [worked example](/en/Agent/VERIFICATION.md#strict-automation).
+`--expect-tests JSON` requires all exact paths in a nonempty array to run and pass. `--strict-identity` separately requires `VERIFIED`. Offline `--evidence RUN_FOLDER` also enables strict mode. Both modes reject `STALE`. See [results and exit codes](/en/Agent/VERIFICATION.md#strict-automation).
 
 ## Argument help
 
@@ -180,9 +180,9 @@ usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
                       [--max-actions MAX_ACTIONS]
                       [--monitor {standard,minimal,off}] [--no-uba-detour]
                       [--memory-warning-mib MIB] [--dry-run] [--test TEST]
-                      [--expect-tests JSON] [--target TARGET] [--native]
-                      [--skip-build] [--editor-arg EDITOR_ARG]
-                      [--timeout TIMEOUT]
+                      [--expect-tests JSON] [--strict-identity]
+                      [--target TARGET] [--native] [--skip-build]
+                      [--editor-arg EDITOR_ARG] [--timeout TIMEOUT]
 
 options:
   -h, --help            show this help message and exit
@@ -196,8 +196,9 @@ options:
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
   --test TEST
-  --expect-tests JSON   Require exact test paths from a nonempty JSON array
-                        and verified artifact identity
+  --expect-tests JSON   Require every exact test path in a nonempty JSON array
+  --strict-identity     Capture strict provenance and require a verified
+                        native artifact
   --target TARGET
   --native              Use UE Automation without the optional MCP provider
   --skip-build          Compatibility flag. Native targets always receive an
@@ -242,7 +243,7 @@ options:
 
 ```text
 usage: ueagent check-report [-h] --test TEST [--expect-tests JSON]
-                               [--evidence RUN_FOLDER]
+                               [--strict-identity] [--evidence RUN_FOLDER]
                                index
 
 positional arguments:
@@ -251,11 +252,12 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   --test TEST
-  --expect-tests JSON   Require exact test paths from a nonempty JSON array
-                        and verified artifact identity
+  --expect-tests JSON   Require every exact test path in a nonempty JSON array
+  --strict-identity     Require strict provenance from the run containing
+                        Automation/index.json
   --evidence RUN_FOLDER
-                        Verify this index against the run's artifact receipt
-                        (requires --expect-tests)
+                        Specify the original run directory and require strict
+                        identity
 ```
 
 ### `ueagent pie-lab --help`

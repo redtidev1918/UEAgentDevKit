@@ -2,6 +2,12 @@
 
 Each `execute` call creates a fresh directory for the invocation, environment, commands and logs. That protects against reading a stale report. NullRHI executes assertions and is suitable for testing defined state. Rendering, real input, pacing and audio need live evidence.
 
+## Retain native module evidence {#native-identity}
+
+For a routine run, retain `result.json` for execution stages and the single module path snapshot, and `Automation/index.json` for reported tests. Compare `artifact.module_paths` and `artifact.loaded_paths` when investigating a conflict. A snapshot can miss a later load. This leaves identity `UNVERIFIED` and does not invalidate passing functional tests. Routine runs do not hash DLLs or write strict identity records.
+
+For [strict identity verification](../Agent/VERIFICATION.md#strict-automation), keep the original run folder and the run that established the binding. The `source_run` field in `artifact.json` points to that evidence. `NativeBindings` is a lookup index. Copying the index or test report alone cannot restore build and loading evidence.
+
 ## Media evidence and frame sequences
 
 Final video, structured records and raw captures serve different purposes. Retain final MP4/MKV clips, JSON/JSONL records, key logs, scripts, input configuration and acceptance records. Keep at least beginning, middle and ending representative frames from each continuous sequence, plus every event frame needed to explain the finding. Preserve the mapping to original frame indices, timestamps and paths. Remove redundant raw frames only after the final clip decodes completely and its digest matches, event evidence is retained, and no later analysis depends on the source frames.

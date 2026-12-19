@@ -35,4 +35,15 @@ def test_prefix_records_each_descendant(states, status, counts):
     assert result["counts"] == counts
     assert [case["fullTestPath"] for case in result["cases"]] == paths
     assert [case["state"] for case in result["cases"]] == states
-    assert verdict({"tests": rows}, "Game.Fli") == "NOT_RUN"
+    unmatched = summarize({"tests": rows}, "Game.Fli")
+    assert unmatched["selected_status"] == "NOT_RUN"
+    assert unmatched["status"] == ("NOT_RUN" if status == "PASS" else status)
+
+
+def test_unrelated_failure_does_not_relabel_the_selected_case():
+    from Tools.report import summarize
+    rows = [dict(fullTestPath="Demo.Target", state="Success"), dict(fullTestPath="Other", state="Fail")]
+    result = summarize({"tests": rows}, "Demo")
+    assert result["selected_status"] == "PASS"
+    assert result["status"] == result["report_status"] == "FAIL"
+    assert result["failures"] == [rows[1]]
