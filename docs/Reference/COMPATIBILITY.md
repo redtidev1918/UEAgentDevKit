@@ -2,6 +2,12 @@
 
 > 职责边界：本页仅记录**实际测试过的系统、引擎与 Provider 能力边界**。具体排障方法见[诊断指南](../Guides/DIAGNOSTICS.md)，历史实机细节见[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
+## 0.16.0 构建与资源保护 {#build-0160}
+
+Windows 实测使用了 [0.16.0 的功能代码](https://github.com/redtidev1918/UEAgentDevKit/commit/4fe28a60598d918ae5081a271c988eabf0eb6c39) 和 UE 5.9.0。候选 CLI 给 UBT 传入了 `-MaxParallelActions=1` 和 `-UBANoDetour`。UBT 确认编辑器目标无需重新编译。编辑器在 NullRHI 下完成了预期用例。DevKit 把加载的模块追溯到先前的干净构建，严格核验通过。独立的 Windows 子进程测试检查了受控停机。测试没有制造整机冻结。
+
+[Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260504)、[macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260541) 和[文档检查](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260506)均通过。Mac 上的 UE 未实测。[构建选项](../Guides/HYGIENE.md#build-resources)只影响直接编译阶段。开发者按机器和任务选择内存下限。
+
 ## 0.15.0 离线 CPU 分析 {#perf-0150}
 
 Windows 上的复核使用了 UE 5.8.4 和 5.9.0 的 CPU 与帧记录。Unreal Insights 5.9.0 导出了带起止时间的 CSV。[`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) 的结果与独立计算一致。两份样本的缓存条件不同，对照命令拒绝了这组输入。

@@ -2,6 +2,12 @@
 
 > Scope: this page records **tested operating systems, Unreal Engine versions, and provider boundaries**. For troubleshooting see the [Diagnostics guide](../Guides/DIAGNOSTICS.md); for detailed historical runs see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
 
+## Build resource controls in 0.16.0 {#build-0160}
+
+The [0.16.0 candidate](https://github.com/redtidev1918/UEAgentDevKit/commit/4fe28a60598d918ae5081a271c988eabf0eb6c39) passed `-MaxParallelActions=1` and `-UBANoDetour` to UBT on Windows UE 5.9.0. UBT reported an up-to-date Editor target. The expected test passed under NullRHI. Strict verification traced the loaded modules to the previous clean build. An isolated Windows subprocess test checked managed cancellation. The tests did not induce a system freeze.
+
+[Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260504), [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260541) and [documentation checks](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50477260506) passed. The team did not run UE on Mac. The [new options](../Guides/HYGIENE.md#build-resources) apply to direct compilation. Developers can choose an optional memory floor for each machine and workload.
+
 ## Offline CPU analysis in 0.15.0 {#perf-0150}
 
 On Windows, Unreal Insights 5.9.0 exported timestamped CPU and frame events from UE 5.8.4 and 5.9.0 traces. [`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) reproduced independently calculated timings. It rejected a comparison with mismatched cache conditions.

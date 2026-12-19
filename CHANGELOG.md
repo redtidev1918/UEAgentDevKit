@@ -2,6 +2,14 @@
 
 ## [0.16.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.15.0...v0.16.0) (2026-12-19)
 
+* Direct UBT builds release the job after a pressure stop only when the supervisor confirms that the observed process tree exited. An unexplained interruption or an unverified exit still requires review.
+* Use `--memory-floor-mib N` for an optional RAM floor, `--retry-on-pressure` for one conditional retry and `--no-uba-detour` to disable file detours on Windows UE 5.9 for one invocation. All three options default to off. [Build controls and recovery](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources)
+
+**Windows validation.** UE 5.9 accepted the single-action and detour switches. An incremental native Automation run passed the expected case and verified its modules against an earlier clean build. An isolated Windows subprocess test exercised cancellation. The tests did not induce a system freeze.
+
+**macOS validation.** The macOS CI checks passed. The team did not run Unreal Engine on Mac for this release.
+
+**Rollback.** Reinstall `ueagentdevkit==0.15.0` with the same extras and check `ueagent --version`. Omit the three new flags on that version.
 
 ### Features
 
