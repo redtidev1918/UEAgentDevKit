@@ -29,16 +29,20 @@
 
 ## 安装
 
-需要 Python 3.11+、Windows x64 或 Apple Silicon Mac，以及本机可打开的 Unreal Engine 工程。
-
-推荐使用 [uv](https://docs.astral.sh/uv/) 隔离安装：
+使用 Python 3.11+ 和 [uv](https://docs.astral.sh/uv/) 在 Windows x64 或 Apple Silicon Mac 上安装。只用 CLI 时，执行第一行即可。第二行为当前用户安装四个通用 Agent Skills，并在缺失时创建本机笔记。
 
 ```sh
 uv tool install ueagentdevkit
-ueagent --version
+ueagent setup --global
 ```
 
-也可以在 Python 虚拟环境中使用 `python -m pip install ueagentdevkit`。
+另可在 Python 虚拟环境中使用 `python -m pip install ueagentdevkit`。安装包本身不会改动 Agent 配置。
+
+支持 `~/.agents/skills` 的客户端可跨工程使用这些 Skills，无需改动游戏工程。客户端决定何时加载 Skill。若要在 Codex 新会话中自动引导 UE 任务，把第二行换成 `ueagent setup --global --codex`。默认安装不修改任何客户端的指令。
+
+Agent 可参考[本机开发经验](docs/Guides/HYGIENE.md#machine-experience)，并在新证据改变结论时更新笔记。构建命令不读取笔记，笔记缺失也不影响开发。
+
+用 `ueagent setup --global-status` 查看路径和状态。运行 `uv tool upgrade ueagentdevkit` 后，再运行 `ueagent setup --global` 同步集成。`ueagent setup --remove-global` 移除集成，保留笔记、配置和任务历史。如果安装时指定了 `--codex` 或 `--skills-dir`，检查、升级和移除时都要沿用[同一选项](docs/Agent/GETTING_STARTED.md)。
 
 ## 快速开始
 
@@ -77,21 +81,12 @@ ueagent connect MyGame.uproject --dry-run
 
 完整的 Epic MCP / EditorToolset 启用步骤、相机坐标连通性检查、蓝图读回与工程归属校验见[编辑器连接与 MCP 指南](docs/Guides/MCP.md)。
 
-### 3. 可选：安装内置 Agent Skills
-
-CLI 可以完全独立使用。需要配合 Codex、Claude Code 等 AI 工具时，将路径换成客户端实际加载的 Skills 目录：
-
-```sh
-ueagent setup --skills-dir "<skills-directory>"
-```
-
-重新加载客户端即可生效。详见 [Agent 与 Skills 接入](docs/Agent/GETTING_STARTED.md) 与 [快速开始](docs/QUICKSTART.md)。
-
 ## 文档导航
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
 | 从零安装并跑通第一次操作 | [快速开始](docs/QUICKSTART.md) |
+| 配置 Agent 或单独安装 Skills | [Agent 指南](docs/Agent/GETTING_STARTED.md) |
 | 让 AI 操作 UE 编辑器 | [编辑器连接与 MCP](docs/Guides/MCP.md) |
 | 自动编译、运行原生测试 | [第一次自动化测试](docs/Tutorials/FIRST_AUTOMATION.md) |
 | 验证游戏玩法是否正常 | [输入重放与 Scenario](docs/Reference/PROJECT_PROFILE.md#scenario) |

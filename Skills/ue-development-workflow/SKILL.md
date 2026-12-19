@@ -1,6 +1,6 @@
 ---
 name: ue-development-workflow
-description: Choose the next implementation and acceptance check when changing gameplay, assets or project code in Unreal Engine.
+description: Start an Unreal Engine project session or choose the next implementation and acceptance check when changing gameplay, assets or project code in Unreal Engine.
 ---
 
 # Deliver a gameplay change
@@ -8,6 +8,8 @@ description: Choose the next implementation and acceptance check when changing g
 Start the handoff with the deliverable, fixed candidate revision and artifact, required checks and explicit exclusions. Work on one agreed check this round. Log new findings for later. Fix a finding now only if it fails an agreed requirement. Only the user can expand the scope.
 
 Before compiling, cooking, installing a package or recording, consult the [optional delivery evidence checklist](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html#delivery-evidence) in `share/ueagentdevkit/manual/Agent/VERIFICATION.md`. Name the open question and how the result could change the verdict. Reuse matching evidence, including failures. Fill only the gap that matters.
+
+For a UE session, follow the [local experience instructions](../ue-project-hygiene/SKILL.md) for `EXPERIENCE.md`. Use the notes to plan code changes, builds, cross-platform packaging and performance analysis. Merge new, durable findings after normal work. Treat notes as optional advice only.
 
 Let UBT schedule compilation and the OS manage memory. Follow the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md` for managed builds, native commands and generated scripts. Preview a target with `ueagent resources plan PROJECT --target TARGET` when needed. Apply only user-requested action limits. Preserve disk, project identity and write-conflict checks. Never bypass a real conflict.
 

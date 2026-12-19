@@ -261,17 +261,19 @@ def _execute(args, project, plan, job, *, expected=None):
     return 0 if result["status"] == "PASS" else 1
 
 
+def kit_version():
+    # A checkout can run under a Python that also has an older wheel.
+    project = ROOT / "pyproject.toml"
+    if project.is_file():
+        import tomllib
+        return tomllib.loads(project.read_text(encoding="utf-8"))["project"]["version"]
+    from importlib.metadata import version
+    return version("ueagentdevkit")
+
+
 class ShowVersion(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
-        # A checkout can run under a Python that also has an older wheel.
-        project = ROOT / "pyproject.toml"
-        if project.is_file():
-            import tomllib
-            version = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["version"]
-        else:
-            from importlib.metadata import version as installed_version
-            version = installed_version("ueagentdevkit")
-        print(f"ueagent {version}")
+        print(f"ueagent {kit_version()}")
         parser.exit()
 
 
@@ -338,6 +340,14 @@ def dispatch():
     setup.add_argument("--umg-plugin", type=Path, help="Locally installed UmgMcp.uplugin")
     setup.add_argument("--umg-alias", default="umg58")
     setup.add_argument("--skills-dir", type=Path, help="Install DevKit agent skills into this directory")
+    group = setup.add_mutually_exclusive_group()
+    group.add_argument("--global", dest="integration", action="store_const", const="install",
+                       help="Install or update user skills and initialize local experience")
+    group.add_argument("--global-status", dest="integration", action="store_const", const="status",
+                       help="Report user integration paths and status without writing")
+    group.add_argument("--remove-global", dest="integration", action="store_const", const="remove",
+                       help="Remove managed user integration and keep experience and settings")
+    setup.add_argument("--codex", action="store_true", help="Include Codex instructions in a global operation")
     setup.add_argument("--capture-project", type=Path, help="Install and enable the source viewport capture plugin")
     for name in ("connect", "timeline", "compare", "pie-lab", "mux", "record", "pck"):
         subs.add_parser(name)
@@ -388,6 +398,17 @@ def dispatch():
             if args.action == "run" and not args.native:
                 raise ValueError("Use ueagent run --native on macOS")
         if args.action == "setup":
+            if args.integration:
+                if args.install_lfs or args.init_lfs or args.umg_plugin or args.capture_project:
+                    parser.error("Run project and dependency setup separately from global setup")
+                if args.codex and args.skills_dir:
+                    parser.error("--codex uses the standard user skills directory")
+                from Tools.setup import global_setup
+                result = global_setup(args.integration, codex=args.codex, skills_dir=args.skills_dir)
+                print(json.dumps(dict(result, version=kit_version()), indent=2))
+                return int(args.integration != "status" and bool(result["conflicts"]))
+            if args.codex:
+                parser.error("--codex requires --global, --global-status or --remove-global")
             from importlib.util import find_spec
             packages = {name: bool(find_spec(name)) for name in ("mcp", "imageio_ffmpeg", "obsws_python", "pywinauto")}
             from Tools.setup import umg_bridge, install_skills, install_capture

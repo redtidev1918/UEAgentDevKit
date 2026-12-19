@@ -71,7 +71,8 @@ options:
 usage: ueagent setup [-h] [--install-lfs] [--init-lfs]
                         [--umg-plugin UMG_PLUGIN] [--umg-alias UMG_ALIAS]
                         [--skills-dir SKILLS_DIR]
-                        [--capture-project CAPTURE_PROJECT]
+                        [--global | --global-status | --remove-global]
+                        [--codex] [--capture-project CAPTURE_PROJECT]
 
 options:
   -h, --help            show this help message and exit
@@ -84,6 +85,13 @@ options:
   --umg-alias UMG_ALIAS
   --skills-dir SKILLS_DIR
                         Install DevKit agent skills into this directory
+  --global              Install or update user skills and initialize local
+                        experience
+  --global-status       Report user integration paths and status without
+                        writing
+  --remove-global       Remove managed user integration and keep experience
+                        and settings
+  --codex               Include Codex instructions in a global operation
   --capture-project CAPTURE_PROJECT
                         Install and enable the source viewport capture plugin
 ```
