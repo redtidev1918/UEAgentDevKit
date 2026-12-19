@@ -14,7 +14,7 @@
 | --- | --- |
 | 找不到全局选项 | 对照 `ueagent --version` 和 `uv tool list`。Windows 用 `Get-Command ueagent`，macOS 用 `command -v ueagent` 确认调用路径。按[升级步骤](../Agent/GETTING_STARTED.md#global-upgrade)更新正在使用的安装。 |
 | 客户端未发现 Skills | 核对客户端是否支持 `~/.agents/skills`。若使用其他目录，可按[安装选项](../Agent/GETTING_STARTED.md#global-setup)指定该客户端的用户目录。只复制 Skills 不保证客户端每次会话都调用。 |
-| 新 Codex 会话未收到引导 | 默认安装不会添加引导。运行 `ueagent setup --global-status --codex` 核对 `codex_home` 和 `instructions`。需要补装时用 `ueagent setup --global --codex`。非空 `AGENTS.override.md` 优先。切换 `CODEX_HOME` 或更换生效文件前，若要移除旧集成，先在原环境运行 `ueagent setup --remove-global --codex`。这也会移除受管理的 Skills。 |
+| 新 Codex 会话未收到引导 | 默认安装不会添加引导。运行 `ueagent setup --global-status --codex` 核对 `codex_home` 和 `instructions`。需要补装时用 `ueagent setup --global --codex`。非空 `AGENTS.override.md` 优先。同一目录内更换生效文件后，重新安装即可迁移未修改的引导。卸载会检查两个文件。切换 `CODEX_HOME` 前，请在原环境执行 `ueagent setup --remove-global --codex` 移除原引导和受管理的 Skills。 |
 | Skills 缺失、重复或仍是旧版 | 对照 `skills_dir`、`skills` 和 `conflicts`。核对客户端是否禁用了目标 Skill，项目目录中是否另有同名副本。无冲突时用原安装选项重跑 `ueagent setup --global` 再查状态。若仍未显示，重新启动客户端。 |
 | `experience_present` 为 `false`，或笔记无法更新 | 按 `experience` 核对实际位置和当前账户的读写权限。笔记遗失时可从备份恢复，或重新初始化空白模板。已有文件不会被重置。照常开发，待可写时再合并[本机经验](HYGIENE.md#machine-experience)。 |
 

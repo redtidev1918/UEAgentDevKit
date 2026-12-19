@@ -169,6 +169,45 @@ def test_global_selects_one_instruction_file_and_preserves_bytes(profile, monkey
     assert other.read_bytes() == untouched
 
 
+@pytest.mark.parametrize("repair", [False, True])
+def test_global_override_created_after_install(profile, run, repair):
+    default = profile.instructions
+    override = default.with_name("AGENTS.override.md")
+    default.parent.mkdir()
+    default.write_bytes(b"User defaults\r\n")
+    run("--global", "--codex")
+    installed = default.read_bytes()
+    override.write_bytes(b"New user rules")
+    status = run("--global-status", "--codex")
+    assert not status["complete"] and not status["guide_installed"]
+    assert Path(status["instructions"]) == override and default.read_bytes() == installed
+    if repair:
+        assert run("--global", "--codex")["complete"]
+        assert default.read_bytes() == b"User defaults\r\n"
+        assert override.read_bytes().count(setup._BEGIN.encode()) == 1
+        assert not run("--global", "--codex")["changes"]
+    run("--remove-global", "--codex")
+    assert default.read_bytes() == b"User defaults\r\n"
+    assert override.read_bytes() == b"New user rules"
+    assert any(p.read_bytes() == installed for p in default.parent.glob("AGENTS.md.*.bak"))
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_global_removes_intact_blocks_from_both_files(profile, run, edited):
+    run("--global", "--codex")
+    default = profile.instructions
+    override = default.with_name("AGENTS.override.md")
+    override.write_bytes(default.read_bytes() + b"My later rules")
+    if edited:
+        changed = default.read_bytes().replace(b"EXPERIENCE.md", b"notes.md")
+        default.write_bytes(changed)
+    assert not run("--global-status", "--codex")["complete"]
+    result = run("--remove-global", "--codex", expected=int(edited))
+    assert bool(result["conflicts"]) == edited
+    assert default.read_bytes() == (changed if edited else b"")
+    assert override.read_bytes() == b"My later rules"
+
+
 @pytest.mark.parametrize("codex", [False, True])
 def test_global_upgrade_preserves_user_files(profile, monkeypatch, tmp_path, codex):
     keep = {

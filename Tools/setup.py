@@ -172,11 +172,7 @@ def _write_local(path, before, after):
             tmp.unlink(missing_ok=True)
 
 
-def _instructions(codex_home, remove):
-    path = codex_home / "AGENTS.override.md"
-    if not (_read_local(path) or b"").decode("utf-8-sig").strip():
-        path = codex_home / "AGENTS.md"
-    raw = _read_local(path)
+def _instructions(path, raw, remove):
     text = (raw or b"").decode("utf-8")
     if "\0" in text:
         raise ValueError(f"Expected UTF-8 instructions, preserved {path}")
@@ -200,7 +196,7 @@ def _instructions(codex_home, remove):
         insert = (nl * 2 if prefix else "") + block.replace("\n", nl)
     elif prefix and rest and not prefix.endswith("\n") and not rest.startswith(("\n", "\r")):
         insert = nl
-    return path, raw, (prefix + insert + rest).encode("utf-8"), bool(marker)
+    return (prefix + insert + rest).encode("utf-8"), bool(marker)
 
 
 def _managed(data):
@@ -233,10 +229,21 @@ def global_setup(mode, *, codex=False, skills_dir=None):
             if not root.is_absolute():
                 raise ValueError("CODEX_HOME must be an absolute path")
             report["codex_home"] = str(root)
-            path, before, after, installed = _instructions(root, remove)
-            report.update(instructions=str(path), guide_installed=installed)
-            if (before or b"") != after:
-                guide.append((path, before, after))
+            override, default = root / "AGENTS.override.md", root / "AGENTS.md"
+            raw = _read_local(override)
+            active = override if (raw or b"").decode("utf-8-sig", errors="replace").strip() else default
+            report["instructions"] = str(active)
+            # An override created after setup can hide an earlier installation.
+            for path, before in ((override, raw), (default, _read_local(default))):
+                try:
+                    after, installed = _instructions(path, before, remove or path != active)
+                except ValueError as exc:
+                    issues.append(str(exc))
+                    continue
+                if path == active:
+                    report["guide_installed"] = installed
+                if (before or b"") != after:
+                    guide.append((path, before, after))
         for name, source in sources.items():
             target = dest / name / "SKILL.md"
             data = _read_local(target)
@@ -265,7 +272,7 @@ def global_setup(mode, *, codex=False, skills_dir=None):
                         legacy.append((previous, prior, None))
                     else:
                         issues.append(f"Custom skill preserved: {previous}")
-        if not issues and mode != "status":
+        if mode != "status" and (not issues or remove):
             for filename, old, new in edits:
                 if old is not None:
                     _write_local(filename, old, new)

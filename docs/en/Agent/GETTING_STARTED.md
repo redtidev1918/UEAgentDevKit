@@ -41,7 +41,7 @@ Replace `DIR` with the absolute path of the user directory your client loads. `-
 
 ### Optional Codex guidance
 
-Use `--codex` under the same account as Codex. If you set `CODEX_HOME`, use the same absolute path as the client. This changes only the instructions directory in the table. Codex uses a nonempty `AGENTS.override.md` there, falling back to `AGENTS.md`. Setup manages a marked UE section only in the active file reported under `instructions`.
+Use `--codex` under the same account as Codex. If you set `CODEX_HOME`, use the same absolute path as the client. This changes only the instructions directory in the table. Codex uses a nonempty `AGENTS.override.md` there, falling back to `AGENTS.md`. Setup checks both files. Run `ueagent setup --global --codex` again to move an intact managed section to the active file shown in `instructions`. Removal checks both files, deletes only intact managed sections and reports any edited blocks it preserved.
 
 At startup Codex combines [global and project guidance](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and discovers [Skills](https://learn.chatgpt.com/docs/build-skills) in the user directory. Start a fresh session to use the workflows even in a new project without `AGENTS.md`. The guidance asks the agent to consult local notes for UE or DevKit work only.
 
