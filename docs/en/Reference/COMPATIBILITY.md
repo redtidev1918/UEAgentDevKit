@@ -20,7 +20,7 @@ This update covers required test completeness and native artifact identity. Rele
 | [macOS CI on documentation commit b12f030](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | The subsequent automated run passed installed CLI checks and regression tests. It did not run UE. |
 | Unreal Engine on Apple Silicon | Unverified. No native build or Editor Automation result was collected on this platform. |
 
-**Both macOS checks were waived for 0.14.1 only.** The usual two-platform requirements apply to subsequent releases. See [strict acceptance](../Agent/VERIFICATION.md#strict-automation).
+**Both macOS checks were waived for 0.14.1 only.** For later releases, use the [release checklist](../CONTRIBUTING.md#before-release) to select affected platforms and features. [Strict acceptance](../Agent/VERIFICATION.md#strict-automation) still checks required tests and artifact identity.
 
 ## At a glance: out of the box vs configured
 

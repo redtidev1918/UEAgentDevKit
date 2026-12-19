@@ -20,7 +20,7 @@ Windows 上的复核使用了 UE 5.8.4 和 5.9.0 的 CPU 与帧记录。Unreal I
 | [文档提交 b12f030 的 macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | 后续自动触发的 CLI 安装检查和回归测试通过，未运行 UE。 |
 | Apple Silicon 真实 UE | 未验证。本次没有在该平台运行原生构建和 Editor Automation。 |
 
-**两项 macOS 豁免仅适用于 0.14.1。** 后续版本仍需通过常规双平台验收。参阅[必跑清单与产物身份](../Agent/VERIFICATION.md#strict-automation)。
+**两项 macOS 豁免仅适用于 0.14.1。** 后续版本按[发布前检查](../CONTRIBUTING.md#发布前逐项核对)选择受影响的平台和功能。严格验收仍需核对[必跑清单与产物身份](../Agent/VERIFICATION.md#strict-automation)。
 
 ## 一览：哪些开箱即用，哪些需要配置
 

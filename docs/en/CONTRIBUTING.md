@@ -31,6 +31,24 @@ UE captures traces and Unreal Insights exports events. Aggregate timer statistic
 
 Use small synthetic fixtures to test waits across boundaries, missing events, duplicate samples and mismatched conditions. Keep raw traces, exports, failing runs, scenarios, gameplay assertions and regression thresholds in the project. Consider automating capture only if it repeatedly blocks reproduction. Before adding GPU support, verify the meaning of tracks, clocks and intervals across projects.
 
+## Before release
+
+Compare the candidate with the previous stable release. Select checks by affected behavior and combine all applicable rows. Changes that leave UE behavior on Mac untouched require neither a UE project build nor Editor Automation on Apple Silicon. They need no per-release waiver.
+
+| Change | What to verify | Where to run it |
+| --- | --- | --- |
+| Documentation or translation only | Review both languages, links, site build and the CI jobs that ran | No UE session required |
+| Offline tools, CLI help or version output | Check results and exit codes with representative inputs and failure cases. For example, verify that `perf compare` rejects CSV samples with incompatible conditions | No UE session required |
+| Platform-specific behavior | Exercise the changed path. Check Windows recordings after a Windows window capture change, or the audio track on Mac after a Mac audio capture change | Test only the affected feature on its platform. Capture checks need no unrelated UE rebuild |
+| Shared UE execution paths | Exercise real builds and resource planning for scheduling changes. Check the relevant runtime results and failure paths for changes to editor startup, automation or module identity | Test each affected platform. Test both when behavior changes on both |
+| New or expanded compatibility claims | Reproduce the user operation on the proposed OS and engine version | Each new claim needs evidence from that environment |
+
+Keep [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/blob/main/.github/workflows/ci.yml) and [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/blob/main/.github/workflows/macos.yml) for code releases. The Apple Silicon runner checks installation, the CLI and Python tests. It does not launch UE. Check the version, lockfile, changelog, CLI help, bilingual site, packaged Skills and references. Use the remote release workflow to check the wheel, sdist and checksums. Verify the steps to roll back to the previous stable release.
+
+In release notes, list changes, checks and gaps per platform. Mark unrelated checks as inapplicable. If a required device is unavailable, record the gap as unverified, keep the existing support scope and defer any new success claim until tested. Distinguish a CI job that never ran from a failed test. Never classify a change affecting both platforms as platform-specific or use one platform to validate the other.
+
+For UE checks, follow [build resource planning](Guides/HYGIENE.md#build-resources) and record the candidate revision, engine version, test host, resource plan, run directory, exit code and verdict. [Strict acceptance](Agent/VERIFICATION.md#strict-automation) still requires test completeness and artifact identity. Historical exceptions below apply only to their named releases.
+
 ## Historical 0.14.0 acceptance scope
 
 The target is `0.14.0` stable, with `0.13.2` as the rollback baseline. Record the candidate commit, environment, results and evidence links before publishing.
@@ -49,7 +67,7 @@ The plan for `0.14.x` prioritizes UE compatibility, MCP integration, build stabi
 
 ## 0.14.1 acceptance fixes (2026-12-15) {#native-acceptance-0141}
 
-Validation used `1f43c24`. The local Windows suite had 233 passes and 14 skips. Windows CI passed. On the first run the editor generated `Config/DefaultInput.ini` after the build, so the changed inputs produced `UNVERIFIED`. A fresh test host with that file prepared before compilation passed the native UE 5.9 test and matched the loaded module to the build. See [platform results](Reference/COMPATIBILITY.md#strict-0141). Hosted runner capacity prevented macOS CI from starting on the candidate. Real UE on Apple Silicon remains unverified. The exception covers these two checks for 0.14.1 only. The usual checklist still applies to later releases.
+Validation used `1f43c24`. The local Windows suite had 233 passes and 14 skips. Windows CI passed. On the first run the editor generated `Config/DefaultInput.ini` after the build, so the changed inputs produced `UNVERIFIED`. A fresh test host with that file prepared before compilation passed the native UE 5.9 test and matched the loaded module to the build. See [platform results](Reference/COMPATIBILITY.md#strict-0141). Hosted runner capacity prevented macOS CI from starting on the candidate. Real UE on Apple Silicon remains unverified. The exception covers these two checks for 0.14.1 only.
 
 **Original reproduction.** The baseline is `main@6696469abf00d2b8da2566e08724ff5a0624a8da`. Tag `v0.14.0` points to `3b83530`. The initial investigation used the minimal Python example below with shortened names and no game assets or UE process.
 
@@ -85,9 +103,3 @@ Cover the project and worktree, target and configuration, engine, input digests 
 | Both completed and passed with full provenance | Require `VERIFIED` and normal execution for final `PASS` |
 
 Also test zero target executions (`NOT_RUN`), invalid manifests, skips, unfinished cases, old reports, legacy calls and simultaneous faults. Preserve actual `FAIL` and all additional reasons. Only final strict success may return 0.
-
-### Before release
-
-- Run targeted regressions first. Verify the full Windows and macOS suites, generated CLI help, bilingual site, packaged Skills and references.
-- Record actual UE builds and Editor Automation separately on Windows x64 and Apple Silicon macOS. Preserve the candidate revision, engine version, resource plan, run directory, exit code and verdict. A disposable test host is suitable. The 0.14.0 real-build waiver has expired. Fixture tests, CI and one platform's runtime cannot establish the other platform's result.
-- Check the release version, lockfile and changelog. Use the repository's remote workflow to validate the wheel, sdist, checksums and rollback instructions for `0.14.0`. Disclose outstanding gaps in the public notes.
