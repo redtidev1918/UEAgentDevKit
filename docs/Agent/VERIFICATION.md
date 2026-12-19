@@ -1,6 +1,6 @@
 # 工具副作用与验收契约
 
-Windows 和 macOS 验证前先按[构建资源检查](../Guides/HYGIENE.md#build-resources)判断是否需要编译。上轮异常中断或用户报告整机冻结时，先只读排查，等待用户明确同意恢复。
+Windows 和 macOS 验证前先按[构建资源检查](../Guides/HYGIENE.md#build-resources)判断是否需要编译。上轮异常中断或用户报告整机冻结时，先只读排查，等待用户明确同意恢复。DevKit 确认编译进程树因资源压力停止后，会单独记录 `pressure_stopped`。该记录不要求解锁，也不能证明自动化用例运行过。
 
 ## 交付证据清单（可选） {#delivery-evidence}
 
@@ -58,7 +58,9 @@ macOS 可用 `ueagent uap-lab --engine ENGINE --video --standalone-trace` 在 SS
 - 命令行默认输出简洁摘要，详细日志与诊断文件保存在运行目录按需读取（需要完整 JSON 时传 `--verbose`）。
 - 自动化通过、录像生成、进程存活、打包成功各自只说明对应检查通过，真实玩法验收由人工试玩单独判定。
 
-数值和逻辑验证默认用 `ueagent run --native`（NullRHI）在后台运行。Windows 资源允许且实例独立、归属明确时，可与前台 PIE 并行，大编译错开。同一游戏优先复用同版本的现有独立检出，否则串行。macOS 遵循隔离运行的编辑器关闭要求。仅在符合上述护栏的构建前卷锁冲突时，等待释放后自动重试并记录结果。其他卷预留错误单独排查。
+数值和逻辑验证默认用 `ueagent run --native`（NullRHI）在后台运行。Windows 资源允许且实例独立、归属明确时，可与前台 PIE 并行，大编译错开。同一游戏优先复用同版本的现有独立检出，否则串行。macOS 遵循隔离运行的编辑器关闭要求。
+
+构建前若仅发生卷锁冲突，先核对上述条件，等锁释放后重试并记录结果。其他卷预留错误单独排查。编译中的资源停机遵守[单次重试条件](../Guides/HYGIENE.md#build-resources)。带 `--expect-tests` 的冷构建中途停止后，即使开启 `--retry-on-pressure`，DevKit 也不会自动重试。
 
 ## 验收指定用例与实际加载的模块 {#strict-automation}
 

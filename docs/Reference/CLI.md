@@ -170,10 +170,11 @@ usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
                       [--engine ENGINE]
                       [--build-policy {auto,conservative,balanced,performance}]
                       [--max-actions MAX_ACTIONS]
-                      [--monitor {standard,minimal,off}] [--dry-run]
-                      [--test TEST] [--expect-tests JSON] [--target TARGET]
-                      [--native] [--skip-build] [--editor-arg EDITOR_ARG]
-                      [--timeout TIMEOUT]
+                      [--monitor {standard,minimal,off}] [--no-uba-detour]
+                      [--memory-floor-mib MIB] [--retry-on-pressure]
+                      [--dry-run] [--test TEST] [--expect-tests JSON]
+                      [--target TARGET] [--native] [--skip-build]
+                      [--editor-arg EDITOR_ARG] [--timeout TIMEOUT]
 
 options:
   -h, --help            show this help message and exit
@@ -196,6 +197,17 @@ options:
   --editor-arg EDITOR_ARG
                         Extra flag passed to UnrealEditor-Cmd (repeatable)
   --timeout TIMEOUT     Seconds per stage
+
+Single-target UBT controls:
+  These options apply only to compilation in resources plan/build or run
+  --native.
+
+  --no-uba-detour       Pass -UBANoDetour to this Windows UE 5.9 build only
+  --memory-floor-mib MIB
+                        Stop the build at or below this much available RAM (0
+                        disables the extra check)
+  --retry-on-pressure   Allow one retry after a confirmed pressure stop and
+                        resource recovery
 ```
 
 ### `ueagent resources --help`
@@ -595,7 +607,9 @@ usage: ueagent resources plan [-h] [--engine ENGINE] --target TARGET
                               [--evidence EVIDENCE]
                               [--build-policy {auto,conservative,balanced,performance}]
                               [--max-actions MAX_ACTIONS]
-                              [--monitor {standard,minimal,off}] [--dry-run]
+                              [--monitor {standard,minimal,off}]
+                              [--no-uba-detour] [--memory-floor-mib MIB]
+                              [--retry-on-pressure] [--dry-run]
                               project
 
 positional arguments:
@@ -617,6 +631,17 @@ options:
   --monitor {standard,minimal,off}
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
+
+Single-target UBT controls:
+  These options apply only to compilation in resources plan/build or run
+  --native.
+
+  --no-uba-detour       Pass -UBANoDetour to this Windows UE 5.9 build only
+  --memory-floor-mib MIB
+                        Stop the build at or below this much available RAM (0
+                        disables the extra check)
+  --retry-on-pressure   Allow one retry after a confirmed pressure stop and
+                        resource recovery
 ```
 
 ### `ueagent resources build --help`
@@ -628,7 +653,9 @@ usage: ueagent resources build [-h] [--engine ENGINE] --target TARGET
                                [--timeout TIMEOUT]
                                [--build-policy {auto,conservative,balanced,performance}]
                                [--max-actions MAX_ACTIONS]
-                               [--monitor {standard,minimal,off}] [--dry-run]
+                               [--monitor {standard,minimal,off}]
+                               [--no-uba-detour] [--memory-floor-mib MIB]
+                               [--retry-on-pressure] [--dry-run]
                                project
 
 positional arguments:
@@ -648,6 +675,17 @@ options:
   --monitor {standard,minimal,off}
                         Resource sampling level
   --dry-run             Print a read-only JSON plan without invoking UE
+
+Single-target UBT controls:
+  These options apply only to compilation in resources plan/build or run
+  --native.
+
+  --no-uba-detour       Pass -UBANoDetour to this Windows UE 5.9 build only
+  --memory-floor-mib MIB
+                        Stop the build at or below this much available RAM (0
+                        disables the extra check)
+  --retry-on-pressure   Allow one retry after a confirmed pressure stop and
+                        resource recovery
 ```
 
 ### `ueagent resources status --help`

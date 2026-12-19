@@ -4,6 +4,8 @@ Keep behavior, regression checks, README, Skills and the bilingual docsite in th
 
 Before a Windows or macOS build, including native verification, packaging, or generated scripts, check `ueagent resources status` and follow [build resource planning and recovery](docs/en/Guides/HYGIENE.md#build-resources). Use the same checks before invoking Build.bat, Build.sh, RunUAT or UnrealBuildTool directly. A freeze or missing completion record takes precedence over retries. Never bypass a blocked plan with a native command. Preserve evidence and wait for explicit user approval.
 
+Check `approval_required` for holds and `conservative_next` for replanning. A confirmed `pressure_stopped` needs no acknowledgement. Do not kill the supervisor or wrap it in a retry loop. For a direct build, choose `--memory-floor-mib N` per workload if needed. `--retry-on-pressure` permits one checked retry, except for a cold `--expect-tests` build. Preserve each attempt. A stop cannot certify a build or establish a new module binding.
+
 ## Mature-solution-first selection
 
 Before implementing, inventory official UE facilities, native platform APIs and mature open-source tools. Compare them against the required viewport coverage, audio, real-time cadence, reproducibility, maintenance cost and evidence scope; record why an existing option does not fit. Prefer a mature solution when it meets acceptance criteria. Build a custom capture or orchestration path only after validating that existing options are insufficient. Run a short end-to-end sample first and verify frame cadence, audio sync, failure handling and full output decoding before scaling to a long recording. Do not treat “quick to code” as a selection criterion.
@@ -26,4 +28,4 @@ Use [OBS Studio and the real player path](docs/en/Guides/MEDIA.md) for public sh
 
 ## 0.14.1 validation record · 2026-12-15
 
-The [0.14.1 platform results](docs/en/Reference/COMPATIBILITY.md#strict-0141) ([中文](docs/Reference/COMPATIBILITY.md#strict-0141)) cover required test completeness and native artifact identity at `1f43c24`. Windows CI and a Windows UE 5.9 native TestHost passed. Hosted capacity prevented macOS CI from starting for that candidate. Unreal Engine on Apple Silicon was unverified. Both exceptions expire with 0.14.1. Preserve the HexKingdom pause.
+The [0.14.1 platform results](docs/en/Reference/COMPATIBILITY.md#strict-0141) ([中文](docs/Reference/COMPATIBILITY.md#strict-0141)) cover required test completeness and native artifact identity at `1f43c24`. Windows CI and a Windows UE 5.9 native TestHost passed. Hosted capacity prevented macOS CI from starting for that candidate. Unreal Engine on Apple Silicon was unverified. Both exceptions expire with 0.14.1. Check the project handoff and live resource status for any current hold.

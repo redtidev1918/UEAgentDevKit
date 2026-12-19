@@ -96,21 +96,27 @@ def status():
         recent = rows(db, False)
         active = rows(db)
     failures = 0
-    pending = False
+    pending = pressure = False
     for row in recent:
         if row["kind"] in ("build", "automation", "uap", "package", "plugin", "reported-freeze"):
             if row["state"] == "completed" and row.get("verification") in ("confirmed", "no actions"):
                 break
             pending |= row["state"] in ("interrupted", "unknown")
+            pressure |= row["state"] == "pressure_stopped"
     for row in recent:
         if row["state"] not in ("failed", "interrupted", "unknown"):
             break
         failures += 1
-    return dict(active=active, latest=recent[:1], consecutive_failures=failures,
-                recovery_pending=pending, counts={s: sum(r["state"] == s for r in recent)
+    held = any(r.get("hold") for r in active)
+    recovery = ("Inspect processes, last stage and system events. Propose one change. "
+                "Only acknowledge the exact incident after explicit approval." if held else
+                "No approval required. Recheck resources and plan a single target." if pending or pressure else
+                "No incident requires acknowledgement.")
+    return dict(active=active, latest=recent[:1], consecutive_failures=failures, approval_required=held,
+                recovery_pending=pending, conservative_next=pending or pressure,
+                counts={s: sum(r["state"] == s for r in recent)
                 for s in {r["state"] for r in recent}}, window=len(recent),
-                recovery="Inspect processes, last stage and system events. Propose one change. "
-                         "Only acknowledge the exact incident after explicit approval.")
+                recovery=recovery)
 
 
 def report_freeze():
@@ -141,6 +147,13 @@ class Unsafe(ValueError):
     """Interrupted or unverified execution requiring explicit review."""
 
 
+class ControlledStop(Unsafe):
+    """The monitor stopped its own build and verified termination."""
+
+    job_id = None
+    cold_binding = False
+
+
 class Job:
     def __init__(self, kind, project=None, plan=None):
         plan = plan or {}
@@ -150,6 +163,8 @@ class Job:
                         project=hashlib.sha256(os.path.normcase(str(project)).encode()).hexdigest()[:16],
                         overlap=self.overlap, targets=plan.get("targets", {}), policy=plan.get("policy"),
                         requested=plan.get("max_actions"), reasons=plan.get("risks", []))
+        if plan.get("retry_of"):
+            self.row["retry_of"] = plan["retry_of"]
 
     def __enter__(self):
         with database(True) as db:
@@ -168,7 +183,12 @@ class Job:
         self.update(state="running", child=(process.pid, identity(process.pid)) if process else None, **values)
 
     def __exit__(self, exc, error, tb):
-        if isinstance(error, Unsafe):
+        if isinstance(error, ControlledStop):
+            error.job_id = self.row["id"]
+            error.cold_binding = self.row.get("cold_binding", False)
+            self.update(state="pressure_stopped", hold=False, reason=str(error)[:180],
+                        verification="unverified")
+        elif isinstance(error, Unsafe):
             self.update(state="interrupted", hold=True, reason=str(error)[:180])
         elif isinstance(error, (KeyboardInterrupt, subprocess.TimeoutExpired)):
             self.update(state="cancelled", reason=type(error).__name__)

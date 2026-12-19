@@ -1,6 +1,6 @@
 # Tool side effects and verification
 
-Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. After an interrupted build or a reported system freeze, investigate read-only and wait for explicit user approval to resume.
+Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. After an interrupted build or a reported system freeze, investigate read-only and wait for explicit user approval to resume. DevKit records `pressure_stopped` separately after confirming that the managed build tree exited under pressure. That record requires no acknowledgement and provides no evidence that automation ran.
 
 ## Optional delivery evidence checklist {#delivery-evidence}
 
@@ -58,7 +58,9 @@ On macOS, run the pinned UnrealAgentPlayer in a disposable SSD host with `ueagen
 - Commands print concise summaries by default; read full logs and evidence on disk only when needed (or pass `--verbose`).
 - Passing Automation, generated video, a live process, or a successful package build only proves that check; real gameplay acceptance requires human playtest.
 
-Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements. Wait for lock release and retry automatically only for pre-build volume contention that meets the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately.
+Default to background `ueagent run --native` (NullRHI) for numerical and logic checks. On Windows, run alongside foreground PIE only when resources permit and the instances are independent and identified. Stagger large builds. For the same game, reuse a separate matching checkout or run sequentially. On macOS, follow the isolated-run editor requirements.
+
+If volume contention alone blocked startup, confirm the conditions above and retry after the lock clears. Record both outcomes. Investigate other reservation failures separately. For pressure during compilation, follow the [single retry conditions](../Guides/HYGIENE.md#build-resources). DevKit never automatically retries a stopped cold build with `--expect-tests`, even with `--retry-on-pressure`.
 
 ## Verify required tests and loaded modules {#strict-automation}
 

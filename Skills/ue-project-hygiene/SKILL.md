@@ -7,6 +7,8 @@ description: Plan Windows UE builds, assess cold builds and interrupted runs, an
 
 Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
 
+Check `approval_required` for holds and `conservative_next` for replanning. A confirmed `pressure_stopped` needs no acknowledgement. Do not kill the supervisor or wrap it in a retry loop. For a direct build, choose `--memory-floor-mib N` per workload if needed. `--retry-on-pressure` permits one checked retry, except for a cold `--expect-tests` build. To isolate file interception on Windows UE 5.9, use `--no-uba-detour` for one target and verify the executor log. Keep the global UBT configuration unchanged.
+
 For a constrained cold build use one target and one action at a time. Check actual executor evidence. A successful disk check alone cannot authorize the workload.
 
 Before building, cooking, installing a package or recording, identify the missing evidence that could change the verdict. Reuse the matching candidate whenever possible.

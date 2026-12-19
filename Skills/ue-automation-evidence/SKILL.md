@@ -11,6 +11,8 @@ Record REUSE, GAP or BLOCKED, the project verdict, artifact identity and next ac
 
 Before any Windows or Mac compilation, including generated scripts and direct UBT/UAT calls, check `ueagent resources status` and the [resource guide](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/HYGIENE.html#build-resources) in `share/ueagentdevkit/manual/Guides/HYGIENE.md`. Prefer a matching artifact. Preview with `ueagent resources plan PROJECT --target TARGET`. Never bypass a block. After a freeze or missing completion, inspect read-only and wait for explicit user approval.
 
+Check `approval_required` for holds and `conservative_next` for replanning. A confirmed `pressure_stopped` needs no acknowledgement. Do not kill the supervisor or wrap it in a retry loop. For a direct build, choose `--memory-floor-mib N` per workload if needed. `--retry-on-pressure` permits one checked retry, except for a cold `--expect-tests` build.
+
 In Development, run `ueagent run --native --project MyGame.uproject --test MyGame.Smoke` with the game's exact test name or dot-separated group and editor flags. UBT chooses the incremental actions. For rendered input and game assertions use `ueagent scenario MyGame.uproject --profile playtest.json`. Select `--mode diagnosis` when the question needs media and the profile specifies a capture duration.
 
 For a required set of native tests, record exact full paths in a nonempty JSON array before execution. Add `--expect-tests expected.json` to the run. Keep its entire output directory. Use `ueagent check-report RUN/Automation/index.json --test MyGame.Smoke --expect-tests expected.json --evidence RUN` for offline review. Report raw outcomes, completeness and loaded module identity separately. Stop on missing or unverified evidence. Even if every case passes, an UNVERIFIED artifact leaves strict acceptance UNVERIFIED. Check the original run records first. See [strict checks](https://redtidev1918.github.io/UEAgentDevKit/en/Agent/VERIFICATION.html#strict-automation).
@@ -19,7 +21,7 @@ Default to background `ueagent run --native` (NullRHI) for numerical and logic c
 
 For CPU timing, reuse [Unreal Insights CSV exports](https://redtidev1918.github.io/UEAgentDevKit/en/Guides/DIAGNOSTICS.html#performance-comparison). Run `ueagent perf analyze` per trace with its context, then `ueagent perf compare` on independent samples. Check artifact identity, equivalent inputs and shifted waits separately. A median delta alone cannot verify an optimization.
 
-Wait for lock release and automatically retry the same check only for confirmed pre-build volume contention that meets the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately.
+For pre-build volume contention alone, wait for lock release and retry the same check under the guardrails above. Record contention and the retry outcome. Investigate other reservation failures separately. Preserve a stopped cold run and use a new clean checkout to establish strict provenance.
 
 On Apple Silicon, use a matching Mac UE and Xcode, pass `--engine` when needed, and close all Unreal Editor instances before the native run. Verify `result.json` and the named test in `Automation/index.json`. Label an actual editor run as Editor Automation / NullRHI. The bundled TestHost passed `DevKit.Observation.ActorLocation` on Apple Silicon with UE 5.8.4. Fixture-engine CI covers Python orchestration only.
 
