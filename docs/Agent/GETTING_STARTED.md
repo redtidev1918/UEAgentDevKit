@@ -41,7 +41,7 @@ ueagent setup --global-status
 
 ### Codex 可选引导
 
-选择 `--codex` 时，使用与 Codex 相同的系统账户。如设置了 `CODEX_HOME`，请使用与客户端相同的绝对路径。该变量只改变表中的指令目录。Codex 优先读取该目录下非空的 `AGENTS.override.md`，否则读取 `AGENTS.md`。安装器只在 `instructions` 指向的生效文件中维护一段带标记的 UE 引导。
+选择 `--codex` 时，使用与 Codex 相同的系统账户。如设置了 `CODEX_HOME`，请使用与客户端相同的绝对路径。该变量只改变表中的指令目录。Codex 优先读取该目录下非空的 `AGENTS.override.md`，否则读取 `AGENTS.md`。安装器检查这两个文件。重新运行 `ueagent setup --global --codex` 时，安装器将完整的受管理区块移到 `instructions` 指向的生效文件。卸载时，安装器会从两处移除未修改的区块，保留用户的文字并报告冲突。
 
 Codex 在启动时合并[全局和项目指令](https://learn.chatgpt.com/docs/agent-configuration/agents-md)，并从用户目录发现 [Skills](https://learn.chatgpt.com/docs/build-skills)。新开一次会话，即使新工程没有 `AGENTS.md`，也能使用相同工作流。引导要求 Agent 仅在 UE 或 DevKit 任务中参考本机笔记。
 
