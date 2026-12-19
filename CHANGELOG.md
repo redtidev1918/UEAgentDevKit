@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.15.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.2...v0.15.0) (2026-12-19)
+
+
+### Features
+
+* analyze Unreal Insights CPU events and compare compatible samples offline ([#79](https://github.com/redtidev1918/UEAgentDevKit/issues/79)) ([2d5e0ab](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794))
+
+
+### Documentation
+
+* check performance comparability before planning new tooling ([#78](https://github.com/redtidev1918/UEAgentDevKit/issues/78)) ([96b6c63](https://github.com/redtidev1918/UEAgentDevKit/commit/96b6c63829b4de7c7941995f66089aa6429460ee))
+* keep delivery checks scoped to one agreed requirement ([#77](https://github.com/redtidev1918/UEAgentDevKit/issues/77)) ([a73bbd0](https://github.com/redtidev1918/UEAgentDevKit/commit/a73bbd041816410c5140e485d80d9f06e057a01b))
+* refresh download page (v0.14.2) ([3433815](https://github.com/redtidev1918/UEAgentDevKit/commit/343381519a780533ddcce41f4f29688ab24c1ff5))
+
 ## [0.14.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.14.1...v0.14.2) (2026-12-16)
 
 * **CLI** — `ueagent --version` prints `ueagent 0.14.2` and exits with code 0. The installed command reads package metadata. A source checkout reads its own project version. Running the CLI without a command still exits with code 2.
