@@ -278,6 +278,9 @@ def main():
     action = sys.argv[1:2]
     if action == ["resources"]:
         return resources.main(sys.argv[2:])
+    if action == ["perf"]:
+        from Tools.perf_cli import main as perf
+        return perf(sys.argv[2:])
     heavy = action and (action[0] in ("pie", "scenario", "verify-animation", "record") or
                         action == ["media"] and sys.argv[2:3] in (["window"], ["record"], ["compare-video"]))
     if heavy and not set(sys.argv[2:]).intersection({"-h", "--help", "--dry-run"}):
@@ -342,6 +345,7 @@ def dispatch():
     modes.add_argument("--launcher-reports-error", action="store_true",
                              help="Record that Epic still shows the file association warning")
     subs.add_parser("resources", help="Plan builds, check load and review interruptions")
+    subs.add_parser("perf", help="Analyze and compare exported Unreal Insights CPU events offline")
     subs.add_parser("uap-lab", help="Build the pinned UnrealAgentPlayer and exercise a disposable rendered host")
     for action in ("inspector", "windows", "media", "hygiene"):
         subs.add_parser(action)

@@ -39,16 +39,18 @@ ueagent media compare before.mp4 after.mp4 --start 0 --end 10 --interval 0.5 --a
 
 ```text
 usage: ueagent [-h] [--version]
-                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
+                  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,perf,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
                   ...
 
 UE project inspection, isolated Automation, and offline report validation.
 
 positional arguments:
-  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
+  {setup,connect,timeline,compare,pie-lab,mux,record,pck,association,resources,perf,uap-lab,inspector,windows,media,hygiene,pie,scenario,verify-animation,doctor,run,check-report}
     setup               Inspect dependencies and configure local providers
     association         Inspect the .uproject file association as JSON
     resources           Plan builds, check load and review interruptions
+    perf                Analyze and compare exported Unreal Insights CPU
+                        events offline
     uap-lab             Build the pinned UnrealAgentPlayer and exercise a
                         disposable rendered host
     pie                 Run rendered PIE movement and evidence capture in a
@@ -525,6 +527,62 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
+```
+
+### `ueagent perf --help`
+
+```text
+usage: ueagent perf [-h] {analyze,compare} ...
+
+Compare event-aligned Unreal Insights exports, without opening a project.
+
+positional arguments:
+  {analyze,compare}
+    analyze          Measure one event and its enclosing frame
+    compare          Compare compatible sample medians (after minus before)
+
+options:
+  -h, --help         show this help message and exit
+```
+
+### `ueagent perf analyze --help`
+
+```text
+usage: ueagent perf analyze [-h] --frames FRAMES --events EVENTS --event EVENT
+                            [--thread THREAD] [--frame-track FRAME_TRACK]
+                            [--occurrence OCCURRENCE]
+                            [--wait WAIT | --no-wait]
+                            [--start-event START_EVENT] [--context CONTEXT]
+                            [--output OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --frames FRAMES
+  --events EVENTS
+  --event EVENT         Exact target timer name
+  --thread THREAD
+  --frame-track FRAME_TRACK
+  --occurrence OCCURRENCE
+                        One-based occurrence
+  --wait WAIT
+  --no-wait
+  --start-event START_EVENT
+                        Measure from an earlier timer start
+  --context CONTEXT     Artifact and conditions JSON for comparison
+  --output OUTPUT       Create a new JSON file instead of stdout
+```
+
+### `ueagent perf compare --help`
+
+```text
+usage: ueagent perf compare [-h] --before BEFORE [BEFORE ...] --after AFTER
+                            [AFTER ...] [--output OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --before BEFORE [BEFORE ...]
+  --after AFTER [AFTER ...]
+  --output OUTPUT       Create a new JSON file instead of stdout
 ```
 
 ### `ueagent resources plan --help`

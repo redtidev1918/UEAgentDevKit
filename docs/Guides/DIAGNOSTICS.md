@@ -37,7 +37,7 @@ PresentMon 2.x 可用 `--process_id PID --timed 15 --terminate_after_timed --out
 
 ### 判断优化前后能否比较 {#performance-comparison}
 
-先找两次运行中同一段操作的 Trace 和导出数据，按[交付证据清单](../Agent/VERIFICATION.md#delivery-evidence)核对缺口。DevKit 0.14.2 可以复现项目操作、检查玩法断言。`ueagent compare` 比较位移，构建资源监控记录编译负载。实验宿主的 NullRHI Trace 只启用 CPU 和帧通道。项目实测由 UE 采集 Trace、Unreal Insights 导出事件，分析脚本和判据由项目维护。当前没有通用的 `ueagent perf` 命令。
+先找两次运行中同一段操作的 Trace 和导出数据，按[交付证据清单](../Agent/VERIFICATION.md#delivery-evidence)核对缺口。DevKit 0.15.0 的 `ueagent perf` 可以离线分析 Unreal Insights 导出的 CPU 事件。游戏无需再次启动。`ueagent compare` 仍用于比较位移，构建资源监控记录编译负载。
 
 分别记录三项结论。
 
@@ -48,6 +48,77 @@ PresentMon 2.x 可用 `--process_id PID --timed 15 --terminate_after_timed --out
 | 性能变了吗？ | 对可比区间写明样本数、单位和统计口径。可报告帧时间 P50、P95、P99，分列游戏线程、渲染线程和 GPU 耗时。按事先约定的项目阈值判断改善、持平或退步，单列玩法断言结果。 |
 
 例如，基线测的是冷启动，候选测的是预热后运行，即便平均帧率从 60 升到 80，也只能记录观测值。将优化结论留为证据不足，先找同样冷启动的候选数据，确实缺失时只补这一段。
+
+#### 从一次地图重建查到整帧等待
+
+玩家打开地图时，游戏线程可能先等待资源，再重建场景。你可以查三段时间。游戏线程在重建之前等了多久？重建内部有多少时间在等？重建结束后，这一帧还有多少等待？
+
+**1. 导出同一份 Trace 的两条轨道。** 上面的 `timers.csv` 只含汇总值。另存以下两行到 `D:/run/events.rsp`。每次运行使用独立目录。把示例路径替换成实际的绝对路径。
+
+~~~text
+TimingInsights.ExportTimingEvents "D:/run/frames.csv" -columns=ThreadName,ThreadId,TimerId,TimerName,StartTime,EndTime,Depth -threads=*Frames
+TimingInsights.ExportTimingEvents "D:/run/game-thread.csv" -columns=ThreadName,ThreadId,TimerId,TimerName,StartTime,EndTime,Depth -threads=GameThread
+~~~
+
+~~~powershell
+& "$engine/Engine/Binaries/Win64/UnrealInsights.exe" "-OpenTraceFile=D:/run/game.utrace" -NoUI -AutoQuit "-ExecOnAnalysisCompleteCmd=@=D:/run/events.rsp"
+~~~
+
+**2. 按事件选帧。** 进入导出目录。把 `RebuildScene` 和 `BeginMap` 换成项目在同一线程上记录的计时器名称。只看一帧时可省略 `--start-event BeginMap`。
+
+~~~sh
+ueagent perf analyze --frames frames.csv --events game-thread.csv --event RebuildScene --start-event BeginMap
+~~~
+
+默认设置选择 `GameThread` 上第一次出现的目标事件，并在 `Game Frames` 里查找完整包含它的唯一帧。`--occurrence 2` 选择第二次。其他轨道需要在导出时选择对应线程，再用 `--thread` 和 `--frame-track` 指定名称。
+
+工具把 `MainThreadWaitingOnAsyncLoadingThread` 的等待区间裁剪到所选帧内，再合并重叠部分。结果以毫秒表示。假设事件持续 12 毫秒，整帧等待 8 毫秒，其中 3 毫秒落在事件内。两者合计覆盖 17 毫秒。直接相加会多算 3 毫秒。
+
+| `metrics` 字段 | 统计区间 |
+| --- | --- |
+| `frame_ms`、`event_ms` | 整帧耗时、目标事件耗时 |
+| `wait_frame_ms` | 整帧内的等待 |
+| `wait_before_ms`、`wait_during_ms`、`wait_after_ms` | 帧内目标事件之前、之中、之后的等待 |
+| `start_to_event_end_ms`、`wait_start_to_event_end_ms` | 从指定起点开始到目标事件结束的总耗时及其中的等待 |
+
+最后一行需要传入 `--start-event`。工具选取开始时间不晚于目标事件的最近一次起点事件。这个区间可以跨帧。你可以用它检查等待是否转移到了更早的帧。
+
+所选线程缺少等待计时器时，先检查通道和过滤条件。你可以用 `--wait` 指定另一个计时器，也可以用 `--no-wait` 省略所有等待字段。缺少记录不能证明等待为零。
+
+**3. 比较独立采样。** 为每次采样准备一份 `context.json`。把下列示例值全部替换为当时的记录。用 `artifact` 标识实际运行的程序和配套数据。你仍需核实这些文件的来源。
+
+~~~json
+{
+  "artifact": "build-A",
+  "conditions": {
+    "hardware": "workstation-1",
+    "engine": "UE 5.9.0",
+    "configuration": "Win64 Development D3D12 High",
+    "resolution": "1920x1080",
+    "map": "Main",
+    "input": "open map once, seed 42",
+    "warmup": "one unmeasured launch",
+    "cache": "warm",
+    "capture": "CPU + frame trace, no recording"
+  }
+}
+~~~
+
+每个字段都要填写非空字符串。你可以在 `conditions` 中加入帧率上限等额外字段。两组必须使用相同的字段和值。每组内的 `artifact` 必须一致。两组可以使用不同产物。若在同一份程序里切换功能开关，请另存命令行，说明两组唯一改变的因素。
+
+~~~sh
+ueagent perf analyze --frames frames.csv --events game-thread.csv --event RebuildScene --start-event BeginMap --context context.json --output a1.json
+~~~
+
+两个命令默认把 JSON 写到标准输出。`--output` 只创建新文件。对其他三份独立采样重复这一步，分别保存为 `a2.json`、`b1.json`、`b2.json`。把四份结果放在同一目录，再运行以下命令。
+
+~~~sh
+ueagent perf compare --before a1.json a2.json --after b1.json b2.json --output comparison.json
+~~~
+
+命令报告两组中位数。`delta_ms` 等于修改后减去修改前。缺少条件、条件不同或统计口径不同都会让比较返回非零退出码。工具会核对报告中的 SHA-256 摘要。任意两份报告重复使用帧文件或事件文件都会导致比较失败。工具无法从两个摘要判断这两个文件是否来自同一份 Trace。请保留原始记录和导出命令。
+
+每组只有一个样本时，差值只供观察。命令成功只说明工具完成了比较。项目仍需检查采样条件、实际产物、玩法和画面。CPU 事件耗时无法说明 GPU 耗时或玩家看到的帧率。
 
 ### 在自己的工程复做诊断
 

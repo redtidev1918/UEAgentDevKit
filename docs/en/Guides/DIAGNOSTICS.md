@@ -34,7 +34,7 @@ PresentMon 2.x accepts `--process_id PID --timed 15 --terminate_after_timed --ou
 
 ### Decide whether two performance runs are comparable {#performance-comparison}
 
-Find traces and exports for the same action in both runs. Use the [delivery evidence checklist](../Agent/VERIFICATION.md#delivery-evidence) to identify gaps. DevKit 0.14.2 can replay project inputs and check gameplay assertions. `ueagent compare` compares displacement. Build monitoring measures compilation load. The experimental host enables only CPU and frame channels for its NullRHI trace. For project runs, UE captures traces and Unreal Insights exports events. Projects maintain the analysis scripts and criteria. There is no general `ueagent perf` command.
+Find traces and exports for the same action in both runs. Use the [delivery evidence checklist](../Agent/VERIFICATION.md#delivery-evidence) to identify gaps. DevKit 0.15.0 adds `ueagent perf` for offline analysis of CPU events exported by Unreal Insights. The game can stay closed. `ueagent compare` still compares displacement. Build monitoring measures compilation load.
 
 Record three separate findings.
 
@@ -45,6 +45,77 @@ Record three separate findings.
 | Did performance change? | For comparable intervals, give sample counts, units and calculation methods. Report frame-time P50, P95 and P99 where useful. Separate game thread, render thread and GPU timings. Use agreed project thresholds for improvement, no material change or regression. Report gameplay assertions separately. |
 
 For example, if the baseline used a cold start and the candidate ran after warm-up, record the observed averages of 60 and 80 FPS. Leave the effect of the optimization unresolved. Look for a matching cold start on the candidate and collect only that interval if missing.
+
+#### Measure waits around a scene rebuild
+
+When a player opens a map, the game thread may wait for assets before it rebuilds the scene. How much waiting happens before the rebuild, inside it and during the rest of that frame?
+
+**1. Export two tracks from the same trace.** The `timers.csv` example above produces aggregate statistics. Save the next two lines as `D:/run/events.rsp`. Use a separate directory for each run and substitute your absolute paths.
+
+~~~text
+TimingInsights.ExportTimingEvents "D:/run/frames.csv" -columns=ThreadName,ThreadId,TimerId,TimerName,StartTime,EndTime,Depth -threads=*Frames
+TimingInsights.ExportTimingEvents "D:/run/game-thread.csv" -columns=ThreadName,ThreadId,TimerId,TimerName,StartTime,EndTime,Depth -threads=GameThread
+~~~
+
+~~~powershell
+& "$engine/Engine/Binaries/Win64/UnrealInsights.exe" "-OpenTraceFile=D:/run/game.utrace" -NoUI -AutoQuit "-ExecOnAnalysisCompleteCmd=@=D:/run/events.rsp"
+~~~
+
+**2. Select a frame by event.** From the export directory, replace `RebuildScene` and `BeginMap` with timer names on the same thread in your trace. Omit `--start-event BeginMap` to examine just one frame.
+
+~~~sh
+ueagent perf analyze --frames frames.csv --events game-thread.csv --event RebuildScene --start-event BeginMap
+~~~
+
+By default the command finds the first occurrence on `GameThread` and requires exactly one enclosing frame on `Game Frames`. Use `--occurrence 2` to select the second occurrence. For other tracks, export the corresponding thread and set `--thread` and `--frame-track`.
+
+The tool clips `MainThreadWaitingOnAsyncLoadingThread` intervals to the frame and merges overlaps. All results use milliseconds. Suppose the event takes 12 ms and the thread waits 8 ms in the frame. If 3 ms of waiting falls inside the event, they cover 17 ms together. Adding the durations would count those 3 ms twice.
+
+| Field in `metrics` | Measurement |
+| --- | --- |
+| `frame_ms`, `event_ms` | Whole frame and target event durations |
+| `wait_frame_ms` | Waiting within the frame |
+| `wait_before_ms`, `wait_during_ms`, `wait_after_ms` | Waiting in the frame before, during and after the event |
+| `start_to_event_end_ms`, `wait_start_to_event_end_ms` | Duration and waits from the specified start through the end of the target |
+
+The last row requires `--start-event`. The tool chooses the latest start event that began at or before the target. This interval can span frames. Check it for waits that shifted to earlier frames.
+
+If the selected thread lacks the wait timer, check the trace channels and filters. Use `--wait` to name a different timer or `--no-wait` to omit all wait fields. A missing timer cannot establish zero waiting.
+
+**3. Compare independent samples.** Prepare a `context.json` for each run. Replace every example value with the observed conditions. Identify the running binary and associated data in `artifact`. Verify their provenance separately.
+
+~~~json
+{
+  "artifact": "build-A",
+  "conditions": {
+    "hardware": "workstation-1",
+    "engine": "UE 5.9.0",
+    "configuration": "Win64 Development D3D12 High",
+    "resolution": "1920x1080",
+    "map": "Main",
+    "input": "open map once, seed 42",
+    "warmup": "one unmeasured launch",
+    "cache": "warm",
+    "capture": "CPU + frame trace, no recording"
+  }
+}
+~~~
+
+Use nonempty strings for all values. Add any extra conditions such as a frame cap to `conditions`. Both groups must share all condition keys and values. Each group must use one `artifact` value. The value can differ between groups. For a feature toggle in the same binary, save the launch arguments separately and document the one factor you varied.
+
+~~~sh
+ueagent perf analyze --frames frames.csv --events game-thread.csv --event RebuildScene --start-event BeginMap --context context.json --output a1.json
+~~~
+
+Both commands write JSON to standard output by default. The `--output` flag only creates new files. Repeat for three more independent samples, saving them as `a2.json`, `b1.json` and `b2.json`. Place all four reports in one directory and run the comparison there.
+
+~~~sh
+ueagent perf compare --before a1.json a2.json --after b1.json b2.json --output comparison.json
+~~~
+
+The command reports group medians and computes `delta_ms` as after minus before. Missing or unequal conditions and different measurement settings cause a nonzero exit. The tool checks the reports' SHA-256 digests and rejects repeated frame or event exports across all samples. Digests alone cannot establish whether both files came from one trace. Keep the original trace and export commands.
+
+A single sample per group supports observation only. A successful comparison still requires a project review of input conditions, artifact identity, gameplay and visuals. CPU event durations alone cannot establish GPU time or displayed frame rate.
 
 ### Repeat a project diagnosis
 

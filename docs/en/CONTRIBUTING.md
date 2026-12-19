@@ -25,11 +25,11 @@ UEAgentDevKit is a developer toolkit first and a knowledge base second. Distingu
 
 Core page boundaries: `Guides/HYGIENE.md` covers safe storage/migration/recovery rules; `Guides/ENVIRONMENT.md` covers OS toolchains and associations; `Guides/DIAGNOSTICS.md` covers troubleshooting workflows; `Reference/COMPATIBILITY.md` covers verified support matrices; `Reference/ACCEPTANCE_HISTORY.md` stores historical runtime evidence.
 
-## When to add performance tooling {#performance-tooling}
+## Scope of performance tooling {#performance-tooling}
 
-Defer new performance commands. First use existing tools to complete a CPU optimization in one project and a GPU optimization in another. Keep [before and after comparisons](Guides/DIAGNOSTICS.md#performance-comparison), raw traces, exports, analysis scripts, failing samples and reproduction conditions in each project.
+UE captures traces and Unreal Insights exports events. Aggregate timer statistics lose event order. Starting in 0.15.0, `ueagent perf` uses timestamped CSV exports to locate the target frame, merge overlapping waits and check [comparison conditions](Guides/DIAGNOSTICS.md#performance-comparison). This keeps analysis reproducible offline without a separate trace parser.
 
-Then identify repeated manual steps. If both projects share a gap, evaluate offline analysis and comparison of existing exports first. Validate reuse in a third project. Consider automating capture only if collection itself repeatedly blocks work. If existing tools suffice, document the workflow. Keep scenarios, gameplay assertions and regression thresholds in the project.
+Use small synthetic fixtures to test waits across boundaries, missing events, duplicate samples and mismatched conditions. Keep raw traces, exports, failing runs, scenarios, gameplay assertions and regression thresholds in the project. Consider automating capture only if it repeatedly blocks reproduction. Before adding GPU support, verify the meaning of tracks, clocks and intervals across projects.
 
 ## Historical 0.14.0 acceptance scope
 

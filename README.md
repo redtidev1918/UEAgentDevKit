@@ -94,6 +94,7 @@ ueagent setup --skills-dir "<skills-directory>"
 | 自动编译、运行原生测试 | [第一次自动化测试](docs/Tutorials/FIRST_AUTOMATION.md) |
 | 验证游戏玩法是否正常 | [输入重放与 Scenario](docs/Reference/PROJECT_PROFILE.md#scenario) |
 | 对比修改前后的画面 | [录制与视觉对比](docs/Guides/MEDIA.md) · [离屏逐帧录制](docs/Guides/OFFSCREEN_CAPTURE.md) |
+| 用 Unreal Insights 导出的 CSV 比较 CPU 事件与帧内等待 | [离线分析与对照](docs/Guides/DIAGNOSTICS.md#performance-comparison) · `ueagent perf analyze` · `ueagent perf compare` |
 | 排查性能和联机问题 | [性能、渲染与联机诊断](docs/Guides/DIAGNOSTICS.md) |
 | 保护工程与磁盘空间 | [磁盘、缓存与 Git 保护](docs/Guides/HYGIENE.md) |
 | 接入持续集成与查阅完整参数 | [CLI 命令参考](docs/Reference/CLI.md) |

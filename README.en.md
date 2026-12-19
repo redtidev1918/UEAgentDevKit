@@ -94,6 +94,7 @@ Reload your client to activate them. See [Agent & Skills setup](docs/en/Agent/GE
 | Build and run native tests automatically | [First automation test](docs/en/Tutorials/FIRST_AUTOMATION.md) |
 | Verify gameplay behavior | [Profiles & Scenarios](docs/en/Reference/PROJECT_PROFILE.md#scenario) |
 | Compare visuals before and after | [Recording & visual comparison](docs/en/Guides/MEDIA.md) · [Offscreen capture](docs/en/Guides/OFFSCREEN_CAPTURE.md) |
+| Compare CPU events and waits within a frame using Unreal Insights CSV exports | [Offline analysis and comparison](docs/en/Guides/DIAGNOSTICS.md#performance-comparison) · `ueagent perf analyze` · `ueagent perf compare` |
 | Diagnose performance & multiplayer | [Performance, rendering & multiplayer](docs/en/Guides/DIAGNOSTICS.md) |
 | Protect project artifacts & disk space | [Storage, cache & Git hygiene](docs/en/Guides/HYGIENE.md) |
 | Integrate into CI & inspect all CLI flags | [CLI reference](docs/en/Reference/CLI.md) |
