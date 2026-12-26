@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.17.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.17.0...v0.17.1) (2026-12-26)
+
+### Build controls
+
+* Add an opt-in `--no-uba` switch for Windows UE 5.9: direct builds pass `-NoUBA`; managed packaging passes `-UBTArgs=-NoUBA` to UAT. Defaults, global configuration, and `--no-uba-detour` are unchanged. Argument routing is covered by tests; confirm the active executor in your UnrealBuildTool log on the target environment.
+
+### Documentation
+
+* refresh download page (v0.17.0) ([70e8461](https://github.com/redtidev1918/UEAgentDevKit/commit/70e8461b542d67a36373bf49c11eddf8fc96fd76))
+
 ## [0.17.0](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.16.0...v0.17.0) (2026-12-19)
 
 ### User-level Skills and local notes
