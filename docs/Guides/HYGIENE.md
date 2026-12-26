@@ -31,6 +31,20 @@ ueagent resources history
 
 旧配置 `pressureAction=stop` 按 `warn` 读取，工具保留原文件。试用版脚本中的 `--memory-floor-mib` 现在只设置提醒值。请改用 `--memory-warning-mib`。`--retry-on-pressure` 仅为兼容旧脚本而保留，可以删除。它不会重试任务。
 
+### Windows：只对本次构建关闭 UBA
+
+从 DevKit 0.17.1 起，Windows UE 5.9 的直接编译和 `run --native` 接受 `--no-uba`，向 UBT 传 `-NoUBA`。它不是 `--no-uba-detour`，不能同时使用。不带选项时沿用引擎默认，不改写全局配置，不自动重试。
+
+```powershell
+ueagent resources plan MyGame.uproject --target MyGameEditor --no-uba --max-actions 1
+ueagent resources build MyGame.uproject --target MyGameEditor --no-uba --max-actions 1
+ueagent hygiene package-build MyGame.uproject --no-uba --dry-run
+```
+
+打包入口会向 UAT 传 `-UBTArgs=-NoUBA`。去掉 `--dry-run` 才实际开始。**核对实际重编的每个目标所用执行器**，不能仅凭包装命令有参数或跳过了编译判定通过。如果自动拆出的 Editor 阶段没收到参数，别认为整个打包都已禁用 UBA。用隔离工作树的项目级 [UBT 配置](https://dev.epicgames.com/documentation/unreal-engine/build-configuration-for-unreal-engine) 分别关闭 `bAllowUBAExecutor` 和 `bAllowUBALocalExecutor`，或独立构建该目标后再 Cook。打包路径仍不承诺全局并发上限。
+
+`--no-uba` 的转发已有测试；目标本机是否实际改用非 UBA 执行器，要以 Windows UBT 日志为准。若 UBA 在单个重任务里重映射共享 PCH 就触发资源不足，不靠增加同时任务数或循环重试解决。
+
 ### 上一轮没有正常结束
 
 `ueagent resources status` 列出活动任务、最近结果和 `approval_required`。失败次数只供排查。只有待处理的事故才需要确认。
