@@ -31,6 +31,20 @@ The following options control direct single-target compilation in `resources bui
 
 DevKit reads legacy `pressureAction=stop` as `warn` and leaves the file intact. Replace the preview flag `--memory-floor-mib` with `--memory-warning-mib`. Both only set a warning level. Remove `--retry-on-pressure` from old scripts. It is accepted for compatibility and never retries.
 
+### Windows: disable UBA for one invocation
+
+Starting with DevKit 0.17.1, `--no-uba` passes `-NoUBA` to UBT during direct builds and `run --native` on Windows UE 5.9. It is distinct from `--no-uba-detour`; the switches cannot be combined. The default leaves the engine configuration unchanged. DevKit does not write global settings or retry automatically.
+
+```powershell
+ueagent resources plan MyGame.uproject --target MyGameEditor --no-uba --max-actions 1
+ueagent resources build MyGame.uproject --target MyGameEditor --no-uba --max-actions 1
+ueagent hygiene package-build MyGame.uproject --no-uba --dry-run
+```
+
+Packaging sends `-UBTArgs=-NoUBA` to UAT. Remove `--dry-run` to start the package build. **Verify the executor in the UBT log for each target that actually compiles.** Command-line presence or an up-to-date target is not proof. If a separate Editor invocation does not receive the argument, use [project-local UBT settings](https://dev.epicgames.com/documentation/unreal-engine/build-configuration-for-unreal-engine) to disable both `bAllowUBAExecutor` and `bAllowUBALocalExecutor` in the isolated checkout, or build that target separately before Cook. This does not promise a global action cap for packaging.
+
+Argument routing is covered by tests; confirm the non-UBA executor on the target Windows machine before treating it as verified. When a single UBA task exhausts resources while remapping a shared PCH, do not respond by increasing concurrency or repeatedly retrying.
+
 ### Review an unfinished build
 
 `ueagent resources status` shows active jobs, the latest result and `approval_required`. Failure counts are diagnostic. Only unresolved incidents require review.
