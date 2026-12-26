@@ -86,6 +86,7 @@ def build(project, root, args, history):
 
 
 def _build(project, root, args, history, job, plan):
+    from .build_policy import uba_args
     from .build_watch import supervise
     from Tools.Hygiene.lfs import require_assets
 
@@ -103,6 +104,7 @@ def _build(project, root, args, history, job, plan):
             f"-project={project}", "-platform=Mac" if mac else "-platform=Win64",
             "-clientconfig=Shipping", "-build", "-cook", "-stage", "-pak", "-package",
             "-unattended", f"-stagingdirectory={stage}"]
+    argv.extend(uba_args(plan, sys.platform, env["version"], via_uat=True))
     if mac:
         cache = root.parent.parent
         zen = Path(os.environ.get("UE-ZenDataPath", cache / "ZenData")).resolve()

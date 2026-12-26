@@ -9,10 +9,13 @@ POLICIES = ("auto", "conservative", "balanced", "performance")
 MONITORS = ("standard", "minimal", "off")
 
 
-def options(parser, *, direct=False):
+def options(parser, *, direct=False, package=False):
     parser.add_argument("--build-policy", choices=POLICIES)
     parser.add_argument("--max-actions", type=int, help="Explicit UBT action limit (default: UBT decides)")
     parser.add_argument("--monitor", choices=MONITORS, help="Resource sampling level")
+    if direct or package:
+        parser.add_argument("--no-uba", action="store_true",
+                            help="Disable UBA for this Windows UE 5.9 build only")
     if direct:
         group = parser.add_argument_group("Single-target UBT controls",
                                           "These options apply only to compilation in resources plan/build or run --native.")
@@ -45,13 +48,29 @@ def supports_no_detour(platform, version):
     return platform == "win32" and bool(re.fullmatch(r"5\.9\.\d+", str(version)))
 
 
+def uba_args(plan, platform, version, *, via_uat=False):
+    disabled = bool(plan.get("no_uba"))
+    no_detour = bool(plan.get("no_uba_detour"))
+    if not (disabled or no_detour):
+        return []
+    if disabled and no_detour:
+        raise ValueError("--no-uba and --no-uba-detour cannot be combined")
+    if not supports_no_detour(platform, version):
+        raise ValueError("UBA controls require Windows UE 5.9")
+    if disabled:
+        return ["-UBTArgs=-NoUBA" if via_uat else "-NoUBA"]
+    if via_uat:
+        raise ValueError("--no-uba-detour requires a direct single-target build")
+    return ["-UBANoDetour"]
+
+
 def compiler_active(processes):
     names = host.COMPILERS | {"unrealbuildtool", "automationtool", "shadercompileworker"}
     return any(row["name"] in names for row in processes)
 
 
 def decide(cfg, data, targets, kind, fresh=False, rebuild=False, history=None, peak=0, *, project=None,
-           no_uba_detour=False, memory_warning_bytes=0):
+           no_uba=False, no_uba_detour=False, memory_warning_bytes=0):
     history = history or {}
     risks, blocked = [], []
     artifacts = data.get("artifacts", {})
@@ -70,6 +89,12 @@ def decide(cfg, data, targets, kind, fresh=False, rebuild=False, history=None, p
         risks.append("memory pressure")
     if memory_warning_bytes and isinstance(free, int) and free <= memory_warning_bytes:
         risks.append(f"available RAM at or below --memory-warning-mib {memory_warning_bytes // 1024**2}")
+    if no_uba and not supports_no_detour(data.get("platform"), data.get("version")):
+        blocked.append("--no-uba requires Windows UE 5.9")
+    if no_uba and kind not in ("build", "automation", "package"):
+        blocked.append("--no-uba requires direct compilation or package-build")
+    if no_uba and no_uba_detour:
+        blocked.append("--no-uba and --no-uba-detour cannot be combined")
     if no_uba_detour and not supports_no_detour(data.get("platform"), data.get("version")):
         blocked.append("--no-uba-detour requires Windows UE 5.9")
     if (no_uba_detour or memory_warning_bytes) and (
@@ -122,7 +147,7 @@ def decide(cfg, data, targets, kind, fresh=False, rebuild=False, history=None, p
         blocked.append("UBT action limit path unverified for this version")
     monitor = cfg["resourceMonitor"]
     return dict(kind=kind, targets=targets, policy=selected, requested_policy=mode,
-                no_uba_detour=no_uba_detour, memory_warning_bytes=memory_warning_bytes,
+                no_uba=no_uba, no_uba_detour=no_uba_detour, memory_warning_bytes=memory_warning_bytes,
                 max_actions=cap, effective_actions=UNKNOWN, serial_targets=serial, overlap=overlap,
                 monitor=monitor, pressure_action="warn",
                 risks=risks, blocked=blocked, allowed=not blocked, host=data,
@@ -140,7 +165,8 @@ def plan(project, engine, args, kind, targets, output=None):
     if warning < 0:
         raise ValueError("--memory-warning-mib must be nonnegative")
     no_detour = getattr(args, "no_uba_detour", False)
-    if (warning or no_detour) and kind == "automation" and not getattr(args, "native", False):
+    no_uba = getattr(args, "no_uba", False)
+    if (warning or no_detour or no_uba) and kind == "automation" and not getattr(args, "native", False):
         raise ValueError("These build controls require run --native")
     if not targets or any(not re.fullmatch(r"[A-Za-z0-9_]+", t) for t in targets):
         raise ValueError("Expected named UBT targets")
@@ -154,7 +180,7 @@ def plan(project, engine, args, kind, targets, output=None):
         raise ValueError("Expected positive peak GiB")
     return decide(cfg, snapshot, targets, kind, getattr(args, "fresh", False),
                   getattr(args, "rebuild", False), jobs.status(), peak * GIB,
-                  project=project, no_uba_detour=no_detour, memory_warning_bytes=warning * 1024**2)
+                  project=project, no_uba=no_uba, no_uba_detour=no_detour, memory_warning_bytes=warning * 1024**2)
 
 
 def require(plan):

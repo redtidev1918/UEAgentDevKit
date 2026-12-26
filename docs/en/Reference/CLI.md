@@ -178,9 +178,9 @@ usage: ueagent run [-h] [--project PROJECT] [--profile PROFILE]
                       [--engine ENGINE]
                       [--build-policy {auto,conservative,balanced,performance}]
                       [--max-actions MAX_ACTIONS]
-                      [--monitor {standard,minimal,off}] [--no-uba-detour]
-                      [--memory-warning-mib MIB] [--dry-run] [--test TEST]
-                      [--expect-tests JSON] [--strict-identity]
+                      [--monitor {standard,minimal,off}] [--no-uba]
+                      [--no-uba-detour] [--memory-warning-mib MIB] [--dry-run]
+                      [--test TEST] [--expect-tests JSON] [--strict-identity]
                       [--target TARGET] [--native] [--skip-build]
                       [--editor-arg EDITOR_ARG] [--timeout TIMEOUT]
 
@@ -194,6 +194,7 @@ options:
                         Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
+  --no-uba              Disable UBA for this Windows UE 5.9 build only
   --dry-run             Print a read-only JSON plan without invoking UE
   --test TEST
   --expect-tests JSON   Require every exact test path in a nonempty JSON array
@@ -615,7 +616,7 @@ usage: ueagent resources plan [-h] [--engine ENGINE] --target TARGET
                               [--evidence EVIDENCE]
                               [--build-policy {auto,conservative,balanced,performance}]
                               [--max-actions MAX_ACTIONS]
-                              [--monitor {standard,minimal,off}]
+                              [--monitor {standard,minimal,off}] [--no-uba]
                               [--no-uba-detour] [--memory-warning-mib MIB]
                               [--dry-run]
                               project
@@ -638,6 +639,7 @@ options:
                         Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
+  --no-uba              Disable UBA for this Windows UE 5.9 build only
   --dry-run             Print a read-only JSON plan without invoking UE
 
 Single-target UBT controls:
@@ -659,7 +661,7 @@ usage: ueagent resources build [-h] [--engine ENGINE] --target TARGET
                                [--timeout TIMEOUT]
                                [--build-policy {auto,conservative,balanced,performance}]
                                [--max-actions MAX_ACTIONS]
-                               [--monitor {standard,minimal,off}]
+                               [--monitor {standard,minimal,off}] [--no-uba]
                                [--no-uba-detour] [--memory-warning-mib MIB]
                                [--dry-run]
                                project
@@ -680,6 +682,7 @@ options:
                         Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
+  --no-uba              Disable UBA for this Windows UE 5.9 build only
   --dry-run             Print a read-only JSON plan without invoking UE
 
 Single-target UBT controls:
@@ -1098,9 +1101,9 @@ options:
 usage: ueagent package-build [-h]
                                 [--build-policy {auto,conservative,balanced,performance}]
                                 [--max-actions MAX_ACTIONS]
-                                [--monitor {standard,minimal,off}] [--dry-run]
-                                [--engine ENGINE] [--peak-gib PEAK_GIB]
-                                [--timeout TIMEOUT]
+                                [--monitor {standard,minimal,off}] [--no-uba]
+                                [--dry-run] [--engine ENGINE]
+                                [--peak-gib PEAK_GIB] [--timeout TIMEOUT]
                                 project
 
 positional arguments:
@@ -1113,6 +1116,7 @@ options:
                         Explicit UBT action limit (default: UBT decides)
   --monitor {standard,minimal,off}
                         Resource sampling level
+  --no-uba              Disable UBA for this Windows UE 5.9 build only
   --dry-run             Print a read-only JSON plan without invoking UE
   --engine ENGINE
   --peak-gib PEAK_GIB   Override the policy estimate for this build

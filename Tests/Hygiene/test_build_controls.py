@@ -173,3 +173,41 @@ def test_content_only_never_silently_ignores_build_controls(project, monkeypatch
     monkeypatch.setattr(ueagent, "inspect", lambda *a: dict(modules=[]))
     args = ["run", "--native", "--project", str(project), "--test", "Sample.Test", *FLAGS]
     assert "content-only" in invoke(monkeypatch, capsys, args, 1)["error"]
+
+
+@pytest.mark.parametrize("route", ["build", "package", "run"])
+def test_no_uba_is_explicit_and_reaches_the_compile_executor(project, monkeypatch, capsys, route):
+    if route == "package":
+        args = ["hygiene", "package-build", str(project)]
+    elif route == "run":
+        args = ["run", "--native", "--project", str(project), "--test", "Sample.Test", "--target", "SampleEditor"]
+    else:
+        args = ["resources", "build", str(project), "--target", "Sample"]
+    default = invoke(monkeypatch, capsys, [*args, "--dry-run"])
+    plan = invoke(monkeypatch, capsys, [*args, "--dry-run", "--no-uba"])
+    assert default["allowed"] and not default["no_uba"]
+    assert plan["allowed"] and plan["no_uba"] and not plan["no_uba_detour"]
+    assert default["max_actions"] == plan["max_actions"]
+    if route == "package":
+        assert policy.uba_args(plan, "win32", "5.9.0", via_uat=True) == ["-UBTArgs=-NoUBA"]
+        assert policy.uba_args(default, "win32", "5.9.0", via_uat=True) == []
+    else:
+        monkeypatch.setattr(resources, "sys", SimpleNamespace(platform="win32"))
+        assert command(project, plan).count("-NoUBA") == 1
+        assert "-NoUBA" not in command(project, default)
+    assert not (project.parent / "Config").exists()
+    assert not jobs.root().exists()
+
+
+def test_no_uba_refuses_conflicting_detour_and_unknown_host(project, monkeypatch, capsys):
+    args = ["resources", "plan", str(project), "--target", "Sample", "--no-uba"]
+    result = invoke(monkeypatch, capsys, [*args, "--no-uba-detour"], 1)
+    assert any("cannot be combined" in reason for reason in result["blocked"])
+    host.probe().update(platform="darwin")
+    result = invoke(monkeypatch, capsys, args, 1)
+    assert any("--no-uba requires Windows UE 5.9" in reason for reason in result["blocked"])
+
+
+def test_no_uba_rejected_for_non_native_run(project, monkeypatch, capsys):
+    args = ["run", "--project", str(project), "--test", "Sample.Test", "--dry-run", "--no-uba"]
+    assert "--native" in invoke(monkeypatch, capsys, args, 1)["error"]

@@ -31,10 +31,7 @@ def build_args(env, project, target, configuration, log, plan):
             build[:1] = [str(runtimes[0]), env["paths"]["ubt"]]
     if plan["max_actions"]:
         build.append(f"-MaxParallelActions={plan['max_actions']}")
-    if plan.get("no_uba_detour"):
-        if not build_policy.supports_no_detour(sys.platform, env.get("version")):
-            raise ValueError("--no-uba-detour requires Windows UE 5.9")
-        build.append("-UBANoDetour")
+    build.extend(build_policy.uba_args(plan, sys.platform, env.get("version")))
     return build
 
 

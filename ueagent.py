@@ -163,7 +163,7 @@ def _execute(args, project, plan, job, *, expected=None):
         build_required = not args.native or bool(env["modules"] or args.target or
                                                  (project.parent / "Source").is_dir() or
                                                  any((project.parent / "Plugins").rglob("*.Build.cs")))
-        if not build_required and plan.get("no_uba_detour"):
+        if not build_required and (plan.get("no_uba_detour") or plan.get("no_uba")):
             raise ValueError("These build controls cannot apply to content-only automation without a UBT build")
         required = ("editor", "build", "ubt") if build_required else ("editor",)
         missing = [env["paths"][key] for key in required if env["paths"][key] in env["missing"]]

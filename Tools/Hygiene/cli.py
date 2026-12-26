@@ -157,7 +157,7 @@ def main(argv=None):
         command.add_argument("project", type=Path)
         if name == "package-build":
             from .build_policy import options
-            options(command)
+            options(command, package=True)
             command.add_argument("--engine", type=Path)
             command.add_argument("--peak-gib", type=int, help="Override the policy estimate for this build")
             command.add_argument("--timeout", type=int, default=7200)
