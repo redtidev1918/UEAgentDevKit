@@ -23,6 +23,8 @@ A cold build keeps the same defaults. When the user requests an action cap, chec
 
 Before building, cooking, installing a package or recording, identify the missing evidence that could change the verdict. Reuse the matching candidate whenever possible.
 
+For read-only capture preflight, separate artifact identity, save discovery, and capture configuration into individually bounded checks. Skip save discovery for a new isolated user directory. When a save is required, inspect only the exact project-supplied save directory, one level deep, without traversing staged builds or broad user-data paths. Give that probe a short enforced deadline (for example, 10 seconds); a progress notification is not cancellation. On timeout, stop only the probe and report the step and path. Do not stop UE or OBS, repeat an already verified fingerprint for unchanged inputs, or rebuild to recover from a preflight timeout.
+
 Use the same named PIE lab for matching inputs. If the release needs a new package, use `ueagent hygiene package-build MyGame.uproject` and test the returned candidate stage. Promote its ID only after checking the actual executable. Pin irreplaceable builds. A Win32 5 trace preflight failure needs a check of that file's effective delete access. A sharing violation needs a check of active writers.
 
 Estimate peak temporary space on the actual destination. For an existing output directory run `ueagent hygiene preflight . --peak-gib 4`, replacing 4 with the estimate. Honor the project's reserve and stop a large operation when the budget fails.
