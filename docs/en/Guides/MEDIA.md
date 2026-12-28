@@ -17,6 +17,12 @@ Choose the runtime tier that matches the task instead of pulling editor cold-sta
 3. Record a 15-second sample showing menu input, gameplay and corresponding game audio. Decode it fully and inspect black or frozen frames, audio sync, frame timing and OBS rendering/encoding lag. Fix the source or settings before recording the full run. For Windows, the repository's `scripts/obs-player-sample.ps1` wraps the existing `media record` command.
 4. Run OBS once from the opening menu through gameplay and results. Keep the original file, build revision, input timeline, OBS log, start/end timestamps and SHA-256. Apply the [four acceptance levels](../Agent/VERIFICATION.md).
 
+### Read-only capture preflight
+
+Check artifact identity, saves, and OBS configuration in separate steps. Record each result before deciding whether to launch the game or OBS. Reuse valid fingerprints for unchanged inputs instead of hashing the same artifacts repeatedly in one preflight.
+
+Skip save discovery when starting a fresh session in an isolated user directory. For a required existing save, inspect only the immediate entries of the project-supplied save directory. Do not recursively scan staged builds or broad user-data roots. Enforce a short execution deadline, such as 10 seconds, for the save probe. A progress notification does not cancel a command. On timeout, stop only the probe and report the step and path; do not close the game, stop an existing recording, or rebuild the package.
+
 ## UE cold start and OBS window capture
 
 When the editor executable starts with `-game`, a live process does not prove that the game window exists, and a window does not prove that a capturable first frame has been presented. UE may create a black top-level `UnrealWindow` before synchronously loading editor modules, plugins and the Asset Registry for an uncooked project inside `FEngineLoop::Init()`. Until the main thread reaches its normal message loop, the window may not repaint or respond to dragging. Do not automatically attribute this to OBS, shader compilation or GPU performance.
