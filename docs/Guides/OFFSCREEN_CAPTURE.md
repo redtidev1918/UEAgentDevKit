@@ -8,7 +8,7 @@ Movie Render Queue 用于离线渲染预先编排的序列和电影镜头。[Epi
 
 ## B. 用固定步长离屏导出验证画面
 
-在隔离测试工程中进行确定性画面校验、逐帧对比和自动化诊断。可使用测试输入和夹具，输出标注为技术验证。
+要逐帧看同一个动作，或自动检查画面，在隔离工程中使用下面的固定步长方法。这里可以用测试输入和夹具。输出标为技术验证。
 
 1. 在隔离测试工程中固定地图、起点、输入和随机种子。运行前用 `ueagent hygiene preflight` 检查目标卷容量。Windows UE 5.8 的启动参数示例为 `UnrealEditor-Cmd.exe Demo.uproject /Game/Maps/Demo -game -RenderOffscreen -d3d12 -UseFixedTimeStep -FPS=30 -ForceRes -ResX=1280 -ResY=720 -NoScreenMessages`。保持渲染设备启用。UE 的 `LaunchEngineLoop.cpp` 读取固定步长和 FPS 参数；每次模拟推进 1/30 秒，写一帧 PNG 可以花更长时间。
 2. 在游戏自己的输入回放中复现动作。只需场景时可以用 `-DumpMovie`；要保留原生界面时，在测试代码内以不同文件名调用 `FScreenshotRequest::RequestScreenshot(Name, true, false)`。每帧最多一个待处理请求，留出最后一帧写盘时间。将帧号、输入、动作前后状态写入日志。按落盘编号核对有没有断号或被其他截图请求覆盖。

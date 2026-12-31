@@ -2,7 +2,7 @@
 
 ## Build resources
 
-Since 0.16.0, the OS manages memory and UnrealBuildTool (UBT) schedules compilation by default. DevKit invokes tools, coordinates steps, verifies artifacts and records diagnostics. Normal builds need no resource settings.
+For a normal build, leave resource settings alone. Since 0.16.0, the OS manages memory and UnrealBuildTool (UBT) schedules compilation by default. DevKit runs the tools, organizes the steps, checks the artifacts, and records diagnostics.
 
 Use `ueagent resources build MyGame.uproject --target MyGame` for one target. `run --native` first asks UBT to check incremental work. These read-only examples do not launch UE.
 

@@ -23,7 +23,7 @@ See [CLI reference](/en/Reference/CLI.md) and [profile parsing](https://github.c
 
 ## Playtest Scenario {#scenario}
 
-Scenario decouples **input playback, business assertions, video capture, audio capture, and evidence export**. All stages remain enabled by default for compatibility, and routine runs can disable unneeded stages:
+A Scenario plays inputs, checks assertions, records video and audio, and exports evidence. All stages stay on by default for existing profiles. If you only need to check state in PIE, you can skip recording.
 
 - Fast PIE assertions (no `ueagentdevkit[media]` or ViewportCapture required): `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
 - Reuse an already-verified Monolith endpoint (skip redundant connection discovery): add `--endpoint http://127.0.0.1:<port>/mcp`

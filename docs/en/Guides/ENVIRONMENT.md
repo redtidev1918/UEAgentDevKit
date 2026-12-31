@@ -5,7 +5,7 @@ ueagent doctor --project .\MyGame.uproject
 ueagent association
 ```
 
-`doctor` reads `EngineAssociation` and the local engine registration. Use `--engine` to select an explicit engine root. Inspect `missing` and the project’s editor state before building or running Automation.
+Start with `doctor`. It uses `EngineAssociation` and your local engine registration to find Unreal. If it picks the wrong installation, pass `--engine` with the intended root. Check `missing` and whether the project is open in an editor before building or running Automation.
 
 Default `association` is read-only. On macOS it reports the Launch Services handler and bundle ID. Use Finder’s Get Info > Open with to inspect or change the default app. Use `ueagent association --wizard` to review and confirm Windows changes when repair is needed. Open the intended project afterwards to verify the repaired association end to end.
 

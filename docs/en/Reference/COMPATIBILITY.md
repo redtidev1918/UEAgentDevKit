@@ -1,6 +1,6 @@
 # Compatibility matrix
 
-> Scope: this page records **tested operating systems, Unreal Engine versions, and provider boundaries**. For troubleshooting see the [Diagnostics guide](../Guides/DIAGNOSTICS.md); for detailed historical runs see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
+> Look for a result that matches your OS, Unreal Engine version, and provider. This page only records what was tested. For a failure, see the [Diagnostics guide](../Guides/DIAGNOSTICS.md). For details of earlier runs, see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
 
 ## Build resource controls in 0.16.0 {#build-0160}
 

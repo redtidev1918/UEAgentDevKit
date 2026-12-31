@@ -8,7 +8,7 @@ Movie Render Queue renders authored sequences and prearranged shots offline. Use
 
 ## B. Fixed-step offscreen export for technical verification
 
-Use a disposable test host for deterministic visual checks, frame comparisons and automated diagnosis. Test inputs and fixtures are appropriate here. Label the output as technical verification.
+Use fixed-step capture in a disposable test host to repeat a visual check, compare frames, or diagnose a failure automatically. You can use test inputs and fixtures here. Label the output as technical verification.
 
 1. Fix the map, input sequence, seed and initial state in a disposable host. Check the output volume with `ueagent hygiene preflight`. Example for Windows UE 5.8: `UnrealEditor-Cmd.exe Demo.uproject /Game/Maps/Demo -game -RenderOffscreen -d3d12 -UseFixedTimeStep -FPS=30 -ForceRes -ResX=1280 -ResY=720 -NoScreenMessages`. Keep a rendering device active. In `LaunchEngineLoop.cpp`, UE reads the fixed-step and FPS options. A simulation step represents 1/30 second even when writing the image takes longer.
 2. Replay the game's own inputs. Use `-DumpMovie` for scene frames. For native UI, use distinct names with `FScreenshotRequest::RequestScreenshot(Name, true, false)` in the test fixture. Keep one request outstanding at a time and allow the last image to finish writing. Log the input, frame number and state transition. Check for missing numbers and competing screenshot requests.

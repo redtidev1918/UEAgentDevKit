@@ -2,7 +2,7 @@
 
 The [UE 5.9.0 default route](WINDOWS_RUNTIME_REGRESSION.md) was verified on Win64 only. The macOS results below cover their recorded engine versions.
 
-Windows x64 and Apple Silicon are first-class targets for this development effort. The [compatibility matrix](COMPATIBILITY.md) describes released support. Each row below tracks implementation and acceptance independently. Windows evidence is scoped to the recorded engine, provider and scenario. A blank or pending macOS result is an open acceptance item. CI and fixtures verify regressions and packaging. Native UE features require a real run with logs and a report on each target.
+This work covers Windows x64 and Apple Silicon. Use the [compatibility matrix](COMPATIBILITY.md) to check released support, and the table below to see what has been implemented and tested on each platform. A Windows result applies to the recorded engine, provider, and scenario. Blank or pending macOS results still need testing. CI and fixtures cover regressions and packaging; native UE features need an actual run, logs, and a report on each target.
 
 | Windows baseline and public entry points | Platform seam or dependency | macOS implementation and acceptance |
 | --- | --- | --- |
