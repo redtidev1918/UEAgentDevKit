@@ -66,6 +66,6 @@ The old release checklist is [archived in GitHub](https://github.com/redtidev191
 ## 0.14.1 acceptance fixes (2026-12-15) {#native-acceptance-0141}
 
 <a id="implementation-and-evidence"></a>
-<a id="_0-14-1-strict-acceptance"></a>
+<a id="strict-acceptance-in-0-14-1"></a>
 
 The [original investigation and checklist](https://github.com/redtidev1918/UEAgentDevKit/blob/dc29d808f00e03c8d84255cbc05df030ec8e713d/docs/en/CONTRIBUTING.md#L78-L115) used the flags as they worked in 0.14.1. For current versions, see [strict Automation verification](Agent/VERIFICATION.md#strict-automation): use `--expect-tests` for required cases and `--strict-identity` for artifact identity.
