@@ -12,9 +12,9 @@
 | **Level 2：Packaged Development**（Win64 Development 独立包） | **Windows 公开玩家演示默认推荐** | 读取已烘焙的 `AssetRegistry.bin` 与 `.pak`（初始化 `< 0.01 s`，实测数秒进入主菜单），无需启动编辑器、保留调试日志能力，窗口与单应用音频采集稳定。 |
 | **Level 3：Packaged Shipping**（Win64 Shipping 独立包） | 最终交付与发布验收 | 校验真实发行构建的启动、性能与端到端行为。 |
 
-1. 在 OBS Studio 绑定实际游戏窗口与游戏声。优先选择平台支持的硬件编码器。Windows NVIDIA 环境优先 NVENC，Apple Silicon 使用 OBS 提供的 Apple VideoToolbox 硬件编码，其他环境按设备能力选择。分辨率和帧率按项目交付规格设置。Windows RTX 3060 流程使用 NVENC 和 30 fps。[OBS 硬件编码说明](https://obsproject.com/kb/hardware-encoding)
+1. 在 OBS Studio 绑定实际游戏窗口与游戏声。优先选择平台支持的硬件编码器。Windows NVIDIA 环境优先 NVENC，Apple Silicon 使用 OBS 提供的 Apple VideoToolbox 硬件编码，其他环境按设备能力选择。分辨率和帧率按项目交付规格设置。Windows RTX 3060 示例使用了 NVENC 和 30 fps。[OBS 硬件编码说明](https://obsproject.com/kb/hardware-encoding)
 2. 开录前逐镜头标出玩家输入、菜单入口和可用视角。使用实际游戏构建和正常游戏状态。删除需调试视角、直接调用游戏函数、瞬移、注入状态或绕过菜单的镜头。录制脚本只控制 OBS，游戏由玩家操作。
-3. 录 15 秒样本，涵盖菜单、游戏动作及对应声音。完整解码，检查黑帧、冻结、音画同步、帧间隔与 OBS 渲染／编码漏帧。发现问题先修复采集源或配置。Windows 可用仓库的 `scripts/obs-player-sample.ps1` 调用现有 `media record` 命令。
+3. 录一小段样本（此例用 15 秒），涵盖菜单、游戏动作及对应声音。完整解码，检查黑帧、冻结、音画同步、帧间隔与 OBS 渲染／编码漏帧。发现问题先修复采集源或配置。Windows 可用仓库的 `scripts/obs-player-sample.ps1` 调用现有 `media record` 命令。
 4. 从菜单经玩法到结算，OBS 全程一次启动、一次停止。保存原始文件、构建提交、输入时间点、OBS 日志、起止时间和 SHA-256。[四级验收](../Agent/VERIFICATION.md)
 
 ### 录制前的只读检查
@@ -90,7 +90,7 @@ ueagent media compare-video first.mp4 side.mp4 --before-offset 1.2 --after-offse
 
 先在两份日志里找到同一个事件，再选偏移量。画面内时钟显示导出视频的已播放时长。动作速度变化时分段对齐。先读缩略图，再按黑帧、冻结与静音提示检查具体区间。功能结果以游戏断言核对。在 `media.json` 旁记录输入、事件、构建和本地成片路径。
 
-在 v0.11.0，macOS 安装 `ueagentdevkit[media]==0.11.0`。为运行 `ueagent` 的应用及 OBS 启用「屏幕与系统音频录制」权限，并让 UE 窗口保持可见。`media windows --exe` 传入 `Contents/MacOS` 内的可执行文件，再将返回的数字窗口 ID 作为 `--hwnd`。OBS 使用只有一个「macOS 屏幕采集」源的专用场景，选择「窗口采集」和该窗口，取消该源静音并禁用全局音频输入，录制目录须与 `--run` 位于同一卷。独立的 `media window` 在 macOS 15 以上使用 ScreenCaptureKit，采集窗口所属应用的音频。录制时长、冻结检测与音画对齐状态见功能对等矩阵。 独立录制器不会激活自身应用。遇到冻结告警时，对照 ScreenCaptureKit 源状态、原生文件和成片的帧数与时间戳。音画同步用多组配对画面和游戏声音标记核对。任一标记缺失时保留该区间的帧与日志，验收状态记为未完成。
+在 macOS 上安装当前 DevKit 对应的 media 扩展，例如运行 `uv tool install "ueagentdevkit[media]"`。验收表里的 v0.11.0 是历史记录，不要求安装旧版。为运行 `ueagent` 的应用及 OBS 启用「屏幕与系统音频录制」权限，并让 UE 窗口保持可见。`media windows --exe` 传入 `Contents/MacOS` 内的可执行文件，再将返回的数字窗口 ID 作为 `--hwnd`。OBS 使用只有一个「macOS 屏幕采集」源的专用场景，选择「窗口采集」和该窗口，取消该源静音并禁用全局音频输入，录制目录须与 `--run` 位于同一卷。独立的 `media window` 在 macOS 15 以上使用 ScreenCaptureKit，采集窗口所属应用的音频。录制时长、冻结检测与音画对齐状态见功能对等矩阵。 独立录制器不会激活自身应用。遇到冻结告警时，对照 ScreenCaptureKit 源状态、原生文件和成片的帧数与时间戳。音画同步用多组配对画面和游戏声音标记核对。任一标记缺失时保留该区间的帧与日志，验收状态记为未完成。
 
 进一步剪辑直接使用 FFmpeg。下例将两个诊断片段拼接到新文件。支持 libass 的版本可用 `subtitles=captions.srt` 加字幕。转场、音频混合与音量、叠加和多画面可用 `xfade`、`amix`、`volume`、`blend` 和 `xstack`。需要暂停或恢复诊断录制时，用只含指定窗口和游戏音频的独占 OBS 实例。obsws-python 的请求客户端提供 `start_record`、`get_record_status`、`pause_record`、`resume_record` 和 `stop_record`，停止后保存返回的路径。遇到共享实例或正在进行的录制时停止操作。
 

@@ -51,8 +51,6 @@ python -m pip install -U ueagentdevkit
 
 ### Windows · PowerShell
 
-将 `$project` 换成你的 `.uproject` 路径。若工程里已有自定义测试，将测试名替换成你的用例全名或组名（如 `MyGame.Smoke`）；若工程尚未编写测试，直接保留引擎自带的 `System.Core.Serialization.CbField.None` 即可验证流程：
-
 ```powershell
 $project = 'D:\Projects\MyGame\MyGame.uproject'
 
@@ -74,12 +72,6 @@ ueagent doctor --project "$project"
 # 2. 运行一次原生自动化测试（NullRHI）
 ueagent run --native --project "$project" --test System.Core.Serialization.CbField.None
 ```
-
-执行 `doctor` 后先确认三项：
-
-- `engine` 指向了预期的 UE 安装目录；若未自动识别，给 `doctor` 和 `run` 同时追加 `--engine "<包含 Engine/ 的目录>"`。
-- `missing` 为空。
-- `lfs.unresolved_assets` 为空；若存在未检出的 LFS 指针，请先按[恢复 Git LFS 资产](Guides/ENVIRONMENT.md#git-lfs)处理。
 
 ## 3. 核对测试结果 {#check-result}
 

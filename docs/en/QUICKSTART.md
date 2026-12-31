@@ -51,8 +51,6 @@ Save the project and close its editor before running `run --native`. On macOS, c
 
 ### Windows · PowerShell
 
-Replace `$project` with your `.uproject` path. Replace the test name with your own test or dot-separated group (such as `MyGame.Smoke`), or keep the engine's built-in `System.Core.Serialization.CbField.None` if your project does not have custom tests yet:
-
 ```powershell
 $project = 'D:\Projects\MyGame\MyGame.uproject'
 
@@ -74,12 +72,6 @@ ueagent doctor --project "$project"
 # 2. Run a native Automation test (NullRHI)
 ueagent run --native --project "$project" --test System.Core.Serialization.CbField.None
 ```
-
-After `doctor`, verify three fields before running:
-
-- `engine` points to the intended UE root; if auto-discovery cannot find it, pass `--engine "<folder containing Engine/>"` to both `doctor` and `run`.
-- `missing` is empty.
-- `lfs.unresolved_assets` is empty; if unresolved pointers appear, [recover Git LFS assets](Guides/ENVIRONMENT.md#git-lfs) first.
 
 ## 3. Verify the test result {#check-result}
 

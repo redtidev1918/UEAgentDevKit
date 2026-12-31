@@ -35,6 +35,7 @@ If `conflicts` reports local edits, back up the affected files before resolving 
 | Did a remote player observe the change? | Use the game's existing multiplayer test or a Gauntlet node with a server and two clients. Assert unique owners, authority and peer state, then disconnect one player. | Per-role logs, build, transport, map, input and assertions |
 | Which asset is the game using? | Query Asset Registry in Editor Python, load the selected asset and inspect its skeleton and material slots. Follow the reference from the map or pawn. Reopen after saving edits. | Object paths and cold readback |
 | Can this input be recovered? | Run Hygiene preflight and the project's archive verification. For a separate restic repository run `restic check --read-data`, restore to a new directory and compare file hashes. | Snapshot ID, restore directory and both SHA-256 values |
+| Is Android packaging on Windows blocked by the toolchain or staging? | [Check UBT SDK validation, the Cook log and APK contents](ENVIRONMENT.md#windows-android). | SDK versions, build and Cook logs, APK asset inventory and a separate device result |
 
 ### Index a UE module and inspect a trace
 

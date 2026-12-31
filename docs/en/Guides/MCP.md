@@ -26,7 +26,7 @@ Tested backends by engine version and task (full boundaries in the [Compatibilit
 
 ## First connection: read the viewport camera (connectivity & ownership check) {#viewport}
 
-Why start by reading the camera location? It is a **read-only, zero-risk** smoke check that proves the CLI reached the exact Unreal Editor process owning your project (not a different open editor) and that the MCP server is actively answering requests.
+Why start by reading the camera location? It is a **read-only, read-only** smoke check that proves the CLI reached the exact Unreal Editor process owning your project (not a different open editor) and that the MCP server is actively answering requests.
 
 ### Prerequisites
 
@@ -46,7 +46,7 @@ Check that the `editor` role reports `eligible`. A dry run does not query camera
 
 ### 2. Read live viewport camera coordinates
 
-Open PowerShell in your project root and replace `MyGame.uproject` with your project filename (`--no-install --no-register` keeps this check read-only without installing plugins or modifying agent configs):
+With the target editor running, open PowerShell in your project root and replace `MyGame.uproject` with the project filename. The flags skip plugin installation and agent registration; the command requests viewport readback:
 
 ```powershell
 $view = ueagent connect MyGame.uproject --capability editor --provider epic-mcp --no-install --no-register --verbose | ConvertFrom-Json

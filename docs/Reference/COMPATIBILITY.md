@@ -2,34 +2,6 @@
 
 > 先找与你的系统、UE 版本和 Provider 一致的记录。表里只列实际测试过的范围。遇到故障见[诊断指南](../Guides/DIAGNOSTICS.md)，要查当时怎么验的见[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
-## 0.16.0 构建与资源保护 {#build-0160}
-
-旧候选版在一台 16 GiB 的电脑上中断了构建。当时系统还有 1.46 GiB 可用内存。0.16.0 已移除这条中断路径。UBT 负责常规编译调度。DevKit 只记录内存读数并给出提醒。[构建选项与恢复](../Guides/HYGIENE.md#build-resources)说明了旧配置的处理方式。
-
-在 Windows UE 5.9.0 上，测试将 `--memory-warning-mib` 设为 20000。第一轮显式传入 `--max-actions 1` 和 `--no-uba-detour`。重构后的第二轮只设置提醒值。UBT 自行选定了 3 个并行动作的上限。两轮各提醒一次。UBT 确认编辑器目标无需重编，实际执行 0 个动作，返回 0。三份模块的文件哈希均保持一致。工具没有留下待恢复任务。
-
-回归测试向真实子进程的监控器提供了 1.46 GiB 和 340 MiB 的模拟读数。测试分别验证了退出码 0 和 7。两次都没有发生自动取消、重试或加锁。测试没有制造整机卡死，也未验证独立包。macOS 仅做代码 CI，未运行 UE。
-
-## 0.15.0 离线 CPU 分析 {#perf-0150}
-
-Windows 上的复核使用了 UE 5.8.4 和 5.9.0 的 CPU 与帧记录。Unreal Insights 5.9.0 导出了带起止时间的 CSV。[`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) 的结果与独立计算一致。两份样本的缓存条件不同，对照命令拒绝了这组输入。
-
-[功能提交](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794)通过了 [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894868) 和 [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894842)。本版只增加离线分析能力。维护者仅为 0.15.0 豁免了 Windows x64 和 Apple Silicon 上的 UE 实机构建和编辑器自动化。现有记录不覆盖 GPU 耗时、游戏运行包身份或性能收益。
-
-## 0.14.1 严格验收范围 {#strict-0141}
-
-本次只调整必跑用例完整性和原生构建产物身份判定。[候选 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175)之后的发布整理仅涉及文档和发布记录。
-
-| 检查项 | 证据和范围 |
-| --- | --- |
-| [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | 通过，包括自动化测试、制品校验、wheel 与源码包分别安装。 |
-| Windows x64 · UE 5.9.0 | 原生 C++ 小工程 AgentDevTestHost 运行 `DevKit.Observation.ActorLocation`。Editor Automation 使用 NullRHI，严格验收和离线复核均为 `PASS`，清单 `COMPLETE`，产物 `VERIFIED`。未测试渲染画面。 |
-| [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | 候选的两次排队均因托管运行器容量不足而结束，测试步骤未执行。 |
-| [文档提交 b12f030 的 macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | 后续自动触发的 CLI 安装检查和回归测试通过，未运行 UE。 |
-| Apple Silicon 真实 UE | 未验证。本次没有在该平台运行原生构建和 Editor Automation。 |
-
-**两项 macOS 豁免仅适用于 0.14.1。** 后续版本按[发布前检查](../CONTRIBUTING.md#发布前逐项核对)选择受影响的平台和功能。严格验收仍需核对[必跑清单与产物身份](../Agent/VERIFICATION.md#strict-automation)。
-
 ## 一览：哪些开箱即用，哪些需要配置
 
 Python 需要 3.11+。安装 `ueagentdevkit` 后，各项能力的前置条件如下：
@@ -37,7 +9,7 @@ Python 需要 3.11+。安装 `ueagentdevkit` 后，各项能力的前置条件�
 | 类别 | 包含能力 | 是否需要 MCP | 额外前提 |
 | --- | --- | --- | --- |
 | **CLI 开箱即用** | 工程与引擎发现（`doctor`）、原生 Automation 测试（`run --native`）、报告核验（`check-report`）、磁盘预检与工程治理（`hygiene`） | **不需要** | 本机 UE 工程（C++ 目标需匹配编译器） |
-| **编辑器连接与资产操作** | 视口读回、Blueprint / AnimGraph / Niagara / UMG 读写 | **需要** | 对应引擎版本的兼容 MCP 后端（见下方「引擎与 Provider」） |
+| **编辑器连接与资产操作** | 视口读回与指定资产操作；分别核验读和写 | **需要** | 对应引擎版本的兼容 MCP 后端（见下方「引擎与 Provider」） |
 | **玩法重放与视觉对比** | PIE 输入重放与断言（`scenario`）、视频分析与画面对比（`media`）、OBS 录制 | 按需（渲染 PIE 依赖编辑器后端） | 游戏侧 Scenario 配置、按需安装 `ueagentdevkit[media]` / FFmpeg / OBS |
 | **原生诊断工具链** | UBT 编译数据库 + clangd、Unreal Insights、RenderDoc、Gauntlet | **不需要** | 直接调用上游官方工具 |
 
@@ -84,7 +56,37 @@ Git LFS 检测和显式恢复适用于 Windows 与 macOS。本轮实机恢复使
 
 路由见[编辑器指南](../Guides/MCP.md)，权限和恢复见[诊断指南](../Guides/DIAGNOSTICS.md)，独立安装的依赖及许可见[第三方说明](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md)。
 
-## 0.14.0 构建资源治理
+## 历史发版验证
+
+### 0.16.0 构建与资源保护 {#build-0160}
+
+旧候选版在一台 16 GiB 的电脑上中断了构建。当时系统还有 1.46 GiB 可用内存。0.16.0 已移除这条中断路径。UBT 负责常规编译调度。DevKit 只记录内存读数并给出提醒。[构建选项与恢复](../Guides/HYGIENE.md#build-resources)说明了旧配置的处理方式。
+
+在 Windows UE 5.9.0 上，测试将 `--memory-warning-mib` 设为 20000。第一轮显式传入 `--max-actions 1` 和 `--no-uba-detour`。重构后的第二轮只设置提醒值。UBT 自行选定了 3 个并行动作的上限。两轮各提醒一次。UBT 确认编辑器目标无需重编，实际执行 0 个动作，返回 0。三份模块的文件哈希均保持一致。工具没有留下待恢复任务。
+
+回归测试向真实子进程的监控器提供了 1.46 GiB 和 340 MiB 的模拟读数。测试分别验证了退出码 0 和 7。两次都没有发生自动取消、重试或加锁。测试没有制造整机卡死，也未验证独立包。macOS 仅做代码 CI，未运行 UE。
+
+### 0.15.0 离线 CPU 分析 {#perf-0150}
+
+Windows 上的复核使用了 UE 5.8.4 和 5.9.0 的 CPU 与帧记录。Unreal Insights 5.9.0 导出了带起止时间的 CSV。[`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) 的结果与独立计算一致。两份样本的缓存条件不同，对照命令拒绝了这组输入。
+
+[功能提交](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794)通过了 [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894868) 和 [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894842)。本版只增加离线分析能力。维护者仅为 0.15.0 豁免了 Windows x64 和 Apple Silicon 上的 UE 实机构建和编辑器自动化。现有记录不覆盖 GPU 耗时、游戏运行包身份或性能收益。
+
+### 0.14.1 严格验收范围 {#strict-0141}
+
+本次只调整必跑用例完整性和原生构建产物身份判定。[候选 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175)之后的发布整理仅涉及文档和发布记录。
+
+| 检查项 | 证据和范围 |
+| --- | --- |
+| [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | 通过，包括自动化测试、制品校验、wheel 与源码包分别安装。 |
+| Windows x64 · UE 5.9.0 | 原生 C++ 小工程 AgentDevTestHost 运行 `DevKit.Observation.ActorLocation`。Editor Automation 使用 NullRHI，严格验收和离线复核均为 `PASS`，清单 `COMPLETE`，产物 `VERIFIED`。未测试渲染画面。 |
+| [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | 候选的两次排队均因托管运行器容量不足而结束，测试步骤未执行。 |
+| [文档提交 b12f030 的 macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | 后续自动触发的 CLI 安装检查和回归测试通过，未运行 UE。 |
+| Apple Silicon 真实 UE | 未验证。本次没有在该平台运行原生构建和 Editor Automation。 |
+
+**两项 macOS 豁免仅适用于 0.14.1。** 后续版本按[发布前检查](../CONTRIBUTING.md#发布前逐项核对)选择受影响的平台和功能。严格验收仍需核对[必跑清单与产物身份](../Agent/VERIFICATION.md#strict-automation)。
+
+### 0.14.0 构建资源治理
 
 | 平台 | 采样与降级 | 证据边界 |
 |---|---|---|

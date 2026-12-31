@@ -16,18 +16,18 @@
 | 环境变量 | 用途 |
 | --- | --- |
 | `UEAGENT_ARTIFACTS` | 覆盖运行结果与治理报告根目录 |
-| `UEAGENT_RESERVE_GIB` | 最低保留空间阈值，默认 2 GiB |
+| `UEAGENT_RESERVE_GIB` | 最低保留空间阈值，默认 20 GiB |
 | `UEAGENT_TARGET_GIB` | 目标余量，用于预检提醒 |
 
 用 [CLI 参考](/Reference/CLI.md) 和 [Profile 源码](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/project_profile.py) 核对字段。
 
 ## 试玩 Scenario {#scenario}
 
-原生用例告诉你这一个测试有没有通过。如果要重放一段指定输入再查游戏状态，例如按键后角色有没有移动，就用 Scenario。已有配置默认回放输入、跑断言、录画面与声音，并导出证据。只想检查 PIE 里的状态，不需要留视频和附加记录时，先用下面的快速断言命令。
+原生用例告诉你这一个测试有没有通过。如果要重放一段指定输入再查游戏状态，例如按键后角色有没有移动，就用 Scenario。开发模式默认回放输入并跑断言。只有项目打开默认录制，或者 Scenario JSON 打开对应音视频轨时，开发模式才会录制。诊断和发版模式默认请求音视频和附加证据。Scenario JSON 和对应的跳过参数可以调整这些默认行为。只想检查 PIE 里的状态，不需要留视频和附加记录时，先用下面的快速断言命令。
 
 - 快速 PIE 断言（无需 `ueagentdevkit[media]` 或 ViewportCapture）：`ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
-- 复用已连接的 Monolith 端点（跳过重复连接探测）：追加 `--endpoint http://127.0.0.1:<port>/mcp`
-- 仅关闭某一项：`--no-video`（仅录音频）、`--no-audio`（仅录视频）、`--no-assertions`（仅回放输入/录制）、`--no-evidence`（不保留原始帧及额外清单，仅保留 `result.json` 与请求的媒体输出）
+- 复用已核对工程和进程的 Monolith 端点（跳过重复连接探测）：追加 `--endpoint http://127.0.0.1:<port>/mcp`
+- 仅关闭某一项：`--no-video`（仅录音频）、`--no-audio`（仅录视频）、`--no-assertions`（仅回放输入/录制）、`--no-evidence`（不保留原始帧及额外清单，仍写入结果与生命周期记录，保留请求的媒体输出）
 - 也可在 Scenario JSON 中声明可选布尔字段 `"video"`、`"audio"`、`"evidence"`，CLI 参数优先。
 
 需要视频录制时，安装 `ueagentdevkit[media]`，首次采集前关闭目标编辑器并运行 `ueagent setup --capture-project MyGame.uproject`，然后构建工程的 Editor target。
