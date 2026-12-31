@@ -1,6 +1,8 @@
 # Agent guide
 
-Read the project instructions and the last handoff. Confirm the `.uproject` and the revision you will use, then find the map or class responsible for the behavior. Decide what you need to observe before calling the change done. If you are unsure which project or engine you are using, run `ueagent doctor --project MyGame.uproject`.
+Use Skills to give an agent your UE workflow. Set up [MCP](../Guides/MCP.md) only when it needs to talk to a running editor. To find out whether DevKit works on your machine, [run one native test](../QUICKSTART.md) before adding global guidance.
+
+Start a task by asking the agent to read the project rules and handoff, identify the `.uproject` and revision, and find the map or class that owns the behavior. Then choose an observation that would settle the result, such as a specific assertion that must pass. If you are unsure which engine or project you are using, run `ueagent doctor --project MyGame.uproject`.
 
 ## Choose a Skill by task
 

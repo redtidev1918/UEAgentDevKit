@@ -2,6 +2,19 @@
 
 Before Windows or macOS verification, use the [build resource checks](../Guides/HYGIENE.md#build-resources) to decide whether compilation is needed. Treat CPU load and memory pressure as advisory. Report unavailable samples as gaps. Compiler errors, confirmed cancellations and failed verification require no unlock. Follow incident review for a reported freeze, lost supervision or unconfirmed exit.
 
+
+## How to accept a run {#read-a-run}
+
+Start with the question you need the run to answer. For a native case, open this run's directory and compare `result.json` with `Automation/index.json`. The first records the tool's execution stages and verdict. The second is Unreal's exported case report. Confirm the run exited normally before checking that the named case actually ran.
+
+| What you see | What to check first |
+| --- | --- |
+| `PASS` | The selected case passed in this report. If each case in a required set must run, check the list with [`--expect-tests`](#strict-automation). A group name alone does not guarantee coverage. |
+| `NOT_RUN` | No case matched. Check the full test or group name. Nothing ran under that selection, so there is no passing result. |
+| `FAIL` or `ERROR` | Read the case and logs in this run's directory. Distinguish a failed assertion from startup, execution, or report errors. |
+
+A test pass leaves other questions open. For player input, visuals, or sound, keep evidence from the relevant run. For release acceptance, verify the package that was actually installed. Use [strict identity verification](#strict-automation) when you need to establish where the loaded module came from; do not rerun functionally valid checks just to improve an identity label. If you have not run a test yet, return to [Quickstart](../QUICKSTART.md#check-result).
+
 ## Optional delivery evidence checklist {#delivery-evidence}
 
 Record the deliverable and the exact revision and artifact in the handoff. List what must pass and what is out of scope. Work through one required check per round and use the project's agreed criterion to judge the result. The checklist does not change commands, exit codes, or build safeguards.

@@ -23,7 +23,7 @@ See [CLI reference](/en/Reference/CLI.md) and [profile parsing](https://github.c
 
 ## Playtest Scenario {#scenario}
 
-A Scenario plays inputs, checks assertions, records video and audio, and exports evidence. All stages stay on by default for existing profiles. If you only need to check state in PIE, you can skip recording.
+A native case answers whether that case passed. Use a Scenario when you want to replay a particular input sequence and check the resulting state, for example whether a character moves after a key press. A Scenario can play inputs, check assertions, record video and audio, and export evidence. All stages stay on by default for existing profiles. To check state in PIE without preserving video or extra artifacts, start with the fast-assertion command below.
 
 - Fast PIE assertions (no `ueagentdevkit[media]` or ViewportCapture required): `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
 - Reuse an already-verified Monolith endpoint (skip redundant connection discovery): add `--endpoint http://127.0.0.1:<port>/mcp`

@@ -23,7 +23,7 @@
 
 ## 试玩 Scenario {#scenario}
 
-Scenario 默认回放输入、检查断言、录制画面与声音，并导出证据，以兼容已有配置。日常开发可以只跑需要的阶段。例如，只想核对 PIE 中的状态时不用录视频。
+原生用例告诉你这一个测试有没有通过。如果要重放一段指定输入再查游戏状态，例如按键后角色有没有移动，就用 Scenario。已有配置默认回放输入、跑断言、录画面与声音，并导出证据。只想检查 PIE 里的状态，不需要留视频和附加记录时，先用下面的快速断言命令。
 
 - 快速 PIE 断言（无需 `ueagentdevkit[media]` 或 ViewportCapture）：`ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
 - 复用已连接的 Monolith 端点（跳过重复连接探测）：追加 `--endpoint http://127.0.0.1:<port>/mcp`

@@ -1,11 +1,10 @@
 # 编辑器连接与 MCP
 
-要让 `ueagent`、Codex 或 Claude Code 读取视口，或操作蓝图、动画图、Niagara 和 UMG 资产，先连到正在运行的 Unreal Editor。连接后要核对编辑器打开的是不是你指定的工程。
+用这页先做一次只读验证：让工具读出目标编辑器的相机坐标，再移动相机重查。你要核对的是哪一个编辑器、哪个工程在响应，而不只是端口能连上。
 
-> **什么时候需要本页？**
->
-> - 仅运行原生自动化测试（`ueagent run --native`）和报告核验（`ueagent check-report`）**不需要 MCP**，直接看[第一次自动化测试](../Tutorials/FIRST_AUTOMATION.md)。
-> - 需要 CLI 或 AI Agent 操作运行中编辑器里的资产、查询视口或驱动 PIE 时，才需要按本页配置对应的 MCP 后端（Provider）。
+- 只跑原生自动化、看报告？回[快速开始](../QUICKSTART.md)，不用装 MCP。
+- 只想让 Agent 知道项目怎么工作？看[Agent 与 Skills](../Agent/GETTING_STARTED.md)，不用先连接编辑器。
+- 要读视口、读写蓝图、动画图、Niagara 或 UMG，或驱动需要编辑器连接的 PIE 路径？按引擎版本和目标能力选后端，先做[相机读回](#viewport)，再读[指定蓝图](#read-blueprint)或核对对应资产能力。
 
 ## 先了解：Epic MCP、Toolset 与第三方 Provider
 

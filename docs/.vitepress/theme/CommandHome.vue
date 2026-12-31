@@ -28,6 +28,7 @@ type Landing = {
   copy: string
   copied: string
   platform: string
+  journey: { heading: string; steps: (LinkItem & { detail: string })[] }
   showcase: {
     heading: string
     question: string
@@ -123,6 +124,21 @@ onBeforeUnmount(() => {
           <p class="devkit-platform">{{ landing.platform }}</p>
         </div>
       </div>
+    </section>
+
+    <section class="devkit-section devkit-journey" aria-labelledby="journey-heading">
+      <div class="devkit-section-head">
+        <h2 id="journey-heading">{{ landing.journey.heading }}</h2>
+      </div>
+      <ol class="devkit-journey-steps">
+        <li v-for="(step, index) in landing.journey.steps" :key="step.link">
+          <a :href="resolveHref(step)">
+            <span class="devkit-journey-number" aria-hidden="true">{{ index + 1 }}</span>
+            <strong>{{ step.label }}</strong>
+            <span class="devkit-journey-detail">{{ step.detail }}</span>
+          </a>
+        </li>
+      </ol>
     </section>
 
     <section class="devkit-section devkit-showcase" aria-labelledby="showcase-heading">

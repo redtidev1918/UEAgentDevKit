@@ -1,30 +1,20 @@
 # Quickstart
 
-Install `ueagent`, run a built-in Unreal Engine test, and check that the report records the result.
-
-You **do not need MCP plugins** to inspect your environment, run native UE Automation tests, or check a report. Set up an editor MCP backend if you want the CLI or an AI agent to read or edit Blueprints, AnimGraphs, Niagara, or UMG in a running editor.
+Start with an existing UE project. Run one built-in test and find the result in its report. You do not need custom code or MCP for this run. If you don't have a project, start with the [two-file sample](Tutorials/FIRST_AUTOMATION.md).
 
 ## Prerequisites
 
-- **OS**: Windows x64 or macOS Apple Silicon (arm64)
-- **Python**: 3.11+
-- **For native tests**, a local UE project that opens on your machine (see the [Compatibility matrix](Reference/COMPATIBILITY.md) for tested versions)
-- **For C++ projects**: matching Visual Studio and Windows SDK on Windows; arm64 Python, UE for Mac, and matching Xcode and Metal Toolchain on Apple Silicon
+Use Windows x64 or an Apple Silicon Mac, Python 3.11 or later, and a UE project that opens locally. C++ projects also need a compatible toolchain: Visual Studio and the Windows SDK on Windows; arm64 Python, UE for Mac, and matching Xcode and Metal Toolchain on Mac. See the [compatibility matrix](Reference/COMPATIBILITY.md) for tested combinations.
 
-## 1. Install the CLI and optionally set up an agent
+## 1. Install the CLI {#_1-install-the-cli-and-optionally-set-up-an-agent}
 
-Install with [uv](https://docs.astral.sh/uv/) in an isolated environment. Run the first line alone for the CLI. The second installs four user Skills and creates `EXPERIENCE.md` if missing.
+Install with [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv tool install ueagentdevkit
-ueagent setup --global
 ```
 
-The default setup uses `~/.agents/skills` and leaves client instructions untouched. Clients that support this directory can reuse Skills across projects. Each client decides when to load Skills and consult local notes. You can also [select a user directory with `--skills-dir`](Agent/GETTING_STARTED.md#global-setup).
-
-For global Codex guidance, replace the second line with `ueagent setup --global --codex`. In a fresh session, global guidance and user Skills apply to new and existing UE projects. Project instructions still apply. No project files need to change.
-
-Run `ueagent setup --global-status` to check the version, paths and installation status. If you chose `--codex`, run `ueagent setup --global-status --codex` to check the active instructions as well.
+You only need the CLI for the first test. Set up the four user Skills, global guidance, or an editor connection later if you need them.
 
 <details>
 <summary>Alternative: install with pip in a virtual environment</summary>
@@ -47,13 +37,17 @@ python -m pip install -U ueagentdevkit
 
 </details>
 
-## 2. Run your first native test (no MCP required)
+<a id="_2-run-your-first-native-test-no-mcp-required"></a>
 
-Use an existing UE project (works on both UE 5.8 and UE 5.9) to complete the full loop: detect the engine → run a native Automation test → verify the exported report.
+## 2. Run a test in your project {#run-native-test}
 
-> Don't have a project or custom test handy? Follow [First automation test](Tutorials/FIRST_AUTOMATION.md) with the two-file blank sample (includes both UE 5.8 and UE 5.9 instructions).
+Replace the path below with your own `.uproject`. Run `doctor` first and check these three fields before running the test:
 
-Save your work and **close the target editor** before running `run --native` (on macOS, close all Unreal Editor instances).
+- `engine` is the intended UE root. If discovery cannot find it, append `--engine "<folder containing Engine/>"` to both `doctor` and `run`.
+- `missing` is empty. Install any missing tools before continuing.
+- `lfs.unresolved_assets` is empty. If you see unresolved pointers, [retrieve the Git LFS assets](Guides/ENVIRONMENT.md#git-lfs) first.
+
+Save the project and close its editor before running `run --native`. On macOS, close all Unreal Editor instances. The built-in `System.Core.Serialization.CbField.None` test checks the test path, not your gameplay.
 
 ### Windows · PowerShell
 
@@ -89,47 +83,27 @@ After `doctor`, verify three fields before running:
 
 ## 3. Verify the test result {#check-result}
 
-`ueagent run` prints the run directory on its first line. Once `result.json` reports `PASS`, verify the exported UE report independently by replacing `REPORT` with `<run-dir>/Automation/index.json`:
+The first line from `ueagent run` gives this run's output directory. Open its `result.json` first. If the run failed, check the log in that directory rather than accepting a report from an earlier run.
+
+Replace `REPORT` with the path to `Automation/index.json` in this run's directory. Use the same test name:
 
 ```sh
 ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
 ```
 
-Use the same test name passed to `run`. Receiving `"status": "PASS"` with exit code `0` confirms your end-to-end automation and report-verification pipeline works.
+A `"status": "PASS"` and exit code `0` confirm that the named case passed in that report. If you get `NOT_RUN`, check the full test name first. The existence of a report does not prove that the editor exited normally, and a test pass does not prove visuals or audio. See [how to accept a run](Agent/VERIFICATION.md#read-a-run).
 
 ## 4. Connect to Unreal Editor (optional, for AI asset operations) {#viewport}
 
-Configure an editor MCP connection when you want the CLI or an AI agent to inspect the viewport, read Blueprint graphs, or edit assets in a running Unreal Editor.
+If you want to read a viewport, work with editor assets, or use a PIE path that needs editor control, follow the [MCP connection guide](Guides/MCP.md#viewport) for your project and engine. If you only need working instructions for an agent, [install the Skills](Agent/GETTING_STARTED.md#global-setup). The Skills do not connect an editor on their own.
 
-1. Start with a read-only route preview to see which providers match your project and engine:
+## 5. Upgrade, repair, or uninstall {#_5-upgrade-repair-and-remove}
 
-```sh
-ueagent connect MyGame.uproject --dry-run
-```
+If you used uv to install the CLI, update it with `uv tool upgrade ueagentdevkit`. If you also installed user Skills or Codex guidance, [update or remove them using your original options](Agent/GETTING_STARTED.md#global-upgrade). You do not need to change or rebuild the game project.
 
-2. Follow the [Editor connection & MCP guide](Guides/MCP.md#viewport) to enable Epic MCP and its toolsets, run a camera-coordinate smoke check, read back a named Blueprint, and verify project ownership.
+## Next steps and troubleshooting {#troubleshooting}
 
-## 5. Upgrade, repair and remove
-
-Update the CLI first, then refresh the user directory. For the standalone CLI, skip the second line. If you selected `--codex` or `--skills-dir` at installation, repeat that option on every subsequent `setup` command.
-
-```sh
-uv tool upgrade ueagentdevkit
-ueagent setup --global
-```
-
-Rerun the second line to restore missing files. Setup preserves existing notes. Open `%LOCALAPPDATA%\UEAgentDevKit\EXPERIENCE.md` on Windows or `~/.config/UEAgentDevKit/EXPERIENCE.md` on macOS in a text editor. Add dates, conditions and evidence. [Local notes](Guides/HYGIENE.md#machine-experience) guide the agent. They never change build parameters or block work.
-
-Run `ueagent setup --remove-global` to remove the integration and keep notes, settings and task history. See the [Agent guide](Agent/GETTING_STARTED.md) for migration and manual Skills installation.
-
-## Next steps & troubleshooting {#troubleshooting}
-
-| What to do next | Guide |
-| --- | --- |
-| Resolve missing global guidance or Skill conflicts | [Troubleshoot agent setup](Guides/DIAGNOSTICS.md#global-setup) |
-| Walk through the two-file sample (with UE 5.8 and UE 5.9 notes) | [First automation test](Tutorials/FIRST_AUTOMATION.md) |
-| Enable Epic MCP, read camera coordinates or Blueprints, verify ownership | [Editor connection & MCP](Guides/MCP.md) |
-| Replay player input in PIE and assert game state | [Profiles & Scenarios](Reference/PROJECT_PROFILE.md#scenario) |
-| Record gameplay and compare visuals before and after edits | [Recording & visual comparison](Guides/MEDIA.md) |
-| Check tested OS, engine, and provider coverage | [Compatibility matrix](Reference/COMPATIBILITY.md) |
-| Fix engine discovery, file associations, or Git LFS pointers | [Environment & associations](Guides/ENVIRONMENT.md) |
+- To run a project-specific test or use a blank project: [First automation test](Tutorials/FIRST_AUTOMATION.md).
+- To verify gameplay on a named map with specific inputs: [Playtest Scenarios](Reference/PROJECT_PROFILE.md#scenario).
+- To distinguish a test pass from capture or release acceptance: [How to accept a run](Agent/VERIFICATION.md#read-a-run).
+- For discovery or LFS problems: [Environment setup](Guides/ENVIRONMENT.md). If the run starts but the result is wrong, use the [diagnostics guide](Guides/DIAGNOSTICS.md).

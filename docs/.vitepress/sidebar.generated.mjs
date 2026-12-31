@@ -3,15 +3,19 @@
 export default {
   "/": [
     {
-      "text": "快速开始",
+      "text": "开始：跑一次测试",
       "items": [
         {
-          "text": "快速开始",
+          "text": "安装并运行",
           "link": "/QUICKSTART"
         },
         {
-          "text": "第一次自动化测试",
+          "text": "用两文件示例跑测试",
           "link": "/Tutorials/FIRST_AUTOMATION"
+        },
+        {
+          "text": "读报告与验收",
+          "link": "/Agent/VERIFICATION"
         },
         {
           "text": "下载发行包",
@@ -20,34 +24,12 @@ export default {
       ]
     },
     {
-      "text": "编辑器与 AI Agent",
+      "text": "验证游戏行为",
       "items": [
         {
-          "text": "编辑器连接与 MCP",
-          "link": "/Guides/MCP"
-        },
-        {
-          "text": "Agent 与 Skills 接入",
-          "link": "/Agent/GETTING_STARTED"
-        }
-      ]
-    },
-    {
-      "text": "测试与行为验证",
-      "items": [
-        {
-          "text": "输入重放与 Scenario",
+          "text": "重放输入与 Scenario",
           "link": "/Reference/PROJECT_PROFILE"
         },
-        {
-          "text": "验证模式与验收标准",
-          "link": "/Agent/VERIFICATION"
-        }
-      ]
-    },
-    {
-      "text": "录制、对比与诊断",
-      "items": [
         {
           "text": "录制与视觉对比",
           "link": "/Guides/MEDIA"
@@ -55,28 +37,41 @@ export default {
         {
           "text": "离屏逐帧录制",
           "link": "/Guides/OFFSCREEN_CAPTURE"
-        },
-        {
-          "text": "性能、渲染与联机诊断",
-          "link": "/Guides/DIAGNOSTICS"
         }
       ]
     },
     {
-      "text": "工程治理与环境",
+      "text": "按需接入编辑器",
       "items": [
         {
-          "text": "磁盘、缓存与 Git 保护",
-          "link": "/Guides/HYGIENE"
+          "text": "连接编辑器与 MCP",
+          "link": "/Guides/MCP"
+        },
+        {
+          "text": "安装 Agent 与 Skills",
+          "link": "/Agent/GETTING_STARTED"
+        }
+      ]
+    },
+    {
+      "text": "排查故障与维护工程",
+      "items": [
+        {
+          "text": "性能、渲染与联机诊断",
+          "link": "/Guides/DIAGNOSTICS"
         },
         {
           "text": "环境配置与文件关联",
           "link": "/Guides/ENVIRONMENT"
+        },
+        {
+          "text": "磁盘、缓存与 Git 保护",
+          "link": "/Guides/HYGIENE"
         }
       ]
     },
     {
-      "text": "参考与兼容性",
+      "text": "查命令、平台和历史记录",
       "items": [
         {
           "text": "功能与兼容性矩阵",
@@ -101,7 +96,7 @@ export default {
       ]
     },
     {
-      "text": "架构与贡献",
+      "text": "理解实现与参与开发",
       "items": [
         {
           "text": "运行链路与归属",
@@ -120,15 +115,19 @@ export default {
   ],
   "/en/": [
     {
-      "text": "Getting started",
+      "text": "Start: run a test",
       "items": [
         {
-          "text": "Quickstart",
+          "text": "Install and run",
           "link": "/en/QUICKSTART"
         },
         {
-          "text": "First automation test",
+          "text": "Run the two-file sample",
           "link": "/en/Tutorials/FIRST_AUTOMATION"
+        },
+        {
+          "text": "Read reports and accept a run",
+          "link": "/en/Agent/VERIFICATION"
         },
         {
           "text": "Downloads",
@@ -137,63 +136,54 @@ export default {
       ]
     },
     {
-      "text": "Editor & AI Agents",
+      "text": "Verify gameplay",
       "items": [
         {
-          "text": "Editor connection & MCP",
+          "text": "Replay inputs with a Scenario",
+          "link": "/en/Reference/PROJECT_PROFILE"
+        },
+        {
+          "text": "Record and compare visuals",
+          "link": "/en/Guides/MEDIA"
+        },
+        {
+          "text": "Capture offscreen frames",
+          "link": "/en/Guides/OFFSCREEN_CAPTURE"
+        }
+      ]
+    },
+    {
+      "text": "Connect the editor when needed",
+      "items": [
+        {
+          "text": "Connect the editor with MCP",
           "link": "/en/Guides/MCP"
         },
         {
-          "text": "Agent & Skills setup",
+          "text": "Set up an agent and Skills",
           "link": "/en/Agent/GETTING_STARTED"
         }
       ]
     },
     {
-      "text": "Testing & verification",
+      "text": "Diagnose and maintain projects",
       "items": [
         {
-          "text": "Profiles & Scenarios",
-          "link": "/en/Reference/PROJECT_PROFILE"
-        },
-        {
-          "text": "Verification & acceptance",
-          "link": "/en/Agent/VERIFICATION"
-        }
-      ]
-    },
-    {
-      "text": "Capture, comparison & diagnostics",
-      "items": [
-        {
-          "text": "Recording & visual comparison",
-          "link": "/en/Guides/MEDIA"
-        },
-        {
-          "text": "Offscreen frame capture",
-          "link": "/en/Guides/OFFSCREEN_CAPTURE"
-        },
-        {
-          "text": "Performance, rendering & multiplayer",
+          "text": "Diagnose performance, rendering, and multiplayer",
           "link": "/en/Guides/DIAGNOSTICS"
-        }
-      ]
-    },
-    {
-      "text": "Project hygiene & environment",
-      "items": [
-        {
-          "text": "Storage, cache & Git hygiene",
-          "link": "/en/Guides/HYGIENE"
         },
         {
-          "text": "Environment & associations",
+          "text": "Check the environment and associations",
           "link": "/en/Guides/ENVIRONMENT"
+        },
+        {
+          "text": "Protect storage, caches and Git data",
+          "link": "/en/Guides/HYGIENE"
         }
       ]
     },
     {
-      "text": "Reference & compatibility",
+      "text": "Look up commands, platforms, and evidence",
       "items": [
         {
           "text": "Compatibility matrix",
@@ -218,18 +208,18 @@ export default {
       ]
     },
     {
-      "text": "Architecture & contributing",
+      "text": "Understand and contribute",
       "items": [
         {
-          "text": "Execution & ownership",
+          "text": "Execution and ownership",
           "link": "/en/Architecture/OVERVIEW"
         },
         {
-          "text": "Evidence & artifact layout",
+          "text": "Evidence and artifact layout",
           "link": "/en/Architecture/ARTIFACTS"
         },
         {
-          "text": "Contributing",
+          "text": "Contribute",
           "link": "/en/CONTRIBUTING"
         }
       ]

@@ -1,6 +1,8 @@
 # Agent 指南
 
-先读工程规则和上次交接，确认这次要用的 `.uproject` 和代码版本。找到负责目标行为的地图或类，再决定要观察什么才能验收。若还不清楚用的是哪个工程或引擎，先运行 `ueagent doctor --project MyGame.uproject`。
+想让 Agent 按你的 UE 工程规则办事，用 Skills。想让它读运行中的编辑器，再配 [MCP](../Guides/MCP.md)。如果只是想知道 DevKit 能不能跑起来，先走[一次原生测试](../QUICKSTART.md)，不用先装全局指令。
+
+开始任务时，让 Agent 先读工程规则和交接，报出目标 `.uproject` 与代码版本，再指出负责目标行为的地图或类。接下来定一个能检验结果的观察点，例如报告里哪条断言必须通过。还不清楚用的是哪个工程或引擎，先运行 `ueagent doctor --project MyGame.uproject`。
 
 ## 按任务选择 Skill
 
