@@ -28,23 +28,6 @@ type Landing = {
   copy: string
   copied: string
   platform: string
-  journey: { heading: string; steps: (LinkItem & { detail: string })[] }
-  showcase: {
-    heading: string
-    question: string
-    summary: string
-    beforeLabel: string
-    beforeValue: string
-    beforeStatus: string
-    afterLabel: string
-    afterValue: string
-    afterStatus: string
-    image: string
-    imageAlt: string
-    environment: string
-    processLink: LinkItem
-    reportLink: LinkItem
-  }
   workflows: {
     heading: string
     goalHeader: string
@@ -86,14 +69,14 @@ onBeforeUnmount(() => {
   <main class="devkit-home">
     <section class="devkit-hero">
       <div class="devkit-hero-inner">
-        <p class="devkit-brand">{{ landing.name }}</p>
-        <h1 class="devkit-tagline">{{ landing.tagline }}</h1>
-        <p class="devkit-description">{{ landing.description }}</p>
+        <h1 class="devkit-tagline">{{ landing.name }}</h1>
+        <p class="devkit-description">{{ landing.tagline }}</p>
+        <p class="devkit-subdescription">{{ landing.description }}</p>
         <p class="devkit-subdescription">{{ landing.subdescription }}</p>
 
         <div class="devkit-actions">
           <a class="devkit-btn devkit-btn-primary" :href="resolveHref(landing.primaryAction)">
-            {{ landing.primaryAction.label }}
+            <span id="journey-heading">{{ landing.primaryAction.label }}</span>
           </a>
           <a class="devkit-btn devkit-btn-secondary" :href="resolveHref(landing.secondaryAction)">
             {{ landing.secondaryAction.label }}
@@ -123,60 +106,6 @@ onBeforeUnmount(() => {
           </div>
           <p class="devkit-platform">{{ landing.platform }}</p>
         </div>
-      </div>
-    </section>
-
-    <section class="devkit-section devkit-journey" aria-labelledby="journey-heading">
-      <div class="devkit-section-head">
-        <h2 id="journey-heading">{{ landing.journey.heading }}</h2>
-      </div>
-      <ol class="devkit-journey-steps">
-        <li v-for="(step, index) in landing.journey.steps" :key="step.link">
-          <a :href="resolveHref(step)">
-            <span class="devkit-journey-number" aria-hidden="true">{{ index + 1 }}</span>
-            <strong>{{ step.label }}</strong>
-            <span class="devkit-journey-detail">{{ step.detail }}</span>
-          </a>
-        </li>
-      </ol>
-    </section>
-
-    <section class="devkit-section devkit-showcase" aria-labelledby="showcase-heading">
-      <div class="devkit-section-head">
-        <h2 id="showcase-heading">{{ landing.showcase.heading }}</h2>
-        <p class="devkit-showcase-question">{{ landing.showcase.question }}</p>
-        <p class="devkit-showcase-summary">{{ landing.showcase.summary }}</p>
-      </div>
-
-      <div class="devkit-metrics" role="list">
-        <div class="devkit-metric devkit-metric-before" role="listitem">
-          <span class="devkit-metric-label">{{ landing.showcase.beforeLabel }}</span>
-          <strong class="devkit-metric-value">{{ landing.showcase.beforeValue }}</strong>
-          <span class="devkit-metric-badge devkit-badge-fail">{{ landing.showcase.beforeStatus }}</span>
-        </div>
-        <div class="devkit-metric devkit-metric-after" role="listitem">
-          <span class="devkit-metric-label">{{ landing.showcase.afterLabel }}</span>
-          <strong class="devkit-metric-value">{{ landing.showcase.afterValue }}</strong>
-          <span class="devkit-metric-badge devkit-badge-pass">{{ landing.showcase.afterStatus }}</span>
-        </div>
-      </div>
-
-      <figure class="devkit-figure">
-        <img
-          :src="withBase(landing.showcase.image)"
-          :alt="landing.showcase.imageAlt"
-          loading="lazy"
-        />
-        <figcaption>{{ landing.showcase.environment }}</figcaption>
-      </figure>
-
-      <div class="devkit-showcase-links">
-        <a class="devkit-link-btn" :href="resolveHref(landing.showcase.processLink)">
-          {{ landing.showcase.processLink.label }} <span aria-hidden="true">→</span>
-        </a>
-        <a class="devkit-link-btn devkit-link-btn-muted" :href="resolveHref(landing.showcase.reportLink)">
-          {{ landing.showcase.reportLink.label }} <span aria-hidden="true">↗</span>
-        </a>
       </div>
     </section>
 
@@ -215,7 +144,7 @@ onBeforeUnmount(() => {
 
     <footer class="devkit-footer">
       <span class="devkit-footer-meta">{{ landing.platform }}</span>
-      <nav class="devkit-footer-nav" aria-label="Footer">
+      <nav id="showcase-heading" class="devkit-footer-nav" aria-label="Footer">
         <a
           v-for="item in landing.footerLinks"
           :key="item.link"

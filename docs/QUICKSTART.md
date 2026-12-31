@@ -1,6 +1,6 @@
 # 快速开始
 
-先用一个已有的 UE 工程跑通测试。不用写代码，也不用开 MCP。完成后，你手里应该有自己的运行目录，以及一份能指出哪个测试通过的报告。没有工程的话，先去[用两文件示例跑测试](Tutorials/FIRST_AUTOMATION.md)。
+本页介绍 CLI 安装、原生自动化测试和报告校验。流程使用引擎自带用例，不需要自定义测试代码或 MCP。没有现成工程时，可使用[最小示例工程](Tutorials/FIRST_AUTOMATION.md)。
 
 ## 环境要求
 
@@ -14,7 +14,7 @@
 uv tool install ueagentdevkit
 ```
 
-第一次测试只需安装命令行工具。四个用户级 Skills、全局引导和编辑器连接都可以等到后面再装。
+运行原生测试只需安装 CLI，无需配置 Agent Skills、全局引导或编辑器连接。
 
 <details>
 <summary>使用 pip 在独立虚拟环境中安装（备选）</summary>
@@ -103,7 +103,7 @@ ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
 
 ## 下一步与排障 {#troubleshooting}
 
-- 想跑自己的用例或者没有现成工程：[第一次自动化测试](Tutorials/FIRST_AUTOMATION.md)。
-- 想验证某段游戏行为：[输入重放与 Scenario](Reference/PROJECT_PROFILE.md#scenario)。
+- 项目测试与最小示例：[第一次自动化测试](Tutorials/FIRST_AUTOMATION.md)。
+- 玩法验证：[输入重放与 Scenario](Reference/PROJECT_PROFILE.md#scenario)。
 - 原生测试、录制和发布验收有什么区别：[怎样验收一次运行](Agent/VERIFICATION.md#read-a-run)。
 - 引擎定位或 LFS 有问题：[环境配置](Guides/ENVIRONMENT.md)。已经跑起来但结果不对：[诊断指南](Guides/DIAGNOSTICS.md)。
