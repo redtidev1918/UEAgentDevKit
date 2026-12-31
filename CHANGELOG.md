@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.2](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.17.1...v0.17.2) (2026-12-31)
+
+
+### Documentation
+
+* audit UEAgentDevKit documentation page by page ([#91](https://github.com/redtidev1918/UEAgentDevKit/issues/91)) ([dc29d80](https://github.com/redtidev1918/UEAgentDevKit/commit/dc29d808f00e03c8d84255cbc05df030ec8e713d))
+* clarify the UEAgentDevKit guides ([#88](https://github.com/redtidev1918/UEAgentDevKit/issues/88)) ([1064411](https://github.com/redtidev1918/UEAgentDevKit/commit/10644116f41875e7a0e246a620d833d1c1242fc3))
+* explain no-UBA use and per-target log verification ([2862e84](https://github.com/redtidev1918/UEAgentDevKit/commit/2862e8488d0baa94d52b724dd271c3a1ecc035da))
+* refresh download page (v0.17.1) ([8f634e5](https://github.com/redtidev1918/UEAgentDevKit/commit/8f634e598a6707ff7cb988af33ed6b92d1171410))
+* restore a project-first UEAgentDevKit homepage ([#90](https://github.com/redtidev1918/UEAgentDevKit/issues/90)) ([c7eab16](https://github.com/redtidev1918/UEAgentDevKit/commit/c7eab166a32ccc58d1e2d7a2cf3b2c658fcc3107))
+* start with one test and its report ([#89](https://github.com/redtidev1918/UEAgentDevKit/issues/89)) ([11c2835](https://github.com/redtidev1918/UEAgentDevKit/commit/11c28352c05366ab46df57a64113a017c087e54e))
+
 ## [0.17.1](https://github.com/redtidev1918/UEAgentDevKit/compare/v0.17.0...v0.17.1) (2026-12-26)
 
 ### Build controls
