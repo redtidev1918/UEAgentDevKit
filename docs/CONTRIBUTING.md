@@ -70,7 +70,7 @@
 
 ## 0.14.0 历史验收范围
 
-旧版发版清单已[归档到 GitHub](https://github.com/redtidev1918/UEAgentDevKit/blob/dc29d808f00e03c8d84255cbc05df030ec8e713d/docs/CONTRIBUTING.md#L71-L86)。发新版本请用[当前检查表](#before-release)。
+旧版发版清单已[归档到 GitHub](https://github.com/redtidev1918/UEAgentDevKit/blob/dc29d808f00e03c8d84255cbc05df030ec8e713d/docs/CONTRIBUTING.md#L71-L86)。发新版本请用[当前检查表](#发布前逐项核对)。
 
 ## 0.14.1 验收误报修复（2026-12-15） {#native-acceptance-0141}
 
