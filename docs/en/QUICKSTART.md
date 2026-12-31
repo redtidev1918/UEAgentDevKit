@@ -1,6 +1,6 @@
 # Quickstart
 
-Start with an existing UE project. Run one built-in test and find the result in its report. You do not need custom code or MCP for this run. If you don't have a project, start with the [two-file sample](Tutorials/FIRST_AUTOMATION.md).
+This guide covers CLI installation, native automation tests, and report verification. The example uses a built-in engine test and requires neither custom test code nor MCP. If you do not have a project, use the [sample project](Tutorials/FIRST_AUTOMATION.md).
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ Install with [uv](https://docs.astral.sh/uv/):
 uv tool install ueagentdevkit
 ```
 
-You only need the CLI for the first test. Set up the four user Skills, global guidance, or an editor connection later if you need them.
+Native automation tests require the CLI but do not require Agent Skills, global setup, or an editor connection.
 
 <details>
 <summary>Alternative: install with pip in a virtual environment</summary>
