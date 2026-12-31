@@ -16,14 +16,14 @@ The project profile for `doctor` and `run` accepts required `project`, optional 
 | Environment variable | Purpose |
 | --- | --- |
 | `UEAGENT_ARTIFACTS` | Root for runs and hygiene reports |
-| `UEAGENT_RESERVE_GIB` | Minimum free-space reserve, 2 GiB by default |
+| `UEAGENT_RESERVE_GIB` | Minimum free-space reserve, 20 GiB by default |
 | `UEAGENT_TARGET_GIB` | Free-space target used for preflight advisories |
 
 See [CLI reference](/en/Reference/CLI.md) and [profile parsing](https://github.com/redtidev1918/UEAgentDevKit/blob/main/Tools/project_profile.py).
 
 ## Playtest Scenario {#scenario}
 
-A native case answers whether that case passed. Use a Scenario when you want to replay a particular input sequence and check the resulting state, for example whether a character moves after a key press. A Scenario can play inputs, check assertions, record video and audio, and export evidence. All stages stay on by default for existing profiles. To check state in PIE without preserving video or extra artifacts, start with the fast-assertion command below.
+A native case answers whether that case passed. Use a Scenario when you want to replay a particular input sequence and check the resulting state, for example whether a character moves after a key press. Development mode runs inputs and assertions by default. It records media only if the project enables recording by default or the Scenario JSON enables the requested track. Diagnosis and release modes request video, audio and extra evidence by default. Scenario JSON and the corresponding skip flags can override those defaults. To check state in PIE without preserving video or extra artifacts, start with the fast-assertion command below.
 
 - Fast PIE assertions (no `ueagentdevkit[media]` or ViewportCapture required): `ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
 - Reuse an already-verified Monolith endpoint (skip redundant connection discovery): add `--endpoint http://127.0.0.1:<port>/mcp`

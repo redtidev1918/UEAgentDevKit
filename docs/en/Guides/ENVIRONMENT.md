@@ -48,6 +48,16 @@ ueagent run --native --project "$host/AgentDevTestHost.uproject" --engine "$engi
 
 `doctor` reports the project, version, tool paths, and `missing`. The run prints the report directory first. For acceptance, confirm `PASS` in `result.json` and `Success` for the exact test in `Automation/index.json`. Keep `report.md`, `environment.json`, `build.log`, and `editor.log`. Set `run` to the reported directory to recheck with `ueagent check-report "$run/Automation/index.json" --test DevKit.Observation.ActorLocation`. This Editor Automation / NullRHI test reads back an actor position from C++. Keep Automation logs for acceptance review.
 
+## Android toolchain and device-free builds on Windows {#windows-android}
+
+For Android ARM64 on a Windows x64 host, check Epic’s Android Requirements for your exact engine version. The UE 5.8 configuration recorded here used OpenJDK 21, NDK `r27c`, SDK 35 and Build Tools 35.0.1.
+
+- **Check the toolchain.** Confirm the engine includes `Engine/Binaries/Android`, set `ANDROID_HOME`, `NDKROOT` and `JAVA_HOME`, and add `platform-tools` (`adb`) to `PATH`. UBT's `-Mode=ValidatePlatforms -OutputSDKs -AllPlatforms` should report `##PlatformValidate: Android VALID <NDK>`.
+- **Temporary Gradle drive.** The UE 5.8 Windows packaging run used `subst` to shorten the path to `Intermediate/Android/arm64/gradle`. A temporary free letter such as `Z:` is not another physical disk. The build script releases the mapping when it finishes.
+- **Cook stalls with a local proxy.** In the recorded setup, a Fake-IP resolution in `198.18.0.0/15` coincided with a ZenStore connection stall. The tested UE 5.8 installation set `bUseZenStore=True` in `BaseGame.ini`; `-nozenstore` did not override the setting. Confirm the failure in the Cook log before adjusting it. With no active Cook, remove only the stale generated `Saved/Cooked/<Target>/ue.projectstore` and pass `-AdditionalCookerOptions=-ini:Game:[/Script/UnrealEd.ProjectPackagingSettings]:bUseZenStore=False` to `BuildCookRun`.
+- **Check a self-contained APK.** In the tested UE 5.8 workflow with `bPackageDataInsideApk=True`, `MakeApk` looked for the data at `Saved/StagedBuilds/<Flavor>.obb`; custom `-stagingdirectory` left it out. Use the default staging path and `-archive -archivedirectory=<destination>` for the delivery copy. Inspect the APK for `assets/main.obb.png`. Check the target store's AAB requirements separately.
+- **Keep results separate.** Compilation, shader compilation, Cook and packaging do not need a phone. An emulator can check basic startup and UI. Check GPU rendering, frame times, memory, thermal behavior, touch and physical LAN play on the actual device.
+
 ## Git LFS projects {#git-lfs}
 
 Run `ueagent setup` to check whether Git LFS is installed, its filters are configured, and the environment skips smudging. This check is read-only.

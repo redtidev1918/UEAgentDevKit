@@ -2,34 +2,6 @@
 
 > Look for a result that matches your OS, Unreal Engine version, and provider. This page only records what was tested. For a failure, see the [Diagnostics guide](../Guides/DIAGNOSTICS.md). For details of earlier runs, see [Historical runtime acceptance](ACCEPTANCE_HISTORY.md).
 
-## Build resource controls in 0.16.0 {#build-0160}
-
-An earlier candidate stopped a build on a 16 GiB machine with 1.46 GiB available. We removed that cancellation path in 0.16.0. UBT handles normal scheduling. DevKit records memory readings and reports warnings. See [build options and recovery](../Guides/HYGIENE.md#build-resources) for legacy settings.
-
-The Windows UE 5.9.0 checks requested `--memory-warning-mib 20000`. The first run also passed `--max-actions 1` and `--no-uba-detour`. The second run used the revised supervisor and left scheduling to UBT. UBT selected a limit of three parallel actions. In both runs DevKit warned once, UBT found the Editor target up to date, ran zero actions and returned 0. Three module hashes were unchanged. No recovery was pending.
-
-Tests supplied synthetic readings of 1.46 GiB and 340 MiB to the monitor while real subprocesses ran. The supervisor preserved exit codes 0 and 7 without cancellation, retries or recovery holds. We did not induce a system freeze or verify a packaged build. macOS coverage is limited to code CI. We did not run Unreal Engine on Mac.
-
-## Offline CPU analysis in 0.15.0 {#perf-0150}
-
-On Windows, Unreal Insights 5.9.0 exported timestamped CPU and frame events from UE 5.8.4 and 5.9.0 traces. [`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) reproduced independently calculated timings. It rejected a comparison with mismatched cache conditions.
-
-The [feature change](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794) passed [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894868) and [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894842). For this offline CLI release only, the maintainer waived native UE builds and Editor Automation on Windows x64 and Apple Silicon. This evidence does not establish GPU timing, game binary provenance or a performance improvement.
-
-## Strict acceptance in 0.14.1 {#strict-0141}
-
-This update covers required test completeness and native artifact identity. Release preparation after [candidate 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175) only changed documentation and release records.
-
-| Check | Evidence and scope |
-| --- | --- |
-| [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | Passed tests, package checks and separate installations of the wheel and source distribution. |
-| Windows x64 with UE 5.9.0 | The native C++ AgentDevTestHost ran `DevKit.Observation.ActorLocation` under Editor Automation with NullRHI. The live and offline verdicts were `PASS`, with a `COMPLETE` list and `VERIFIED` artifact identity. Rendering was outside this test. |
-| [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | Both attempts for the candidate ended in the queue because hosted runners were unavailable. No test steps ran. |
-| [macOS CI on documentation commit b12f030](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | The subsequent automated run passed installed CLI checks and regression tests. It did not run UE. |
-| Unreal Engine on Apple Silicon | Unverified. No native build or Editor Automation result was collected on this platform. |
-
-**Both macOS checks were waived for 0.14.1 only.** For later releases, use the [release checklist](../CONTRIBUTING.md#before-release) to select affected platforms and features. [Strict acceptance](../Agent/VERIFICATION.md#strict-automation) still checks required tests and artifact identity.
-
 ## At a glance: out of the box vs configured
 
 Requires Python 3.11+. Once `ueagentdevkit` is installed, here is what each workflow needs:
@@ -37,7 +9,7 @@ Requires Python 3.11+. Once `ueagentdevkit` is installed, here is what each work
 | Category | Capabilities | MCP needed? | Additional prerequisites |
 | --- | --- | --- | --- |
 | **Out-of-the-box CLI** | Project & engine discovery (`doctor`), native Automation tests (`run --native`), report verification (`check-report`), disk preflight & project hygiene (`hygiene`) | **No** | Local UE project (matching compiler toolchain for C++ targets) |
-| **Editor connection & assets** | Viewport readback, Blueprint / AnimGraph / Niagara / UMG read & edit | **Yes** | Compatible MCP backend for your engine version (see Engine & provider table below) |
+| **Editor connection & assets** | Viewport readback and individual asset operations; check read and edit support separately | **Yes** | Compatible MCP backend for your engine version (see Engine & provider table below) |
 | **Gameplay replay & visual diff** | PIE input replay & assertions (`scenario`), video analysis & comparison (`media`), OBS recording | Depends (rendered PIE uses an editor provider) | Project Scenario JSON; optional `ueagentdevkit[media]`, FFmpeg, or OBS |
 | **Native diagnostic toolchains** | UBT compilation database + clangd, Unreal Insights, RenderDoc, Gauntlet | **No** | Upstream official tools |
 
@@ -84,7 +56,37 @@ Git LFS readiness and explicit recovery are available on Windows and macOS. This
 
 The [editor guide](../Guides/MCP.md) covers provider selection. The [diagnostics guide](../Guides/DIAGNOSTICS.md) covers permissions and recovery. The [dependency notices](https://github.com/redtidev1918/UEAgentDevKit/blob/main/THIRD_PARTY.md) identify separate installations and licenses.
 
-## Build governance in 0.14.0
+## Historical release checks
+
+### Build resource controls in 0.16.0 {#build-0160}
+
+An earlier candidate stopped a build on a 16 GiB machine with 1.46 GiB available. We removed that cancellation path in 0.16.0. UBT handles normal scheduling. DevKit records memory readings and reports warnings. See [build options and recovery](../Guides/HYGIENE.md#build-resources) for legacy settings.
+
+The Windows UE 5.9.0 checks requested `--memory-warning-mib 20000`. The first run also passed `--max-actions 1` and `--no-uba-detour`. The second run used the revised supervisor and left scheduling to UBT. UBT selected a limit of three parallel actions. In both runs DevKit warned once, UBT found the Editor target up to date, ran zero actions and returned 0. Three module hashes were unchanged. No recovery was pending.
+
+Tests supplied synthetic readings of 1.46 GiB and 340 MiB to the monitor while real subprocesses ran. The supervisor preserved exit codes 0 and 7 without cancellation, retries or recovery holds. We did not induce a system freeze or verify a packaged build. macOS coverage is limited to code CI. We did not run Unreal Engine on Mac.
+
+### Offline CPU analysis in 0.15.0 {#perf-0150}
+
+On Windows, Unreal Insights 5.9.0 exported timestamped CPU and frame events from UE 5.8.4 and 5.9.0 traces. [`ueagent perf`](../Guides/DIAGNOSTICS.md#performance-comparison) reproduced independently calculated timings. It rejected a comparison with mismatched cache conditions.
+
+The [feature change](https://github.com/redtidev1918/UEAgentDevKit/commit/2d5e0ab6a5924df01a9616169a59768326aed794) passed [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894868) and [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/50460894842). For this offline CLI release only, the maintainer waived native UE builds and Editor Automation on Windows x64 and Apple Silicon. This evidence does not establish GPU timing, game binary provenance or a performance improvement.
+
+### Strict acceptance in 0.14.1 {#strict-0141}
+
+This update covers required test completeness and native artifact identity. Release preparation after [candidate 1f43c24](https://github.com/redtidev1918/UEAgentDevKit/commit/1f43c24526d535bdf2b6187dbf9b37563d2d0175) only changed documentation and release records.
+
+| Check | Evidence and scope |
+| --- | --- |
+| [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805870) | Passed tests, package checks and separate installations of the wheel and source distribution. |
+| Windows x64 with UE 5.9.0 | The native C++ AgentDevTestHost ran `DevKit.Observation.ActorLocation` under Editor Automation with NullRHI. The live and offline verdicts were `PASS`, with a `COMPLETE` list and `VERIFIED` artifact identity. Rendering was outside this test. |
+| [macOS CI](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49528805881) | Both attempts for the candidate ended in the queue because hosted runners were unavailable. No test steps ran. |
+| [macOS CI on documentation commit b12f030](https://github.com/redtidev1918/UEAgentDevKit/actions/runs/49542442432) | The subsequent automated run passed installed CLI checks and regression tests. It did not run UE. |
+| Unreal Engine on Apple Silicon | Unverified. No native build or Editor Automation result was collected on this platform. |
+
+**Both macOS checks were waived for 0.14.1 only.** For later releases, use the [release checklist](../CONTRIBUTING.md#before-release) to select affected platforms and features. [Strict acceptance](../Agent/VERIFICATION.md#strict-automation) still checks required tests and artifact identity.
+
+### Build governance in 0.14.0
 
 | Platform | Measurements and fallback | Evidence limits |
 |---|---|---|
