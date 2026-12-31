@@ -1,6 +1,6 @@
 # 环境诊断与文件关联
 
-> 职责边界：本页覆盖**系统环境、工具链、文件关联与平台配置**。具体运行故障排障见[诊断指南](DIAGNOSTICS.md)，存储与迁移安全规范见[工程管理](HYGIENE.md)，支持范围见[兼容性矩阵](../Reference/COMPATIBILITY.md)。
+> 引擎找不到、工具没装全，或双击工程打开了错误的程序时，从这里查。游戏运行中的故障见[诊断指南](DIAGNOSTICS.md)，存储和迁移见[工程管理](HYGIENE.md)，已测平台见[兼容性矩阵](../Reference/COMPATIBILITY.md)。
 
 ```powershell
 ueagent doctor --project .\MyGame.uproject

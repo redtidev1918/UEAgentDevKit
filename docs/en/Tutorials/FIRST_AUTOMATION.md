@@ -1,6 +1,6 @@
 # First automation test
 
-Run a built-in Unreal Engine Automation test (`System.Core.Serialization.CbField.None`) with **no MCP plugins and no custom test code**, verifying the complete loop from environment discovery to headless test execution and independent report validation.
+Check which UE installation the CLI found, then run the built-in test `System.Core.Serialization.CbField.None` headlessly. When it finishes, check the report with a separate command. You do not need MCP plugins or custom test code.
 
 > **Important note for UE 5.8 and UE 5.9 users**
 >

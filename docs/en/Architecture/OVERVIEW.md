@@ -1,6 +1,6 @@
 # How the toolkit runs a change
 
-The wheel installs the `ueagent` entry point, four Skills, the provider router and sources for the optional viewport plugin. The agent reads a Skill to choose its next action. The CLI executes only the command selected. The project supplies the .uproject, maps, classes and acceptance criteria.
+The wheel supplies the `ueagent` command, four Skills, the provider router, and source for the optional viewport plugin. An agent uses a Skill to choose a command, and the CLI runs it. The project still supplies the .uproject, maps, classes, and acceptance criteria.
 
 ![Execution paths from agent actions to evidence](/diagrams/execution-en.svg)
 

@@ -1,6 +1,6 @@
 # Agent guide
 
-Before starting a task, read the project's instructions and last handoff. Identify its `.uproject`, revision, the map or class that owns the target behavior, and the observation that will prove success. Run `ueagent doctor --project MyGame.uproject` if project or engine identity is unknown.
+Read the project instructions and the last handoff. Confirm the `.uproject` and the revision you will use, then find the map or class responsible for the behavior. Decide what you need to observe before calling the change done. If you are unsure which project or engine you are using, run `ueagent doctor --project MyGame.uproject`.
 
 ## Choose a Skill by task
 

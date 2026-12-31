@@ -1,6 +1,6 @@
 # 第一次自动化测试
 
-本教程带你运行一个 Unreal Engine 自带的 Automation 用例（`System.Core.Serialization.CbField.None`），**不需要 MCP 插件，也不需要编写任何测试代码**，即可验证「环境识别 → 无头运行测试 → 独立核对报告」的完整流程。
+先检查工具选中了哪套 UE，再无头运行引擎自带的 `System.Core.Serialization.CbField.None`。运行结束后，用独立命令核对报告。不用安装 MCP 插件，也不用写测试代码。
 
 > **关于 UE 5.8 与 UE 5.9 的重要说明**
 >

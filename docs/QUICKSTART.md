@@ -1,8 +1,8 @@
 # 快速开始
 
-这一页带你从零安装 `ueagent`，并在几分钟内完成第一次有明确结果的操作。
+先安装 `ueagent`，再在本机跑一个 Unreal Engine 自带的测试，看看报告是否记录了这次结果。
 
-**先记住一件事**：运行环境检测、原生自动化测试与报告核验**不需要任何 MCP 插件**。只有当你希望 CLI 或 AI Agent 读取、修改运行中编辑器里的蓝图、动画图、Niagara 或 UMG 资产时，才需要配置编辑器 MCP。
+检查环境、运行原生自动化测试和核对报告都**不需要 MCP 插件**。如果你要让 CLI 或 AI Agent 读取或修改编辑器里的蓝图、动画图、Niagara 或 UMG 资产，再配置编辑器 MCP。
 
 ## 环境要求
 
@@ -49,7 +49,7 @@ python -m pip install -U ueagentdevkit
 
 ## 2. 运行第一次原生测试（无需 MCP，推荐从这里开始）
 
-下面用你的现有 UE 工程（UE 5.8 / 5.9 均适用）完成「识别引擎 → 运行自动化测试 → 独立核对报告」完整闭环。
+用现有的 UE 5.8 或 5.9 工程即可。先查工具识别到的引擎，接着运行测试，最后单独核对报告。
 
 > 还没有现成测试，或手边没有合适工程？可直接按[第一次自动化测试](Tutorials/FIRST_AUTOMATION.md)运行两文件空白示例（包含 UE 5.8 与 UE 5.9 适配说明）。
 
@@ -95,7 +95,7 @@ ueagent run --native --project "$project" --test System.Core.Serialization.CbFie
 ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
 ```
 
-测试名需与 `run` 保持一致。返回 `"status": "PASS"` 且退出码为 `0`，即表示你已经跑通了 UEAgentDevKit 的自动化测试与报告核验闭环。
+测试名需与 `run` 保持一致。返回 `"status": "PASS"` 且退出码为 `0`，表示指定用例通过，原始报告也验证通过。
 
 ## 4. 需要 AI 操作编辑器时：连接 UE 编辑器 {#viewport}
 
