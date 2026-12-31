@@ -1,21 +1,12 @@
 # First automation test
 
-Check which UE installation the CLI found, then run the built-in test `System.Core.Serialization.CbField.None` headlessly. When it finishes, check the report with a separate command. You do not need MCP plugins or custom test code.
+Use this two-file sample if you do not have a UE project or prefer to leave your own project alone. It runs the built-in `System.Core.Serialization.CbField.None` test headlessly, with no MCP or custom tests. If you already have a project, go straight to [Quickstart](../QUICKSTART.md).
 
-> **Important note for UE 5.8 and UE 5.9 users**
->
-> The sample `BlankBlueprint.uproject` defaults to `"EngineAssociation": "5.8"` (runtime-verified on Windows UE 5.8.4).
->
-> - **If you have UE 5.9 (or another 5.x version) installed**:
->   - **Option A (recommended)**: jump straight to [Run on your own project](#own-project) below, point `--project` at your existing UE 5.9 `.uproject`, and run the built-in `System.Core.Serialization.CbField.None` test or your own test name.
->   - **Option B**: if you want to try the two-file blank sample, open the downloaded `BlankBlueprint.uproject` and change `"EngineAssociation": "5.8"` to `"5.9"` (the CLI checks that `EngineAssociation` matches the engine's major.minor version, so `--engine` alone cannot override a version mismatch). If multiple engines are installed, also pass `--engine "E:\Epic Games\UE_5.9"` to both `doctor` and `run`.
-> - **Verified scope**: `BlankBlueprint` + `System.Core.Serialization.CbField.None` is runtime-verified on Win64 UE 5.8.4. Native Automation on Win64 UE 5.9.0 and macOS Apple Silicon UE 5.8.4 / 5.9.0 is verified with the C++ TestHost running `DevKit.Observation.ActorLocation` (see the [Compatibility matrix](../Reference/COMPATIBILITY.md)).
+The sample's `EngineAssociation` defaults to 5.8 and was verified on Win64 UE 5.8.4. For UE 5.9, change `"EngineAssociation": "5.8"` to `"5.9"` in `BlankBlueprint.uproject` before running. Passing `--engine` alone does not override a major/minor version mismatch. Native tests on Win64 UE 5.9.0 and Apple Silicon UE 5.8.4/5.9.0 used the C++ TestHost instead. See the [compatibility matrix](../Reference/COMPATIBILITY.md).
 
 ## 1. Get the two-file sample (Windows PowerShell)
 
 After installing the CLI (`uv tool install ueagentdevkit`), download `BlankBlueprint.uproject` and `profile.json` from [Examples/BlankBlueprint](https://github.com/redtidev1918/UEAgentDevKit/tree/main/Examples/BlankBlueprint) into the same folder. If you already have the repository checked out, use `Examples\BlankBlueprint`.
-
-If you are using UE 5.9, update `"EngineAssociation"` in `BlankBlueprint.uproject` to `"5.9"` as noted above.
 
 Open PowerShell in the folder containing both files and make sure the editor for this project is closed.
 
@@ -50,11 +41,11 @@ ueagent check-report $report --test System.Core.Serialization.CbField.None
 Expect `"status": "PASS"` and exit code `0`:
 
 - If you see `NOT_RUN`, check that the report contains the selected test name or a descendant of the selected group.
-- If the run fails, inspect `result.json` and `editor.log` in the run directory (see [CLI reference](../Reference/CLI.md) for verdict definitions).
+- If the run fails, open this run's `result.json` and `editor.log`. See [how to accept a run](../Agent/VERIFICATION.md#read-a-run) for what a report proves, or the [CLI reference](../Reference/CLI.md) for verdict definitions.
 
 ## 4. Run on your own project (UE 5.8 and UE 5.9) {#own-project}
 
-You can skip the blank sample and run directly against your own UE 5.8 or UE 5.9 project.
+Skip the blank sample and use [Quickstart](../QUICKSTART.md) to check your project, engine, and report. Once the built-in test runs, substitute your own case. The commands below use PowerShell.
 
 Start with the built-in test if your project does not have custom tests yet, then substitute your project's full test name or dot-separated group (for example `MyGame.Smoke`). Blueprint-only projects can usually omit `--target`; C++ projects need the matching Visual Studio toolchain and Windows SDK, and UBT automatically schedules only the incremental compile actions needed:
 

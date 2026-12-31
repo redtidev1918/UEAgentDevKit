@@ -492,3 +492,50 @@
     justify-content: flex-start;
   }
 }
+
+
+.devkit-home .devkit-journey-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.devkit-home .devkit-journey-steps li {
+  margin: 0;
+}
+
+.devkit-journey-steps a {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+
+.devkit-journey-steps a:hover,
+.devkit-journey-steps a:focus-visible {
+  border-color: var(--vp-c-brand-1);
+}
+
+.devkit-journey-number {
+  color: var(--vp-c-brand-1);
+  font-weight: 700;
+}
+
+.devkit-journey-detail {
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .devkit-home .devkit-journey-steps {
+    grid-template-columns: 1fr;
+  }
+}

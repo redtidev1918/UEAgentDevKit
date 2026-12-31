@@ -1,11 +1,10 @@
 # Editor connection & MCP
 
-To inspect a viewport or work on Blueprints, AnimGraphs, Niagara, or UMG assets, connect `ueagent` or an agent such as Codex or Claude Code to a running Unreal Editor. Then check that it is the editor for your project.
+Begin with a read-only check: read the camera position in the target editor, move the camera, and read it again. You want to identify the editor and project that respond, not just show that a port is open.
 
-> **Do you need this page?**
->
-> - Running native Automation tests (`ueagent run --native`) and report checks (`ueagent check-report`) requires **no MCP**. Start with [First automation test](../Tutorials/FIRST_AUTOMATION.md) instead.
-> - Follow this guide when you want the CLI or an AI agent to inspect or modify assets inside a running Unreal Editor or drive rendered PIE sessions.
+- Only running native Automation or checking a report? Use [Quickstart](../QUICKSTART.md). No MCP needed.
+- Only giving an agent working instructions? See [Agent and Skills](../Agent/GETTING_STARTED.md). You do not need an editor connection yet.
+- Need the viewport, Blueprints, AnimGraphs, Niagara, UMG, or a rendered PIE path that needs editor control? Pick a provider for your engine and capability. [Read the camera](#viewport) before [reading a named Blueprint](#read-blueprint) or checking the asset capability you need.
 
 ## Overview: Epic MCP, Toolsets, and Providers
 

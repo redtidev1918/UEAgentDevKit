@@ -3,15 +3,15 @@ layout: home
 pageClass: command-home-page
 landing:
   name: UEAgentDevKit
-  tagline: "用命令行和 AI Agent 操作 Unreal Engine，跑测试、查结果。"
-  description: "连接 UE 编辑器、运行自动化测试、重放玩家输入或采集游戏画面。测试完成后，你可以核对生成的报告。"
-  subdescription: "支持独立使用，也可以配合 Codex、Claude Code 等 AI 编程工具使用。"
+  tagline: "跑一次 Unreal 测试，再看报告里究竟通过了什么。"
+  description: "准备一个 UE 工程和一个用例，用命令行跑一次。拿到这次的报告，再去测玩法或接入编辑器。"
+  subdescription: "第一次测试不用 MCP。"
   primaryAction:
-    label: "快速开始"
+    label: "跑第一次测试"
     link: "/QUICKSTART.html"
   secondaryAction:
-    label: "查看功能与兼容性"
-    link: "/Reference/COMPATIBILITY.html"
+    label: "用两文件示例"
+    link: "/Tutorials/FIRST_AUTOMATION.html"
   repository:
     label: "GitHub"
     link: "https://github.com/redtidev1918/UEAgentDevKit"
@@ -20,6 +20,18 @@ landing:
   copy: "复制"
   copied: "已复制"
   platform: "Windows · macOS · Python 3.11+ · MIT"
+  journey:
+    heading: "先走这三步"
+    steps:
+      - label: "安装并检查工程"
+        detail: "安装命令行工具，确认工具找对了引擎。"
+        link: "/QUICKSTART.html"
+      - label: "运行原生测试"
+        detail: "先跑引擎自带的用例，保留输出目录。"
+        link: "/QUICKSTART.html#run-native-test"
+      - label: "读懂这次报告"
+        detail: "确认指定用例有没有跑，以及结果能证明什么。"
+        link: "/Agent/VERIFICATION.html#read-a-run"
   showcase:
     heading: "用一次测试核对蓝图改动"
     question: "修改蓝图后，如何确认游戏行为真的发生了变化？"
@@ -40,7 +52,7 @@ landing:
       label: "查看原始测试报告"
       link: "/Reference/parity-run.json"
   workflows:
-    heading: "按任务找入口"
+    heading: "跑通之后，你要做什么？"
     goalHeader: "我想做什么"
     startHeader: "从这里开始"
     items:
@@ -49,11 +61,11 @@ landing:
         requirement: "需兼容 MCP 后端"
         requirementTone: "optional"
         link: "/Guides/MCP.html"
-      - goal: "自动编译、运行测试"
-        action: "第一次自动化测试"
+      - goal: "跑自己工程的测试"
+        action: "按名称选择并核对用例"
         requirement: "无需 MCP"
         requirementTone: "ready"
-        link: "/Tutorials/FIRST_AUTOMATION.html"
+        link: "/Tutorials/FIRST_AUTOMATION.html#own-project"
       - goal: "验证游戏玩法是否正常"
         action: "输入重放与运行断言"
         requirement: "需项目 Scenario"

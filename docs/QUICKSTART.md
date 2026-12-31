@@ -1,30 +1,20 @@
 # 快速开始
 
-先安装 `ueagent`，再在本机跑一个 Unreal Engine 自带的测试，看看报告是否记录了这次结果。
-
-检查环境、运行原生自动化测试和核对报告都**不需要 MCP 插件**。如果你要让 CLI 或 AI Agent 读取或修改编辑器里的蓝图、动画图、Niagara 或 UMG 资产，再配置编辑器 MCP。
+先用一个已有的 UE 工程跑通测试。不用写代码，也不用开 MCP。完成后，你手里应该有自己的运行目录，以及一份能指出哪个测试通过的报告。没有工程的话，先去[用两文件示例跑测试](Tutorials/FIRST_AUTOMATION.md)。
 
 ## 环境要求
 
-- **操作系统**：Windows x64 或 macOS Apple Silicon（arm64）
-- **Python**：3.11 或更高版本
-- **运行原生测试时**需要本机可打开的 UE 工程（已实测范围见[功能与兼容性矩阵](Reference/COMPATIBILITY.md)）
-- **C++ 工程额外要求**：Windows 需匹配的 Visual Studio 与 Windows SDK；Apple Silicon 需 arm64 Python、Mac 版 UE 及匹配的 Xcode 与 Metal Toolchain
+需要 Windows x64 或 Apple Silicon Mac、Python 3.11+，以及一个能在本机打开的 UE 工程。C++ 工程还需要匹配的编译工具链：Windows 用 Visual Studio 和 Windows SDK；Mac 用 arm64 Python、Mac 版 UE、匹配的 Xcode 和 Metal Toolchain。已测过的组合见[兼容性矩阵](Reference/COMPATIBILITY.md)。
 
-## 1. 安装 CLI，按需接入 Agent
+## 1. 安装命令行工具 {#_1-安装-cli-按需接入-agent}
 
-推荐用 [uv](https://docs.astral.sh/uv/) 隔离安装。只用 CLI 时执行第一行。第二行安装四个用户级 Skills，并在本机笔记缺失时创建 `EXPERIENCE.md`。
+用 [uv](https://docs.astral.sh/uv/) 安装：
 
 ```sh
 uv tool install ueagentdevkit
-ueagent setup --global
 ```
 
-默认安装到 `~/.agents/skills`，不修改任何客户端的指令。支持这个目录的客户端可跨工程使用 Skills，何时加载和读取笔记由客户端决定。也可用 [`--skills-dir` 指定用户目录](Agent/GETTING_STARTED.md#global-setup)。
-
-需要 Codex 全局引导时，把第二行换成 `ueagent setup --global --codex`。新开会话后，全局引导和用户级 Skills 对新旧 UE 工程都适用。原有工程约定仍生效，无需添加项目文件。
-
-运行 `ueagent setup --global-status` 查看实际版本、路径和安装状态。若选了 `--codex`，用 `ueagent setup --global-status --codex` 一并核对生效的指令文件。
+第一次测试只需安装命令行工具。四个用户级 Skills、全局引导和编辑器连接都可以等到后面再装。
 
 <details>
 <summary>使用 pip 在独立虚拟环境中安装（备选）</summary>
@@ -47,13 +37,17 @@ python -m pip install -U ueagentdevkit
 
 </details>
 
-## 2. 运行第一次原生测试（无需 MCP，推荐从这里开始）
+<a id="_2-运行第一次原生测试-无需-mcp-推荐从这里开始"></a>
 
-用现有的 UE 5.8 或 5.9 工程即可。先查工具识别到的引擎，接着运行测试，最后单独核对报告。
+## 2. 在现有工程跑一个测试 {#run-native-test}
 
-> 还没有现成测试，或手边没有合适工程？可直接按[第一次自动化测试](Tutorials/FIRST_AUTOMATION.md)运行两文件空白示例（包含 UE 5.8 与 UE 5.9 适配说明）。
+把下面的路径换成自己的 `.uproject`。先运行 `doctor`，检查这三项，再运行第二条命令：
 
-执行 `run --native` 前，请先保存工程并**关闭目标编辑器**（macOS 需关闭所有 Unreal Editor 实例）。
+- `engine` 是你预期的 UE 安装目录。没找到时，在 `doctor` 和 `run` 后都加 `--engine "<包含 Engine/ 的目录>"`。
+- `missing` 为空；有缺项就先补工具链。
+- `lfs.unresolved_assets` 为空；发现未检出的指针时，先[取回 Git LFS 资产](Guides/ENVIRONMENT.md#git-lfs)。
+
+启动 `run --native` 前保存工程并关闭目标编辑器；macOS 上要关闭所有 Unreal Editor 实例。示例选用引擎自带的 `System.Core.Serialization.CbField.None`，不会验证你写的玩法。
 
 ### Windows · PowerShell
 
@@ -89,47 +83,27 @@ ueagent run --native --project "$project" --test System.Core.Serialization.CbFie
 
 ## 3. 核对测试结果 {#check-result}
 
-`ueagent run` 会在第一行打印本次运行的输出目录。看到 `result.json` 返回 `PASS` 后，用独立命令复核 UE 导出的原始报告（将 `REPORT` 替换为运行目录下的 `Automation/index.json`）：
+`ueagent run` 的第一行是这一次的产物目录。先打开目录里的 `result.json`：它记录这次运行的结论。如果运行失败，先看同一目录的日志，不要拿上一次留下的报告验收。
+
+把下方的 `REPORT` 换成**这次目录**中 `Automation/index.json` 的路径。测试名必须与上一步一致：
 
 ```sh
 ueagent check-report "REPORT" --test System.Core.Serialization.CbField.None
 ```
 
-测试名需与 `run` 保持一致。返回 `"status": "PASS"` 且退出码为 `0`，表示指定用例通过，原始报告也验证通过。
+返回 `"status": "PASS"` 且退出码为 `0`，说明这份报告里的指定用例通过。返回 `NOT_RUN` 时，先核对完整测试名。报告存在不等于编辑器正常退出，测试通过也不证明画面或声音。[怎样验收一次运行](Agent/VERIFICATION.md#read-a-run)说明还要查什么。
 
 ## 4. 需要 AI 操作编辑器时：连接 UE 编辑器 {#viewport}
 
-当你希望 CLI 或 AI Agent 读取视口、检查蓝图节点或修改编辑器资产时，再配置 MCP 连接。
-
-1. 先执行只读路由预览，查看当前工程与引擎对应的可用后端：
-
-```sh
-ueagent connect MyGame.uproject --dry-run
-```
-
-2. 按[编辑器连接与 MCP 指南](Guides/MCP.md#viewport)启用 Epic MCP 与对应 Toolset，完成视口相机读回、蓝图图结构读回与工程归属校验。
+只有需要读视口、操作编辑器资产或走相应的 PIE 控制路径时，再按[编辑器连接与 MCP](Guides/MCP.md#viewport)检查当前工程和引擎能用的后端。只给 Agent 安装工作指引时，走[Skills 安装](Agent/GETTING_STARTED.md#global-setup)，不等于已经连接编辑器。
 
 ## 5. 升级、修复和移除
 
-升级时先更新 CLI，再同步用户目录。仅使用 CLI 时跳过第二行。安装时若指定了 `--codex` 或 `--skills-dir`，后续各条 `setup` 命令都要带上相同选项。
-
-```sh
-uv tool upgrade ueagentdevkit
-ueagent setup --global
-```
-
-重复运行第二行可补回缺失文件，已有笔记会保留。用文本编辑器打开 Windows 的 `%LOCALAPPDATA%\UEAgentDevKit\EXPERIENCE.md` 或 macOS 的 `~/.config/UEAgentDevKit/EXPERIENCE.md`，按日期补充适用条件和证据。[本机经验](Guides/HYGIENE.md#machine-experience)只供 Agent 参考，不会改变构建参数或阻塞工作。
-
-运行 `ueagent setup --remove-global` 可移除集成，保留笔记、配置和任务历史。手动安装 Skills 或从旧版本迁移时，参阅 [Agent 指南](Agent/GETTING_STARTED.md)。
+通过 uv 安装的 CLI 可用 `uv tool upgrade ueagentdevkit` 更新。已装过用户级 Skills 或 Codex 引导的，再按[原安装选项升级或移除](Agent/GETTING_STARTED.md#global-upgrade)，不必动游戏工程或重建。
 
 ## 下一步与排障 {#troubleshooting}
 
-| 我接下来想做什么 | 查看文档 |
-| --- | --- |
-| 排查全局引导未生效或 Skills 冲突 | [Agent 集成排障](Guides/DIAGNOSTICS.md#global-setup) |
-| 用两文件示例完整跑一遍原生测试（含 UE 5.8 / 5.9 说明） | [第一次自动化测试](Tutorials/FIRST_AUTOMATION.md) |
-| 配置 Epic MCP、读回相机坐标或指定蓝图、校验工程归属 | [编辑器连接与 MCP](Guides/MCP.md) |
-| 在 PIE 中重放玩家输入并断言游戏状态 | [输入重放与 Scenario](Reference/PROJECT_PROFILE.md#scenario) |
-| 录制游戏画面、做修改前后视觉对比 | [录制与视觉对比](Guides/MEDIA.md) |
-| 查看不同系统、UE 版本和 Provider 的实测支持范围 | [功能与兼容性矩阵](Reference/COMPATIBILITY.md) |
-| 解决引擎识别失败、文件关联或 Git LFS 问题 | [环境配置与文件关联](Guides/ENVIRONMENT.md) |
+- 想跑自己的用例或者没有现成工程：[第一次自动化测试](Tutorials/FIRST_AUTOMATION.md)。
+- 想验证某段游戏行为：[输入重放与 Scenario](Reference/PROJECT_PROFILE.md#scenario)。
+- 原生测试、录制和发布验收有什么区别：[怎样验收一次运行](Agent/VERIFICATION.md#read-a-run)。
+- 引擎定位或 LFS 有问题：[环境配置](Guides/ENVIRONMENT.md)。已经跑起来但结果不对：[诊断指南](Guides/DIAGNOSTICS.md)。

@@ -3,15 +3,15 @@ layout: home
 pageClass: command-home-page
 landing:
   name: UEAgentDevKit
-  tagline: "Work with Unreal Engine from the command line or an AI agent."
-  description: "Connect to Unreal Editor, run native tests, replay player input, or capture gameplay. When a test finishes, you can check the report yourself."
-  subdescription: "Works standalone or alongside AI coding tools such as Codex and Claude Code."
+  tagline: "Run an Unreal test and check what passed."
+  description: "Start with the CLI, a UE project, and one test. Keep that run’s report before moving on to gameplay or editor automation."
+  subdescription: "You do not need MCP for the first test."
   primaryAction:
-    label: "Quickstart"
+    label: "Run a first test"
     link: "/en/QUICKSTART.html"
   secondaryAction:
-    label: "Features & Compatibility"
-    link: "/en/Reference/COMPATIBILITY.html"
+    label: "Use the two-file sample"
+    link: "/en/Tutorials/FIRST_AUTOMATION.html"
   repository:
     label: "GitHub"
     link: "https://github.com/redtidev1918/UEAgentDevKit"
@@ -20,6 +20,18 @@ landing:
   copy: "Copy"
   copied: "Copied"
   platform: "Windows · macOS · Python 3.11+ · MIT"
+  journey:
+    heading: "Start here"
+    steps:
+      - label: "Install and check your project"
+        detail: "Run the CLI and confirm it found the right engine."
+        link: "/en/QUICKSTART.html"
+      - label: "Run a native test"
+        detail: "Use a built-in case first. Keep the output directory."
+        link: "/en/QUICKSTART.html#run-native-test"
+      - label: "Read the report"
+        detail: "Check the named case and decide what the result proves."
+        link: "/en/Agent/VERIFICATION.html#read-a-run"
   showcase:
     heading: "Check a Blueprint change with a test"
     question: "After editing a Blueprint, how do you verify gameplay behavior actually changed?"
@@ -40,7 +52,7 @@ landing:
       label: "Inspect raw test report"
       link: "/Reference/parity-run.json"
   workflows:
-    heading: "Choose how you want to start"
+    heading: "What to do after the first test"
     goalHeader: "What I want to do"
     startHeader: "Start here"
     items:
@@ -49,11 +61,11 @@ landing:
         requirement: "Needs compatible MCP"
         requirementTone: "optional"
         link: "/en/Guides/MCP.html"
-      - goal: "Build and run tests automatically"
-        action: "First automation test"
+      - goal: "Run a project test suite"
+        action: "Run your own cases"
         requirement: "No MCP needed"
         requirementTone: "ready"
-        link: "/en/Tutorials/FIRST_AUTOMATION.html"
+        link: "/en/Tutorials/FIRST_AUTOMATION.html#own-project"
       - goal: "Verify gameplay behavior"
         action: "Input replay & runtime assertions"
         requirement: "Project Scenario"

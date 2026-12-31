@@ -1,21 +1,12 @@
 # 第一次自动化测试
 
-先检查工具选中了哪套 UE，再无头运行引擎自带的 `System.Core.Serialization.CbField.None`。运行结束后，用独立命令核对报告。不用安装 MCP 插件，也不用写测试代码。
+没有 UE 工程，或者不想用自己的工程试命令，可以用下面的两文件示例。它会无头运行引擎自带的 `System.Core.Serialization.CbField.None`，不需要 MCP 或自定义测试。已经有工程时，直接去[用现有工程跑测试](../QUICKSTART.md)更省事。
 
-> **关于 UE 5.8 与 UE 5.9 的重要说明**
->
-> 示例工程 `BlankBlueprint.uproject` 默认配置 `"EngineAssociation": "5.8"`（其完整实测基线为 Windows UE 5.8.4）。
->
-> - **如果你本机安装的是 UE 5.9（或其他 5.x 版本）**：
->   - **方式 A（推荐）**：直接跳到下方[在自己的工程中运行](#own-project)，指向你现有的 UE 5.9 `.uproject`，直接运行引擎自带的 `System.Core.Serialization.CbField.None` 或你自己的测试名。
->   - **方式 B**：如果你希望使用下方的两文件空白示例，下载后请先用文本编辑器打开 `BlankBlueprint.uproject`，将 `"EngineAssociation": "5.8"` 改为 `"5.9"`（CLI 会校验工程声明的主次版本与实际引擎一致，无法仅用 `--engine` 跨主次版本覆盖）；若本机安装了多个引擎，再给 `doctor` 和 `run` 追加 `--engine "E:\Epic Games\UE_5.9"`。
-> - **实测范围**：`BlankBlueprint` 示例已在 Win64 UE 5.8.4 实测通过；Win64 UE 5.9.0 与 macOS Apple Silicon UE 5.8.4 / 5.9.0 的原生 Automation 均已在 C++ TestHost 上通过 `DevKit.Observation.ActorLocation` 实测（详见[兼容性矩阵](../Reference/COMPATIBILITY.md)）。
+示例的 `EngineAssociation` 默认为 5.8，确切实测组合是 Win64 UE 5.8.4。使用 UE 5.9 时，先把 `BlankBlueprint.uproject` 的 `"EngineAssociation": "5.8"` 改为 `"5.9"`。只传 `--engine` 不能跨主次版本覆盖工程声明。Win64 UE 5.9.0 与 Apple Silicon UE 5.8.4／5.9.0 的原生测试另用 C++ TestHost 验证，见[兼容性矩阵](../Reference/COMPATIBILITY.md)。
 
 ## 1. 准备两文件示例（Windows PowerShell）
 
 安装 CLI（`uv tool install ueagentdevkit`）后，从 [Examples/BlankBlueprint](https://github.com/redtidev1918/UEAgentDevKit/tree/main/Examples/BlankBlueprint) 下载 `BlankBlueprint.uproject` 和 `profile.json` 并放到同一目录。已检出本仓库时，直接使用 `Examples\BlankBlueprint`。
-
-如果本机安装的是 UE 5.9，请先按上方提示把 `BlankBlueprint.uproject` 中的 `"EngineAssociation"` 改为 `"5.9"`。
 
 在 PowerShell 中进入这两个文件所在的目录，确保该工程的编辑器已关闭。
 
@@ -50,11 +41,11 @@ ueagent check-report $report --test System.Core.Serialization.CbField.None
 预期返回 `"status": "PASS"` 且退出码为 `0`：
 
 - 遇到 `NOT_RUN` 时，核对报告中是否包含该完整测试名或所选组的子用例。
-- 若运行失败，先打开运行目录中的 `result.json` 和 `editor.log` 定位原因（状态定义见 [CLI 参考](../Reference/CLI.md)）。
+- 若运行失败，先打开这一次的 `result.json` 和 `editor.log`。想判断一份报告能证明什么，见[怎样验收一次运行](../Agent/VERIFICATION.md#read-a-run)。状态定义仍可查 [CLI 参考](../Reference/CLI.md)。
 
 ## 4. 在自己的工程中运行（UE 5.8 / 5.9 通用） {#own-project}
 
-你可以跳过空白示例，直接对自己的 UE 5.8 或 5.9 工程运行自动化测试。
+跳过空白示例，按[快速开始](../QUICKSTART.md)核对工程、引擎和本次报告。用引擎自带的测试跑通后，再换成自己的用例。下面是 PowerShell 示例。
 
 先用引擎自带用例确认工程环境可正常跑通，再把测试名替换为工程已有的用例全名或按点分段的组名（如 `MyGame.Smoke`）。纯蓝图工程通常可以省略 `--target`；C++ 工程需要匹配的 Visual Studio 工具链与 Windows SDK，UBT 会自动核对已有产物并按需增量编译：
 
