@@ -55,61 +55,17 @@ Keep [Windows CI](https://github.com/redtidev1918/UEAgentDevKit/blob/main/.githu
 
 In release notes, list changes, checks and gaps per platform. For example, a shared editor startup change tested only on Windows can ship with the note “Verified on Windows. UE on Mac was not tested.” Neither Windows results nor macOS CI establishes how UE behaves on Mac. Mark unrelated checks as inapplicable. Record known failures as failures and assess their impact separately.
 
-For UE checks, follow [build resource planning](Guides/HYGIENE.md#build-resources) and record the candidate revision, engine version, test host, resource plan, run directory, exit code and verdict. Historical exceptions below apply only to their named releases.
+For UE checks, follow [build resource planning](Guides/HYGIENE.md#build-resources) and record the candidate revision, engine version, test host, resource plan, run directory, exit code and verdict. Archived exceptions apply only to their named releases.
 
 Keep test coverage and provenance separate. For a release that requires both, explicitly pass `--expect-tests expected.json --strict-identity` to `run` and [verify the original run](Agent/VERIFICATION.md#strict-automation) offline. Update older release scripts that relied on the manifest alone. A routine check can pass with `UNVERIFIED`. A confirmed conflict blocks acceptance in either mode. Never force a cold build just to improve an identity verdict.
 
 ## Historical 0.14.0 acceptance scope
 
-The target is `0.14.0` stable, with `0.13.2` as the rollback baseline. Record the candidate commit, environment, results and evidence links before publishing.
-
-**Exception for 0.14.0 only.** Real UE builds on Windows x64 and Apple Silicon macOS are waived. The effective compiler concurrency limit and system behavior under real UE builds remain unverified on both platforms. Disclose this in the public release notes. The exception does not carry over to later releases.
-
-- [ ] Pass automated tests and CI on Windows x64 and Apple Silicon macOS.
-- [ ] Simulate an interruption and restart the tool. Verify that it does not retry a high-risk build automatically. Test ordinary compiler errors and user cancellation separately. A host freeze need not be reproduced.
-- [ ] Check supported UE 5.8 and 5.9 CLI, MCP, diagnostics and recording workflows against the [compatibility matrix](Reference/COMPATIBILITY.md). Record differences and gaps in coverage.
-- [ ] Reconcile both documentation sites, packaged Skills and the CHANGELOG. Distinguish guidance, enforced limits and behavior verified on hardware.
-- [ ] Roll back from the candidate to `0.13.2`, confirm the CLI version and verify that existing workflows still run.
-
-Limit release claims to verified risk controls. The cause of the Windows host freezes remains unknown.
-
-The plan for `0.14.x` prioritizes UE compatibility, MCP integration, build stability and resource management, bug fixes and security updates. Defer major new modules during maintenance.
+The old release checklist is [archived in GitHub](https://github.com/redtidev1918/UEAgentDevKit/blob/dc29d808f00e03c8d84255cbc05df030ec8e713d/docs/en/CONTRIBUTING.md#L62-L77). For a new release, use the [current checks](#before-release).
 
 ## 0.14.1 acceptance fixes (2026-12-15) {#native-acceptance-0141}
 
-Validation used `1f43c24`. The local Windows suite had 233 passes and 14 skips. Windows CI passed. On the first run the editor generated `Config/DefaultInput.ini` after the build, so the changed inputs produced `UNVERIFIED`. A fresh test host with that file prepared before compilation passed the native UE 5.9 test and matched the loaded module to the build. See [platform results](Reference/COMPATIBILITY.md#strict-0141). Hosted runner capacity prevented macOS CI from starting on the candidate. Real UE on Apple Silicon remains unverified. The exception covers these two checks for 0.14.1 only.
+<a id="implementation-and-evidence"></a>
+<a id="_0-14-1-strict-acceptance"></a>
 
-**Original reproduction.** The baseline is `main@6696469abf00d2b8da2566e08724ff5a0624a8da`. Tag `v0.14.0` points to `3b83530`. The initial investigation used the minimal Python example below with shortened names and no game assets or UE process.
-
-```python
-from Tools.report import summarize
-
-expected = ["Water.Spray", "Water.HistoricalVortex"]
-report = {"tests": [{"fullTestPath": expected[0], "state": "Success"}]}
-print(summarize(report, "Water"))
-```
-
-The observed verdict was `PASS` with one case. The selector alone gives the evaluator no way to know that the second case was required.
-
-### Implementation and evidence
-
-- In `ueagent.py`, `execute` and `_execute` plan resources, build incrementally when needed, launch the editor, read the run's `Automation/index.json` and write `result.json` and `report.md`. Run directories include a timestamp and random identifier. Missing reports usually yield `ERROR`, or `NOT_RUN` if the log explicitly reports no matches.
-- In `Tools/report.py`, `summarize` records per-case outcomes, completeness and artifact identity separately. Offline `check-report` retains the original `verdict` semantics when no list is supplied.
-- `Tools/artifact_identity.py` records build inputs, outputs and observed module loads in the same run directory. It covers native modules declared by the Windows or Mac project. Missing provenance or unavailable load observations leave the artifact `UNVERIFIED`.
-
-### Strict acceptance in 0.14.1
-
-In 0.14.1, `--expect-tests` also enabled strict identity checks. Offline review used `--evidence` with the original run directory. The list required exact, terminal cases from that invocation. Discovery, prefix matches, similar log messages, skipped and unfinished cases could not establish completion.
-
-Cover the project and worktree, target and configuration, engine, input digests bound at build time, products, launched executable and relevant loaded modules. Identify coverage, reasons and evidence paths. Never manufacture provenance by pairing current sources with existing DLL hashes after an incremental build. A matching commit, successful UBT exit, timestamp, path or file existence alone cannot prove identity.
-
-| Regression scenario | Strict requirement |
-| --- | --- |
-| Only Spray completed | List HistoricalVortex as missing and mark completeness `INCOMPLETE` |
-| Both passed but a known old module loaded | Preserve raw success and mark the artifact `STALE` |
-| Same SHA with uncompiled local changes | `STALE` for a proven digest mismatch, `UNVERIFIED` without a reliable binding |
-| Correct worktree with a DLL loaded from a proven wrong directory | `STALE` |
-| Unknown cache origin, expired record or unobservable module load | `UNVERIFIED` with a nonzero strict exit |
-| Both completed and passed with full provenance | Require `VERIFIED` and normal execution for final `PASS` |
-
-Also test zero target executions (`NOT_RUN`), invalid manifests, skips, unfinished cases, old reports, legacy calls and simultaneous faults. Preserve actual `FAIL` and all additional reasons. Only final strict success may return 0.
+The [original investigation and checklist](https://github.com/redtidev1918/UEAgentDevKit/blob/dc29d808f00e03c8d84255cbc05df030ec8e713d/docs/en/CONTRIBUTING.md#L78-L115) used the flags as they worked in 0.14.1. For current versions, see [strict Automation verification](Agent/VERIFICATION.md#strict-automation): use `--expect-tests` for required cases and `--strict-identity` for artifact identity.

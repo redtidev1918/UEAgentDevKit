@@ -95,4 +95,4 @@ This update covers required test completeness and native artifact identity. Rele
 
 The maintainer waived real UE build acceptance on both platforms for 0.14.0 only. Windows and macOS CI remain required. Older engine and provider results cannot validate these changes. This release aims to reduce high-load risk. It does not establish a fix for system freezes. Do not induce a freeze to test it. See [planning and recovery](../Guides/HYGIENE.md#build-resources).
 
-For rollback, pin `ueagentdevkit==0.13.2` with the original extras in a separate environment. Back up and remove new configuration keys first and restore matching Skills. Honor outstanding holds manually because older clients cannot read this ledger. Maintenance for 0.14.x prioritizes UE and MCP compatibility, build stability, bug fixes and security updates. Reconsider larger modules when a concrete need and maintenance capacity are identified.
+The [original 0.14.0 rollback and maintenance notes](https://github.com/redtidev1918/UEAgentDevKit/blob/dc29d808f00e03c8d84255cbc05df030ec8e713d/docs/en/Reference/COMPATIBILITY.md#L98) are archived. They do not describe how to roll back the current release.
