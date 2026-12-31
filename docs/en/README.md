@@ -3,8 +3,8 @@ layout: home
 pageClass: command-home-page
 landing:
   name: UEAgentDevKit
-  tagline: "Let AI agents and automation scripts operate Unreal Engine, test games, and verify changes."
-  description: "Connect to Unreal Editor from the command line, run native automation tests, replay player input, capture gameplay visuals, and generate verifiable test reports."
+  tagline: "Work with Unreal Engine from the command line or an AI agent."
+  description: "Connect to Unreal Editor, run native tests, replay player input, or capture gameplay. When a test finishes, you can check the report yourself."
   subdescription: "Works standalone or alongside AI coding tools such as Codex and Claude Code."
   primaryAction:
     label: "Quickstart"
@@ -21,7 +21,7 @@ landing:
   copied: "Copied"
   platform: "Windows · macOS · Python 3.11+ · MIT"
   showcase:
-    heading: "See what it can do"
+    heading: "Check a Blueprint change with a test"
     question: "After editing a Blueprint, how do you verify gameplay behavior actually changed?"
     summary: "Replay the same player input on the same test map and compare character displacement before and after the edit."
     beforeLabel: "Before"

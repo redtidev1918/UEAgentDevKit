@@ -1,6 +1,6 @@
 # 一次开发改动如何运行
 
-wheel 安装 `ueagent` 入口、四个 Skill、Provider 路由代码及可选视口插件源码。Agent 阅读对应 Skill 选择下一步，CLI 执行选定的命令。工程提供 .uproject、地图、类与验收条件。
+wheel 提供 `ueagent` 命令、四个 Skill、Provider 路由代码和可选视口插件源码。Agent 根据 Skill 选择命令，然后由 CLI 执行。命令要操作哪个 .uproject、哪张地图或哪个类，以及怎样算通过，仍由工程提供。
 
 ![从 Agent 操作到证据的运行链路](/diagrams/execution-zh.svg)
 

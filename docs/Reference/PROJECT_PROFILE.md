@@ -23,7 +23,7 @@
 
 ## 试玩 Scenario {#scenario}
 
-Scenario 将**输入执行、业务断言、画面录制、音轨录制、证据导出**解耦，默认全开以保持兼容，日常开发可按需关闭不需要的阶段：
+Scenario 默认回放输入、检查断言、录制画面与声音，并导出证据，以兼容已有配置。日常开发可以只跑需要的阶段。例如，只想核对 PIE 中的状态时不用录视频。
 
 - 快速 PIE 断言（无需 `ueagentdevkit[media]` 或 ViewportCapture）：`ueagent scenario MyGame.uproject --profile Tools/UEAgent/playtest.json --no-record --no-evidence`
 - 复用已连接的 Monolith 端点（跳过重复连接探测）：追加 `--endpoint http://127.0.0.1:<port>/mcp`

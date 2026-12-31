@@ -6,7 +6,7 @@ On Windows and macOS, use the [build resource checks](HYGIENE.md#build-resources
 
 ## Troubleshoot agent integration {#global-setup}
 
-Run `ueagent setup --global-status` under the original account. Include `--codex` or `--skills-dir "DIR"` if selected at installation. Check `complete` and `conflicts`. A successful exit means the query ran. A `complete` value of `true` confirms the files are in place for that target. To check what the client actually loaded, inspect instruction and Skill sources in a fresh session. Neither check requires UE.
+Run `ueagent setup --global-status` under the original account. Include `--codex` or `--skills-dir "DIR"` if selected at installation. Check `complete` and `conflicts`. A successful exit only tells you the query ran. If `complete` is `true`, the files are in place for the target you checked. To see what the client actually loaded, open a fresh session and check the sources of its instructions and Skills. You do not need to start UE for either check.
 
 | Symptom | What to check |
 | --- | --- |

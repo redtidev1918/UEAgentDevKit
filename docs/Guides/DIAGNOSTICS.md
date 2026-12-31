@@ -1,6 +1,6 @@
 # 诊断运行中的游戏
 
-> 职责边界：本页用于**出现具体问题时的定位方法与排障路由**。系统环境与工具链配置见[环境指南](ENVIRONMENT.md)，工程存储与迁移规范见[工程管理](HYGIENE.md)，已验证支持矩阵见[兼容性矩阵](../Reference/COMPATIBILITY.md)。
+> 游戏或工具已经报错时，先按现象选检查方法。查环境和工具链配置见[环境指南](ENVIRONMENT.md)，查存储与迁移见[工程管理](HYGIENE.md)，查已验证的组合见[兼容性矩阵](../Reference/COMPATIBILITY.md)。
 
 在 macOS（Apple Silicon UE 5.8.4）上，用 `ueagent inspector --project PROJECT --report CONNECT_JSON --snapshot SCHEMA_JSON` 保存实际 Provider 工具清单（历史实测读到 31 个 Monolith 工具；可选 Inspector 包可能提示 Node 版本建议）。
 

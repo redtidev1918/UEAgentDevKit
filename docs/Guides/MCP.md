@@ -1,6 +1,6 @@
 # 编辑器连接与 MCP
 
-这一页说明如何让 `ueagent` 和 AI Agent（如 Codex、Claude Code）连接到正在运行的 Unreal Editor，读取视口、蓝图、动画图、Niagara 或 UMG 资产，并核验工程归属。
+要让 `ueagent`、Codex 或 Claude Code 读取视口，或操作蓝图、动画图、Niagara 和 UMG 资产，先连到正在运行的 Unreal Editor。连接后要核对编辑器打开的是不是你指定的工程。
 
 > **什么时候需要本页？**
 >
@@ -27,7 +27,7 @@ Unreal Engine 5.8.4 和 5.9.0 内置了实验性的 **Epic MCP（`ModelContextPr
 
 ## 首次连接：读出视口相机坐标（连通性与归属验证） {#viewport}
 
-为什么先读相机坐标？因为这是一次**只读、零破坏**的连通性测试：它能证明 CLI 真正连上了持有当前工程的 Unreal Editor 进程（而不是机器上打开的另一个编辑器），并且 MCP 服务端已经在响应请求。
+先读一次相机坐标。这个请求不改工程；再结合后面的进程和工程核对，你能确认是哪一个编辑器在响应，而不只是看到 MCP 返回了数据。
 
 ### 前提准备
 

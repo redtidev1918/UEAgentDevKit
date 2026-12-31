@@ -1,6 +1,6 @@
 # Agent 指南
 
-开始任务前，先读取工程规则与上次交接，确认 `.uproject`、代码版本、负责目标行为的地图或类，以及能证明成功的观测手段。工程或引擎身份不清时，先运行 `ueagent doctor --project MyGame.uproject`。
+先读工程规则和上次交接，确认这次要用的 `.uproject` 和代码版本。找到负责目标行为的地图或类，再决定要观察什么才能验收。若还不清楚用的是哪个工程或引擎，先运行 `ueagent doctor --project MyGame.uproject`。
 
 ## 按任务选择 Skill
 

@@ -1,6 +1,6 @@
 # Editor connection & MCP
 
-Connect `ueagent` and AI coding agents (such as Codex or Claude Code) to a live Unreal Editor instance to inspect viewports, read or edit Blueprints, AnimGraphs, Niagara, and UMG assets, and verify project ownership.
+To inspect a viewport or work on Blueprints, AnimGraphs, Niagara, or UMG assets, connect `ueagent` or an agent such as Codex or Claude Code to a running Unreal Editor. Then check that it is the editor for your project.
 
 > **Do you need this page?**
 >

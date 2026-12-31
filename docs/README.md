@@ -3,8 +3,8 @@ layout: home
 pageClass: command-home-page
 landing:
   name: UEAgentDevKit
-  tagline: "让 AI Agent 和自动化脚本操作 Unreal Engine、测试游戏、验证修改结果。"
-  description: "通过命令行连接 UE 编辑器，运行自动化测试，重放玩家输入，采集游戏画面，并生成可核对的测试报告。"
+  tagline: "用命令行和 AI Agent 操作 Unreal Engine，跑测试、查结果。"
+  description: "连接 UE 编辑器、运行自动化测试、重放玩家输入或采集游戏画面。测试完成后，你可以核对生成的报告。"
   subdescription: "支持独立使用，也可以配合 Codex、Claude Code 等 AI 编程工具使用。"
   primaryAction:
     label: "快速开始"
@@ -21,7 +21,7 @@ landing:
   copied: "已复制"
   platform: "Windows · macOS · Python 3.11+ · MIT"
   showcase:
-    heading: "看看它能做什么"
+    heading: "用一次测试核对蓝图改动"
     question: "修改蓝图后，如何确认游戏行为真的发生了变化？"
     summary: "在同一张测试地图中，重放相同的玩家输入，对比修改前后的角色移动距离。"
     beforeLabel: "修改前"
@@ -40,7 +40,7 @@ landing:
       label: "查看原始测试报告"
       link: "/Reference/parity-run.json"
   workflows:
-    heading: "选择你的使用方式"
+    heading: "按任务找入口"
     goalHeader: "我想做什么"
     startHeader: "从这里开始"
     items:

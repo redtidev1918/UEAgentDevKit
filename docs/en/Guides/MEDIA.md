@@ -4,7 +4,7 @@
 
 ### Runtime tier selection (Packaged Development recommended for Windows showcases)
 
-Choose the runtime tier that matches the task instead of pulling editor cold-start overhead into public gameplay capture:
+For a public showcase on Windows, start with a packaged Development build. Use the editor for debugging and Shipping for release acceptance. The table shows what each option covers.
 
 | Tier | Best suited for | Notes |
 | --- | --- | --- |

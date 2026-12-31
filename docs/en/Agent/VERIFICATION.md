@@ -4,7 +4,7 @@ Before Windows or macOS verification, use the [build resource checks](../Guides/
 
 ## Optional delivery evidence checklist {#delivery-evidence}
 
-**Agree on the scope before starting.** In the project handoff, name the deliverable, pin the candidate revision and artifact, and list required checks and explicit exclusions. Work on one required check per round. Use the project's agreed criterion. This manual checklist leaves commands, exit codes and build safeguards unchanged.
+Record the deliverable and the exact revision and artifact in the handoff. List what must pass and what is out of scope. Work through one required check per round and use the project's agreed criterion to judge the result. The checklist does not change commands, exit codes, or build safeguards.
 
 Log new findings for later. Start a fix only when evidence shows that a finding fails an agreed requirement for this round. Only the user can expand the scope. After a fix, identify the new candidate and preserve the original failure evidence.
 

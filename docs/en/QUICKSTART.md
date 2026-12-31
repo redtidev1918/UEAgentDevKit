@@ -1,8 +1,8 @@
 # Quickstart
 
-Install `ueagent` from scratch and get your first concrete, verifiable result in a few minutes.
+Install `ueagent`, run a built-in Unreal Engine test, and check that the report records the result.
 
-**Key thing to know first**: inspecting your environment, running native UE Automation tests, and verifying reports require **no MCP plugins**. You only need an editor MCP backend when you want the CLI or an AI agent to read or edit Blueprints, AnimGraphs, Niagara, or UMG inside a running Unreal Editor.
+You **do not need MCP plugins** to inspect your environment, run native UE Automation tests, or check a report. Set up an editor MCP backend if you want the CLI or an AI agent to read or edit Blueprints, AnimGraphs, Niagara, or UMG in a running editor.
 
 ## Prerequisites
 

@@ -1,6 +1,6 @@
 # 功能与兼容性矩阵
 
-> 职责边界：本页仅记录**实际测试过的系统、引擎与 Provider 能力边界**。具体排障方法见[诊断指南](../Guides/DIAGNOSTICS.md)，历史实机细节见[历史实机验收](ACCEPTANCE_HISTORY.md)。
+> 先找与你的系统、UE 版本和 Provider 一致的记录。表里只列实际测试过的范围。遇到故障见[诊断指南](../Guides/DIAGNOSTICS.md)，要查当时怎么验的见[历史实机验收](ACCEPTANCE_HISTORY.md)。
 
 ## 0.16.0 构建与资源保护 {#build-0160}
 

@@ -1,6 +1,6 @@
 # Automation evidence and recovery
 
-Each `execute` call creates a fresh directory for the invocation, environment, commands and logs. That protects against reading a stale report. NullRHI executes assertions and is suitable for testing defined state. Rendering, real input, pacing and audio need live evidence.
+Open the new directory created by this `execute` call to check its invocation, environment, commands, and logs. This keeps the previous report out of your check. NullRHI can run assertions against game state. To judge rendering, real input, pacing, or audio, use evidence from an actual run.
 
 ## Retain native module evidence {#native-identity}
 

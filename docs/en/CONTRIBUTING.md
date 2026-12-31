@@ -15,7 +15,7 @@ Start with [contributing](https://github.com/redtidev1918/UEAgentDevKit/blob/mai
 
 ## Documentation boundaries and inclusion criteria
 
-UEAgentDevKit is a developer toolkit first and a knowledge base second. Distinguish five knowledge layers and never promote a single environment incident into a universal rule:
+Explain how to use the toolkit before adding project lessons. Use the five categories below to tell reusable instructions from version-specific notes and results observed in one run.
 
 1. **General principles** (stable across drives, UE patch versions, and projects)
 2. **Standard workflows** (reproducible inputs, steps, outputs, and acceptance criteria)
